@@ -99,7 +99,7 @@ for the seat that failed. The report says "same family" when it is.
        file there. The guard, `harness/claude-code/reviewer-guard.json` in this skill's
        directory, takes the file tools away (`Edit`, `Write`, `NotebookEdit` under
        `permissions.deny`) and runs every shell command in Claude Code's sandbox, with no retry
-       outside it and no question to the developer's auto mode (`autoAllowBashIfSandboxed`). The
+       outside it. Auto mode still checks each command. The
        sandbox refuses a write in the home folder (`denyWrite` of `~`), in the working directory
        (the deny rule `Edit(./**)`, since a `.` in `denyWrite` of a settings file means that
        file's own folder) and to every Unix socket, agterm's too; it writes `/private/tmp`

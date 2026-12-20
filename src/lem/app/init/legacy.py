@@ -38,12 +38,14 @@ class Migration(Frozen, frozen=True, kw_only=True):
         )
 
 
-def initial(path: Path, codex: str) -> tuple[TOMLDocument, set[str]]:
+def initial(
+    path: Path, codex: str, own: frozenset[str]
+) -> tuple[TOMLDocument, set[str]]:
     """The draft and the values that the current file already holds, if any."""
     try:
         body = path.read_bytes()
     except FileNotFoundError:
-        return tomlkit.parse(template.written(None, codex)), set()
+        return tomlkit.parse(template.written(None, codex, own=own)), set()
     tables = files.decoded(body, str(path))
     files.converted(tables, Team, str(path))
     return tomlkit.parse(body.decode("utf-8")), keys_in(tables)
@@ -101,10 +103,11 @@ def default_base(doc: TOMLDocument, checkout: Path) -> None:
 
 
 def migrated(
-    path: Path, old: Path, base: str | None, codex: str
+    path: Path, old: Path, base: str | None, codex: str, *, own: frozenset[str]
 ) -> tuple[str, Migration]:
-    """The text with the old defaults and the account of where each old key went."""
-    doc, keep = initial(path, codex)
+    """The text with the old defaults and the account of where each old key went;
+    keep defaults out of seats the developer chose."""
+    doc, keep = initial(path, codex, own)
     if base and "branch.base" not in keep:
         doc.setdefault("branch", tomlkit.table())["base"] = base
         keep.add("branch.base")
@@ -112,4 +115,14 @@ def migrated(
     for table, given in old_tables(old).items():
         outcomes.extend(carry(doc, table, given, keep))
     default_base(doc, path.parent.parent)
+    without_codex(doc, codex, own_experts="seats.experts" in own)
     return tomlkit.dumps(doc), Migration.counted(outcomes)
+
+
+def without_codex(doc: TOMLDocument, codex: str, *, own_experts: bool) -> None:
+    """On a machine with no usable Codex (`no`), the Claude experts of a fresh init where no file
+    names experts; else Lem's default experts would seat Codex. Its default reviewer is Claude."""
+    if codex != "no" or own_experts:
+        return
+    seats = doc.setdefault("seats", tomlkit.table())
+    seats.setdefault("experts", list(template.experts_of(codex)))

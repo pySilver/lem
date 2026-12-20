@@ -1,24 +1,27 @@
-"""The signs of work of a task's session, over its Claude Code sessions: the newest sign, whether a
+"""The signs of work of a task's session, over its transcripts: the newest sign, whether a
 shell command of it runs, whether they could be read, whether its newest turn runs, the moment
 that turn ended, the plan limit that ended it, and whether an API error or an interrupt ended it
 (`signs.read_signs` on `main`).
 
-A session's transcripts are the ones of the task (the rule of the `Harness` port) whose Claude
-Code session the `session-start` hook put on record in that agterm session, its pane matched in
+A session's transcripts are the ones of the task (the rule of the `Harness` port) whose agent
+the `session-start` hook put on record in that agterm session, its pane matched in
 no regard to case: an old pane's `/clear`, or a line with no pane, counts for none.
-The newest sign is the newest of all transcripts. The turn and shell come from transcripts
-whose process the harness could read, and the turn's end, its limit, its API error and its
-interrupt from the same transcript as the turn.
+A live process gives the shell and the newest sign across transcripts. Without one, only
+the main thread's own rows can keep its turn active. The end, limit, API error and interrupt
+come from the same transcript as the turn.
 A list of every task's session reads the transcripts of every task once for its pass and gives
 each task its own (`listing`); each transcript's process is read at each session's read, and its
 end again whenever its stamp moved (`claude_tail`).
-With no process that reads, the guard reads the task's record alone.
+With no process that reads, a native turn can still answer a wake.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.sessions import beside, log
+from lem.model.owner.stalled import QUIET
 from lem.ports.harness import Limit
 from lem.records.base import Frozen, Moment
 from lem.store import sessions
@@ -49,6 +52,12 @@ class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     api_error: bool = False
     interrupted: bool = False
 
+    def progress(self) -> Moment | None:
+        """Without a process read, only a completed turn proves work to the guard."""
+        if self.signs:
+            return self.sign
+        return None if self.interrupted else self.ended
+
 
 def own_transcripts(
     here: Here, slug: str, session: str, counted: Counted | None = None
@@ -66,30 +75,32 @@ def own_transcripts(
 
 
 def read_signs(
-    here: Here, slug: str, session: str, counted: Counted | None = None
+    here: Here, slug: str, session: str, now: datetime, counted: Counted | None = None
 ) -> Read:
-    """The signs of the agterm session `session` of the task, among `counted` when it is given
-    (`own_transcripts`); not read when none of its transcripts reads. Each transcript's
-    process is read now, and its end again when its stamp moved."""
+    """The task's signs in `session`. A turn start can outlive a dead agent. Without
+    a process read, trust it only until the guard's quiet interval has passed."""
     harness = here.ports.harness
     found = own_transcripts(here, slug, session, counted)
     pairs = tuple((one, harness.signs(one)) for one in found)
-    return combined(pairs, harness)
+    read = combined(pairs, harness)
+    if read.turn != "runs" or read.signs:
+        return read
+    if read.sign is None or now - read.sign >= QUIET:
+        return replace(read, turn=None)
+    return read
 
 
 def combined(pairs: Pairs, harness: Harness) -> Read:
-    """The newest transcript sign, the shell of processes that read, and the turn, its end, its
-    limit, its API error and its interrupt of the main one among them."""
+    """Prefer a live process. A transcript alone can give the turn but no shell evidence."""
     stamps = (one.sign for _, one in pairs if one.sign is not None)
     newest = max(stamps, default=None)
-    live = tuple(pair for pair in pairs if pair[1].read)
-    if not live:
+    main = main_of(pairs, harness)
+    if main is None:
         return Read(sign=newest)
-    main = main_of(live, harness)
     return Read(
-        sign=newest,
-        shell=any(one.shell for _, one in live),
-        signs=True,
+        sign=newest if main.read else main.sign,
+        shell=any(one.shell for _, one in pairs if one.read),
+        signs=main.read,
         turn=main.turn,
         ended=main.ended,
         limit=main.limit,
@@ -98,11 +109,14 @@ def combined(pairs: Pairs, harness: Harness) -> Read:
     )
 
 
-def main_of(live: Pairs, harness: Harness) -> Signs:
-    """The signs of the main transcript of `live`: the one whose main thread signed last."""
+def main_of(pairs: Pairs, harness: Harness) -> Signs | None:
+    """The newest main thread of the live processes, else the newest native turn."""
+    live = tuple(pair for pair in pairs if pair[1].read)
+    turns = live or tuple(pair for pair in pairs if pair[1].turn)
+    if not turns:
+        return None
     mains = beside.main_signs(harness)
-    _, main = max(live, key=partial(main_stamp, mains))
-    return main
+    return max(turns, key=partial(main_stamp, mains))[1]
 
 
 def main_stamp(mains: beside.MainSigns, pair: tuple[Transcript, Signs]) -> float:

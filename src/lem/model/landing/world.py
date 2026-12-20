@@ -61,6 +61,7 @@ class Rules(Frozen, frozen=True, kw_only=True):
     land: Literal["agent", "owner"] = "agent"
     own_land: bool = False
     one_lab: OneLab = "agent"
+    fix_link_case: bool = False
     history: Literal["squash", "keep"] = "squash"
     protected: tuple[str, ...] = ()
     commands: tuple[str, ...] = ()
@@ -90,6 +91,9 @@ class PullSeen(Frozen, frozen=True, kw_only=True):
     merge_commit: Sha | None = None
     merged_head: Sha | None = None
     base_parent: Sha | None = None
+    draft: bool = False
+    base_oid: Sha | None = None
+    merge_status: str | None = None
     behind: bool = False
     labels: tuple[str, ...] = ()
 
@@ -105,6 +109,7 @@ class World(Frozen, frozen=True, kw_only=True):
     base: Sha
     base_tree: Sha
     now: Moment
+    link_case: bool = False
     tip: Sha | None = None
     tree: Sha | None = None
     clean: bool = False

@@ -17,6 +17,7 @@ import shutil
 import subprocess
 from typing import TYPE_CHECKING
 
+from lem.adapters import claude_checkouts
 from lem.hooks import switch
 from lem.kernel.errors import Refusal
 
@@ -94,6 +95,7 @@ def launch_words(
         words.extend(("--effort", seat.effort))
     if plugin is not None:
         words.extend(("--plugin-dir", str(plugin)))
+    words.extend(claude_checkouts.brief_reads())
     words.extend((TEXTS, str(texts), DYNAMIC))
     words.append(f"Read {brief} and follow it.")
     return words

@@ -90,7 +90,10 @@ def test_a_merge_passes_the_proposed_head_as_the_head_github_must_match(
 ) -> None:
     world = gh_world(tmp_path)
     head = world.push("fix-the-login", {"a.txt": b"a\n"})
-    opened = world.forge.open_pull("fix-the-login", "main", "Fix", "body")
+    draft = world.forge.draft_pull("fix-the-login", "main", "Fix", "body")
+    assert draft.draft
+    opened = world.forge.ready_pull(draft.number)
+    assert not opened.draft
     outcome = world.forge.merge(opened.number, head, "squash", TEXT, at_call=no_count)
     merging = [call for call in world.calls() if call[:2] == ["pr", "merge"]]
     assert len(merging) == 1

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.app import publication
 from lem.app.landing import (
     changes,
     merge_behind,
@@ -69,12 +70,15 @@ def called(
     pinned to its tip, which counts the approved tasks that wait right before its request
     (`merge_count.py`, said by `say` when the count fails), and write its answer. A call that
     ends with no answer raises and leaves the intent for the reconcile."""
+    text = forge_facts.MergeText(
+        subject=merging.subject, body=publication.masked(merging.body)
+    )
+    publication.check("merge message", f"{text.subject}\n{text.body}")
     intent = replace(merging.intent, at=clock.now())
     number = record.landing.pull.number if record.landing and record.landing.pull else 0
     written = context.write(
         record, lambda before: changes.landing(before, intent=intent)
     )
-    text = forge_facts.MergeText(subject=merging.subject, body=merging.body)
     outcome = context.ports.forge.merge(
         number,
         intent.tip,

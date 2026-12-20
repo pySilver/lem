@@ -15,6 +15,7 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     green_proof,
+    merge_findings,
     merge_gap,
     merge_offer,
     merge_said,
@@ -89,6 +90,13 @@ def latest(landing: Landing, tree: str | None = None) -> MergeRead | None:
     return newest if newest.base_tree == tree else None
 
 
+def criteria_changed(record: Record, read: MergeRead | None) -> bool:
+    """A clearance covers the criteria it read. Older reads can lack the digest."""
+    if read is None or read.verdict != "merge" or read.criteria_digest is None:
+        return False
+    return read.criteria_digest != green_proof.criteria_digest(record.task)
+
+
 def made(
     landing: Landing, briefed: Briefed, reply: str | None, now: Moment
 ) -> MergeRead:
@@ -161,6 +169,8 @@ def decide(
             "of the checks, and no passed run of a later round answers that yet",
             f"lem land next {slug} names the new round",
         )
+    if reply and briefed.brief and briefed.brief.startswith(merge_findings.PREFIX):
+        reply = merge_findings.report(record, reply, moved=briefed.moved)
     read = made(landing, briefed, reply, now)
     return replace(
         read,

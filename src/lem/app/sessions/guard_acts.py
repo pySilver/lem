@@ -4,7 +4,7 @@ the stopped session (`open --why stopped`), the stop (`stopped`) and the turn af
 status message (`worked`).
 
 Each acts only when the guard still watches the task, its newest session is the one named and
-still lives with an agent in its pane, no shell command of it runs, and the rule still gives
+still lives with an idle agent in its pane, and the rule still gives
 that step; else it acts on nothing and says why, and the board server's next look asks again.
 A restart that names no session is the owner's open of a session from a stopped task's page:
 it acts while the stop stands and, when the signs read, no sign of work came after it. A
@@ -78,12 +78,24 @@ def refusal(looked: Looked, step: Step, named: str | None, now: datetime) -> str
     other = named is not None and not log.same(named, looked.session)
     if not facts.alive or other:
         return "gone"
-    if facts.shell:
+    if facts.busy:
         return WORKING
     if step == "restart":
         return restart_refusal(looked, named, now)
     found = due(looked.line, facts, now)
     return None if found is not None and found.step == step else WORKING
+
+
+def active_again(looked: Looked, stop: int) -> bool:
+    """A process showed work since the stop, or the transcript proves an answer to
+    the wake before it that the guard has yet to put on record."""
+    sign = looked.facts.sign
+    if sign is None:
+        return False
+    if looked.facts.read:
+        return sign > looked.line.events[stop].at
+    wake = looked.line.wake_before(stop)
+    return sign >= looked.line.events[wake].at
 
 
 def restart_refusal(looked: Looked, named: str | None, now: datetime) -> str | None:
@@ -92,9 +104,7 @@ def restart_refusal(looked: Looked, named: str | None, now: datetime) -> str | N
     facts = looked.facts
     stop = looked.line.stop_stands()
     if stop is not None and named is None:
-        stopped = looked.line.events[stop].at
-        newer = facts.read and facts.sign is not None and facts.sign > stopped
-        return WORKING if newer else None
+        return WORKING if active_again(looked, stop) else None
     if not facts.read:
         return "unread"
     found = due(looked.line, facts, now)

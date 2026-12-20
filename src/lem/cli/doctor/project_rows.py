@@ -50,10 +50,7 @@ def meets_said(mode: str) -> str:
     if mode in SILENT:
         return "a builder asks nobody"
     meets = MEETS.get(mode, UNKNOWN)
-    return (
-        f"{meets}. {TO_AUTO}. Until then, the allow rules that /lem init offers for "
-        ".claude/settings.local.json hold Lem's commands, git's and the checks'"
-    )
+    return f"{meets}. {TO_AUTO}. Check a refusal in /permissions under Recently blocked"
 
 
 def mode_rows(look: Look) -> tuple[Row, ...]:

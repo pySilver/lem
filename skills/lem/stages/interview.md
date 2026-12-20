@@ -90,8 +90,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    Log each answer at once, before the next question. Use the same `--reply ID` for the
    group. Give each effective label in lower case as `--chose`, including a choice he kept.
    In the example, "Careful" alone gives "careful", "build" and "interview". Lem checks the
-   options that went to him and quotes the label he actually picked. Use no note as a
-   labeled choice. One whole sentence of a note can prove a decision with no label, such
+   options that went to him and quotes the label he actually picked.
+   Words on that block can change a guess (`owner-word-ambiguous`). Log no setting from such
+   a reply. Take any `unread` line as `ask-owner` says. Ask once for the missing settings, with his
+   words in the question. Use the new reply. A note on another block leaves the settings alone.
+   One whole sentence of a note can prove a decision with no label, such
    as "the split". A page proves no decision. For an answer he types in this session,
    use `--typed "SENTENCE" --task-session` with one whole sentence he typed. His "yes" here
    keeps each guess. Keep each choice he changed in the same sentence.
@@ -103,7 +106,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      ```
      The other labels are "not careful" and "stop after the plan". For his typed careful
      word, use "careful until its merge". Log his brainstorm choice below with the same proof.
-   - After a restart, check `lem decisions list SLUG` first. Use the original group and reply
+   - After a restart, check `lem decisions list SLUG` first. Use the latest group and reply
      for the choices still missing. A release that cannot prove a kept choice refuses the
      log with `owner-word-reply`. Say why. If the task must continue there, ask only for
      those choices as separate questions. On `record-form` or `newer-release`, follow

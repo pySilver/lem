@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own from its build to its merge, and its shape with the owner runs there too or, by his answer to one line, in the session he typed `/lem new` in, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
+description: "Coordinate coding agents in one repository from a request to a reviewed pull request. Use for /lem with a request or a command (new, land, night, status, serve, learn, retro, scan, init), for a request to put the board on a phone, or when the user asks to use Lem."
 ---
 
 # Lem
@@ -23,11 +23,8 @@ interview while a scout reads the code around his ask, which ends with the crite
 personas read and agents grill against the code before he does and that he approves, so that they
 are the contract in plain language, each with a test where it could break silently what must never
 go wrong or a compatibility rule, or is the one journey of a main path, else a line of why it
-needs none; a stop; and the merge, which is his only
-when a fresh merge agent, which reads every proposed task, calls him with its review: for a
-request that is not green, for what it found, for a task he said he reviews ("I review this one")
-or an autonomous one (opened with `--auto`, or a night's), or in every task where the settings say
-`branch.land = "owner"`.
+needs none; a stop; and a merge that needs his review. A fresh reader supplies the evidence.
+Lem applies the project's rules and honors his "I review this one" and `branch.land = "owner"`.
 Each question has one place, which the moment decides: the shape, while the task runs with him,
 a line or the criteria in the task's session, until he is away from the Mac, when Lem's board
 server moves them once to the task's thread in his Inbox and nothing moves back, and a page of
@@ -229,8 +226,9 @@ background and a wake-up from the board's server.
   at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an autonomous
   task, and no later word changes the way a task runs (`stages/correct.md`, "A word to go alone").
   An autonomous task decides its questions from the project's settings and notes, and logs them
-  with `lem decisions log SLUG --by lem`. It sends none of those questions (`ask-owner`). It is his
-  to merge, also when its pull request is green: the merge agent writes its review and calls him.
+  with `lem decisions log SLUG --by lem`. It sends none of those questions (`ask-owner`).
+  Its merge is his unless the proposal verifies the project's one link correction
+  (`branch.fix_link_case`). A night's merge is his.
   Every other decision for the owner is the session's: decide from the code, the settings and the
   rulings, log it and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.
@@ -305,28 +303,19 @@ background and a wake-up from the board's server.
 - **No secret goes into a file.** No agent writes a credential, a key or a value from an `.env`
   file or the environment into a file or a commit: a builder writes the project's name for it,
   and the review reads the diff for one (`prompts/review.md`).
-- **The pull request is no step to ask about.** `lem land propose` pushes the task's own branch
-  and opens or updates its pull request on GitHub, the one way a task lands, and you run it without
-  a question. The owner approved it when he approved the settings at onboarding: they are his
-  standing word for exactly this.
-- **One merge, and the merge agent's read before it.** Every proposed task, the fast track's too,
-  gets one fresh merge agent (`ask-merger`, `stages/land.md` step 7), which changes nothing and
-  writes `merge-review.md`: it merges a green request that it finds right, careful or not, or
-  calls the owner. A careful change still gets the project's full review, and the agent calls him
-  for it for the reasons of any change (`prompts/merge.md`, "Decide"): a look that is his, a
-  criterion that must change, a change he did not ask for, and the rest of its Call list.
-  `branch.land = "owner"`, in the project's file or a developer's own, makes each merge his, and
-  his word that he reviews a task (`/lem hold-merge`) makes that task's merge his, as an autonomous
-  open does; his careful word ("make it careful") gives the full review, not his merge. A gap a
-  builder can close in a careful change goes to one builder, once (`stages/land-again.md`, step
-  7); in any other change a gap is a call. A careful change the agent merged is in Done, and waits
-  for nothing; its panel shows the agent's review. Every merge,
-  his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock, through GitHub.
-  `--by merger` follows the agent's own verdict only, and the board's server runs it: a session
-  writes the review down and never runs that merge. `--by owner` follows only the owner's own
-  words, typed in a session or given in his Inbox, and carries their proof ("His word carries its
-  proof" above). Nothing else leaves the machine without his word: a push to another branch (the
-  onboarding's push of the base, on his "land", is one), a message to a person.
+- **The pull request is no step to ask about.** The settings the owner approved at onboarding
+  let Lem push the task's branch and open or update its pull request. On the fast track the
+  review can open a draft. A push to another branch or a message to a person needs his word.
+- **One merge, after an independent read.** A complete review of a fast draft can cover the
+  same proposal. When `lem land next SLUG` names `merge-review`, get a fresh read
+  (`stages/land.md`, step 7). The reader gives evidence. Lem decides who can merge.
+  One clear defect in scope can go to a builder once. A careful change gets the full review.
+  `branch.land = "owner"` in the project or the developer's settings makes every merge his.
+  `/lem hold-merge` makes this one his. He reviews autonomous work, including each night task.
+  Only a link correction Lem can prove under the project's rule can bypass that autonomous
+  review, and only outside the night.
+  Both paths use `lem land merge SLUG` under one lock. The board's server runs `--by merger`.
+  Use `--by owner` only with his word and its proof ("His word carries its proof" above).
 - **What must not go wrong takes the careful flow.** The project names it as topics, sentences in
   the owner's words of what must never go wrong (`flow.topics`), and no list of paths. Whether a
   change is careful is a judgment against the topics, made three times by three agents, and in
@@ -399,7 +388,7 @@ acts next and the phase of the task's session:
 | `planned` | the plan is committed and nothing builds it: the plan talk runs, or the owner reads the plan | the defender, or the owner |
 | `ready` | the report is written and the branch waits for its checks | the landing's session |
 | `landing` | the checks and the review run on it, or a builder repairs what they showed | the landing's session |
-| `open` | it is proposed: its pull request is open on GitHub | the merge agent reads it and merges it; the owner, when it calls him |
+| `open` | Lem proposed the pull request on GitHub | the server merges it when the rules allow, else the owner reviews it |
 | `landed` | it is on the base branch | the board's server, for the cleanup's fixed part; its session, for its own part |
 | `answered` | it ended with a report and nothing to merge: a question answered, or a bug that is none | nobody; the owner, while its choice waits |
 | `dropped` | nobody will build it | nobody |

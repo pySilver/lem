@@ -7,7 +7,9 @@ from typing import TYPE_CHECKING
 from lem.cli.doctor import (
     agents,
     browser,
+    claude_logins,
     claude_seats,
+    codex_login,
     gh_rows,
     skill_words,
     tool_words,
@@ -49,7 +51,13 @@ TOOL_PARTS: tuple[Part, ...] = (
     (browser.NAME, REQUIRED, browser.browser_row),
     ("Jev key", OPTIONAL, jev_row),
     tooled(tool_words.CODEX),
+    (
+        codex_login.NAME,
+        tool_words.CODEX.need,
+        partial(codex_login.login_rows, need=tool_words.CODEX.need),
+    ),
     ("claude", REQUIRED, claude_seats.session_rows),
+    (claude_logins.NAME, REQUIRED, claude_logins.role_rows),
     (tool_words.MAILBOX.name, tool_words.MAILBOX.need, mailbox_row),
     skilled(skill_words.MAILBOX),
     ("cronn", OPTIONAL, cronn_row),

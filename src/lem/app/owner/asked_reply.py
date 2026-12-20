@@ -42,15 +42,26 @@ def refused(task: Task, reply: str, why: str) -> Refusal:
 def setting(
     question: Question, put: Put, message: ThreadMessage, decision: Choice
 ) -> tuple[Put, str] | None:
-    """Only the labels he selected on the group can prove a setting."""
+    """Only labels without other words on the settings block prove a choice. A note
+    can contradict a pick or a guess the owner kept."""
     if not question.key:
         return None
     block = replace(put, key=question.key)
     sent = word_reply.answers(block, message, decision.reply)
     if len(sent) != 1:
         return None
+    answer = sent[0]
+    words = (answer.other, answer.note, answer.text)
+    if any(part and part.strip() for part in words):
+        raise Refusal(
+            "owner-word-ambiguous",
+            f"the owner's reply {decision.reply} adds words to the settings. "
+            "They can change a choice, so the labels alone prove no setting",
+            "read his words on that block and ask only for the settings still missing. "
+            "Use the new reply with --reply",
+        )
     quote = first_settings.quote(
-        question, sent[0].selected, decision.what, decision.chose
+        question, answer.selected, decision.what, decision.chose
     )
     return (block, quote) if quote else None
 

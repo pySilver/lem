@@ -67,8 +67,9 @@ OFFERED = ("Failure", "Risk", "Fix", "Check")
 # comes of his answer.
 ASK_REPAIR = "What should the repair of {slug} at commit {tip} change?"
 REPAIRS = (
-    "The owner answered the merge question with Repair and no note. One builder makes the "
-    "repair his answer here names, then one review round reads it; the tip does not merge."
+    "Describe the change for the builder. One review round checks the repair. "
+    f"To return to the merge question, reply with only {owner_repair.BACK}. "
+    "Lem waits for your approval before it merges."
 )
 # The line of the merge question that goes to him again after the builder of his repair of
 # its tip committed nothing.
@@ -237,8 +238,9 @@ def no_commit(landing: Landing | None) -> str | None:
     ended = None if landing is None else owner_repair.ended(landing)
     if ended is None or ended.ended is None:
         return None
-    shown = repair_offer.shown(ended) or ""
-    return NO_COMMIT.format(what=shown, why=ended.ended.why)
+    if ended.what is None:
+        return "You went back to the merge question. No builder started."
+    return NO_COMMIT.format(what=repair_offer.shown(ended), why=ended.ended.why)
 
 
 def merge_context(landing: Landing | None, said: str) -> str:

@@ -122,9 +122,8 @@ def for_base(duty: Duty, slug: str, aim: waking.Aim) -> bool:
 def turning(duty: Duty, slug: str) -> bool:
     """Whether a turn of the session that carries the task runs now, by its signs as `lem
     session list` reads them: the terminal's sessions, then the task's own transcripts of that
-    session (`signs.read_signs`). False with no session that carries the task, and while the
-    terminal or the signs cannot say, so that a wake held for a turn never rests on signs Lem
-    cannot read. The merge duty asks it only of a task whose wake is owed and not on record."""
+    session (`signs.read_signs`). Without a process read, a start can outlive a dead agent.
+    Defer the wake only until the session has been quiet for the guard's interval."""
     here = duty.here
     opened = log.carrier(log.kept(here.folder(slug)))
     if opened is None:
@@ -135,8 +134,8 @@ def turning(duty: Duty, slug: str) -> bool:
         return False
     if shown.carries(opened, duty.now) is None:
         return False
-    read = signs.read_signs(here, slug, opened.session)
-    return read.signs and read.turn == "runs"
+    read = signs.read_signs(here, slug, opened.session, duty.now)
+    return read.turn == "runs"
 
 
 def after_end(duty: Duty, slug: str) -> bool:

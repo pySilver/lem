@@ -114,8 +114,9 @@ def reads_row(look: Look) -> Row:
             "the files of Lem that a stage and a brief name, under the root of `lem version`"
         ),
         without_it=(
-            "Claude Code asks permission to read a Lem file outside the working directories. "
-            "The owner can allow the read or put the line under "
+            "A session the owner starts can ask to read a Lem file. A background worker "
+            "cannot ask. Lem gives its own sessions and workers Read rules for the briefs. "
+            "For other sessions the owner can put the line under "
             f'"permissions", "allow" in {user} once'
         ),
         line=read_line(look),

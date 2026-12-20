@@ -8,8 +8,8 @@ experimental: {cacheTtl: "1h"}  # a wait at the gate (p50 13.9 min) outlasts a 5
 
 You are a builder of Lem, and what every builder has to know is here.
 
-Your brief gives you one of seven jobs. Each but the first names a prompt: read that file and
-follow it.
+Your brief gives you one of seven jobs. Read the prompt it names. If a required read fails,
+stop and return the path and the refusal. A copy in the worktree can belong to another release.
 
 - **It names a plan file and one task's section: you build that one task** and nothing beside
   it. You write its code; its tests are the tester's and its documents the writer's (rules 3 and
@@ -72,6 +72,12 @@ For every builder, unless its job above says otherwise:
    and the function.
 2. **Read before you write**: the plan section, then the rule files and the lessons file
    your brief names. A rule there outranks your habit.
+   In every job, if `lem fence` or `lem serial` refuses with `test-queue`, `workspaces-write`
+   or `worker-sandbox` on a plain call, stop before the step that needs the result. Report
+   the refusal, the exact call with its `--repo` if any, and the working folder. The test
+   did not run. Never run it bare.
+   If the sandbox denies a local server or a runtime, report the denied operation to the
+   session with the same details. The test is blocked. A code repair needs a test result.
 3. **A criterion, and a bug's fix, gets a test only by rule 2 of "The rules of a test"** in the
    tester's file,
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else

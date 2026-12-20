@@ -40,7 +40,9 @@ def pushed(context: frame.Context, number: int, proof: OwnerWord) -> Record:
     answer with the tip it pushed and the proof of his word (`proof`)."""
     context = stop_files.committed(context, number)
     world = context.world
-    record = propose_push.pushed(context, push=world.remote != world.tip)
+    record = propose_push.pushed(
+        context, push=world.remote != world.tip, link_case=False
+    )
     # the tip of the branch after the commit of the items, which `pushed` sent
     tip = world.tip or ""
     change = partial(

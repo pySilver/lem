@@ -92,6 +92,29 @@ more: the task's next session is a new one, also when a queued task's turn comes
 A line `feature:` in `session.md`, `opened because: sync` and the wake `lem: SLUG sync` each send
 you to `SKILL_DIR/stages/feature.md` first.
 
+## When a worker cannot read its brief or start a test
+
+If a required read fails, verify the path against the brief, the installed root from
+`lem version` or the project's lessons. Give the worker the exact text you can read there.
+If you cannot read it either, report what blocks the step.
+
+On `test-queue`, `workspaces-write` or `worker-sandbox` before a test, check the worker's
+call against the project's own instructions, `checks.tests` and `checks.serial`. Verify
+the files, the working folder and the repository. Build the command yourself. Run only
+that test from that folder, with the same repository and gate:
+
+```bash
+lem --repo WORKTREE fence --for-worker SLUG -- COMMAND
+lem --repo WORKTREE serial --for-worker SLUG -- COMMAND
+```
+
+The session takes the place. The test uses the Mac sandbox or Codex on other systems. Give the worker the
+exit and output for its next step or repair. If you cannot verify or run the test this
+way, report the block. Never run it bare or repeat a test failure as a queue refusal.
+
+If the sandbox denies a local server or a runtime, use the project's own check for that
+case in your normal test run. Keep the case blocked until you get its result.
+
 ## What comes next
 
 - **A worker's block**, before every route below (`hold_line` names a failed builder, tester

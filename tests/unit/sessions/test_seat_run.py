@@ -172,7 +172,9 @@ def test_a_brief_symlink_cannot_send_another_tasks_words(tmp_path: Path) -> None
         seat_cli.prompt_of(call, task, task / "tree")
 
 
-def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> None:
+def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes(
+    lem_root: str,
+) -> None:
     """Criterion 4.2: no `--safe-mode`, which turns off CLAUDE.md, skills, plugins and hooks, no
     `--restricted`, which ignores the user's, the project's and the local settings, where the
     developer's plugins and hooks are on, and no `--tools`, whose list of built-in tools leaves out
@@ -189,17 +191,28 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
         "--permission-prompts",
         "none",
         "--permission-mode",
-        "acceptEdits",
+        "auto",
         "--settings",
         seat_command.CLAUDE_SANDBOX,
         "--add-dir",
         REACH.task,
+        "--allowedTools",
+        f"Read(/{lem_root}/skills/**)",
+        f"Read(/{lem_root}/agents/**)",
+        f"Read(/{paths.root().resolve()}/skills/**)",
+        f"Read(/{paths.root().resolve()}/agents/**)",
+        "Read(//repo/.lem/lessons.md)",
         "--model",
         "opus",
         "--effort",
         "high",
         "--no-session-persistence",
     ]
+    sandbox = msgspec.json.decode(seat_command.CLAUDE_SANDBOX)["sandbox"]
+    assert sandbox["failIfUnavailable"] and sandbox["enabled"]
+    assert not sandbox["allowUnsandboxedCommands"]
+    assert not sandbox["autoAllowBashIfSandboxed"]
+    assert sandbox["excludedCommands"] == []
     reader = seat_command.claude(seat, seat_command.Access())
     assert "--safe-mode" not in reader
 
@@ -249,7 +262,7 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     assert "--restricted" in merger
     sandbox = msgspec.json.decode(merger[merger.index("--settings") + 1])["sandbox"]
     assert sandbox["enabled"] is True
-    assert sandbox["autoAllowBashIfSandboxed"] is True
+    assert sandbox["autoAllowBashIfSandboxed"] is False
     assert sandbox["allowUnsandboxedCommands"] is False
     assert sandbox["filesystem"]["denyWrite"] == [
         str(tree),

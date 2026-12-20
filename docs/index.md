@@ -40,7 +40,7 @@ In Codex, type `$lem` in place of `/lem`.
 | `/lem <request>` | You choose a session. Lem names the [track](flow.md). |
 | `/lem new ABC-12` | Lem starts from a [Linear ticket](tickets.md#linear). |
 | `/lem <request>, plan only` | Lem waits for [your answer](when-lem-needs-you.md#a-plan-to-read) after the plan. |
-| `/lem new <request> --auto` | You review the [autonomous task](when-lem-needs-you.md#an-autonomous-task) at the merge. |
+| `/lem new <request> --auto` | Start an [autonomous task](when-lem-needs-you.md#an-autonomous-task). By default, you review it at the merge. |
 | `/lem` | You see what waits for you and where to answer. |
 | `/lem hold-merge <task>` | You reserve the merge for yourself. |
 | `/lem land <task>` | You merge an open pull request. |
@@ -75,7 +75,7 @@ Plain words work too. Say “make it careful” or “take the standard track.�
 The [pull request](pull-request.md) says **green** or **not green** and gives each reason for “not green.”
 
 Lem merges a safe green change when your [settings](settings.md#branch) permit it.
-When the merge agent calls you, [read the review](merge.md#the-merge-review) before you merge.
+When Lem calls you, [read the review](merge.md#the-merge-review) before you merge.
 
 ## The board
 

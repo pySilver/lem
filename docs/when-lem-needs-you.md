@@ -106,7 +106,8 @@ Check that the plan lists where the code must follow each new or revised rule.
 ## An autonomous task
 
 Put `--auto` last in `/lem new <request> --auto`. Lem approves the criteria and opens the pull request.
-You still decide what to do if work stops. You decide whether to merge. This also applies to [night tasks](night.md).
+You decide what to do if work stops. You merge each [night task](night.md).
+For other autonomous tasks, you can permit [one link correction](merge.md#one-link-correction).
 You cannot switch modes after the start.
 
 ## A decision in doubt

@@ -51,6 +51,9 @@ If `notice` appears, check `from` for the base and commit.
 | `branch.history` | `"squash"` | Land one commit or set `"keep"` to keep the branch’s commits. |
 | `branch.protected` | `[]` | Lem cannot push to, merge into or delete these branches. |
 
+Set `branch.fix_link_case = true` on the base branch to permit [one link correction](merge.md#one-link-correction) on the fast track.
+The default is `false`.
+
 ### `[checks]`
 
 | Key | Default | Use |

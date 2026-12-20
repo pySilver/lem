@@ -118,7 +118,7 @@ def proposed_wait(look: Look, landing: Landing) -> Wait:
     ):
         return RELANDS
     read = counted(look)
-    if read is None:
+    if read is None or mergeread.criteria_changed(look.record, read):
         return "reads"
     if stands:
         return MERGES

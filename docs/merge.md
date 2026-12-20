@@ -5,29 +5,41 @@ Read the merge review when Lem calls you. To reserve a task’s merge for yourse
 
 ## The merge review
 
-A fresh agent reviews the [pull request](pull-request.md), task files, prior reviews and diff.
-It changes nothing. Until its verdict, the task stays in **Checks and review**.
+A fresh reviewer checks the [pull request](pull-request.md) against your request.
+The reviewer gives the result and the evidence for each criterion. Lem applies your merge rules.
+On the fast track, one complete review of the same draft and test results can supply that evidence.
 
 Open **Overview** on [the board](board.md#the-views) or read `merge-review.md`.
 Check the verdict, results and explainer page. For a visual change, you see before and after pictures or a reason for their absence.
-If the agent calls you, the last line tells you how to try the change.
-**Check your read** is optional.
+If Lem calls you, read the reason before you decide.
 
 | What you see | Who merges |
 | --- | --- |
 | **Green**, verdict **merge**, and the task permits an [automatic merge](settings.md#branch) | Lem merges this safe change. The task goes to **Done** without a message. |
 | **Call** | You do. **Waits for you** shows **Read the merge review** and the merge. |
-| **Not green**, an autonomous task, a [whole feature](features.md#the-end) or a merge you reserved | You do, even with a verdict of **merge**. |
+| **Not green**, an autonomous task outside the [link rule](#one-link-correction), a [whole feature](features.md#the-end) or a merge you reserved | You do, even with a verdict of **merge**. |
 | **Merge** at [the review’s stop](when-lem-needs-you.md#the-reviews-stop) | You already approved the reasons you saw. With a verdict of **merge**, Lem can merge in your name, even for an autonomous task. |
 
 A call can mean a defect, a changed criterion or work outside your request.
 
 Say “make it careful” for a [full review](flow.md#careful).
-For a careful change, the merge agent can ask a builder to fix one gap. For a second gap, it calls you.
+If one defect has a clear fix within the approved criteria, Lem can send it to a builder once.
+The fix gets checks and review. A second defect at this step comes to you.
 
 A merge hold is permanent. The same checks and review apply.
 To reserve every merge, set
 `branch.land = "owner"` in [your settings](settings.md#which-file-wins).
+
+### One link correction
+
+By default, you merge autonomous tasks. Your project can permit one exception with [`branch.fix_link_case`](settings.md#branch).
+For example, the only edit changes `Install.md` to `install.md` in a link between two pages in `docs/`.
+The original target must be absent. Exactly one file must match the new name, even if you ignore letter case.
+The link must occupy a line by itself.
+
+Lem checks the change against the base before it merges.
+Only a fast task with one criterion, one commit and no other decision qualifies.
+A night task, a careful change or a merge you reserved still needs you.
 
 ## Merge it
 
@@ -82,11 +94,15 @@ The round of your repair counts toward [the review’s stop](when-lem-needs-you.
 
 - **Repair with no note and no fix**. Lem asks in the task’s thread what to change. **Waits for you** shows
   “Say what your repair of the pull request should change.” Answer there or in the session.
+  To return to the merge question, type only **Back**. Lem waits for your approval.
 - **An older question**. If a newer merge review replaced it, nothing starts. The thread links the new question.
 - **No commit**. The merge question comes again with “Lem asks again, since the repair ‘…’ made
   no commit” and the builder’s reason.
 
 ## One merge at a time
+
+If GitHub blocks the merge or still checks the pull request, Lem waits.
+You can approve the commit in Lem during this wait. Your approval stands when GitHub clears the merge.
 
 **Waits behind** names the task ahead.
 For several tasks in one `/lem land` request, specify the order. Otherwise, Lem starts with the oldest pull request.
@@ -120,6 +136,7 @@ Lem skips symbolic links. Without a merge, the file stays.
   If approval ends, read why on the pull request. Approve it again.
 - **GitHub refuses**. Check **Waits for you** and the branch rules on GitHub.
   After you fix the problem, type “merge” for that commit.
+- **GitHub checks or reviews are due**. Open the pull request. Check the jobs and resolve the open comments.
 - **A teammate pushed**. Lem never pushes over a commit it did not push.
   Run the `git fetch` and `git rebase --no-update-refs` commands Lem gives.
   The commit gets checks and review.

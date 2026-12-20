@@ -2,8 +2,8 @@
 
 A merge agent names the gap beside a call, on its own line.
 
-A gap reaches a builder only in a careful change (`merge_careful.careful`); in any other a call
-with a gap is the owner's, as any call. There, a gap is due while the task used no gap round and
+A located defect can go to a builder on any change. An older gap keeps its careful-only
+rule. A gap is due while the task used no gap round and
 nothing but the call makes the owner merge (`merge.authority` with no verdict): the task's
 session runs `lem land gap`, which writes the round and starts the span of its builder, before
 the builder starts. The gap stays the session's while that span is open and the read is still
@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import merge_careful, merge_said
+from lem.model.landing import merge_careful, merge_findings, merge_said
 from lem.model.landing.world import Due, Verb
 from lem.model.task import span_forms, spans
 from lem.records.landing.propose import GapRound
@@ -90,12 +90,19 @@ def held(landing: Landing, read: MergeRead | None) -> bool:
     return made.tip == proposed.tip and read.verdict == "merge"
 
 
+def eligible(read: MergeRead | None, *, careful: bool) -> bool:
+    """An older ordinary call remains the owner's across upgrades and restarts."""
+    return careful or bool(
+        read and read.brief and read.brief.startswith(merge_findings.PREFIX)
+    )
+
+
 def session_step(record: Record, read: MergeRead | None) -> Due | None:
     """The step of the task's session while the gap that `read` names is its own: `lem land
     gap` while the gap is due, and the wait while its builder works (`closing`); None when the
-    gap is not the session's, and always outside a careful change (`merge_careful.careful`).
+    gap is not the session's.
     Its caller adds that nothing but the call makes the owner merge."""
-    if not merge_careful.careful(record):
+    if not eligible(read, careful=merge_careful.careful(record)):
         return None
     landing = record.landing or Landing()
     gap = due(landing, read)

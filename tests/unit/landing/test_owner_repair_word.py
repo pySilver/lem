@@ -330,6 +330,7 @@ def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     made = called(tmp_path / "plain", monkeypatch)
     fake = inbox_of(made, monkeypatch)
     reply = picked(fake, SLUG, "Repair")
+    at_now(made, monkeypatch, minutes(31))
     code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
     assert code == 0, said
     (found,) = repairs_of(made)
@@ -341,6 +342,7 @@ def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     place = where_of(rows[0], look, lambda slug: f"{THREAD}{slug}")
     assert (f"{THREAD}{SLUG}" in place, PULL.url in place) == (True, False)
     assert where.where(Seen(record=made.record()), rows[0]) == where.REPAIRING
+    back_to_merge(made, fake, monkeypatch, capsys)
     kept_for_the_release_before(tmp_path / "kept", monkeypatch, capsys)
     # a task he marked for his review, whose merge agent said merge: the question shows the
     # read with Lem's reason why the merge is his, and his bare Repair on it asks what to
@@ -354,6 +356,48 @@ def test_a_bare_repair_asks_what_with_no_fix_and_starts_only_the_shown_fix_once(
     assert code == 0, said
     assert [(one.what, one.fix) for one in repairs_of(made)] == [(None, None)]
     bare_on_a_shown_fix(tmp_path / "offered", monkeypatch, capsys)
+
+
+def back_to_merge(
+    made: Shop,
+    fake: FakePlannotator,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Back on the repair question asks about the merge again. It authorizes neither
+    a builder nor a merge, even with an earlier merge instruction in the session."""
+    from lem.app.landing import pr_his_repairs
+
+    facts = merge_facts(made.record())
+    question = body.question(facts)
+    sent = fake.send(Message(thread=SLUG, body=question, idempotency_key="what"))
+    wait = Wait(
+        key=facts.row.key, task=SLUG, kind="merge", since=facts.row.since, tip=TIP
+    )
+    posted = Sent(message_id=sent.message_id, thread_id=sent.thread_id)
+    entry = Entry(wait=wait, key="what", sent=posted)
+    state = made.space.state
+    store.write(state, store.read(state), InboxRecord(entries=(entry,)), minutes(32))
+    fake.clock = minutes(33)
+    answer = {f"{sent.message_id}/q-1": ThreadAnswer(text="Back")}
+    reply = fake.owner_answers(sent.thread_id, answer, "Back")
+    talk = in_session(made, monkeypatch, SLUG)
+    talk.typed(minutes(32), "merge it")
+    at_now(made, monkeypatch, minutes(35))
+    code, said = repair(capsys, made, "--tip", TIP, "--reply", reply)
+    assert code == 0, said
+    assert builders(made.record()) == []
+    assert "Back" in question
+    again = merge_facts(made.record())
+    assert (again.row.key, again.row.since) == (f"merge:{SLUG}", minutes(35))
+    assert "made no commit" not in body.question(again)
+    public = pr_his_repairs.lines(made.record().landing)
+    assert len(public) == 1 and "No builder started" in public[0]
+    stale = lem(capsys, made.checkout, *owner_merge("--typed", "merge it"))
+    assert stale["refusal"]["code"] == "owner-word-typed"
+    assert made.forge.merge_calls == []
+    talk.typed(minutes(40), "merge it now")
+    assert lem(capsys, made.checkout, *owner_merge("--typed", "merge it now"))["ok"]
 
 
 def kept_for_the_release_before(

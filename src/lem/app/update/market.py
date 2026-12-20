@@ -2,7 +2,7 @@
 marketplace update lem` and before any `claude plugin update`.
 
 Each release passes through a time in which the marketplace already names the new release while
-the tap and GitHub do not show it yet (`scripts/release.py`, `AFTER_PUSH`): a plugin installed
+the tap and GitHub do not show it yet (`scripts/release.py`, `AFTER_MERGE`): a plugin installed
 then would be newer than the app. The release is the `ref` of the plugin `lem` in
 `.claude-plugin/marketplace.json` of the marketplace's clone, which the `installLocation` of its
 entry in Claude Code's list of known marketplaces names.

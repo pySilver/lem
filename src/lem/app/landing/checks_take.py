@@ -15,7 +15,7 @@ import dataclasses
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.criteria import show, where
+from lem.app.criteria import protected, show, where
 from lem.app.landing import checks_kept, checks_ready, checks_verdict
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -32,7 +32,11 @@ def taken(context: frame.Context) -> Record:
     """The task's record with the criteria file taken into it, written only when the file
     differs from the record."""
     here = where.Here(workspace=context.workspace, slug=context.record.task.slug)
-    return show.taken(here, context.record)
+    record = show.taken(here, context.record)
+    protected.checked(
+        context.ports.git, context.worktree, record.task.criteria, context.world.tip
+    )
+    return record
 
 
 def refused_before(

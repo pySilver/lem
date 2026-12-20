@@ -8,7 +8,7 @@ A part of `../claude-code.md`, read when a session starts a nap.
 the `time` that `lem nap may` gave, and `SKILL_DIR` this skill's directory:
 
 ```bash
-cd STATE && env -u AGTERM_SESSION_ID -u AGTERM_SOCKET -u AGTERM_PANE_ID -u AGTERM_PANE -u AGTERM_WINDOW_ID -u AGTERM_WORKSPACE_ID -u AGTERM_ENABLED -u AGTERM_AGENT_RE -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_CHILD_SESSION -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN claude -p --safe-mode --restricted --tools Read,Write,Glob --permission-mode acceptEdits --permission-prompts none --no-session-persistence "Your nap's time, by the clock: TIME. The brief is on stdin." < SKILL_DIR/prompts/nap.md > naps/.last.log 2>&1
+cd STATE && env -u AGTERM_SESSION_ID -u AGTERM_SOCKET -u AGTERM_PANE_ID -u AGTERM_PANE -u AGTERM_WINDOW_ID -u AGTERM_WORKSPACE_ID -u AGTERM_ENABLED -u AGTERM_AGENT_RE -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_CHILD_SESSION -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN claude -p --safe-mode --restricted --tools Read,Write,Glob --permission-mode auto --permission-prompts none --no-session-persistence "Your nap's time, by the clock: TIME. The brief is on stdin." < SKILL_DIR/prompts/nap.md > naps/.last.log 2>&1
 ```
 
 A nap is a `claude -p` session of its own and no subagent of yours: it starts with nothing of your
@@ -19,7 +19,7 @@ back the three a nap needs. It gets no search tool: the state folder's `.gitigno
 search there finds nothing and says so as if nothing were there (a nap in a scratch repository,
 Claude Code 2.1.330, 2026-11-21). `--safe-mode` loads no `CLAUDE.md`, skill, plugin, hook or MCP server: the nap reads its brief and the folder and
 nothing else, and the correction hook never takes the brief for a message of the owner's.
-`acceptEdits` lets it write in its folder, and `--permission-prompts none` refuses whatever would
+Auto mode checks the write, and `--permission-prompts none` refuses whatever would
 ask, since nobody is there to answer. `--no-session-persistence` keeps it out of the session files
 of the home directory. `env -u` takes away the variables of agterm and of your own session, so the
 nap opens no page and sends nothing to you. `naps/.last.log` keeps what it printed, and the next

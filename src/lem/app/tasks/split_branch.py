@@ -12,7 +12,7 @@ lacks the plan is refused with the commands that take them there (`split_plan.py
 
 from typing import TYPE_CHECKING
 
-from lem.app import branch_writes
+from lem.app import branch_writes, publication
 from lem.app.tasks import heads, ports, split_plan, worktree
 from lem.kernel.errors import Refusal
 from lem.ports.git_facts import GitRefused
@@ -50,6 +50,9 @@ def pushed(workspace: Workspace, path: Path, branch: str) -> bool:
     tip = git.tip(workspace.checkout, heads.HEADS + branch)
     sent = None
     if tip is not None:
+        base = base_of(team_of(workspace.checkout))
+        publication.check("branch", branch)
+        publication.history(git, path, f"origin/{base}", tip)
         branch_writes.check(workspace.checkout, branch, "pushes")
         sent = git.push(path, branch, None, commit=tip)
     if sent is None or isinstance(sent, GitRefused):

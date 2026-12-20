@@ -105,7 +105,7 @@ def conflicted(saved: Wait, wait: Wait) -> bool:
     """A merge question whose look's wait is now a note at the same commit: the conflict of its
     pull request takes away its review and its session (`merges.review_of`, `source.wait_of`),
     and the merge still waits on the same `since` and tip."""
-    if saved.kind != "merge" or not saved.asks or wait.asks:
+    if saved.kind != "merge" or not saved.asks or wait.asks or wait.review_digest:
         return False
     alike = replace(
         wait,
@@ -124,6 +124,10 @@ def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
     saved = entry.wait
     if wait is None:
         return saved.key in look.behind
+    # A pending edit withholds new questions. Keep the receipt of one already sent
+    # for the same tip and review, so the owner's reply still works after the edit.
+    if wait.review_digest and not wait.asks and saved.session:
+        wait = replace(wait, asks=True)
     if matches(saved, wait):
         return True
     if can_send(look) and wait.session is not None:

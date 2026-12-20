@@ -9,6 +9,7 @@ the rule Lem merged by (`merge_decided.merged_by`). The proposal writes the shor
 
 from typing import TYPE_CHECKING
 
+from lem.app import publication
 from lem.app.landing import (
     merge_fold,
     merge_picks,
@@ -49,7 +50,18 @@ def said(record: Record) -> tuple[str, ...]:
         return ()
     approved = None if standing is None else standing.at
     line = merge_decided.merged_by((merged.by, merged.via), merged.proof, approved)
-    return () if line is None else (line,)
+    return () if line is None else (publication.masked(line),)
+
+
+def decisions(record: Record) -> tuple[str, ...]:
+    """Use the proposal's public form for the edit and for its confirmation."""
+    taken = merge_fold.lines(record, merge_picks.one_lab_of(record))
+    return tuple(map(publication.masked, taken))
+
+
+def repairs(record: Record) -> tuple[str, ...]:
+    """The public lines of the owner's Repairs, with private text marked."""
+    return tuple(map(publication.masked, pr_his_repairs.lines(record.landing)))
 
 
 def wanted(record: Record, moved: str | None) -> tuple[str, ...]:
@@ -58,10 +70,12 @@ def wanted(record: Record, moved: str | None) -> tuple[str, ...]:
     (`autonomous.reviews`), each decision taken for him, each Repair of his, and the line of
     who gave the merge its word."""
     fallback = stand_ins.finals(record.task.stand_ins, "merger")
-    taken = merge_fold.lines(record, merge_picks.one_lab_of(record))
-    his = pr_his_repairs.lines(record.landing)
-    for_him = (*autonomous.reviews(record.task), *taken, *his)
-    based = () if moved is None else (moved,)
+    for_him = (
+        *autonomous.reviews(record.task),
+        *decisions(record),
+        *repairs(record),
+    )
+    based = () if moved is None else (publication.masked(moved),)
     return (*based, *fallback, *for_him, *said(record))
 
 
@@ -76,13 +90,13 @@ def body_of(body: str, record: Record, moved: str | None) -> str | None:
     owner's mark that he reviews the task, each decision taken for him, each Repair of his,
     and the line of who gave the merge its word, that it lacks, if any."""
     fallback = stand_ins.lines(record.task.stand_ins, "merger")
-    picks = merge_picks.missing(
-        body, merge_fold.lines(record, merge_picks.one_lab_of(record))
-    )
+    picks = merge_picks.missing(body, decisions(record))
     lines = owed(body, record)
     if moved is None and not fallback and not picks and not lines:
         return None
-    shown = body if moved is None else merge_lines.noted_body(body, moved) or body
+    shown = body
+    if moved is not None:
+        shown = merge_lines.noted_body(body, publication.masked(moved)) or body
     shown = merge_picks.placed(with_stand_ins(shown, fallback), picks)
     return reviewed(shown, lines)
 
@@ -91,7 +105,7 @@ def owed(body: str, record: Record) -> tuple[str, ...]:
     """The lines after the body's own that it lacks or keeps once: the owner's mark that he
     reviews the task, each Repair of his that the body lacks, and who gave the merge its
     word."""
-    his = merge_picks.missing(body, pr_his_repairs.lines(record.landing))
+    his = merge_picks.missing(body, repairs(record))
     return (*autonomous.reviews(record.task), *his, *said(record))
 
 

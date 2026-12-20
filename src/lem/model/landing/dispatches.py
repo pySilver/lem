@@ -1,17 +1,13 @@
 """Each start of the merge agent, and the reply that counts from one alone.
 
-A start is a dispatch on the task's record: its number, the tip, base and round of its brief,
-and the seat it was started on. The step that writes a brief again for the same tip, base, round
-and seat repeats the dispatch, with its number and its brief; another seat (a stand-in, an edit
-of the settings) or a new round is a new dispatch, which takes the place of the one before for
-that tip and base. A reply names its dispatch, and counts only while that dispatch is the newest
-of its brief's tip and base in the landing's round: the answer of an agent started earlier
-records nothing, whatever seat the settings name by then.
+Repeat the brief and its number only for the same tip, base, round, seat and criteria.
+A reply names its dispatch. Only the newest dispatch of that tip and base can answer,
+and only for the criteria its brief covered.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import dispatch_said
+from lem.model.landing import dispatch_said, green_proof, merge_findings
 from lem.records.base import Frozen, Moment, Sha
 from lem.records.landing.propose import MergeDispatch
 from lem.records.landing.record import Landing
@@ -21,7 +17,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # A brief by the first twelve characters of its tip and base, its round and its dispatch.
-BRIEF = "merge-brief-{0:.12}-{1:.12}-{2}-{3}.md"
+BRIEF = f"{merge_findings.PREFIX}{{0:.12}}-{{1:.12}}-{{2}}-{{3}}.md"
 
 
 class Pinned(Frozen, frozen=True, kw_only=True):
@@ -43,19 +39,13 @@ def current(landing: Landing, tip: str, base: str) -> MergeDispatch | None:
     return found[-1] if found else None
 
 
-def repeated(landing: Landing, tip: str, base: str, seat: str) -> MergeDispatch | None:
-    """The dispatch that a new start of `seat` on the brief of `tip` on `base` repeats: the
-    current one, when it was started on that seat."""
-    found = current(landing, tip, base)
-    return found if found is not None and found.seat == seat else None
-
-
-def started(landing: Landing, read: tuple[str, str, str], now: Moment) -> MergeDispatch:
-    """The start of the merge agent on the seat of `read` (its tip, base and seat): the
-    current dispatch again when it is on that seat, else a new one with a brief of its own."""
+def started(
+    landing: Landing, read: tuple[str, str, str], now: Moment, digest: str
+) -> MergeDispatch:
+    """Give the reviewer a fresh brief if the seat or criteria changed."""
     tip, base, seat = read
-    found = repeated(landing, tip, base, seat)
-    if found is not None:
+    found = current(landing, tip, base)
+    if found and found.seat == seat and found.criteria_digest == digest:
         return found
     # One past every dispatch of the landing, of any round, so that no two starts share one.
     number = len(landing.dispatches) + 1
@@ -65,6 +55,7 @@ def started(landing: Landing, read: tuple[str, str, str], now: Moment) -> MergeD
         base=base,
         round=landing.round,
         seat=seat,
+        criteria_digest=digest,
         brief=BRIEF.format(tip, base, landing.round, number),
         at=now,
     )
@@ -99,6 +90,10 @@ def resolved(record: Record, pinned: Pinned) -> MergeDispatch | Refusal:
         return unknown(landing, record.task.slug, pinned)
     proposed = landing.proposed.tip if landing.proposed else None
     newest = current(landing, named.tip, named.base)
-    if named.tip == proposed and newest != named:
+    if named.tip != proposed:
+        return named
+    if newest != named:
         return dispatch_said.stale(record.task.slug, named, newest)
+    if named.criteria_digest != green_proof.criteria_digest(record.task):
+        return dispatch_said.criteria(record.task.slug, named)
     return named

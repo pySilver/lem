@@ -88,9 +88,9 @@ def upto_review(
         assert envelope["ok"] is True, envelope
 
 
-def brief(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
+def brief(capsys: pytest.CaptureFixture[str], world: World, *options: str) -> Envelope:
     """`lem land read SLUG`: the brief; its attempt and tip go to the record."""
-    envelope = lem(capsys, world.checkout, "land", "read", SLUG)
+    envelope = lem(capsys, world.checkout, "land", "read", SLUG, *options)
     assert envelope["ok"] is True, envelope
     world.told.update(
         tip=envelope["result"]["tip"],

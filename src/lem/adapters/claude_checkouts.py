@@ -9,14 +9,33 @@ absent or reads another way is an empty table.
 """
 
 import json
-from typing import TYPE_CHECKING
+import re
+from pathlib import Path
 
+from lem.kernel import paths
 from lem.store.places import common_dir
 
-if TYPE_CHECKING:
-    from pathlib import Path
-
 type Table = dict[str, object]
+
+# Do not let a literal folder name become a pattern or a second tool rule.
+PATTERN = re.compile(r"[\\\r\n*?\[\](){},!]")
+
+
+def brief_reads(common: str | None = None) -> list[str]:
+    """A background worker cannot answer a permission prompt. Allow Read under the
+    installed texts by both names of a Homebrew link. A worker in a linked worktree
+    also needs the main checkout's lessons. Adding a working directory grants writes."""
+    root = paths.root().resolve()
+    folders = dict.fromkeys((paths.lasting(root), root))
+    rules = [
+        f"Read(/{folder}/{part}/**)"
+        for folder in folders
+        if not PATTERN.search(str(folder))
+        for part in ("skills", "agents")
+    ]
+    if common and not PATTERN.search(common):
+        rules.append(f"Read(/{Path(common).parent}/.lem/lessons.md)")
+    return ["--allowedTools", *rules] if rules else []
 
 
 def dot_git(folder: Path) -> Path | None:

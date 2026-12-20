@@ -15,6 +15,7 @@ from lem.model.landing import (
     merge_asked,
     merge_careful,
     merge_gap,
+    mergeread,
     owner_repair,
 )
 from lem.model.landing.merge_approval_keys import not_green
@@ -48,6 +49,17 @@ OWNER: Merger = "owner"
 KNOWN_NONE = merge_careful.Known()
 
 
+def review_reason(record: Record, world: World | None) -> str | None:
+    """Only a review of the current criteria can clear a merge."""
+    landing = record.landing or Landing()
+    read = kept_read.counts(landing, world.base_tree if world else None, owners=False)
+    if read is None or read.verdict != "merge":
+        return CALLS
+    if mergeread.criteria_changed(record, read):
+        return "the criteria changed since the merge review"
+    return merge_gap.HELD if merge_gap.held(landing, read) else None
+
+
 def authority(
     record: Record,
     world: World | None = None,
@@ -61,13 +73,11 @@ def authority(
     """
     landing = record.landing or Landing()
     last = newest(landing)
-    # the read that counts with no reason of the owner's, since each such reason comes first
-    read = kept_read.counts(landing, world.base_tree if world else None, owners=False)
     current_land = world.rules.land if world else known.land
     found = (
         (owner_repair.running(landing) is not None, owner_repair.HELD),
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
-        (merge_careful.runs_without(record), WITHOUT),
+        (merge_careful.runs_without(record, world), WITHOUT),
         (record.task.owner_review is not None, REVIEWS),
         (landing.proposed is None or not_green(record, world), NOT_GREEN),
         (merge_asked.contract_moved(record), MOVED),
@@ -85,7 +95,6 @@ def authority(
         ),
         (kept_read.resolved_his(record), RESOLVED),
         (owner_repair.ended(landing) is not None, owner_repair.ENDED),
-        (verdict and (read is None or read.verdict != "merge"), CALLS),
-        (verdict and merge_gap.held(landing, read), merge_gap.HELD),
     )
-    return next((pair[1] for pair in found if pair[0]), None)
+    reason = next((pair[1] for pair in found if pair[0]), None)
+    return reason if reason or not verdict else review_reason(record, world)

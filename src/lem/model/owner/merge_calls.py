@@ -20,9 +20,17 @@ def calling(look: Look) -> MergeRead | None:
     (`text_waits`) so the owner sees every option Lem took for him.
     """
     landing = look.record.landing or Landing()
-    read = merging.counted(look)
     waits = landing.proposed is not None and landing.proposed.text_waits is not None
-    if landing.intent is not None or read is None or waits:
+    if landing.intent is not None or waits:
+        return None
+    return review(look)
+
+
+def review(look: Look) -> MergeRead | None:
+    """The review a reply must match, even while the Inbox withholds the question for
+    a pending edit or a merge call whose outcome needs the owner's check."""
+    read = merging.counted(look)
+    if read is None:
         return None
     if read.verdict != "merge":
         return None if merging.gap_of_session(look) else read

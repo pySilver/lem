@@ -38,6 +38,7 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     base: Sha
     contract: str | None = None
     green: bool
+    link_case: bool = False
     reasons: tuple[str, ...] = ()
     careful: bool = False
     owner_careful: bool = False
@@ -55,8 +56,8 @@ class Proposed(Frozen, frozen=True, kw_only=True):
 
 
 class MergeDispatch(Frozen, frozen=True, kw_only=True):
-    """One start of the merge agent: its number, which its reply carries back, the tip, base
-    and round of its brief, the seat it was started on, and the brief it reads."""
+    """One start of the merge agent. Its number ties a reply to the tip, base, round,
+    criteria and seat of the brief it read."""
 
     number: int
     tip: Sha
@@ -65,6 +66,7 @@ class MergeDispatch(Frozen, frozen=True, kw_only=True):
     seat: str
     brief: TaskPath
     at: Moment
+    criteria_digest: str | None = None
 
 
 class MergeOffer(Frozen, frozen=True, kw_only=True):

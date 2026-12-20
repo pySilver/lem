@@ -1,6 +1,11 @@
 .DS_Store
 __pycache__/
-.claude/
+.claude/*
+!/.claude/settings.json
+!/.claude/hooks/
+!/.claude/skills/
+/.claude/skills/*
+!/.claude/skills/verify/
 .venv/
 .ruff_cache/
 node_modules/

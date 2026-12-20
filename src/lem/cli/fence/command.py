@@ -12,31 +12,34 @@ with exit 1. The run's use case and the process table it reads load only when th
 """
 
 import importlib
-import os
 from typing import NoReturn
 
 import click
 import msgspec
 
-from lem.cli import place
+from lem.cli import place, worker_test
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem fence`."""
 
     command: tuple[str, ...]
+    for_worker: str | None = None
 
 
 def run(call: Call) -> NoReturn:
     """Wait in the line, run the command, and exit as it did."""
     fence = importlib.import_module("lem.app.landing.fence_run")
-    code = fence.ran(place.folder(), call.command, os.environ)
+    folder = place.folder()
+    with worker_test.environment(folder, call.for_worker) as environ:
+        code = fence.ran(folder, call.command, environ)
     raise click.exceptions.Exit(code)
 
 
 COMMAND = click.Command(
     "fence",
     params=[
+        worker_test.OPTION,
         click.Argument(["command"], nargs=-1, required=True),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),

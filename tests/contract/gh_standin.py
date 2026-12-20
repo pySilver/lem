@@ -78,6 +78,7 @@ def shaped(pull: Pull) -> dict[str, object]:
         "title": pull.title,
         "body": pull.body,
         "state": pull.state.upper(),
+        "isDraft": pull.draft,
         "author": {"login": pull.author} if pull.author else None,
         "headRefOid": pull.head,
         "headRefName": pull.head_ref,
@@ -283,6 +284,8 @@ def listed(forge: LocalForge, state: State, words: list[str]) -> object:
         return [shaped(pull) for pull in found]
     head, base = option(words, "--head") or "", option(words, "--base") or ""
     title = option(words, "--title") or ""
+    if "--draft" in words:
+        return forge.draft_pull(head, base, title, body_of(words)).url
     given = labels_of(state, words, "--label")
     return forge.open_pull(head, base, title, body_of(words), labels=given).url
 
@@ -363,6 +366,8 @@ def one_pull(forge: LocalForge, state: State, number: int, words: list[str]) -> 
         pull = forge.pull(number)
         commits = option(words, "--json") == "commits"
         return counted(state, pull) if commits else shaped(pull)
+    if words[1] == "ready":
+        return forge.ready_pull(number).url
     if words[1] == "edit":
         given = labels_of(state, words, "--add-label")
         title = option(words, "--title")

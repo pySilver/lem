@@ -1,0 +1,26 @@
+# The owner of the rules, test inputs, delivery and sensitive code.
+/.github/                         @pySilver
+/.claude/                         @pySilver
+/.claude-plugin/                  @pySilver
+/.codex-plugin/                   @pySilver
+/.lem/settings.toml               @pySilver
+/AGENTS.md                        @pySilver
+/REVIEW.md                        @pySilver
+/.flake8                          @pySilver
+/eslint.config.mjs                @pySilver
+/pyproject.toml                   @pySilver
+/uv.lock                          @pySilver
+/package*.json                    @pySilver
+/scripts/                         @pySilver
+/tests/                           @pySilver
+/hooks/                           @pySilver
+/src/lem/hooks/                   @pySilver
+/src/lem/settings/                @pySilver
+/src/lem/store/                   @pySilver
+/src/lem/adapters/                @pySilver
+/src/lem/model/landing/           @pySilver
+/src/lem/app/landing/             @pySilver
+/src/lem/app/owner/               @pySilver
+/src/lem/board/duties/            @pySilver
+/skills/lem/prompts/              @pySilver
+/skills/lem/harness/              @pySilver

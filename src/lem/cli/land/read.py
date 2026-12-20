@@ -21,12 +21,7 @@ if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
 
 
-class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """The words of `lem land read`."""
-
-    slug: str
-    record: str | None = None
-    limited: bool = False
+Call = review.Call
 
 
 def run(call: Call) -> Envelope:
@@ -35,13 +30,18 @@ def run(call: Call) -> Envelope:
     line of a stop that its record makes."""
     folder = place.folder()
     link = thread.link(places.workspace(folder), call.slug)
-    return review.run(folder, call.slug, call.record, link, limited=call.limited)
+    return review.run(folder, call, link)
 
 
 COMMAND = click.Command(
     "read",
     params=[
         click.Argument(["slug"]),
+        click.Option(
+            ["--draft"],
+            is_flag=True,
+            help="Start the fast review on a draft pull request.",
+        ),
         click.Option(
             ["--record"], help="a JSON file that says what the review was and found"
         ),

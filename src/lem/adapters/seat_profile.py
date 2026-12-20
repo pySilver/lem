@@ -10,15 +10,17 @@ refused, so the profile grants that one file; a branch whose loose ref `git pack
 has no folder for it, and the commit fails ("unable to create directory"), so Lem makes the
 folders of the ref and of its reflog before the worker starts (`prepared`). The task's folder
 comes from the task's record, never from the brief. The fence and serial commands reuse the
-profile with network access for the command alone. `HELD` keeps a nested fence from taking
+profile without network access. `HELD` keeps a nested fence from taking
 another place.
 """
 
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import tomlkit
 
+from lem.adapters import test_sandbox
 from lem.adapters.git_cli_shell import Shell
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
@@ -119,10 +121,14 @@ def prepared(reach: Reach) -> Reach:
 
 def filesystem(reach: Reach) -> str:
     """The profile's filesystem table, as TOML on one line."""
+    return writable_paths(reach.writable())
+
+
+def writable_paths(paths: tuple[str, ...]) -> str:
+    """Grant writes to these paths and private scratch space. A test needs no git writes."""
     table = tomlkit.inline_table()
-    table.update(
-        {":root": "read", ":tmpdir": "write"} | dict.fromkeys(reach.writable(), "write")
-    )
+    table.update({":root": "read", ":tmpdir": "write"})
+    table.update(dict.fromkeys(paths, "write"))
     return table.as_string()
 
 
@@ -143,15 +149,19 @@ def config(table: str, *, network: bool) -> list[str]:
 def sandboxed(
     argv: list[str], environ: Mapping[str, str]
 ) -> tuple[list[str], dict[str, str]]:
-    """The command and its environment: in a Codex worker's profile with the network on, and
-    marked `HELD`, when a Codex worker started the run and the run is outside its sandbox; else
-    as they are."""
+    """Preserve a worker's sandbox across the queue. A session retry on a Mac uses the
+    native profile even where the machine has no Codex."""
     table = environ.get(ENV)
     if not table or environ.get(SANDBOX):
         return argv, dict(environ)
-    words = ["codex", "sandbox", "-P", NAME, *config(table, network=True)]
+    child = {**test_sandbox.clean(environ), HELD: "1", ENV: table}
+    root = environ.get(test_sandbox.ROOT)
+    if root and sys.platform == "darwin":
+        child[SANDBOX] = "seatbelt"
+        return test_sandbox.command(environ, argv), child
+    words = ["codex", "sandbox", "-P", NAME, *config(table, network=False)]
     words.extend(("-C", str(Path.cwd()), "--", *argv))
-    return words, {**environ, HELD: "1"}
+    return words, child
 
 
 def held(environ: Mapping[str, str]) -> bool:

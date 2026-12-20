@@ -72,12 +72,8 @@ def in_class(places: list[Place], owner: str | None, name: str) -> list[Test]:
 
 
 def found(places: list[Place], test: str) -> Test | None:
-    """The one test of the file that `test` names, in its class when the file has that class,
-    else at the top of the file, the test that holds the row of a row entry; None when it
-    names none or two."""
-    owner, name = parts_of(test)
-    owned = in_class(places, owner, name) if owner else []
-    chosen = owned or in_class(places, None, name)
+    """The one test at the named place. A missing class names no top-level test."""
+    chosen = in_class(places, *parts_of(test))
     return chosen[0] if len(chosen) == 1 else None
 
 
@@ -169,9 +165,12 @@ def blocks_of(
     return whole, loose
 
 
-def all_named(places: list[Place], named: Iterable[OutOfReach]) -> bool:
-    """Whether the file holds tests, and the entries name each one whole: never by a row."""
-    entire = [one.test for one in named if trim_rows.whole(one)]
-    whole = {found(places, test) for test in entire}
-    left = [node for _, node in places if node not in whole]
-    return bool(places) and not left
+def all_named(tree: ast.Module, named: tuple[OutOfReach, ...]) -> bool:
+    """A whole file may go only when all its tests are named whole. An inherited
+    test has no definition here, so a subclass needs another read."""
+    classes = (node for node in ast.walk(tree) if isinstance(node, ast.ClassDef))
+    if any(node.bases for node in classes):
+        return False
+    places = tests_in(tree)
+    whole = {found(places, one.test) for one in named if trim_rows.whole(one)}
+    return bool(places) and whole == {node for _, node in places}

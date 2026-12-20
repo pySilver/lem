@@ -5,7 +5,7 @@ of his word has its moment at the newest of the proposal or a later refusal or m
 newest repair of TIP: one word starts one builder. On a question that showed the merge agent's
 fix, his Repair sends that fix, with his note when he wrote one (`word.heard_words`), only while
 the read that question showed counts (`repair_offer`); with no fix, a Repair with no words waits
-for the question of what to repair. The builder's span starts with the repair in one write. When
+for what to repair or his Back. The builder's span starts with its job in one write. When
 the builder commits, `lem land next` names the new round; with no commit, `lem land repair SLUG
 --none "REASON"` ends the repair and the span (`owner_repair_end.py`), and the merge is his.
 """
@@ -25,7 +25,7 @@ from lem.model.landing import counted_read, merge, mergeread
 from lem.model.landing import owner_repair as rules
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
-from lem.records.landing.repair import OwnerRepair
+from lem.records.landing.repair import OwnerRepair, RepairEnded
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -172,9 +172,8 @@ def begun(context: Context, tip: str, proofs: Proofs, moment: Moment) -> OwnerRe
 
 
 def filled(context: Context, found: OwnerRepair, hear: HearWords) -> OwnerRepair:
-    """Write his words on his repair `found`, which waited for them, with his word that `hear`
-    checks against its moment, and the start of its builder's span; refused when his answer
-    gives no words."""
+    """Take the answer to the open repair question. Only Back as the whole answer
+    returns to the merge question. A longer answer gives the builder its job."""
     record = context.record
     act = act_of(record.task.slug, found.tip, taken(found), pick=None)
     heard = hear(act)
@@ -186,8 +185,18 @@ def filled(context: Context, found: OwnerRepair, hear: HearWords) -> OwnerRepair
             "give his answer to the question of what to repair with --reply, or a sentence "
             "he typed with --typed",
         )
-    now = context.world.now
-    change = partial(rules.filled, what=heard.words, proof=heard.word, now=now)
+    if heard.words.strip().casefold() == rules.BACK.casefold():
+        gone = replace(
+            found,
+            ended=RepairEnded(
+                at=context.world.now, why="the owner went back to the merge question"
+            ),
+        )
+        context.write(record, partial(rules.swapped, old=found, new=gone))
+        return gone
+    change = partial(
+        rules.filled, what=heard.words, proof=heard.word, now=context.world.now
+    )
     context.write(record, change)
     return replace(found, what=heard.words, proof=heard.word)
 
@@ -211,6 +220,10 @@ def said(outcome: object, _due: Due) -> str | None:
     """The session's line of a Repair with no words of his, which starts no builder."""
     if isinstance(outcome, Repaired) and outcome.repair.what is None:
         tip = outcome.repair.tip
+        if outcome.repair.ended is not None:
+            return (
+                f"No builder started. The merge of {tip} waits for the owner's answer."
+            )
         return (
             f"the owner answered Repair on {tip} with no words of what to "
             "repair: no builder starts, and the question of what to repair waits for his "

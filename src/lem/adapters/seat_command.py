@@ -5,7 +5,7 @@ import re
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from lem.adapters import seat_profile
+from lem.adapters import claude_checkouts, seat_profile
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 
@@ -128,12 +128,27 @@ def claude_reach(access: Access) -> list[str]:
     return [
         *CLAUDE_COMMON,
         "--permission-mode",
-        "acceptEdits",
+        "auto",
         "--settings",
         CLAUDE_SANDBOX,
         "--add-dir",
         access.reach.task,
+        *claude_checkouts.brief_reads(access.reach.common),
     ]
+
+
+def claude_settings(access: Access) -> tuple[str, ...]:
+    """The words of `claude_reach(access)` that choose the settings, and so the login, a Claude
+    seat loads: `--restricted` leaves out the user's settings, and a `--settings` with its value
+    takes the place of the one a wrapper of `claude` passes."""
+    words = claude_reach(access)
+    kept: list[str] = []
+    for at, word in enumerate(words):
+        if word == "--restricted":
+            kept.append(word)
+        elif word == "--settings":
+            kept.extend(words[at : at + 2])
+    return tuple(kept)
 
 
 def claude_reader(access: Access) -> list[str]:
@@ -148,12 +163,14 @@ def claude_reader(access: Access) -> list[str]:
         "enabled": True,
         "failIfUnavailable": True,
         "allowUnsandboxedCommands": False,
-        "autoAllowBashIfSandboxed": True,
+        "autoAllowBashIfSandboxed": False,
         "filesystem": {"denyWrite": [access.shell, *access.git, *access.read]},
     }
     return [
         "--tools",
         "Read,Glob,Grep,Bash",
+        "--permission-mode",
+        "auto",
         "--settings",
         json.dumps({"sandbox": sandbox}),
         *added,
@@ -167,11 +184,8 @@ CLAUDE_SANDBOX = json.dumps(
             "enabled": True,
             "failIfUnavailable": True,
             "allowUnsandboxedCommands": False,
-            "autoAllowBashIfSandboxed": True,
-            # Lem's own commands write Lem's state and its home, outside the worktree; the
-            # owner's permission rule for `lem` decides them, as for a builder of Claude Code's
-            # Agent tool.
-            "excludedCommands": ["lem *"],
+            "autoAllowBashIfSandboxed": False,
+            "excludedCommands": [],
         }
     }
 )

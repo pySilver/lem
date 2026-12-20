@@ -9,6 +9,7 @@ Each fixture of `tests/fixtures/board/` is what a view gives of this world.
 """
 
 from dataclasses import replace as change
+from datetime import UTC
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
@@ -16,7 +17,7 @@ from msgspec.structs import replace
 from fixtures.board.beside import lay
 from fixtures.board.moments import NOW, sha
 from fixtures.board.receipt import TIP
-from fixtures.board.shown import VERSION, VIEWER, ZONE
+from fixtures.board.shown import VERSION, VIEWER
 from lem.board.views import folder as documents
 from lem.board.views.ask import Ask
 from lem.board.views.gather import WORKTREES, gather
@@ -74,7 +75,7 @@ def world(folder: Path, viewer: Viewer | None = None) -> World:
         path.write_text(body, encoding="utf-8")
     ask = Ask(
         viewer=viewer or VIEWER,
-        clock=Clock(now=NOW, zone=ZONE),
+        clock=Clock(now=NOW, zone=UTC),
         version=VERSION,
         place=PLACE,
         home=folder / "home",

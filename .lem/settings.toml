@@ -19,10 +19,8 @@ rulings = "docs/rulings/rulings.md"
 [branch]
 # The branch a task starts from and lands on.
 base = "main"
-# Who merges a task's pull request: "agent", the merge agent, which reads each one and merges a green
-# one that it finds right, a careful one too after the full review, or "owner", who merges each one
-# after the merge agent's review. The owner reads each careful one the agent merged afterwards in
-# "Read what merged".
+# Lem may merge after an independent review when the checks and the project's rules permit it.
+# "owner" reserves every merge. The owner reads careful changes in "Read what merged".
 land = "agent"
 # What lands: "squash" lands one commit for the whole task, "keep" lands the branch's own commits.
 history = "squash"

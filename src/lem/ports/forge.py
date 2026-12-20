@@ -43,7 +43,14 @@ class ForgeEnds(Protocol):
     def close_pull(self, number: int, comment: str | None) -> None: ...
 
 
-class ForgePulls(ForgeEnds, Protocol):
+class ForgeDrafts(Protocol):
+    """Start a draft for the independent review and mark it ready after that review."""
+
+    def draft_pull(self, head: str, base: str, title: str, body: str) -> Pull: ...
+    def ready_pull(self, number: int) -> Pull: ...
+
+
+class ForgePulls(ForgeEnds, ForgeDrafts, Protocol):
     """The pull requests, and the merge; and their end with no merge (`ForgeEnds`)."""
 
     def repo(self) -> Repo: ...

@@ -35,7 +35,7 @@ builder (`prompts/session.md`, "A queued task").
      task.
 
      ```bash
-     lem task read SLUG --type fix --why "WHY" --track small --then fast --wait criteria
+     lem task read SLUG --type fix --why "WHY" --track small --then fast --someone-else --wait criteria
      ```
 
      Say its `say`. Then show him the criterion as `criteria.md` has it, its case with it, and put
@@ -64,8 +64,9 @@ builder (`prompts/session.md`, "A queued task").
      record, and never a skip; a criterion they flag is settled as "Without him" of that file says,
      and a pick that changes its text takes the read again. Then `lem criteria approve SLUG --file
      TASK_DIR/criteria.md --alone`, never `--small`, and its builder starts with no wait. `--alone`
-     refuses criteria that the newest read did not read (`not-read`). Its pull request is not
-     green, and its merge is his.
+     refuses criteria that the newest read did not read (`not-read`). The merge is his
+     unless the project permits a link correction and Lem proves it. Use the proposal's
+     actual result. Never infer permission from the size of the change.
 2. **The brief**, `brief.md` in the task directory, with this and nothing more:
 
    ```
@@ -76,6 +77,9 @@ builder (`prompts/session.md`, "A queued task").
    task directory: the task directory's absolute path
    ```
 
+   On the first setup task the owner chooses, show him the builder's tests, the input
+   and the failure on the base. Use `ask-owner` before the fix. Record his actual answer.
+   A complete request on the no-touch path and a task that runs without him skip that stop.
    When the builder could repeat a failure, add its line from Failed before the start.
    For a ticket or an item somebody else wrote, add `request by: someone else`, as step 4 of "The
    request" (`stages/request.md`) says. For a task whose record holds an item of `docs/backlog/`

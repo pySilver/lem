@@ -25,10 +25,12 @@ if TYPE_CHECKING:
 
 # The refusal of a repository where Lem is not set up (`load.team_of`).
 NO_SETTINGS = "no-settings"
+# A worker can take a place but lack permission to measure other processes.
+UNREAD = -1
 
 
 def counted(repo: Path, holders: Collection[int]) -> int:
-    """How many test runs of `repo` run now with no holder of a place above them."""
+    """Count runs outside the gate. A denied process table gives UNREAD in the log."""
     try:
         team = team_of(repo)
     except Refusal as refused:
@@ -39,8 +41,12 @@ def counted(repo: Path, holders: Collection[int]) -> int:
     if not entries:
         return 0
     held = frozenset(holders)
-    found = psutil.process_iter()
-    return sum(outside(process, repo, entries, held) for process in found)
+    try:
+        return sum(
+            outside(process, repo, entries, held) for process in psutil.process_iter()
+        )
+    except PermissionError, psutil.AccessDenied:
+        return UNREAD
 
 
 def outside(

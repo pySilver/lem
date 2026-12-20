@@ -22,8 +22,13 @@ if TYPE_CHECKING:
     from lem.model.landing.review_due import Facts
     from lem.records.landing.checks import Checked
 
-# Step 8 of prompts/review.md. Only these two lists may be left out of an answered read.
-REQUIRED = frozenset(Said.__struct_encode_fields__) - {"should_items", "out_of_reach"}
+# Old reads have no draft fields. The two optional lists can also be absent.
+REQUIRED = frozenset(Said.__struct_encode_fields__) - {
+    "should_items",
+    "out_of_reach",
+    "draft",
+    "verified",
+}
 type Fields = dict[str, msgspec.Raw]
 
 

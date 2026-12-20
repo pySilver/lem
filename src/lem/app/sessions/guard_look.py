@@ -76,13 +76,14 @@ def facts_of(
         return Facts(guarded=guarded, alive=False)
     if not agents.agent_runs(shown.ground(pane.id, shown.side(newest))):
         return Facts(guarded=guarded, alive=False)
-    read = signs.read_signs(here, slug, pane.id, counted_of(look, slug))
+    read = signs.read_signs(here, slug, pane.id, now, counted_of(look, slug))
     return Facts(
         guarded=guarded,
         alive=True,
-        shell=read.shell,
+        busy=read.shell or (not read.signs and read.turn == "runs"),
         read=read.signs,
-        sign=read.sign,
+        sign=read.progress(),
+        interrupted=read.ended if read.interrupted and not read.signs else None,
         limit=read.limit is not None,
     )
 

@@ -21,6 +21,8 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.app import publication
+from lem.app.criteria import protected
 from lem.app.landing import (
     pr_events,
     pr_text,
@@ -31,6 +33,7 @@ from lem.app.landing import (
     propose_seen,
     step,
 )
+from lem.app.landing.fast_pull import own, ready
 from lem.app.landing.pr_folds import parted
 from lem.app.landing.pr_size import LIMIT, held, ours_refusal, over, refusal
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
@@ -60,7 +63,8 @@ def written(
     the texts say his merge."""
     proposal, facts, record = decided(context, title, notes)
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
-    record = merge_mark.autonomous(record, context.world.now)
+    if not proposal.proposed.link_case:
+        record = merge_mark.autonomous(record, context.world.now)
     texts = texts_of(context, record, (proposal, facts))
     return proposal, texts, with_record(context, record=record)
 
@@ -78,7 +82,9 @@ def decided(
         events=pr_events.texts(context.folder, context.record),
         approved_onto=propose_onto.seen(context),
     )
-    record = merge_mark.autonomous(context.record, context.world.now)
+    record = context.record
+    if not context.world.link_case:
+        record = merge_mark.autonomous(record, context.world.now)
     proposal = propose.decide(record, context.world, facts, title)
     if isinstance(proposal, Refusal):
         raise proposal
@@ -165,6 +171,12 @@ def act(
     put the picture of its explainer page on it, and record the proposal. In the board
     server's run at the front of the merge line (`front`), the proposal is judged before the
     push: one that does not keep the run's authority is refused, with nothing pushed."""
+    protected.checked(
+        context.ports.git,
+        context.worktree,
+        context.record.task.criteria,
+        context.world.tip,
+    )
     picture = picture_ready(context)
     proposal, texts, context = written(context, title, notes)
     if front:
@@ -183,14 +195,17 @@ def opened(
 ) -> propose_made.Made:
     """Publish the proposal's body and its details, then keep the pull request the forge
     confirms, with the picture of its explainer page."""
+    own(context, proposal.adopt, words)
+    publication.check("pull request", "\n".join(words))
     made = msgspec.structs.replace(
         proposal.proposed,
         text=published(context, words[1]),
         details=details_published(context, details),
     )
-    record = propose_push.pushed(context, push=proposal.push)
+    record = propose_push.pushed(context, push=proposal.push, link_case=made.link_case)
     pull = propose_push.pulled(context, proposal, words)
     picture_posted(context, pull.number, picture)
+    ready(context, pull)
     record = context.write(
         record,
         partial(

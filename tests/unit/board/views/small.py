@@ -1,8 +1,7 @@
 """Small worlds for the rules of the views: a few tasks made from records a case names, each
 with its session, at a fixed minute, for the owner on this Mac."""
 
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import UTC, datetime, timedelta
 
 from msgspec.structs import replace
 
@@ -13,7 +12,6 @@ from lem.model.owner.looks import Session
 from lem.records.journal.task import StateNoted
 
 NOW = MOMENT + timedelta(hours=1)
-UTC = ZoneInfo("UTC")
 VIEWER = Viewer(host="studio", workspace="shop", base="/studio/shop", local=True)
 PLACE = Place(repo="shop", base="main", path="/work/shop")
 

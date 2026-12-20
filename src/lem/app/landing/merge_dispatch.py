@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import changes
 from lem.app.sessions import seats
 from lem.kernel.errors import Fault
-from lem.model.landing import dispatches
+from lem.model.landing import dispatches, green_proof
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -27,7 +27,8 @@ def dispatched(context: Context, tip: str) -> tuple[MergeDispatch, Shown]:
         raise Fault("the merge agent's seat is never off")
     landing = context.record.landing or Landing()
     read = (tip, context.world.base, shown.seat)
-    made = dispatches.started(landing, read, context.world.now)
+    digest = green_proof.criteria_digest(context.record.task)
+    made = dispatches.started(landing, read, context.world.now, digest)
     if made not in landing.dispatches:
         context.write(context.record, partial(kept, dispatch=made))
     return made, shown

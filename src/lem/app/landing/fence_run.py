@@ -14,12 +14,10 @@ did not run.
 
 import contextlib
 import dataclasses
-import os
+import errno
 import signal
 import sys
 from typing import TYPE_CHECKING
-
-import psutil
 
 from lem.adapters import seat_profile
 from lem.app.landing import (
@@ -35,8 +33,10 @@ from lem.kernel.errors import Refusal
 from lem.store import places
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Generator, Mapping, Sequence
     from pathlib import Path
+
+    import psutil
 
 # The task of a test run outside a task's session.
 NO_TASK = "no task"
@@ -91,7 +91,7 @@ def watched(
 ) -> checks_gate.Gauges:
     """The gauges of the run, whose pause watches the processes above it, those of this
     process at its start when `above` is None."""
-    kept = tuple(psutil.Process().parents()) if above is None else above
+    kept = checks_place.ancestors() if above is None else above
     pause = Watched(above=kept, sleep=gauges.sleep)
     return dataclasses.replace(gauges, sleep=pause)
 
@@ -107,9 +107,25 @@ def limit_of(environ: Mapping[str, str]) -> float | None:
     return checks_group.LIMIT
 
 
+@contextlib.contextmanager
+def queue_access() -> Generator[None]:
+    """A worker can lack access to the queue or serial lock on a read-only mount."""
+    try:
+        yield
+    except OSError as error:
+        if not isinstance(error, PermissionError) and error.errno != errno.EROFS:
+            raise
+        raise Refusal(
+            "test-queue",
+            f"the test did not run because Lem could not take its place or lock: {error}",
+            "report the exact call, its --repo and its working folder to the task's "
+            "session. It checks the test and uses the same gate with --for-worker SLUG",
+        ) from error
+
+
 def stopped(gate: checks_gate.Gate) -> int | None:
     """Wait at the gate; None when the run may start, else the exit of what stopped it."""
-    with checks_group.trapped():
+    with checks_group.trapped(), queue_access():
         try:
             gate.passed()
         except InterruptedError as stop:
@@ -129,8 +145,7 @@ def ran(
     stopped."""
     command = words_of(words)
     if seat_profile.held(environ):
-        code = checks_group.exited(command, keep_fds=True)
-        return code if code >= 0 else checks_group.SIGNALLED - code
+        return checks_group.exited(command, environ=environ, keep_fds=True)
     gate = checks_gate.Gate(
         slug=slug_of(environ),
         repo=places.workspace(folder).checkout,
@@ -143,6 +158,8 @@ def ran(
         stop = stopped(gate)
         if stop is not None:
             return stop
-        os.environ.pop(checks_lender.MARK, None)
-        code = checks_group.exited(command, keep_fds=True, limit=limit_of(os.environ))
-    return code if code >= 0 else checks_group.SIGNALLED - code
+        child = dict(environ)
+        child.pop(checks_lender.MARK, None)
+        return checks_group.exited(
+            command, environ=child, keep_fds=True, limit=limit_of(environ)
+        )

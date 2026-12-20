@@ -85,13 +85,15 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     must_fix: Count = 0
     must: tuple[Must, ...] | None = None
     should: Count = 0
-    nit: Count = 0
+    nit: Annotated[int, msgspec.Meta(ge=0, le=5)] = 0
     outside: tuple[Outside, ...] | Literal[0] = ()
     careful: bool | None = None
     careful_why: Line | None = None
     # The shoulds of the change that pass the bar, each in the form of a defect of `outside`
     # and numbered on after them (`review_outside.entries`), so that `file` gives each its
     # item as it does those defects. A record of the release before has no such key: none.
+    draft: Line | None = None
+    verified: Line | None = None
     should_items: tuple[Outside, ...] = ()
     out_of_reach: tuple[Reach, ...] = ()
 

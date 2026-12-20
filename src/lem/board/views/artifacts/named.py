@@ -6,7 +6,9 @@ import re
 
 from lem.board.views.artifacts.spots import BUILD, CHECKS, PR, Spot
 
-BRIEF = re.compile(r"merge-brief-([0-9a-f]+)-([0-9a-f]+)(?:-\d+(?:-\d+)?)?\.md")
+BRIEF = re.compile(
+    r"merge-brief-(?:evidence-)?([0-9a-f]+)-([0-9a-f]+)(?:-\d+(?:-\d+)?)?\.md"
+)
 # A read's own review: its tip, its base, the round, the dispatch and its place among the
 # reads of that dispatch (`model/landing/merged_read.py`).
 REVIEW = re.compile(r"merge-review-([0-9a-f]+)-([0-9a-f]+)-\d+-\d+-\d+\.md")

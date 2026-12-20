@@ -143,7 +143,8 @@ def wait_of(found: RowFacts) -> Wait | None:
     """A live session can take an answer. A review stop asks even without a session.
     Other waits get a note then. The interview's and criteria's waits go through `shaped`. A
     merge asks on the merge agent's review; the question of what to repair asks with none
-    (`merges.repairs`)."""
+    (`merges.repairs`). A note during a pull request edit keeps the review digest so
+    the look can recognize a question it already sent."""
     if shaped(found.row, found.look.record.task):
         return None
     row = found.row
@@ -164,7 +165,7 @@ def wait_of(found: RowFacts) -> Wait | None:
         asks=asks,
         session=found.claude if asks else None,
         tip=merges.tip_of(found),
-        review_digest=merges.identity(review),
+        review_digest=merges.identity(review or merges.review_of(found, sent=True)),
         summary_digest=found.summary_digest,
         stop_round=stop[0].round if stop else None,
     )

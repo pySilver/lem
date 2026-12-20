@@ -46,6 +46,8 @@ type Role = Literal[
     "reviewer",
     "merger",
 ]
+# How a role's agent reaches the task (`shape_of`).
+type Shape = Literal["worker", "reader", "shell"]
 
 
 # The role that reads in the main checkout before the task's worktree is made.
@@ -132,18 +134,27 @@ def where_of(bound: here.Here, call: Call) -> Path:
     return tree
 
 
+def shape_of(role: Role) -> Shape:
+    """How a role's agent reaches the task: a worker writes within its reach, a merge agent
+    reads with a shell, and every other role reads."""
+    if role == "merger":
+        return "shell"
+    return "worker" if role in WORKERS else "reader"
+
+
 def access_of(call: Call, tree: Path, task: Path) -> Access:
     """A worker's reach in the task's worktree, with the folders of its branch's ref made. A
     reader's read of the main checkout and of Lem's root (`read_of`); for a merge agent, a shell
     in the worktree too, which it reads and does not write, nor the worktree's git folders nor
     the folders it reads."""
-    if call.role == "merger":
+    shape = shape_of(call.role)
+    if shape == "shell":
         return Access(
             read=read_of(task),
             shell=str(tree.resolve()),
             git=seat_profile.git_folders(tree, os.environ),
         )
-    if call.role not in WORKERS:
+    if shape == "reader":
         return Access(read=read_of(task))
     reach = seat_profile.reach_of(tree, task, os.environ)
     return Access(reach=seat_profile.prepared(reach))

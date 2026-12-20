@@ -18,6 +18,7 @@ from difflib import SequenceMatcher
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.model.landing import (
+    trim_added,
     trim_imports,
     trim_names,
     trim_rows,
@@ -161,14 +162,18 @@ def run_allowed(run: tuple[Block, ...], allowed: trim_tests.Blocks) -> bool:
     return any(cut_only(place, allowed) for place in run)
 
 
-def tests_trimmed(old_text: bytes | None, new_text: bytes | None, named: Named) -> bool:
-    """Whether the newer file is the older with only the named tests or checks removed, and
-    what only they used, or is gone when the entries name every test of the older whole."""
+def tests_trimmed(
+    old_text: bytes | None, new_text: bytes | None, named: Named, *, base: bytes | None
+) -> bool:
+    """Only entries the branch added and what only they used may go. A new file
+    may go whole when the entries name every test in it whole."""
     old = trim_imports.lined(old_text)
     if old is None:
         return False
     if new_text is None:
-        return trim_tests.all_named(trim_tests.tests_in(old.tree), named)
+        return base is None and trim_tests.all_named(old.tree, named)
+    if not trim_added.added(base, named):
+        return False
     new = trim_imports.lined(new_text)
     gone = None if new is None else removed(old.rows, new.rows)
     if new is None or not gone:

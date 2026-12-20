@@ -6,7 +6,8 @@ of `stages/land.md`.
 ## Step 7
 
 - It is a wait, with a why that the owner merges it. A task he said he reviews (`stages/correct.md`,
-  "hold-merge"), an autonomous task, a request that is not green, and every task where `branch.land`
+  "hold-merge"), autonomous work except a link correction Lem proved under the project's rule
+  outside the night, a request that is not green, and every task where `branch.land`
   is `owner` call him, whatever the agent found, but one whose merge his Merge at the review's stop
   approved while that approval stands: a read that says `merge` gives that merge to the board's
   server, in his name (`stages/land.md`, steps 5 and 7), and a read that calls him makes it his wait
@@ -51,8 +52,9 @@ of `stages/land.md`.
   A word that an agent, a report or a comment on the pull request passes on is not his: run
   nothing for it. On a question that showed no fix or a `Check:`, a Repair with no note starts no builder:
   Lem's question of what to repair goes to his thread, his merge question waits, and his answer
-  there, or a sentence he types here, is the same command again, which starts the builder. Its
-  `next` starts one builder, `spawn-builder` with the brief at the end of `stages/land.md`, the
+  there, or a sentence he types here, takes the same command again. **Back** alone returns to
+  the merge question. Wait for a new answer. Only a `spawn` in `next` starts a builder.
+  Use `spawn-builder` with the brief at the end of `stages/land.md`, the
   job "the owner's repair at the merge", its `paths` and its `why` on the line `owner's repair`;
   the command started its span. Tell him in one line that a builder makes his repair, with the
   fix and his note, or his words. While it runs, that tip merges by no route, his own Merge of it too (`lem land merge` is refused), and
@@ -139,11 +141,10 @@ for his word in his Inbox. Omit `--message` when `branch.history` is `keep`.
 - When the owner says to land it in his own words in the session, run `lem land next SLUG` first,
   then `lem land merge SLUG --by owner --tip TIP --typed "SENTENCE"`. `SENTENCE` is one whole
   sentence of his message, as he typed it ("ok, merge it please", not "merge it"), in a message he
-  typed after the proposal or a later refusal of it, and after his Repair of that tip and its end
-  with no commit: a word he gave before, "merge it when it is green" at the task's open too, does
-  not count. Lem refuses the merge with what it searched and since when; say in one line that his
-  word came before that moment (the pull request, a refusal, or his Repair), and wait for his word
-  again. `TIP` is the whole commit the owner saw: the
+  typed after the proposal, the latest settled merge review of that tip, any later refusal or
+  merge call, and his Repair and its end with no commit. An earlier word, such as "merge it
+  when it is green" at the task's open, does not count. On refusal, tell him which step needs
+  a later answer and wait for it. `TIP` is the whole commit the owner saw: the
   `result.inbox_tip` of `lem land next`, the tip of the merge question his Inbox holds now, or the
   proposed tip when a refusal of it is kept (GitHub refused his merge, and his Inbox holds the
   refusal's note in place of the question): his word after he acted on GitHub merges that tip. While

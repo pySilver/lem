@@ -9,6 +9,7 @@ runs no model. A case skips where no `codex` is on the PATH.
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,7 @@ from fakes.repo import RealRepo, git_env, run_git
 from lem.adapters import seat_profile
 from lem.store import places
 
-pytestmark = pytest.mark.skipif(
+needs_codex = pytest.mark.skipif(
     shutil.which("codex") is None,
     reason="no codex on PATH: npm install -g @openai/codex",
 )
@@ -67,6 +68,7 @@ def sandboxed(reach: seat_profile.Reach, cwd: Path, *argv: str) -> int:
     return ran.returncode
 
 
+@needs_codex
 def test_a_codex_worker_commits_in_its_worktree_and_writes_nothing_of_the_checkout(
     tmp_path: Path,
 ) -> None:
@@ -85,21 +87,45 @@ def test_a_codex_worker_commits_in_its_worktree_and_writes_nothing_of_the_checko
     )
 
 
-def test_lem_fence_runs_a_codex_workers_command_in_its_profile(tmp_path: Path) -> None:
-    repo, tree, _, reach = repository(tmp_path)
-    environ = {
-        **scratch(tmp_path),
-        seat_profile.ENV: seat_profile.filesystem(reach),
-        "LEM_TASK": "one",
-    }
-    readme = repo.checkout / "README.md"
-    refused = lem(
-        "fence", "--", "sh", "-c", f"echo x >> {readme}", cwd=tree, env=environ
+@pytest.mark.parametrize(
+    ("gate", "handed_over"),
+    [
+        pytest.param("fence", False, id="worker"),
+        pytest.param("fence", True, id="session-fence"),
+        pytest.param("serial", True, id="session-serial"),
+    ],
+)
+def test_lem_fence_runs_a_codex_workers_command_in_its_profile(
+    tmp_path: Path, gate: str, *, handed_over: bool
+) -> None:
+    if not shutil.which("codex") and not (handed_over and sys.platform == "darwin"):
+        pytest.skip("this case uses the Codex sandbox")
+    repo, tree, other, reach = repository(tmp_path)
+    environ = {**scratch(tmp_path), "LEM_TASK": "one", "FAKE_SECRET": "fixture"}
+    call = ["--repo", str(tree), gate]
+    if handed_over:
+        call.extend(("--for-worker", "one"))
+        if sys.platform == "darwin":
+            environ["PATH"] = "/usr/bin:/bin"
+    else:
+        environ[seat_profile.ENV] = seat_profile.filesystem(reach)
+    hidden = lem(
+        *call, "--", "sh", "-c", 'test -z "$FAKE_SECRET"', cwd=tree, env=environ
     )
+    assert hidden.code == 0, hidden
+    failed = lem(*call, "--", "sh", "-c", "exit 7", cwd=tree, env=environ)
+    assert failed.code == 7, failed
+    readme = repo.checkout / "README.md"
+    refused = lem(*call, "--", "sh", "-c", f"echo x >> {readme}", cwd=tree, env=environ)
     assert refused.code != 0
     assert readme.read_text() == "base\n"
-    wrote = lem(
-        "fence", "--", "sh", "-c", "echo x >> fenced.txt", cwd=tree, env=environ
-    )
-    assert wrote.code == 0
+    wrote = lem(*call, "--", "sh", "-c", "echo x >> fenced.txt", cwd=tree, env=environ)
+    assert wrote.code == 0, wrote
     assert (tree / "fenced.txt").read_text() == "x\n"
+    if sys.platform == "darwin":
+        denied = lem(*call, "--", "cat", str(readme), cwd=tree, env=environ)
+        assert denied.code != 0 and "Operation not permitted" in denied.stderr
+    if handed_over:
+        wrong = lem(*call, "--", "touch", "wrong", cwd=other, env=environ)
+        assert wrong.code == 1
+        assert not (other / "wrong").exists()

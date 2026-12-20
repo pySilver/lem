@@ -27,11 +27,15 @@ if TYPE_CHECKING:
 UPDATE = "the owner updates Lem, then runs the command again"
 # The highest form this release writes: at least each form of `NEEDS`, and never lower than the
 # release before's, so that a record it raised stays writable when its entry leaves the table.
-NEWEST = 2
+NEWEST = 3
 # The key paths new since the release before, each with the form a record that holds a value
 # there needs: each changes what Lem does or shows when a write of that release drops it.
 NEEDS = MappingProxyType(
     {
+        "task.criteria.protected": 3,
+        "landing.draft": 3,
+        "landing.dispatches[].criteria_digest": 3,
+        "landing.proposed.link_case": 3,
         "task.criteria.red.tests[].branch_digest": 2,
         "task.criteria.red.tests[].branch_whole": 2,
         "task.questions[].answer.context": 2,

@@ -50,6 +50,8 @@ still need.
 ### Recommended
 
 - [Codex](https://github.com/openai/codex) for a second model family.
+  By default, `/lem init` gives the reviewer seat to Codex, and the two expert seats to Claude and Codex.
+  Sign in with `codex login`. If Codex is not signed in, Claude gets the reviewer seat and the one expert seat.
 - [Plannotator Inbox on your tailnet](https://plannotator.ai/inbox/) for
   [replies from your phone](phone.md#answer-from-the-inbox).
 - [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui)
@@ -132,3 +134,12 @@ If your tests need a database or a local `.env` file, put the setup commands in
 - **The Inbox thread does not open over the session.** Check `lem doctor` for a warning about
   `urlHost`. If it warns, remove `urlHost` from the Plannotator settings. Run `plannotator inbox restart`.
 - **Plannotator is too old.** Run `plannotator update`.
+- **`lem doctor` shows `"signed_in":false` in the row `codex login`.** Run `codex login`.
+- **`lem doctor` shows `"signed_in":false` in the row `Claude login of Lem's roles`.**
+  Claude Code is not signed in. Run `claude`, then type `/login`.
+- **`lem doctor` shows `"signed_in":false` in a row named `Claude login of the ...`.**
+  Claude Code has a login when you start it directly.
+  The role has no login with the options that Lem starts it with.
+  Lem's options can leave out a settings file, for example of an `apiKeyHelper` or a `claude` wrapper.
+  Then put the login settings in the Claude Code managed settings.
+  Or make your `claude` wrapper merge the `--settings` value of Lem into its own settings.

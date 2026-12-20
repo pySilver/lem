@@ -132,6 +132,8 @@ def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
     synced = pr_sync.summary(record, proposal.proposed)
     account = (pr_sync.sentence(synced),) if synced else ()
     opening = started(record)
+    if proposal.proposed.link_case:
+        opening = block(None, (autonomous.LINK,))
     head = (
         *opening,
         verdict(proposal),

@@ -16,24 +16,28 @@ import click
 import msgspec
 
 from lem.app.landing import checks_serial
-from lem.cli import place
+from lem.cli import place, worker_test
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem serial`."""
 
     command: tuple[str, ...]
+    for_worker: str | None = None
 
 
 def run(call: Call) -> NoReturn:
     """Run the command under the lock, and exit as it did."""
-    code = checks_serial.ran(place.folder(), call.command)
+    folder = place.folder()
+    with worker_test.environment(folder, call.for_worker) as environ:
+        code = checks_serial.ran(folder, call.command, environ)
     raise click.exceptions.Exit(code)
 
 
 COMMAND = click.Command(
     "serial",
     params=[
+        worker_test.OPTION,
         click.Argument(["command"], nargs=-1, required=True),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),

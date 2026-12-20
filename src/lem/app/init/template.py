@@ -30,10 +30,8 @@ rulings = "docs/rulings.md"
 [branch]
 # The branch a task starts from and lands on.
 $base
-# Who merges a task's pull request. A fresh merge agent reads each proposed task and writes its
-# review either way. "agent": it merges a green request that it finds right, a careful one too
-# after the project's full review, and calls the owner for every other one. "owner": it never
-# merges, and the owner merges each one after its review.
+# "agent": Lem can merge a green request after an independent review and the checks.
+# "owner": the owner merges every request.
 # Lem pushes each task's branch and opens its pull request on GitHub without asking: these
 # settings are the owner's word for exactly that.
 land = "agent"
@@ -43,6 +41,9 @@ land = "agent"
 # green and says that one lab settled it. "owner": it is not green, and the owner merges it.
 # land = "owner" makes each merge the owner's anyway.
 # one_lab = "agent"
+# Allow an autonomous fast task to correct the case of one link between pages in docs/.
+# The target must be unique. The owner can still reserve the merge.
+# fix_link_case = false
 # What lands: "squash" lands one commit for the whole task, "keep" lands the branch's commits.
 history = "squash"
 # Branches nothing lands on and nothing is pushed to through Lem, whoever asks.
@@ -90,9 +91,9 @@ topics = []
 # own, "claude/opus:high" for each seat but the experts and the brainstorm.
 # The reviewer, on the agent "claude" or "codex", which talks the plan of a careful or large
 # task through with its defender.
-reviewer = "$reviewer"
+$reviewer
 # The defender of a careful or large plan in its talk with the reviewer: "claude" or "codex".
-planner = "claude/opus:high"
+$planner
 # The merge agent, which reads each proposed task and merges it or calls the owner: "claude" or
 # "codex", read-only.
 # merger = "agent/model:effort"
@@ -106,7 +107,7 @@ planner = "claude/opus:high"
 # The experts, the last level of the ladder of a decision in doubt: two model families, so that
 # their agreement is worth more than two of one. Where the machine has one of their agents, that
 # expert answers alone.
-experts = [$experts]
+$experts
 # The agent of the brainstorm, which the owner may take before the interview of a task: a fresh
 # session beside the task's, which looks wide at the ask and shows the owner the ways to its
 # result: "claude" or "codex". Left out, it is "claude/fable:high".
@@ -159,13 +160,26 @@ def reviewer_of(codex: str) -> str:
     return next(seat for answer, seat in REVIEWERS if answer == codex)
 
 
-def written(base: str | None, codex: str) -> str:
+def experts_of(codex: str) -> tuple[str, ...]:
+    """The experts' seats on a machine with Codex (`yes`), or the Claude one alone without."""
+    return tuple(
+        seat for seat in EXPERTS if codex == "yes" or seat.startswith("claude")
+    )
+
+
+NO_SEATS: frozenset[str] = frozenset()
+
+
+def written(base: str | None, codex: str, *, own: frozenset[str] = NO_SEATS) -> str:
     """The text for the base branch `base`, on a machine with Codex (`yes`) or without."""
-    experts = (seat for seat in EXPERTS if codex == "yes" or seat.startswith("claude"))
-    listed = ", ".join(map(quoted_of, experts))
-    reviewer = reviewer_of(codex)
+    listed = ", ".join(map(quoted_of, experts_of(codex)))
+    reviewer = "" if "seats.reviewer" in own else f'reviewer = "{reviewer_of(codex)}"'
+    planner = "" if "seats.planner" in own else 'planner = "claude/opus:high"'
+    experts = "" if "seats.experts" in own else f"experts = [{listed}]"
     base_line = "" if base is None else f"base = {quoted_of(base)}"
-    return TEMPLATE.substitute(base=base_line, reviewer=reviewer, experts=listed)
+    return TEMPLATE.substitute(
+        base=base_line, reviewer=reviewer, planner=planner, experts=experts
+    )
 
 
 def quoted_of(word: str) -> str:

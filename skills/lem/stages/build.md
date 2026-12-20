@@ -58,6 +58,12 @@ into Settled alone. A draft marked `Unfinished` is no result: take the missing r
    `reports/tests-first.md`. As it starts, run `lem --repo WORKTREE task span SLUG builder start
    --job "the tests"`, and when it replies, the same with `end`. Its commits come before any code
    commit, and its report names each file red by design with the task whose code makes it pass.
+   Copy the test lines to the plan and commit them. On the first owner-led setup task,
+   show the owner the cases, the baseline output and the failure each detects. Take the
+   owner's review through `ask-owner` before the build. Keep the answer separate from the
+   approval of the criteria. On a task that runs without the owner, name the source of the
+   cases in the report and go on. Before any product edit, run
+   `lem --repo WORKTREE criteria record SLUG --protect` for the agreed files.
 2. **One builder per code task of the plan**, through `spawn-builder`, in the task's worktree, one
    after the other unless two tasks touch no common file. Two that run at one moment share the
    worktree and its index, so each brief says so: the line `another builder runs: task N, its
@@ -230,8 +236,9 @@ relative to the repository's root, never a path inside the worktree.
   always `- no test: REASON`. For a fix's test, log `lem decisions log SLUG --by lead --what "the
   fix's test" --chose "a silent break of TOPIC" --why "WHAT SHOWED NO ERROR"` (or of the
   compatibility rule), from the tester's report, which the pull request lists. Commit that, and
-  run `lem criteria record SLUG` and then `lem
-  criteria red SLUG`. The second one may first wait for a place of the test runs, as `lem fence`
+  run `lem criteria record SLUG --protect` if any line lists a test. Otherwise run
+  `lem criteria record SLUG`. Keep the selected tests through all repairs. A dispute goes
+  to the owner before a new approval can replace them. Then run `lem criteria red SLUG`. It may first wait for a place of the test runs, as `lem fence`
   does, so run it with `run-in-background`. It runs each criterion's tests in a worktree of its
   own, on the branch and on the base commit with the files of every test line laid over it; the
   task's worktree has to be clean and is not touched. A test that fails there on the branch, that

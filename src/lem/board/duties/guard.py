@@ -3,7 +3,7 @@
 
 For each task the guard watches (building, ready or landing, with no hold) the rule of
 `app/sessions/guard_rule.py` gives the step due now: the status message after 45 minutes with
-no sign of work (by the task's own work when the session's signs do not read), a fresh session
+no sign of work (a native turn counts even without a process read), a fresh session
 10 minutes after it when the signs read, else the stop, once, which the owner's "Waits for you"
 shows; and the turn the session took after a message sent while its signs did not read. The
 step names the session it is for, and looks once more in the task's lock before it acts

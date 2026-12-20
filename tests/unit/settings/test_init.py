@@ -114,7 +114,9 @@ def test_the_file_init_writes_holds_every_key_of_the_teams_file() -> None:
         for key in described.keys_of(Team, field.name)
     }
     assert written | set(held) == keys
-    assert len(keys) == 27
+    assert len(keys) == 28
+    assert "fix_link_case" in held
+    assert "fix_link_case" not in tables["branch"]
     assert "careful" not in written | set(held)
     assert "one_lab" in held
     assert "brainstorm" in held
@@ -215,22 +217,62 @@ def initialized_in(checkout: Path, base: str) -> Initialized:
     return setup.initialized_in(checkout, base, "no", environ)
 
 
+@pytest.mark.parametrize(
+    "scope",
+    [
+        pytest.param(None, id="defaults"),
+        pytest.param("home", id="home-seats"),
+        pytest.param("local", id="local-seats"),
+    ],
+)
 def test_init_keeps_the_owners_ignore_lines_and_adds_each_missing_line_of_lems_once(
     tmp_path: Path,
+    scope: str | None,
 ) -> None:
     checkout = tmp_path / "checkout"
     ignore = checkout / ".lem" / ".gitignore"
     ignore.parent.mkdir(parents=True)
     ignore.write_text("# my exports\nexport-*\nstate/\n")
+    if scope:
+        path = (
+            checkout / places.LOCAL
+            if scope == "local"
+            else tmp_path / "home" / ".config" / "lem" / places.HOME
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '[seats]\nreviewer = "claude/fable:high"\nplanner = "codex/plan:high"\n'
+            'experts = ["claude/opus:high"]\n'
+        )
     made = initialized_in(checkout, "main")
+    if scope:
+        assert made.reviewer == "claude/fable:high"
+        assert not {"experts", "reviewer", "planner"}.intersection(
+            tomllib.loads((checkout / places.TEAM).read_text())["seats"]
+        )
     assert made.ignore == str(ignore)
     assert ignore.read_text() == "# my exports\nexport-*\nstate/\nsettings.local.toml\n"
 
 
+@pytest.mark.parametrize(
+    ("home", "seats"),
+    [
+        pytest.param(
+            None, '\n[seats]\nexperts = ["claude/fable:high"]\n', id="no-own-experts"
+        ),
+        pytest.param(
+            '[seats]\nexperts = ["claude/opus:high"]\n', "", id="home-experts"
+        ),
+    ],
+)
 def test_an_import_keeps_the_owners_newer_choice_and_the_old_file_until_the_new_is_written(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: str | None, seats: str
 ) -> None:
     checkout = tmp_path / "checkout"
+    if home is not None:
+        settings = tmp_path / "home" / ".config" / "lem" / places.HOME
+        settings.parent.mkdir(parents=True)
+        settings.write_text(home)
     team = checkout / places.TEAM
     old = checkout / places.LEGACY_TEAM
     team.parent.mkdir(parents=True)
@@ -250,7 +292,11 @@ def test_an_import_keeps_the_owners_newer_choice_and_the_old_file_until_the_new_
             initialized_in(checkout, "release")
     assert (team.read_bytes(), old.read_bytes()) == before
     made = initialized_in(checkout, "release")
-    assert team.read_text() == "# Mine\n[branch]\nbase = 'trunk'\nland = \"owner\"\n"
+    # With no usable Codex, the import seats Claude experts where no file names them.
+    assert (
+        team.read_text()
+        == f"# Mine\n[branch]\nbase = 'trunk'\nland = \"owner\"\n{seats}"
+    )
     assert not old.exists()
     assert made.base == "trunk"
     assert made.migration is not None

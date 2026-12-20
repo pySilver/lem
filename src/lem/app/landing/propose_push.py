@@ -11,7 +11,7 @@ first write of the step, which comes before every merge.
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app import branch_writes
+from lem.app import branch_writes, publication
 from lem.app.landing import changes, push_said
 from lem.kernel.errors import Refusal
 from lem.model.landing import autonomous
@@ -46,6 +46,8 @@ def sent(context: Context, last: str | None) -> str:
     give the commit git sent."""
     world, slug = context.world, context.record.task.slug
     tip = checked_tip(context)
+    publication.check("branch", world.branch)
+    publication.history(context.ports.git, context.worktree, world.base, tip)
     branch_writes.check(context.workspace.checkout, world.branch, "pushes")
     made = context.ports.git.push(context.worktree, world.branch, last, commit=tip)
     if not isinstance(made, str):
@@ -53,12 +55,14 @@ def sent(context: Context, last: str | None) -> str:
     return made
 
 
-def pushed(context: Context, *, push: bool) -> Record:
+def pushed(context: Context, *, push: bool, link_case: bool) -> Record:
     """Push the tip when origin lacks it, and record the commit sent before any call to the
     forge; a commit that is not the checked tip is recorded, and refused."""
     record, world = context.record, context.world
     made = sent(context, lease(record, world)) if push else world.tip
-    record = context.write(record, partial(recorded, made=made, now=world.now))
+    record = context.write(
+        record, partial(recorded, made=made, now=world.now, link_case=link_case)
+    )
     slug = record.task.slug
     if made != world.tip:
         raise Refusal(
@@ -69,11 +73,14 @@ def pushed(context: Context, *, push: bool) -> Record:
     return record
 
 
-def recorded(record: Record, *, made: str | None, now: datetime) -> Record:
+def recorded(
+    record: Record, *, made: str | None, now: datetime, link_case: bool = False
+) -> Record:
     """The record with the push of `made`, Lem's last push, among the heads no proposal the
-    forge confirmed holds yet, and the owner's merge mark of a task that runs without him and
-    has none, written at `now`."""
-    record = merge_mark.autonomous(record, now)
+    forge confirmed holds yet. Reserve an autonomous merge for the owner unless
+    the project authorized the verified link correction."""
+    if not link_case:
+        record = merge_mark.autonomous(record, now)
     landing = record.landing
     before = landing.unconfirmed if landing else ()
     if made is not None and made not in before:

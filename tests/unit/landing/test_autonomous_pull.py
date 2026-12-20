@@ -20,6 +20,7 @@ from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app.landing import (
     frame,
+    link_case,
     merge_notes,
     propose_onto,
     propose_seen,
@@ -33,9 +34,11 @@ from lem.records.decisions import Taken
 from lem.store import tasks
 from unit.landing.merges import BY_MERGER, facing, opened
 from unit.landing.worlds import (
+    APPROVED,
     BRANCH,
     MOMENT,
     PREPARED,
+    RULES,
     TIP,
     task,
     world,
@@ -102,7 +105,13 @@ def pictured(tmp_path: Path) -> Picture:
     return Picture(path=path, tip=TIP, round=1, page=page)
 
 
-def proposed(tmp_path: Path, made: Record, monkeypatch: pytest.MonkeyPatch) -> Proposed:
+def proposed(
+    tmp_path: Path,
+    made: Record,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    verified: bool = False,
+) -> Proposed:
     """`lem land propose` of the record `made`, its tip on origin as Lem pushed it, with the
     facts only git shows given as the gates read them, and the picture of its explainer page
     made."""
@@ -121,7 +130,7 @@ def proposed(tmp_path: Path, made: Record, monkeypatch: pytest.MonkeyPatch) -> P
         ports=fake_ports(git, forge),
         workspace=space,
         record=record,
-        world=world(remote=TIP, remote_in_tip=True),
+        world=world(remote=TIP, remote_in_tip=True, link_case=verified),
     )
     land_propose.act(context, title=TITLE, notes="notes.md")
     return Proposed(record=tasks.read(space.state, SLUG), forge=forge, git=git)
@@ -136,11 +145,71 @@ def text_lines(done: Proposed) -> list[str]:
 # ---- criterion 4: the owner's merge ----
 
 
-@pytest.mark.parametrize("made", WAYS.values(), ids=WAYS.keys())
+def link_proof(folder: Path, record: Record, change: str) -> bool:
+    page = "docs/index.md"
+    tree = {
+        page: b"[Install](Install.md)\n",
+        "docs/install.md": b"Install\n",
+        ".lem/settings.toml": b'[branch]\nbase = "main"\nfix_link_case = true\n',
+    }
+    git = ModelGit.init(folder, tree)
+    (folder / page).write_text(change)
+    tip = git.commit(folder, "docs: fix the link", (page,))
+    assert isinstance(tip, str)
+    rules = replace(RULES, fix_link_case=True)
+    view = world(rules=rules, base=git.remote["main"], tip=tip)
+    return link_case.proved(git, folder, record, view)
+
+
+@pytest.mark.parametrize(
+    ("made", "change", "allowed"),
+    [
+        *(pytest.param(fn, None, False, id=name) for name, fn in WAYS.items()),
+        pytest.param(keyed, "[Install](install.md)\n", True, id="case-only"),
+        pytest.param(nights, "[Install](install.md)\n", False, id="never-night"),
+        pytest.param(keyed, "[Install](start.md)\n", False, id="other-target"),
+        pytest.param(keyed, "[Install](install.md)\nextra\n", False, id="extra-edit"),
+        pytest.param(keyed, "[Read](install.md)\n", False, id="label"),
+    ],
+)
 def test_the_proposal_writes_the_owners_merge_mark_and_names_him_who_merges(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, made: Way
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    made: Way,
+    change: str | None,
+    *,
+    allowed: bool,
 ) -> None:
-    done = proposed(tmp_path, made(task(**PREPARED)), monkeypatch)
+    record = made(task(**PREPARED))
+    if change:
+        approval = replace(APPROVED, by="alone")
+        record = way(
+            record, criteria=replace(record.task.criteria, approvals=(approval,))
+        )
+        assert link_proof(tmp_path / "source", record, change) is allowed
+    done = proposed(tmp_path, record, monkeypatch, verified=allowed)
+    if allowed:
+        live = done.record
+        assert (
+            live.landing and live.landing.proposed and live.landing.proposed.link_case
+        )
+        assert live.task.owner_review is None
+        assert live.landing.proposed.who_acts == "merger"
+        assert "verified the case" in text_lines(done)[0]
+        fresh = facing(link_case=True)
+        assert merge.authority(live, fresh, verdict=False) is None
+        assert merge.authority(live, facing(), verdict=False) == merge.WITHOUT
+        assert (
+            merge.authority(live, replace(fresh, tip="c" * 40), verdict=False)
+            == merge.WITHOUT
+        )
+        assert (
+            merge.authority(live, replace(fresh, base="e" * 40), verdict=False)
+            == merge.WITHOUT
+        )
+        held = way(live, owner_review=MOMENT)
+        assert merge.authority(held, fresh, verdict=False) is not None
+        return
     assert done.record.task.owner_review == MOMENT
     mark = done.record.task.decisions[-1]
     assert isinstance(mark, Taken)

@@ -61,7 +61,7 @@ GITHUBS = (
 BEHIND = "the head branch is not up to date with the base branch"
 
 
-class Pulls(Gh):
+class Existing(Gh):
     """The pull requests, and the merge."""
 
     def repo(self) -> Repo:
@@ -76,31 +76,6 @@ class Pulls(Gh):
         )
         found = msgspec.json.decode(said, type=list[GhPull])
         return tuple(self.pull_of(pull) for pull in found if pull.head_ref_name == head)
-
-    def open_pull(
-        self,
-        head: str,
-        base: str,
-        title: str,
-        body: str,
-        *,
-        labels: tuple[Label, ...] = (),
-    ) -> Pull:
-        forge_gh_labels.made(self, labels)
-        made = self.said(
-            PR,
-            "create",
-            "--head",
-            head,
-            "--base",
-            base,
-            "--title",
-            title,
-            *forge_gh_labels.flags("--label", labels),
-            *BODY,
-            given=body,
-        )
-        return self.pull(number_of(made))
 
     def update_pull(
         self,
@@ -224,3 +199,39 @@ def after_merge(forge: Forge, number: int, done: MergeDone) -> Pull:
         if pull.state != "merged" or same:
             return pull
     return forge.pull(number)
+
+
+type Text = tuple[str, str]
+type Flags = tuple[str, ...]
+
+
+class Pulls(Existing):
+    """Create the draft or the proposal, then read it back from GitHub."""
+
+    def open_pull(
+        self,
+        head: str,
+        base: str,
+        title: str,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull:
+        forge_gh_labels.made(self, labels)
+        flags = forge_gh_labels.flags("--label", labels)
+        return self.created(head, base, (title, body), flags)
+
+    def draft_pull(self, head: str, base: str, title: str, body: str) -> Pull:
+        return self.created(head, base, (title, body), ("--draft",))
+
+    def created(self, head: str, base: str, text: Text, flags: Flags) -> Pull:
+        """Read back the pull request that GitHub opened."""
+        title, body = text
+        refs = ("--head", head, "--base", base)
+        words = ("--title", title, *flags, *BODY)
+        made = self.said(PR, "create", *refs, *words, given=body)
+        return self.pull(number_of(made))
+
+    def ready_pull(self, number: int) -> Pull:
+        self.said(PR, "ready", str(number))
+        return self.pull(number)

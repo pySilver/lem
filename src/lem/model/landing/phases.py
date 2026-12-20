@@ -23,7 +23,7 @@ from lem.model.landing import (
 from lem.model.landing.careful_words import after_proposal
 from lem.model.landing.merge_evidence import hold_refusal
 from lem.model.landing.merge_front import resumes
-from lem.model.landing.mergeread import another_round, latest
+from lem.model.landing.mergeread import another_round, criteria_changed, latest
 from lem.model.landing.moved_base import conflict_due, round_due
 from lem.model.landing.owner_repair import before_round
 from lem.model.landing.review_fix import holds as repair_holds
@@ -141,9 +141,9 @@ def opened(record: Record, world: World) -> Due:
             "the merge agent's read of this tip says the moved base needs another round"
         )
         return Due(step="start", why=f"{why}: a new round")
-    covered = latest(landing, world.base_tree)
-    if covered is None and merge.kept(record, world) is None:
-        why = "no read of the merge agent covers this tip on origin's base as it is now"
+    covered = latest(landing, world.base_tree) or merge.kept(record, world)
+    if covered is None or criteria_changed(record, covered):
+        why = "no merge review covers the current criteria, tip and base"
         return Due(step="merge-review", why=why)
     return merge.due(record, world)
 

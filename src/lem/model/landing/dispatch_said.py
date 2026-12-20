@@ -40,6 +40,15 @@ def unnamed(slug: str, pinned: Pinned) -> Refusal:
     )
 
 
+def criteria(slug: str, named: MergeDispatch) -> Refusal:
+    """An old brief cannot clear a different set of criteria at the same commit."""
+    return Refusal(
+        "old-dispatch",
+        f"the brief of dispatch {named.number} does not cover the current criteria",
+        f"lem land merge-review {slug} writes a fresh brief for the current criteria",
+    )
+
+
 def stale(slug: str, named: MergeDispatch, newest: MergeDispatch | None) -> Refusal:
     """The refusal of a reply whose dispatch a later one took the place of, or that was of an
     earlier round."""

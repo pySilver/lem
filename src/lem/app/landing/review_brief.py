@@ -118,6 +118,7 @@ class Brief(Frozen, frozen=True, kw_only=True):
     reads: tuple[Reviewed, ...] = ()
     inputs: Inputs
     record: str
+    draft: str | None = None
     feature: feature_brief.FeatureRead | None = None
     early: early_taken.Early | None
 
@@ -210,6 +211,9 @@ def made(
     least = review.floor_of(context.record, context.world, facts)
     return Brief(
         task=task.slug,
+        draft=landing.draft.url
+        if landing.draft and landing.draft.tip == context.world.tip
+        else None,
         attempt=len(landing.reviews) + 1,
         round=round_of(landing, resolution, later),
         tip=context.world.tip or "",

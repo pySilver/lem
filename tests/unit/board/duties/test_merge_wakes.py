@@ -26,12 +26,12 @@ from lem.app.sessions import acts, log, opening
 from lem.board.duties import merge
 from lem.board.duties.memory import Kept
 from lem.model.criteria import contract
-from lem.model.landing import dispatches, merge_gap, merge_texts
+from lem.model.landing import dispatches, green_proof, merge_gap, merge_texts
 from lem.model.task import span_forms, spans
 from lem.ports.harness import Signs, Transcript
 from lem.records.holds import Blocked
 from lem.records.landing.merge import Refused
-from lem.records.landing.propose import GapRound, MergeDispatch, MergeRead, Standing
+from lem.records.landing.propose import GapRound, MergeRead, Standing
 from lem.records.sessions import SessionLine
 from lem.store import tasks
 from unit.board.duties.world import duty_of, landing_of, opened
@@ -311,15 +311,12 @@ def a_merge_agent_at_work(shop: Shop) -> None:
     )
     shop.base("d4")
     moved = shop.sha("d4")
-    rounded = landing_of(shop.record()).round
-    started = MergeDispatch(
-        number=1,
-        tip=TIP,
-        base=moved,
-        round=rounded,
-        seat="claude/opus:high",
-        brief=dispatches.BRIEF.format(TIP, moved, rounded, 1),
-        at=shop.now,
+    record = shop.record()
+    started = dispatches.started(
+        landing_of(record),
+        (TIP, moved, "claude/opus:high"),
+        shop.now,
+        green_proof.criteria_digest(record.task),
     )
     shop.change(SLUG, with_landing(dispatches=(started,)))
     assert shop.look() == []

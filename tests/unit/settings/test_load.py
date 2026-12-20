@@ -164,7 +164,7 @@ def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
     assert (found.code, found.why, found.fix) == (
         "settings-key",
         f"{TEAM}: branch.careful is no key of [branch]",
-        "valid: base, land, one_lab, history, protected",
+        "valid: base, land, one_lab, fix_link_case, history, protected",
     )
 
 

@@ -118,7 +118,7 @@ def written(
     return Initialized(
         settings=str(path),
         base=base,
-        reviewer=made.team.seats.reviewer,
+        reviewer=made.reviewer,
         ignore=str(ignore),
         said=() if url else (NO_ORIGIN,),
         migration=made.migration,

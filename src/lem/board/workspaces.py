@@ -65,24 +65,31 @@ def noted(home: Path, folder: Path) -> places.Workspace | None:
 
 
 def changed(home: Path, path: str, *, add: bool) -> bool:
-    """Put `path` on the list, or take it out; whether the list changed. Refused when the
-    list cannot be written."""
-    target = home / WORKSPACES
+    """An existing checkout needs only a read. For a change, read again under the lock
+    so a concurrent registration stays on the list."""
     try:
-        with locks.held(folders.home_marked(home) / LOCK):
-            before = listed(home)
-            after = tuple(one for one in before if one != path)
-            if add:
-                after = before if path in before else (*after, path)
-            if after != before:
-                files.write_whole(target, msgspec.json.encode(after))
+        return registered(folders.home_marked(home), path, add=add)
     except OSError as error:
+        target = home / WORKSPACES
         raise Refusal(
             "workspaces-write",
             f"the list of workspaces {target} could not be written: {error}",
             f"make {home} writable for the owner, then run the command again",
         ) from error
-    return after != before
+
+
+def registered(home: Path, path: str, *, add: bool) -> bool:
+    """Put `path` on the list or take it out. Return whether the list changed."""
+    if add and path in listed(home):
+        return False
+    with locks.held(home / LOCK):
+        before = listed(home)
+        if (path in before) == add:
+            return False
+        others = (one for one in before if one != path)
+        after = (*before, path) if add else tuple(others)
+        files.write_whole(home / WORKSPACES, msgspec.json.encode(after))
+    return True
 
 
 def word(text: str) -> str:

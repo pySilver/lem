@@ -1,24 +1,27 @@
 name: CI
 
-# Started by hand only (the Actions tab, or `gh workflow run CI`): the levels run on the
-# maintainer's Mac are the check for now.
 on:
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: portable-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    # Lem's users are on macOS, where agterm runs; a project's gate may run on Linux.
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  portable:
+    name: Lem / portable
+    runs-on: ubuntu-latest
     steps:
       # the whole history and its tags: a unit case reads the release tags below the version
       # (tests/unit/store/test_release_before.py)
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       # the Python Lem is written for, and uv, which installs Lem and its tools from uv.lock into .venv
       - uses: actions/setup-python@v7
         with:
@@ -27,15 +30,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-      - name: The app and its tools
-        run: uv sync --locked
-      # ESLint and neostandard at the versions of package-lock.json, for the ESLint gate
-      - name: The JavaScript's tools
-        run: npm ci
-      # Each level prints a line for each case and its total; it passes only when passed and
-      # skipped add up to the cases it collected.
-      - name: The gates
-        run: .venv/bin/python -I -B tests --level gates
-      - name: The unit level
-        if: ${{ !cancelled() }}
-        run: .venv/bin/python -I -B tests --level unit
+      - name: Check the combined revision
+        run: bash scripts/check.sh

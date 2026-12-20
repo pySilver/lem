@@ -61,6 +61,8 @@ def cleared(record: Record, land: Land) -> Moment | None:
     read = mergeread.latest(landing)
     if read is None or read.verdict != "merge" or refused(landing):
         return None
+    if mergeread.criteria_changed(record, read):
+        return None
     known = merge_careful.Known(land=land)
     if merge_authority.authority(record, verdict=False, known=known) is not None:
         return None

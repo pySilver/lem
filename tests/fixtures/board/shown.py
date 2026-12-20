@@ -6,14 +6,11 @@ the owner sees, and a view's rule that gives other words fails its case.
 """
 
 import hashlib
-from zoneinfo import ZoneInfo
 
 from fixtures.board.moments import BASE, ago
 from lem.board.inputs.layout import Viewer
 from lem.board.inputs.parts import Chip, Document, When
 
-# The zone the afternoon's board shows its clock in.
-ZONE = ZoneInfo("UTC")
 # The owner on this Mac: a page whose click goes to a task's session.
 VIEWER = Viewer(host="studio", workspace="shop", base=BASE, local=True)
 # The version of the state folder a page is drawn at, which a view takes as it is.

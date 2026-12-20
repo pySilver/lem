@@ -101,16 +101,18 @@ class Beside(NamedTuple):
 
 
 def emptied(beside: Beside, node: ast.stmt) -> bool:
-    """Whether a statement is a class or an `if` whose every statement goes or does nothing."""
+    """A trim must empty the class or conditional itself. An empty body proves nothing."""
     if not isinstance(node, HOLDERS):
         return False
-    held = inner(node)
-    return all(goes(beside, one) or quiet(one) for one in held)
+    held = [one for one in inner(node) if not quiet(one)]
+    return bool(held) and all(goes(beside, one) for one in held)
 
 
 def goes(beside: Beside, node: ast.stmt) -> bool:
     """Whether a statement may go: a named test, what binds only names that went, or a class
     or an `if` that the trim empties."""
+    if isinstance(node, ast.ClassDef) and node.bases:
+        return False
     names = bound(node)
     if node in beside.named or (names and names <= beside.dropped):
         return True

@@ -50,6 +50,21 @@ link, and what it writes and where (a program, a skill's folder, a hook in an ag
 as the recipe says, and offer the owner one word: `install`. Install nothing without that word.
 A recipe whose rows are all found is not named and not changed: no update of what is there.
 
+**Codex's sign-in.** The `codex login` row says whether Codex is signed in, apart from the `codex`
+row of its program. Step 1 found no usable Codex when the `codex` row is not found, or when the
+`codex login` row has `signed_in` false: a confirmed missing login. Then this onboarding writes
+no Codex seat (the `--codex no` of steps 2 and 4). A `codex login` row with no `signed_in` is a
+status the check could not read, which proves nothing: count Codex as found. A login proves no
+access to a model, so say nothing more of it than the row says. A missing login is no offer of
+the page: the word of step 6 says it.
+
+**Claude's login in Lem's roles.** A required `Claude login of ...` row that is not found stops
+the onboarding as a required tool does, with the row's `without_it` as the fix: a role that Lem
+starts with its own flags, or the reviewer's pane with its guard, has no login there, or Claude
+Code is not signed in at all (`Claude login of Lem's roles` with `signed_in` false). A `Claude
+login source of ...` row is one line of the page. Copy no value of the owner's settings anywhere
+to repair either.
+
 On `install`, read each recipe at its link and follow its steps, one recipe after the other. A
 write that your agent refuses you (the harness file says which) ends that recipe: give the owner
 its remaining commands, each on one line, and go on to the next. Then run `lem doctor` again and
@@ -107,9 +122,13 @@ When step 1 shows `settings of Lem 0.3`, use `branch.base` from `.lem/settings.t
 set, then from `.lem/project.toml`, then the base in `examined.md`. In the main checkout, create
 `chore/lem-onboarding` from that base if the branch does not exist. Switch to the onboarding
 branch. Record the keys `.lem/settings.toml` already holds, if the file is there. Run
-`lem init --codex yes`, or `lem init --codex no` if step 1 found no Codex. The old base is a
-default. If the command refuses `no-base`, use the base from `examined.md` in the command of
-step 4. If the command still refuses, stop and give its fix.
+`lem init --codex yes`, or `lem init --codex no` if step 1 found no usable Codex. The old base
+is a default. The command writes a Codex or Claude seat only where neither file names one: a seat
+the owner set in either file stays as he wrote it. When `.lem/settings.toml` is there, `--codex no`
+writes only the Claude experts, and none when `~/.config/lem/settings.toml` or
+`.lem/settings.local.toml` names experts; Lem's default reviewer is Claude. If the command
+refuses `no-base`, use the base from `examined.md` in the command of step 4. If the command still
+refuses, stop and give its fix.
 
 Keep `migration` from the result for the hand-over. `imported` names the settings that came
 from `.lem/project.toml`, `kept` names the keys with a current choice, and `dropped` names the
@@ -217,39 +236,13 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   repository on GitHub whose issues are on and hold no issue, the page says so in one line, and
   that `[tracker]` with `kind = "github"` in `.lem/settings.toml` connects them later;
 - the seats, each whole, as `agent/model:effort`: the command writes them, with `--codex no` when
-  step 1 found no Codex. The reviewer is Codex when step 1 found it, since two model families
-  disagree more usefully than one family twice and a reviewer on another provider's quota does not
-  spend the builders'; otherwise a second Claude. Keep the three lines as written;
+  step 1 found no usable Codex. The reviewer is Codex when step 1 found it, since two model
+  families disagree more usefully than one family twice and a reviewer on another provider's quota
+  does not spend the builders'; otherwise a second Claude. Keep the three lines as written;
 
-Lem assumes that Claude Code and Codex run in auto mode: a builder works in the background, and a
-permission prompt stops it until someone answers. Lem never writes `.claude/settings.json` or any
-other file of permission rules: an agent does not write its own permissions, and auto mode refuses
-the write (a scratch repository, 2026-11-21). In the `default` or `acceptEdits` mode each command
-that no rule allows asks for permission in the task's session, where the task waits, at night with
-nobody to answer (the machine check's `permission mode` row says which mode a new session starts in
-here). For a developer in such a mode the rules are an offer of step 6: write
-`settings.proposed.json` in the onboarding's directory, his `.claude/settings.local.json` as it is
-(`{}` when there is none) with these rules added to `permissions.allow`, each one that is not there
-yet, and no rule taken out and no other key changed:
-
-- `Bash(lem *)`;
-- `Bash(agst lem land round *)`, the review round's line when `agst` is on the `PATH`;
-- `Bash(git worktree add *)`, `Bash(git add *)`, `Bash(git commit *)`, `Bash(git rm *)`, `Bash(git mv *)`;
-- the calls of agterm the harness file makes: `Bash(agtermctl msg send *)`, `Bash(agtermctl session
-  overlay open *)`, `Bash(agtermctl session new *)`, `Bash(agtermctl session split *)`,
-  `Bash(agtermctl session type *)`, `Bash(agtermctl session close *)`, `Bash(agtermctl session
-  rename *)`, `Bash(agtermctl session context *)`, `Bash(agtermctl session text *)`,
-  `Bash(agtermctl session status *)`, `Bash(agtermctl tree *)`;
-- `Bash(mailbox-chat.py *)`, `Bash(revmux *)`, and `Bash(codex exec *)` for the experts;
-- `Edit(/.lem/worktrees/**)`, the worktrees' one place (`/` is the root of the project in a rule
-  of its settings file);
-- one rule for each command of `checks.commands`, `checks.serial` and `checks.setup`, the command
-  as written: `Bash(COMMAND)`. A command joined with `&&` needs each of its parts allowed, so
-  write one rule for each part.
-
-They allow no push, no merge and no command of the project beyond its checks. No rule asks the
-owner at a merge: every merge goes through the task's pull request on GitHub, under GitHub's own
-rules.
+A background worker cannot answer a permission prompt. Read the machine check's
+`permission mode` row. Leave permission settings to the developer. If auto mode refuses
+a check, show the refusal and the command. A project test runs inside the sandbox.
 
 Run each command of the checks once, at the root, for the last line the hand-over page shows, and each
 `checks.serial` command through `lem serial -- COMMAND`. Then look at
@@ -368,9 +361,17 @@ questions turn by turn and wonder which one holds. The three models a task runs 
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
 the experts, the newest Fable of Anthropic through Claude Code and the newest Astra of OpenAI
 through Codex (`seats.experts`; "change experts SEAT SEAT"), with a word when the machine check
-found no Codex: then one expert answers alone and its pick settles a decision the experts take,
-green with a line that one lab settled it unless `branch.one_lab` is `owner`, and the panel's
-second family does not answer. And the plugin's file: "the file installs nothing by itself;
+found no usable Codex: then one expert answers alone and its pick settles a decision the experts
+take, green with a line that one lab settled it unless `branch.one_lab` is `owner`, and the
+panel's second family does not answer. When Codex is installed and its `codex login` row says it
+is not signed in, that word says so, with the reviewer and the experts as `lem settings show`
+gives them now (`seats.reviewer` and `seats.experts`, each with its file in `from`), never the
+seats you expect the command to have written: a seat that either file named stays as it was.
+Name the line that signs it in, `codex login`, and how to switch
+Codex on after it: "change reviewer SEAT" and "change experts SEAT SEAT" with the Codex seats that
+`lem init --codex yes` writes, or later the same two keys under `[seats]` of `.lem/settings.toml`.
+A seat the owner set himself that names Codex stays: say that it needs `codex login` before its
+first task. And the plugin's file: "the file installs nothing by itself;
 each person who clones this repository installs Lem once in their own clone, unless they have it
 for every repository already" (`.claude/settings.json`, in the commit; "change plugin mine"
 takes it out of the commit and leaves it untracked), or the line that names the file as his to
@@ -401,10 +402,9 @@ as corrections: edit, commit on the same branch, say for each file what changed.
   own skills folder, so where your agent refuses you the step, give him the guide's commands;
 - **the night and the retro on a schedule** (step 7), whatever step 1 showed of cronn;
 - **a paragraph for the project's agent document** (step 5);
-- **the allow rules**, only when the `permission mode` row shows no auto mode: their count, what they
-  let a builder run with no question, and the one line he types to take them, with `DRAFT`
-  replaced by the absolute path of `settings.proposed.json`:
-  `! cp "DRAFT" .claude/settings.local.json`;
+- **auto mode**, when the permission row asks for it. Give the developer the steps from
+  the harness. A refusal on
+  a worker's test goes to the task session with the command and folder;
 - **naps**: now and then, after a task ends, a fresh agent reads the recent tasks, dreams, and
   writes the dream down for the retro (`stages/nap.md`). What it
   costs: an agent's session of some minutes, a few times a day while Lem works. Nobody has shown

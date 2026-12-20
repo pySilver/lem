@@ -16,9 +16,8 @@ on the owner's word to retry (`lem seat again SLUG --stand-in merger`). After th
 
 `BRIEF` is the path the `next` of `lem land merge-review SLUG` names
 (`paths`), the brief's `result.brief`, named by the proposed tip, the base the read is against,
-the round and the dispatch (`merge-brief-TIP-BASE-ROUND-N.md` in the task directory); `ANSWER` is
-the file beside it whose name says `answer` in the place of `brief`
-(`merge-answer-TIP-BASE-ROUND-N.md`). Give the agent that `BRIEF` and no other: a brief of a later
+the round and the dispatch. For `ANSWER`, replace the prefix `merge-brief-` with
+`merge-answer-` and keep the rest of the name. Give the agent that `BRIEF` and no other: a brief of a later
 base is another read. Start it with the `Bash` tool, `run_in_background`:
 
 ```bash
@@ -67,7 +66,7 @@ refused reply is (below), and its `next` says what follows.
 Then `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and
 N being the `tip`, the `base` and the `dispatch` of the brief's `result`, which the command of its
 `next` already holds. A
-reply the step refuses (no verdict, or no call on a moved base) is a new start of the agent on the
+reply the step refuses (incomplete evidence or no assessment of a moved base) is a new start of the agent on the
 same `BRIEF` and `ANSWER`, after the seat check above. A second refused reply of that brief is
 recorded: on a moved base as `another round`, and on a base that did not move as a read that calls the owner, with no verdict,
 so "Waits for you" shows him "Read the merge review"; start no agent again for that tip and base.

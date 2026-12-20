@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 import jinja2
 
+from lem.app import publication
 from lem.app.landing import (
     pr_criteria,
     pr_explainers,
@@ -101,6 +102,7 @@ def decided(record: Record, proposal: Proposal) -> tuple[Block, ...]:
     """The two folds of the decisions, each decision by its line with no story, and the
     decisions of the build's notes in the first."""
     noted, _ = pr_folds.parted(proposal.notes)
+    publication.check("build notes", "\n".join(noted))
     one_lab = green_owner.one_lab(proposal.proposed)
     return pr_folds.blocks(record, one_lab, noted, pr_folds.lined)
 
@@ -131,7 +133,7 @@ def framed(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
 
 def body(record: Record, proposal: Proposal, facts: Facts) -> str:
     """The body of the pull request, its short frame."""
-    return printed(framed(record, proposal, facts))
+    return publication.masked(printed(framed(record, proposal, facts)))
 
 
 def details(record: Record, proposal: Proposal, facts: Facts) -> str:

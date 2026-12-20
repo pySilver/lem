@@ -40,14 +40,16 @@ FINDINGS = "the round's findings"
 EXECUTABLE = 0o755
 # How long a case waits for a runner it started itself, in seconds: a machine under load.
 RUNNER_LIMIT = 60.0
-# The stand-in revmux. With `STANDIN_EXIT=kill`, it kills the overlay's runner that started it
-# (never the test's own process), so the runner ends before it writes the round's end.
+# A narrow display can cut --here out of ps. Match the parent to the process the
+# overlay started before we end it without a result.
 REVMUX = """#!/bin/sh
 echo "$*" >> {calls}
 echo "{findings}"
 echo "LEM_REVIEW=$LEM_REVIEW LEM_TASK=$LEM_TASK" >&2
 if [ "$STANDIN_EXIT" = kill ]; then
-  case "$(ps -o command= -p "$PPID")" in *--here*) kill -KILL "$PPID" ;; esac
+  read -r runner < "{runner}" || exit 2
+  [ "$PPID" = "$runner" ] || exit 2
+  kill -KILL "$runner" || exit 2
   exit 0
 fi
 exit "$STANDIN_EXIT"
@@ -82,16 +84,17 @@ class Overlay:
         }
         environ["PATH"] = BARE_PATH
         with self.screen.open("ab") as screen:
-            self.started.append(
-                subprocess.Popen(
-                    program,
-                    cwd=cwd,
-                    env=environ,
-                    stdin=subprocess.DEVNULL,
-                    stdout=screen,
-                    stderr=screen,
-                )
+            runner = subprocess.Popen(
+                program,
+                cwd=cwd,
+                env=environ,
+                stdin=subprocess.DEVNULL,
+                stdout=screen,
+                stderr=screen,
             )
+            self.started.append(runner)
+            # The runner waits for the command's environment until this open returns.
+            self.screen.with_name("runner.pid").write_text(f"{runner.pid}\n")
 
     def ended(self) -> None:
         """Wait for each runner it started; kill one that outlives the limit."""
@@ -147,7 +150,10 @@ def files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Files:
     folder.mkdir()
     revmux = folder / "revmux"
     revmux.write_text(
-        REVMUX.format(calls=place.calls, findings=FINDINGS), encoding="utf-8"
+        REVMUX.format(
+            calls=place.calls, findings=FINDINGS, runner=tmp_path / "runner.pid"
+        ),
+        encoding="utf-8",
     )
     revmux.chmod(EXECUTABLE)
     monkeypatch.setenv("PATH", f"{folder}:{BARE_PATH}")

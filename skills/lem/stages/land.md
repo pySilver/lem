@@ -1,8 +1,8 @@
 # land
 
 The land phase of a task's own session, and the end of the fast track's. It takes the task from
-`ready` to a pull request on GitHub, has a fresh merge agent read it, and takes it from that agent's
-merge, or the owner's, to a clean end and the close of the session. Nothing reaches the base branch
+`ready` to a pull request on GitHub, through review and merge to the close of the session.
+Nothing reaches the base branch
 without the machine checks and a review by an agent that did not build it. Each task lands in its
 own session, so any number land at the same time, and none waits for another's landing. Three rules
 join them: the checks start only in a free place of the machine's count of landings, at their
@@ -10,14 +10,10 @@ turn (step 4), Lem's own merge calls go one at a time, and the run on a moved ba
 owner approved or the merge agent cleared holds the front of the merge line, and the board's server
 takes it (`stages/land-owner.md`). This session reads no diff and lands no other task.
 
-A task on the fast track lands by seven steps and no more: `start`, `base`, `checks`, the review at
-its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
-once, in the checks. The review's read of the change and the draft of the page start with each run
-of the checks (step 4, "The early work"). After a pass, Lem records a valid early read itself
-when no test needs judgment and no limit binds the review; else, when the early read holds, the
-reviewer only judges what the tests printed (step 5). Its criterion is `criteria.md` in the task
-directory, which
-the steps read in the place of a plan: a step's word "the plan" means that file.
+On the fast track, use `criteria.md` in the task directory in place of the plan. Let the page
+start with the checks. After they pass, one fresh reviewer reads the draft pull request and
+the proof. Lem can use that read at the merge when it covers the exact change. Take the next
+step from `lem land next SLUG`.
 
 A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`) land with what
 `stages/feature.md` adds: read it then.
@@ -182,41 +178,15 @@ last run that passed.
    request is not green (step 6) only for a lowered bar whose reason the review does not hold, on
    either track.
 
-   **The early work**, on the fast track only. Once a run's refusals before the gate passed, its
-   checks' step tells this session the line `lem: SLUG early` (`prompts/session.md`, "A
-   wake-up"), whichever command started the run. Run `lem land early SLUG`. While that run holds
-   the task's lock, it publishes two briefs in the run's own folder, `early/RUN/` of the task
-   directory, RUN being the run's id (`run` of its result), and its `next` starts two agents at
-   once:
-   - the early read: `spawn-builder` with the message of step 5, its limits too, and the early
-     read's brief as the path (`early/RUN/read-DIGEST.json`). It reads the change by
-     `prompts/review.md` while the checks run, in a clone of its own, and writes its answer
-     at `early/RUN/review.json`;
-   - the early page: `spawn-builder` with the brief at the end of this file, the job "the early
-     page", and as its path the early page's brief (`early/RUN/page-DIGEST.json`). It drafts the
-     page into `early/RUN/draft/`, and writes `done` there last.
+   **The early work**, on the fast track only. On `lem: SLUG early`, run `lem land early SLUG`.
+   A refusal means the run has already ended or has no early work. On success, use
+   `spawn-builder` for "the early page" with the brief below and the path `result.page`.
+   Mark its span with `lem task span SLUG builder start --job "the early page"`.
+   Keep the run id. The page builder writes it to `done` last. The checks go on.
 
-   As each starts, mark it, `lem task span SLUG builder start --job "the early read"` and `--job
-   "the early page"`, and keep the run's id: each agent names it in its reply. Neither takes a
-   step of the landing, holds a lock or moves the task. A refusal of `lem land early` is no
-   failure, and you say nothing of it: the standard track has no early work (`standard-track`),
-   and with no run on the lock (`no-checks`) or a landing past the checks (`not-checks`) the run
-   ended before you took the line; the review then reads the whole change after the checks, as it
-   does when no line came. How the run ends decides what the early work is worth:
-   - An early agent replies while the checks still run: mark its end (`lem task span SLUG builder
-     end --job "JOB"`) and wait for the checks.
-   - The checks passed: when an early read of this run still runs, wait for its reply and mark
-     its end. Then take step 5. Lem checks the early answer and report against the run that
-     passed, its tip and base, and the task, attempt, floor, range and topics due now.
-     Nothing waits for the early page: mark
-     its end at its reply, and `lem land explainer` (step 6) gives its draft to the page's builder
-     only when `done` holds the id of the run that passed. When the line of a later run comes
-     before that reply, end its span then, and mark no end at its later reply.
-   - Any other end, red, refused or stopped (the owner's stop too): end both early spans that are
-     open at once, and act on the end as the bullets below say, with no wait for either agent.
-     Their results count for nothing, also when the same tip runs again, since each run brings its
-     own by its own line. A later reply of an agent of that run (its run's id is in the reply) is
-     no step: mark no end for it, and leave its folder as it is.
+   End the span at the reply or when the run stops, fails or gives way to another run,
+   whichever comes first. Only the draft of the run that passed can go to step 6.
+   Go on without a wait for the page.
 
    When the early page's builder replies after you ended its span, take its facts at once
    while this session still carries the live task (`prompts/session.md`). Put a local choice
@@ -234,7 +204,7 @@ last run that passed.
      repair builder's reply names it) runs again on the same tip after his repair with `lem land
      checks SLUG`, with `run-in-background`: `lem land run` takes no `checks` on a tip whose last
      run was red until a new commit of the task (`held`).
-5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
+5. **The review**, when `lem land next SLUG` names `read`. A review
    that covers the change as it is now, with no must-fix left, makes `next` name the step after
    it; so do two rounds used, a round whose fix builder ended it as out of scope (`lem land
    scope`, step 5 of `stages/land-repair.md`), and two attempts in a row that nobody answered,
@@ -245,10 +215,10 @@ last run that passed.
    anything is proposed; a must-fix that third round leaves is the review's stop when it is the
    third in a row, and else goes on as two rounds used do.
 
-   Run `lem land read SLUG`. When the task limits the review (`Review limits:`, below), run the
-   first read as `lem land read SLUG --limited`, also where `next` or a refusal's fix names the
-   bare command. Lem keeps that word for the task: at that read and each later one, it records no
-   early answer itself and gives a brief. Take the read's answer:
+   Run `lem land read SLUG --draft` on the fast track and `lem land read SLUG` elsewhere.
+   Add `--limited` on the first read when the task limits the review. Lem keeps that limit.
+   The draft starts the remote checks. Leave it to Lem to make the proposal ready.
+   Take the read's answer:
    - A refusal `jev-over` or `report-fence`: follow step 5 of `stages/land-repair.md`.
    - A recorded review (`result.of` is `change`): Lem took the early read and wrote
      `reviews/review-N.md` and `reviews/review-N.json` for `result.attempt` N. Start no reviewer
@@ -317,10 +287,11 @@ last run that passed.
      findings", and as its paths `reviews/review-N.md` and the plan. It deletes only those tests,
      and only a row's lines where an entry names a row (`test_x[ID]`), with each import, helper or
      local that only they used, and puts `- no test: REASON` in the place of each test line it
-     took, in one commit that changes nothing else. Then `lem land next SLUG` names the checks of
-     the new tip and no new round: the review that named the tests covers that commit (Lem's trim
-     takes a row of a Python file alone, and a row of another language's file takes a round). Such a should alone keeps the request green, and it is no line
-     of `## Left open`.
+     took, in one commit that changes nothing else. Run `lem land next SLUG` for the checks of
+     the new tip. The review covers the commit only when Lem can prove that the branch added
+     the named Python tests, rows or checks and the commit only trims them. Another language
+     or an uncertain result needs the usual read. A proven trim alone keeps the request green
+     and adds no line to `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
      recorded ones. `lem land file SLUG` writes one item in the
      backlog folder, `worth: later`, for each one over the bar whose `open` item neither the tip
@@ -488,34 +459,13 @@ last run that passed.
    report; do not say it again in your own words. Then `lem land next SLUG`, at once:
    `merge-review` is step 7. When it names the merge instead: read `stages/land-again.md` now and
    follow it.
-7. **The merge agent**, for every proposed task, the fast track's too. `lem land merge-review SLUG`
-   fetches the base, keeps the merge agent's dispatch on the task's record and publishes its brief,
-   `merge-brief-TIP-BASE-ROUND-N.md` in the task directory, and its `result` names the brief
-   (`brief`), the proposed `tip`, the `base` the read is against, its `seat` and its `dispatch`, the
-   number N; its `next` starts the merge agent, with the command that writes the reply down. Run
-   again on the same seat, the step gives the same dispatch and brief; a
-   stand-in, a seat the settings changed or a new round is a new dispatch with a brief of its own,
-   and the reply of the dispatch before it is refused (`old-dispatch`). When the base moved by any
-   file since the checks ran, the brief's `moved` holds what moved since then: the commits, the
-   files, and those of them the change touches too; `base` is then origin's base now, and the
-   checks' base otherwise. `ask-merger` with the brief, its dispatch's `seat` (a stand-in while one
-   holds, else `seats.merger`) and its `dispatch`. The agent reads the task's files, its reviews and
-   its diff, and on a moved base what moved, changes nothing, and replies with its review: its
-   verdict first (`Verdict: merge.` or `Verdict: call.`); on a moved base its call on the move
-   second (`Base: safe.` or `Base: another round.`, with one sentence of why) and under it one line
-   for each commit that moved, from the checks' base to the base now, with whether it touches this
-   change; for a gap a builder can close, a bare `Verdict: call.` and a line `Gap: SENTENCE` after
-   it; what was built and why as a story; the results with each criterion whose test asserts less
-   than it requires; each decision taken without the owner with why; and the task's time against
-   what was expected. When it ends,
-   `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and N
-   being the `tip`, the `base` and the `dispatch` of that brief, writes the reply down as
-   `merge-review.md`, word for word but for `## Check your read`, which goes on the owner's
-   explainer page of TIP alone when the read calls him, and prints the read (`verdict`, `base_call`, `why` and `gap`)
-   and `next`. The read covers BASE and no later base; a later base keeps it only for a merge that
-   is the owner's or for a gap, as the gap's bullet in `stages/land-again.md` and the owner's wait
-   in `stages/land-owner.md` say. The answer of a brief of an earlier tip is refused: a new proposal
-   is read again, as `stages/land-again.md` says. Act on the `next` it prints:
+7. **Check the proposal** when `lem land next SLUG` asks for `merge-review`.
+   Run `lem land merge-review SLUG` for the fresh reader's brief. Use `ask-merger` with
+   the brief, its `seat` and its `dispatch`. Record the answer exactly as it came with
+   `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`.
+   Use the tip, base and dispatch number of that brief. A later dispatch or tip makes
+   the old reply stale. The brief gives the format. Lem applies the merge rules to the
+   evidence and saves the reply in `merge-review.md`. Act on the `next` it prints:
    - It names `start` (`Base: another round.`) or `lem land gap SLUG`: read
      `stages/land-again.md` now and follow it.
    - It names the owner's standing merge: after the rebased tip passed its checks, or after his
@@ -539,16 +489,11 @@ last run that passed.
      with the merge agent's fix when his question showed one, and one review round of the
      repair, with no question to him about them.
 
-   A first line with no verdict is refused: start the agent once more on the same brief, after the
-   seat check of `ask-merger`, which takes a fresh dispatch when the merger's seat changed. On a
-   moved base, so is a second line with no call on the move, or a call with no sentence of why. On a base
-   that did not move, a second answer of that brief with no verdict is recorded as a read that calls
-   the owner, with no verdict whatever a lower line of it says, and a `why` that names the verdict
-   of that line, if any: "Waits for you" shows "Read the merge review", you start no merge agent
-   again for that tip and base, and its `next` says what follows, as for a read whose verdict is
-   `call`. A merge agent that ends with no answer is written down with `--no-answer` (`ask-merger`)
-   and counts as such an answer: its second end of one brief is recorded the same way, on a base
-   that did not move with a `why` that says its last try ended with no answer.
+   Record a missing answer with `--no-answer` (`ask-merger`). If Lem refuses the evidence,
+   check the seat and try the same brief once more. A change of seat takes a fresh dispatch.
+   With two unusable answers Lem calls the owner, or asks for another round on a moved base.
+   Follow `next`. When GitHub holds a merge, report the reason and wait for the checks
+   or the review. Do not retry a merge to check its status.
 8. **The merge.** One route for every merge: `lem land merge` merges the pull request through
    GitHub, at the commit that was proposed. It takes `--tip`: the board's server gives the commit
    the merge agent's review read, and the owner's merge gives the commit his Inbox question named,
@@ -675,6 +620,4 @@ end: `lem land gap` marks its start, and when its builder committed, the end com
 too, after a commit: `lem land repair` marks its start, and the end comes after `lem land start`,
 as for a gap; when its builder committed nothing, `lem land repair SLUG --none "REASON"` ends the
 repair and its span in one write, and so it ends the fix of a review's findings after his Repair
-at the review's stop that committed nothing. The early read, whose brief is the review's, and the
-early page take the spans of the jobs "the early read" and "the early page", which a run's end
-that voids them ends at once (step 4, "The early work").
+at the review's stop that committed nothing. The early page takes the span of "the early page" (step 4).

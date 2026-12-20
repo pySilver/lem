@@ -9,6 +9,7 @@ on record, and the next run of the checks, which takes it, tries the edit again.
 
 from typing import TYPE_CHECKING
 
+from lem.app import publication
 from lem.app.landing.pr_head import GREEN
 from lem.model.landing import review_owed
 from lem.store import tasks
@@ -32,6 +33,7 @@ def told(context: frame.Context) -> None:
         return
     body = owed_text(pull.body)
     if body is not None:
+        publication.check_edit(pull.body, body)
         context.ports.forge.update_pull(pull.number, None, body)
 
 

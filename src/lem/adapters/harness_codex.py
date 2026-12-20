@@ -11,6 +11,7 @@ from lem.adapters import (
     codex_messages,
     codex_plugins,
     codex_rollout,
+    codex_talk,
     codex_tokens,
 )
 from lem.kernel import paths
@@ -64,8 +65,11 @@ class CodexHarness:
         return tuple(found.values())
 
     def signs(self, transcript: Transcript) -> Signs:
-        """The latest signs of the native session."""
-        return codex_rollout.signs(Path(transcript.path))
+        """Only the main CLI can answer a wake. Its workers can share its pane."""
+        path = Path(transcript.path)
+        if not codex_talk.belongs(path, transcript.session_id):
+            return Signs(sign=codex_rollout.main_sign(path), read=False)
+        return codex_rollout.signs(path)
 
     def main_sign(self, transcript: Transcript) -> datetime | None:
         """The newest sign of the main thread."""
