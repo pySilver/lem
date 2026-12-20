@@ -15,7 +15,7 @@ from lem.board.views.panel import pulls
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.panel.common import closed, pull_of
 from lem.board.views.panel.opening import after_ready
-from lem.board.views.where import recovery, where
+from lem.board.views.where import fixed_of, recovery, where
 from lem.model.owner import verbs
 from lem.model.task import behind
 
@@ -119,5 +119,6 @@ def answered(seen: Seen, rows: Rows) -> str:
 
 
 def elsewhere(seen: Seen, rows: Rows) -> str:
-    """Where he answers his rows but a session's: where the task says."""
-    return answer(seen.record.task, dropped_before(rows))
+    """Where he answers his rows but a session's: their own place when their kind gives it
+    (an answered task's choice), else where the task says."""
+    return fixed_of(rows) or answer(seen.record.task, dropped_before(rows))

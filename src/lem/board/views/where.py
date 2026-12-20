@@ -19,7 +19,7 @@ from lem.records.landing.merge import MergeIntent
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen
-    from lem.model.owner.looks import Row
+    from lem.model.owner.looks import Row, Rows
     from lem.records.landing.merge import Refused
     from lem.records.record import Record
 
@@ -59,13 +59,15 @@ CHOICE = (
 )
 # Where he answers a row whose words follow from its kind alone.
 FIXED = MappingProxyType({"choice": CHOICE})
+# The kinds of a session the task lacks or one that stopped.
+SESSIONS = frozenset(("session", "stopped"))
 
 
 def where(seen: Seen, row: Row) -> str:
     """Where the owner answers `row` of the task of `seen`. A landed task's cleanup that waits
     gives the record's own way on: the worktree, Lem's next try, and the command."""
     task = seen.record.task
-    if row.kind in {"session", "stopped"}:
+    if row.kind in SESSIONS:
         return lacking(task.status, row)
     fixed = fixed_where(row)
     if fixed is not None:
@@ -84,6 +86,17 @@ def fixed_where(row: Row) -> str | None:
     if row.key == repair_key(row.task):
         return REPAIRING
     return FIXED.get(row.kind)
+
+
+def fixed_of(rows: Rows) -> str | None:
+    """Where he answers `rows` but a session's when each is of a kind whose words follow from
+    it alone (an answered task's choice): those words; None when another row is among them,
+    which the task's own words then answer."""
+    others = [row.kind for row in rows if row.kind not in SESSIONS]
+    found = [FIXED[kind] for kind in others if kind in FIXED]
+    if not others or len(found) < len(others):
+        return None
+    return " ".join(dict.fromkeys(found))
 
 
 def lacking(status: str, row: Row) -> str:
