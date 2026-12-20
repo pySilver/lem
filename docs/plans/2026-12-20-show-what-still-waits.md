@@ -11,14 +11,19 @@ Size: full, because three rows of the board change, one of them a new kind of wa
    2. The owner opens the board: "Waits for you" shows the task with the words "Pick an option in your Inbox", and the sidebar counts 1.
    3. `lem waiting` lists the task, and its count is 1.
    4. His Inbox holds the message with the choice, and no second message about it.
+   - no test: it reaches no topic of `flow.topics` and not the two-release rule (decision 8); a miss shows on the board, where the owner looks.
 2. The "Pick an option in your Inbox" row stays until the task's session takes in the owner's answer, a pick or his words, or Lem takes the question back, and a task that ended with no choice never gets the row. Example: he picks "Keep the door off" in his Inbox, the task's session takes his answer, and the next look at the board and at `lem waiting` shows no row for `inbox-link-opens-on-phone`.
+   - no test: it reaches no topic of `flow.topics` and not the two-release rule (decision 8); a miss shows on the board, where the owner looks.
 3. When the "Waits for you" column holds no task but the sidebar still counts waits, the column says "No task needs your step here", and it says "Nothing waits for you" only when the sidebar counts no wait. Example: task `export-notes` lost its terminal session while it builds, so it stays in Building with the row "No session runs this task"; the sidebar says "Waits for you 1", and the empty column reads "No task needs your step here".
+   - no test: it reaches no topic of `flow.topics` and not the two-release rule (decision 8); a miss shows on the board, where the owner looks.
 4. A queued task's panel names the tasks that still hold it, by the same rules as the queue that starts it, and never one that already landed or was answered.
    1. A feature waits for `part-one` and `part-two`.
    2. `part-one` landed, and `part-two` still builds.
    3. The panel says "It starts after “Part two” ends", not "Part one".
    4. When a task it waits for was dropped and the task runs with the owner, the panel says that his word starts or ends it; when the task runs alone, the panel names each task it waits for that was not dropped, whatever its state, and with none left it says what it says before this change.
+   - no test: it reaches no topic of `flow.topics` and not the two-release rule (decision 8); a miss shows on the board, where the owner looks.
 5. The three reported problems leave the backlog with this change: the Inbox choice with no row under "Waits for you", the empty first column that says "Nothing waits for you" beside a count of waits, and the queued task's panel that names a task that already finished.
+   - no test: loud: the three files are gone from `docs/backlog/` in the branch's diff.
 
 ## How it works
 
