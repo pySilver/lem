@@ -12,10 +12,15 @@ Size: full, because the change touches the take of the owner's answer, the list 
    3. Lem records that his answer counts for nothing, and the session stops before its next step.
    4. A new session starts: nothing waits on the closed card, and Lem tells the session to show `mockup-2.html` again.
    5. The new card on `mockup-2.html` says that "Change it" needs a note of what to change.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_mockup_end.py` in `tests/unit/asks/test_mockup_end.py`
 2. When the session stops after Lem dropped the unanswered question on a mockup version and before it shows that version again, the next session is told to show that version again, and after that the owner's Inbox holds exactly one open card on it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_mockup_end.py` in `tests/unit/asks/test_mockup_end.py`
 3. When the session restarts again after `mockup-2.html` was shown again, the owner still has only that one open card on it, Lem tells the session to show nothing again, and the session waits for his answer on that card.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_mockup_end.py` in `tests/unit/asks/test_mockup_end.py`
 4. A valid answer keeps its note and the rules of the base: "Change it" with the note "name the customer" on `mockup-2.html` is recorded with that note and the next version may be put; "It is right" and "Cancel the task", with or without a note, are recorded as on the base; and after none of them is the session told to put `mockup-2.html` again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_mockup_end.py` in `tests/unit/asks/test_mockup_end.py`
 5. This branch deletes the two backlog items it fixes, `docs/backlog/a-restart-after-withdrawal-can-leave-the-owner-without-a-mockup-card.md` and `docs/backlog/a-restart-before-withdrawal-can-wait-on-a-closed-mockup-card.md`.
+   - no test: loud: the pull request's diff shows the two files deleted
 
 ## How it works
 
