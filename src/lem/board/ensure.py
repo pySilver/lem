@@ -8,11 +8,13 @@ the outcome says which install serves. A server whose install an update replaced
 (`replaced.stale`) is replaced whatever its release. A server that refuses its stop while a merge
 of it runs (`halt.WAITS`) is left as it is, and a line in `serve.log` says so: once its merges
 end, it hands its board over by itself when an update replaced its install or the switch no longer
-names it (`handover.py`), and else the next `lem serve ensure` replaces it. `LEM_SERVE=off`
-makes `ensure` start nothing, end nothing and write nothing: a test sets it, and a test that
-starts a server on purpose leaves it out for that one call.
+names it (`handover.py`), and else the next `lem serve ensure` replaces it. A server with no
+door stays while Tailscale keeps the door the settings want shut. `LEM_SERVE=off` makes `ensure`
+start nothing, end nothing and write nothing: a test sets it, and a test that starts a server on
+purpose leaves it out for that one call.
 """
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.board import (
@@ -27,6 +29,7 @@ from lem.board import (
 )
 from lem.board.facts import Facts, Shown
 from lem.board.halt import WAITS, stopped
+from lem.board.opening import door_shut
 from lem.board.replaced import stale
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
@@ -38,6 +41,22 @@ if TYPE_CHECKING:
 
 NO_START = "off"
 type Found = Facts | heard.Other | None
+
+
+@dataclass(frozen=True)
+class Wanted:
+    """The door's port the settings want, None for no door, and whether Tailscale keeps that
+    door shut now, by the check `held` runs once before any connection opens."""
+
+    port: int | None = None
+    shut: bool = False
+
+    def differs(self, found: int | None) -> bool:
+        """Whether a server with the door `found` serves another door than this one; one with
+        no door while Tailscale keeps the wanted door shut serves no other."""
+        if found is None and self.shut:
+            return False
+        return found != self.port
 
 
 def shown(found: Found, *, started: bool, said: str | None = None) -> Shown:
@@ -66,7 +85,7 @@ def shown(found: Found, *, started: bool, said: str | None = None) -> Shown:
     )
 
 
-def kept(found: Found, door: int | None, *, moved: bool = False) -> Shown | None:
+def kept(found: Found, door: Wanted, *, moved: bool = False) -> Shown | None:
     """The outcome when the server that runs stays, else None: this install replaces it."""
     if found is None:
         return None
@@ -75,7 +94,7 @@ def kept(found: Found, door: int | None, *, moved: bool = False) -> Shown | None
     if stale(found) is not None:
         return None
     mine = install.install_of()
-    differ = moved or found.door != door
+    differ = moved or door.differs(found.door)
     if install.replaces(mine, found.install, settings_differ=differ):
         return None
     said = None if found.install == mine else "another install of Lem serves"
@@ -85,7 +104,7 @@ def kept(found: Found, door: int | None, *, moved: bool = False) -> Shown | None
 def rebound(
     home: Path,
     target: addresses.Address,
-    door: int | None,
+    door: Wanted,
     environ: Mapping[str, str],
 ) -> Shown | None:
     """Keep or stop a server of this home folder at another address."""
@@ -129,9 +148,12 @@ def held(home: Path, environ: Mapping[str, str], folder: Path) -> Shown:
     """Check both ports under the serve lock, before any server stops."""
     settings = machine.settings(home)
     port = machine.guarded(settings.port, environ)
-    door = None
+    door = Wanted()
     if settings.tailscale:
-        door = machine.guarded(settings.tailscale_port, environ)
+        door = Wanted(
+            port=machine.guarded(settings.tailscale_port, environ),
+            shut=door_shut(environ),
+        )
     stays = kept(addresses.alternate(home, environ, port), door)
     if stays is not None:
         if not stays.another_install:
@@ -145,7 +167,7 @@ def managed(
     environ: Mapping[str, str],
     folder: Path,
     port: int,
-    door: int | None,
+    door: Wanted,
 ) -> Shown:
     """After the ports check, keep or replace the server of this home folder."""
     with client.opened(port) as connection:

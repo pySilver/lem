@@ -56,7 +56,7 @@ def run(
     """Serve the board on `host:port`, and the door when the settings open it, until the
     server stops."""
     opening.detached(os.environ)
-    door = opening.door_of(home, os.environ, port)
+    door = opening.door_of(home, os.environ, port, host)
     held = listening.sockets(host, port, door)
     facts = opening.facts_of(held[0], host, home, door)
     serving = Serving(

@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 # How long the look at the name at a server's start may take. A guess.
 NAME_WAIT = 3.0
+CANNOT = "the door cannot open: "
 
 
 class Me(msgspec.Struct, frozen=True, kw_only=True):
@@ -71,7 +72,7 @@ def refused(why: str) -> Refusal:
     """The refusal of a door that cannot open, and why."""
     return Refusal(
         "tailnet",
-        f"the door cannot open: {why}",
+        f"{CANNOT}{why}",
         "the owner connects Tailscale with his own account and turns on MagicDNS "
         f"and HTTPS (https://tailscale.com/kb/1153/enabling-https); {STILL_LOCAL}",
     )
