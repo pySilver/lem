@@ -52,7 +52,7 @@ The approved criteria's chart says "The run's files are written, then the record
 
 - `src/lem/app/landing/checks_red_places.py`, `ready`, `removed`, `stays` and `stopped`: task 2.
 - `src/lem/cli/criteria/red.py`, `run`, the one caller of `checks_red_places.stopped`: task 2 keeps its order and its call.
-- `src/lem/app/landing/checks_group.py`, `trapped`, and `src/lem/app/landing/checks_stop.py`, `Stopper` and `Stopper.__call__`: a second stop while the first is handled does nothing, and `stopping` says that a stop came; task 2 reads `stopping` from the handler that `signal.getsignal(signal.SIGTERM)` gives, and changes neither (decision 12).
+- `src/lem/app/landing/checks_group.py`, `trapped`, and `src/lem/app/landing/checks_stop.py`, `Stopper` and `Stopper.__call__`: a second stop while the first is handled does nothing, and `stopping` says that a stop came; task 2 reads `stopping` from the handler that `signal.getsignal(signal.SIGTERM)` gives, and changes neither (decision 12). The other places that install a `Stopper` with `Stopper.held`, `src/lem/app/landing/checks_step.py` (`run`, `placed`) and `src/lem/app/tasks/sync_checks.py`, are found by a search for `Stopper` in `src/lem` and stay as they are: under them the check reads the same `stopping`.
 - `tests/contract/test_probes.py`, `checked`, a direct caller of `ready` that expects both worktrees gone after it: task 2 keeps that true.
 
 ## Tasks
