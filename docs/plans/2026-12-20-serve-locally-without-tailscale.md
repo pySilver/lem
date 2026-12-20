@@ -54,6 +54,32 @@ flowchart TD
   D -->|"no: a port this home may not use"| X["Refuse, as today"]
 ```
 
+## Rules and their places
+
+- **The door can open only when this home's Tailscale CLI answers `Running` for a named Mac with
+  the owner's login, no tag and HTTPS certificates; one check in `src/lem/board/opening.py` says
+  so, at the wait `tailscale.WAIT`, for the start, for `lem serve ensure` and for `lem serve door
+  on` alike.** The search: `tailnet.facts`, `tailnet.status` and `tailscale.needed`, and one layer
+  up their callers (`server.run`, `ensure.held`, `ensure.managed`, `ensure.rebound`,
+  `doorway.opened`, `door_setting.confirmed`, `cli/uninstall/computer.py`). The places:
+  - `opening.door_of` (task 1): a refusal of this check gives no door at the start;
+  - `ensure.kept`, through `held`, `managed` and `rebound` (task 1): the check decides whether a
+    server with no door stays;
+  - `doorway.opened` (task 2): it calls the same check in place of its own two lines, with no
+    change of what it refuses;
+  - `door_setting.confirmed` (task 2): a start that the check let through in `doorway.opened` and
+    that then has no door (Tailscale stopped in between) refuses with `door-not-open`, which is
+    among `REFUSALS`, so `opened` restores the setting, as today.
+  Not places: `opening.login_now` reads the login again for an open door; `tailnet.name_of` reads
+  the name for the board's addresses at `NAME_WAIT`; `doorway.closed` and
+  `cli/uninstall/computer.py` read the name to remove the door's entry. None decides whether the
+  door opens.
+- **A running server with no door, while the settings want one and the door cannot open, stays;
+  every other difference of the door replaces it as today.** The search: `found.door`,
+  `settings_differ` and `install.replaces`, and one layer up `kept`'s three callers and
+  `cli/doctor/board_rows.py`, which passes `settings_differ=False` and is not a place. The one
+  place is `ensure.kept` (task 1).
+
 ## Tasks
 
 1. **The server starts with no door when Tailscale cannot open it, and `lem serve ensure` keeps
@@ -63,46 +89,78 @@ flowchart TD
      today. A refusal of Tailscale itself (`no-tailscale` from `tailscale.needed`, `tailscale`
      from `tailnet.status`, `tailnet` from `tailnet.facts`) gives no door: the server writes the
      line of criterion 2 into `serve.log` with `start.logged` and starts with `door = None`. The
-     caller is `server.run` (`src/lem/board/server.py:59`); `doorway.opened` does not call
-     `door_of` and keeps its own checks.
+     caller is `server.run` (`src/lem/board/server.py:59`). The check of Tailscale is the one
+     check of the first rule above; `doorway.opened` calls it too (task 2). A refusal of the
+     door's entry in `tailscale serve` (`opening.published`) still ends the start, as today.
+   - The line of criterion 2 names the board's address as this server serves it, from the host
+     and the port of `server.run`: `http://127.0.0.1:PORT/` on a normal start, and the host that
+     `lem serve run --host` names on such a start. The example of criterion 2 is the normal start.
    - `src/lem/board/ensure.py`, `kept`: today a server whose `door` differs from the door the
      settings want is replaced (`differ = moved or found.door != door`, line 78), so a server
-     with no door would be replaced at each `lem serve ensure` while Tailscale is stopped. Count
-     that difference only when the door can open now: the same check of Tailscale as the start
-     makes, with the short wait of `tailnet.NAME_WAIT`. `kept` has three callers in that file
-     (`rebound`, `held`, `managed`), and each gets what the check needs.
+     with no door would be replaced at each `lem serve ensure` while Tailscale is stopped. The
+     one exception, the second rule above: a found server with `door` None, while `door` is not
+     None and the check of the first rule refuses, does not count as a difference. Every other
+     difference counts as today: a door the settings close (`lem serve door off`, which
+     `doorway.closed` makes through this replacement) and a door on another port. `kept` has three
+     callers in that file (`rebound`, `held`, `managed`), and each gets what the check needs.
    - The refusal's fix text that says `STILL_LOCAL` stays: it is now true at a start too.
-   - The builder's check, in the task directory, with a disposable `LEM_HOME`, `LEM_TAILSCALE`
-     set to the stand-in of `tests/unit/board/service/tailscale_stand_in.py`, and two free ports
-     that are not 4536 or 4537: a normal start with the stand-in `Stopped` (criteria 1 and 2), a
-     second `lem serve ensure` (criterion 3, the server stays), the stand-in moved to `Running`
-     and one more `lem serve ensure` (the door opens). It runs `tests/journeys/test_server.py`
+   - The builder's check, a script in the task directory, run with its working folder in a
+     disposable folder outside any repository: `ensure.managed` puts the repository of the folder
+     it runs in on the server's list (`workspaces.noted`), and from the task directory or the
+     worktree that is the real main checkout, whose landed tasks the test server's duties would
+     then clean. Its environment: `XDG_CONFIG_HOME` set to a disposable folder, as `env` of
+     `tests/journeys/test_server.py` sets it (`paths.home` reads `XDG_CONFIG_HOME` or `HOME`, and
+     no `LEM_HOME`), its `machine.toml` written as `machine` there writes it; `LEM_TAILSCALE` set
+     to the stand-in of `tests/unit/board/service/tailscale_stand_in.py`; and two free ports that
+     are not 4536 or 4537. The steps: a normal start with the stand-in `Stopped` (criteria 1 and
+     2, and no `serve --bg` among the stand-in's calls); a second `lem serve ensure` (criterion 3,
+     the same pid serves); the stand-in moved to `Running` and one more `lem serve ensure` (the
+     door opens, and `lsof -nP -iTCP:DOOR -sTCP:LISTEN` shows it on 127.0.0.1 only). Then the
+     limits of criterion 5 that a start reaches, since its `no test` line says the suite holds
+     them and the suite holds only the door's login and Funnel limits
+     (`test_door_lets_in_only_the_request_its_listener_reads` in
+     `tests/unit/board/service/test_read_contract.py`): the same port for the board and the door
+     refuses at the start; port 4536 in the disposable home refuses with `owner-port`; and a
+     disposable home with no `LEM_TAILSCALE` starts with no door and runs no `tailscale` (the
+     line of criterion 2 names `no-tailscale`'s cause). It runs `tests/journeys/test_server.py`
      and the unit cases of the files it changes, then stops every server it started, by its pid,
      with SIGTERM.
 2. **`lem serve door on` stays as it is, checked on its own.** Serves criterion 4. Tests after,
-   as for task 1. With the same disposable home and stand-in: `lem serve door on` with the
-   stand-in `Stopped` refuses with `tailnet` and leaves `serve.tailscale` as it was; with the
-   stand-in `Running` and a server with no door, it opens the door. While a merge of the server
-   runs, `ensure` keeps the server (`ensure.halted`, `src/lem/board/ensure.py:109-124`) and the
-   command refuses with `door-not-open` and restores the setting, as today: the build keeps that
-   path as it is and never stops a server whose merge runs. A change of code here is
-   needed only when the check fails; the files would be `src/lem/board/doorway.py` and
+   as for task 1. `doorway.opened` calls the check of the first rule in place of its own two
+   lines (`src/lem/board/doorway.py:64-65`), with the same refusals. With the same disposable
+   home, working folder and stand-in as task 1: `lem serve door on` with the stand-in `Stopped`
+   refuses with `tailnet` and leaves `serve.tailscale` as it was; with the stand-in `Running` and
+   a server with no door, it opens the door. While a merge of the server runs, `ensure` keeps the
+   server (`ensure.halted`, `src/lem/board/ensure.py:109-124`) and the command refuses with
+   `door-not-open` and restores the setting, as today: the build keeps that path as it is and
+   never stops a server whose merge runs. The same path restores the setting when the new server
+   starts with no door after the command's own check passed (`door_setting.confirmed`, the first
+   rule's last place); the builder reads it in the code. A change of code beyond the shared check
+   is needed only when the check fails; the files would be `src/lem/board/doorway.py` and
    `src/lem/board/door_setting.py`.
 3. **Documentation.** `docs/phone.md`, "If you cannot open the board or answer": one line for a
    board that the phone cannot open while Tailscale is off on the Mac (the board still serves the
-   Mac; connect Tailscale, and the next session or `/lem serve tailscale` opens it again). The
-   writer takes it.
+   Mac; connect Tailscale, and the next session or `/lem serve tailscale` opens it again). And
+   `skills/lem/stages/status.md`, "The board's server": its sentence "The door stays open across
+   restarts, since the machine's settings keep it" says that the setting stays on across
+   restarts, and that a server started while Tailscale is not connected serves the Mac alone
+   until the next `lem serve ensure` or `lem serve door on` once it is. The writer takes both.
 
 ## Decisions
 
 - A server with no door is kept by `lem serve ensure` while the door cannot open, and replaced
-  once it can. The other way, no change to `ensure`, would restart the server at each session's
-  start while Tailscale is stopped (three restarts in four seconds on 2026-12-17, by the three
-  `lem serve ensure` runs of `serve.log`), each one cutting the board's streams. The check costs
-  one call of `tailscale status` of at most `NAME_WAIT` (3 s) in `ensure`, and only while a
-  server runs with no door that the settings want.
-- A refusal of Tailscale gives no door at the start; a refusal of a port does not. The ports are
-  the limits of this home of Lem (`machine.guarded`, `serve_ports`), and the ask keeps them.
+  once it can. The other way, no change to `ensure`, would replace the server at each `lem serve
+  ensure` while Tailscale is stopped: on 2026-12-17 the SessionStart hook ran three of them in
+  four seconds (`serve.log`, the backlog item's source), so that day would have had three
+  replacements. That each replacement cuts the board's open streams is reasoning from a stopped
+  process, not measured. The check costs one call of `tailscale status` in `ensure`, only while a
+  server runs with no door that the settings want; it waits at most `tailscale.WAIT` (20 s), the
+  wait of the start and of `lem serve door on`, so that the three never disagree on a slow CLI.
+  With Tailscale stopped the CLI answers at once (unmeasured estimate).
+- A refusal of Tailscale gives no door at the start; a refusal of a port does not, and neither
+  does a refusal of the door's entry in `tailscale serve`. The ports are the limits of this home
+  of Lem (`machine.guarded`, `serve_ports`), Funnel and another entry on the door's port are the
+  door's limits (criterion 5), and the ask keeps them.
 
 ## What it will not verify
 
