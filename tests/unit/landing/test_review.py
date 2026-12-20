@@ -17,6 +17,7 @@ from lem.app.landing import (
     review_files,
     review_item,
 )
+from lem.app.tasks import move
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     bar,
@@ -485,19 +486,29 @@ def assert_criteria_coverage(changed: Criterion, load: str | None) -> None:
     read = review.decide(brief, world(), said(), FACTS)
     assert not isinstance(read, Refusal)
     source = review_changes.Source(verified="Verified: 1. login.py:42 Login works.")
-    reviewed = review_changes.recorded(
-        brief,
-        review=replace(read, review="reviews/review-1.json"),
-        world=world(),
-        edits=careful.Edits(),
-        source=source,
-    )
+    reply = replace(read, review="reviews/review-1.json")
+
+    def answered(record: Record) -> Record:
+        return review_changes.recorded(
+            record, review=reply, world=world(), edits=careful.Edits(), source=source
+        )
+
+    reviewed = answered(brief)
     saved = fast_review.covered(reviewed, world(), PROPOSED, pull)
     assert saved and saved.criteria_digest == green_proof.criteria_digest(before.task)
     approval = replace(APPROVED, load=load)
     edited = replace(reviewed.task.criteria, criteria=(changed,), approvals=(approval,))
     current = replace(reviewed, task=replace(reviewed.task, criteria=edited))
     assert fast_review.covered(current, world(), PROPOSED, pull) is None
+
+    # A reply to attempt 1 can arrive after a start-over issues another
+    # attempt 1 for the same draft and tip.
+    reset = move.change(
+        brief, status="ready", line="", start_over="new criteria", now=MOMENT
+    )
+    reset = replace(reset, task=replace(reset.task, criteria=edited))
+    retry = review_changes.started(reset, attempt=1, now=MOMENT)
+    assert fast_review.covered(answered(retry), world(), PROPOSED, pull) is None
 
     # If the proposal already took the draft review, the board and the merge
     # under the lock must also give up that clearance.

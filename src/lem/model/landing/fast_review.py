@@ -41,7 +41,13 @@ def current(landing: Landing, world: World, pull: PullSeen) -> bool:
     if not (draft.tip == pull.head == checked.tip == world.tip):
         return False
     holds = (checked.not_covered, landing.reads, landing.standing, landing.gap_round)
-    return draft.base == checked.base == world.base and not any(holds)
+    # A start-over reuses attempt numbers. A late reply can name the same
+    # attempt, draft and tip, so only the first landing round can use it alone.
+    return (
+        landing.round == 1
+        and draft.base == checked.base == world.base
+        and not any(holds)
+    )
 
 
 def proof(record: Record, landing: Landing) -> tuple[Reviewed, str, str] | None:
