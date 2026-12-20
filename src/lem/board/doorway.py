@@ -61,8 +61,7 @@ def opened(environ: Mapping[str, str], folder: Path) -> Doorway:
     """Open the door from now on."""
     settings = machine.settings(paths.home(environ))
     opening.checked_door_port(settings.port, settings.tailscale_port, environ)
-    cli = tailscale.needed(environ)
-    tailnet.facts(tailnet.status(cli))
+    opening.tailnet_of(environ)
     shown = door_setting.opened(setting(environ, folder, ON))
     return Doorway(door=ON, server=shown, url=shown.tailnet)
 
