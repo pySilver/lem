@@ -54,10 +54,11 @@ WAYS = (
     "can hold it. Lem copies none of the owner's settings into a seat"
 )
 LOST = (
-    "Claude Code takes this login from a settings file (an apiKeyHelper or the env block) and "
-    "the flags Lem starts this role with leave that file out: `--restricted` leaves out the "
-    "user's settings, and Lem's own `--settings` takes the place of the one a wrapper of "
-    f"`claude` passes. The role fails with no login. {WAYS}"
+    "Claude Code has a login when the owner starts it plainly, and this role has none with "
+    "the flags Lem starts it with. A likely cause, when the login comes from a settings file "
+    "(an apiKeyHelper or the env block) or a wrapper of `claude`: `--restricted` leaves out the "
+    "user's settings, and Lem's own `--settings` takes the place of the one a wrapper passes. "
+    f"{WAYS}"
 )
 MOVED = (
     "the role logs in, but from another source than the plain `claude`, so its work may go "
@@ -134,9 +135,10 @@ def unread(row: Row, flags: str, code: int | None) -> Row:
 def lost(row: Row, flags: str, plain: Status) -> Row:
     """`row` of a role whose flags lose the login of the plain `claude`."""
     detail = (
-        f"not logged in with {flags} (exit 1), where the plain `claude` logs in through "
-        f"{plain.source}"
+        f"not logged in with {flags} (exit 1), where the plain `claude` is logged in"
     )
+    if plain.source not in {NO_KEY, OTHER}:
+        detail = f"{detail} with {plain.source}"
     return msgspec.structs.replace(row, detail=detail)
 
 

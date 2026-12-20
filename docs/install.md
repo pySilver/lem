@@ -138,7 +138,8 @@ If your tests need a database or a local `.env` file, put the setup commands in
 - **`lem doctor` shows `"signed_in": false` in the row `Claude login of Lem's roles`.**
   Claude Code is not signed in. Run `claude`, then type `/login`.
 - **`lem doctor` shows `"signed_in": false` in a row named `Claude login of the ...`.**
-  Your Claude Code login comes from a settings file, for example an `apiKeyHelper`.
-  Lem starts that role with flags that do not read this file.
-  Put the login settings in the Claude Code managed settings.
+  Claude Code has a login when you start it directly.
+  The role has no login with the options that Lem starts it with.
+  Lem's options can leave out a settings file, for example of an `apiKeyHelper` or a `claude` wrapper.
+  Then put the login settings in the Claude Code managed settings.
   Or make your `claude` wrapper merge the `--settings` value of Lem into its own settings.
