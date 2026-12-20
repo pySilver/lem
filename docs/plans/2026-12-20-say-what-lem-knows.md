@@ -57,10 +57,15 @@ flowchart TD
    report. No test (criterion 1's line), so no mark of the tests.
 2. `record.parsed` in `src/lem/addons/experts/record.py` takes a literal option first, then the
    brief's numbered line `N. OPTION` as `brief.options` prints it, and records the option's own
-   words; any other pick keeps the refusal `expert-pick` (criterion 2). Tests first: the tester
-   adds the cases of criterion 2 as rows of one table test in
-   `tests/unit/addons/outside/test_experts.py`, and a red row tells the builder what to make. The
-   numbered form is read from what `brief.options` prints, one place, so the two cannot part.
+   words; any other pick keeps the refusal `expert-pick` (criterion 2). The numbered read is
+   skipped when the pick equals any option with its surrounding whitespace trimmed: `PICK` trims
+   a pick's trailing whitespace and `ask.inputs` keeps an option's, so with the options
+   `("Keep", "1. Keep ")` the pick `1. Keep` is the second option copied word for word, never the
+   numbered line of `Keep`, and it stays refused as today. Tests first: the tester adds the cases
+   of criterion 2 as rows of one table test in `tests/unit/addons/outside/test_experts.py`, with
+   a row for those options and that pick (refused with `expert-pick`), and a red row tells the
+   builder what to make. The numbered form is read from what `brief.options` prints, one place,
+   so the two cannot part.
 3. The docstring of `src/lem/app/tasks/issues/facts.py` drops `core` (criterion 3: "they go into
    the port when it takes them."), and the three backlog items leave `docs/backlog/` (criterion
    4), after tasks 1 and 2. No test, so no mark of the tests.
@@ -72,6 +77,15 @@ flowchart TD
   line says only what the record shows.
 - A pick is read as a numbered line only when the literal read fails, so an option whose own words
   start with a number keeps its meaning (criterion 2, case 5).
+- The numbered read also steps aside for a pick that equals an option once that option's
+  surrounding whitespace is trimmed. It prevents a wrong pick recorded with no error: the options
+  `("Keep", "1. Keep ")` and the pick `1. Keep`, which `PICK` gives for the second option copied
+  word for word, would read as the numbered line of `Keep`, and `answers.family_of` carries the
+  pick into the lead's decision. The input is rare (a lead's `--option` with a trailing space
+  whose words read as another option's numbered line; no case on record), but without the check
+  the break is silent and reaches the careful topic. It sits on the decision above (literal
+  first, from criterion 2, case 5) and reaches only the numbered read of `record.parsed`: such a
+  pick stays refused, as today.
 - The record's form does not change: `pick` stays a string that is one of the brief's options, so
   the release before reads each record this one writes.
 
