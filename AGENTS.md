@@ -187,9 +187,11 @@ one:
    folder: each commit subject since `vPREVIOUS` once, as `git log` prints it, under a heading for
    its type (`feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, each other type by name,
    then `other`), and no release commit.
-4. The proof and the tag. The merge commit has `START` as its first parent, the tree of the
-   release commit, the release's subject, `NUMBER` in the three files, and against its parent it
-   changes only the files that a release writes, or the run is red at `the proof` and tags
+4. The proof and the tag. The merge commit is on origin's `main` as the script fetches it, a
+   later merge on top too, and the pull request's base is `main` when `gh` names one. It has
+   `START` as its first parent, the tree of the release commit, the release's subject, `NUMBER`
+   in the three files, and against its parent it changes only the files that a release writes.
+   The pull request's head has one parent, `START`. Else the run is red at `the proof` and tags
    nothing. Then the script pushes the tag alone,
    `git push origin MERGE:refs/tags/vNUMBER`, `MERGE` the merge commit, and moves the checkout's
    `main` to it with `git merge --ff-only`. A tag `vNUMBER` that origin holds on another commit is
