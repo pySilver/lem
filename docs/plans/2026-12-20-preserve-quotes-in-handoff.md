@@ -8,7 +8,7 @@ the exact match, so no topic of `flow.topics` is in reach.
 
 Size: full, because an autonomous task takes the standard track; the code shows one plain change, and the fast track would have fit.
 
-1. When `--from` finds no turn of the owner only because the shell removed his quotation marks, Lem copies nothing and refuses with `talk-from`, and the fix shows that turn's own first words exactly, with their quotation marks, apostrophes and punctuation, quoted so that the shell passes them unchanged, for the session to run again.
+1. When `--from` finds no turn of the owner only because the shell removed his quotation marks, Lem copies nothing and refuses with `talk-from`, and the fix shows the first words of the newest such turn exactly as he typed them, with their quotation marks, apostrophes and punctuation, quoted so that the shell passes them unchanged, for the session to run again.
    1. The owner typed `"Repair" the stop, then land it` in a task's session.
    2. The session runs `lem session talk demo-task --from "Repair the stop"`, and the shell passes `Repair the stop`.
    3. Lem copies nothing and refuses with `talk-from`: no turn of the owner starts with `Repair the stop`.
@@ -71,5 +71,9 @@ flowchart TD
 
 - A turn that the exact match takes while the session meant a newer turn with quotation marks
   (`--from Repair` with both `Repair …` and `"Repair" …` in the transcript) is copied as today, with
-  no word of the other: no miss happens, so no refusal can show it. The head of `talk.md` names the
-  turn it copied from.
+  no word of the other: no miss happens, so no refusal can show it. The copy runs from the matched
+  turn to the newest turn, so it holds the newer turn too, and the head of `talk.md` names the turn
+  it copied from (the pick of criterion 2, decision 10).
+- The reverse, an older quoted turn meant while a newer unquoted turn begins with the same words,
+  copies from the newer turn and leaves the older one out. Any two turns with the same first words
+  have that newest-wins rule today, and this task does not change it.
