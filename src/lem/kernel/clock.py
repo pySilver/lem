@@ -40,9 +40,13 @@ def compact(moment: datetime) -> str:
 
 def zone() -> tzinfo:
     """The zone of this machine as the C library takes it, `TZ` first, else `/etc/localtime`,
-    read at each call so that a Mac moved to another zone shows it. A zone no key or file names
-    (a POSIX `TZ` such as `<+05>-5`) is the C library's offset of now, UTC with no zone at all."""
-    named = os.environ.get("TZ", "").removeprefix(":") or _linked()
+    read at each call so that a Mac moved to another zone shows it. A `TZ` set empty, or `:`
+    alone, is UTC. A zone no key or file names (a POSIX `TZ` such as `<+05>-5`) is the C
+    library's offset of now, UTC with no zone at all."""
+    setting = os.environ.get("TZ")
+    if setting in {"", ":"}:
+        return UTC
+    named = _linked() if setting is None else setting.removeprefix(":")
     try:
         return _read(named)
     except OSError, ValueError, ZoneInfoNotFoundError:
