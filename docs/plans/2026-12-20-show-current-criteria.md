@@ -11,18 +11,23 @@ Size: full, because three defects in two places (the grilling's marks, and the C
    2. The check against the code reads its 3 new criteria and their load, and finds 2 obstacles.
    3. While the 3 criteria wait for the owner's yes, `lem criteria grilled T` gives the 2 obstacles with no note "These obstacles are of the criteria before the change: nobody grilled the new text.", and the criteria page takes the Code check line and the 2 obstacle cards.
    4. He approves the same 3 criteria with the same load (approval 2). The pull request shows the 2 obstacles with no such note.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_approve.py` in `tests/unit/criteria/test_approve.py`
 2. When the text or the load part of the criteria that wait for the owner's yes, or that he approved, differs from what the check against the code read, Lem still says that its obstacles belong to the criteria before the change, and the criteria page shows Lem's own line `Code check: none of this text (the criteria changed after it)` and no obstacle card: one more word of his in criterion 1 gives that note, and so does a changed load part with the same text. A persona's rewrite that Lem took since the check is no change of the text.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_approve.py` in `tests/unit/criteria/test_approve.py`
 3. After the owner says No to a change of a criterion that his help on a breaker (a stop of the build that asks his help) made, the Criteria overview names the answer that waits for him next, Lem's question of what the criterion should say instead, and no longer his Yes or No on the change he refused.
    1. The build stops on breaker 1, and his help changes criterion 2. Lem asks his Yes or No on the new text.
    2. The overview says "Your Yes or No on criterion 2 waits".
    3. He answers No. Lem puts criterion 2 back, and asks what it should say instead.
    4. The overview says that this question waits, and not "Your Yes or No on criterion 2 waits".
    5. He answers with new words. Lem records them as a new change of criterion 2 and asks his Yes or No on it, and the overview says that this Yes or No waits.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_tab_overviews.py` in `tests/unit/board/views/test_tab_overviews.py`
 4. The Criteria overview says "the pull request is not green for it" of a change of a criterion exactly when the pull request's own green names that change: a change his Yes confirmed, a change he refused with his No together with the change back that Lem recorded, and a change that a later approval of his took over get no such line; a change by an agent, and a change of his whose Yes or No still waits or whose question Lem withdrew with no answer of his, keep it. Lem's question after his No, of what the criterion should say, is no wait of his Yes or No.
    1. The agent changes criterion 3 during the build: the overview and the pull request both say not green for it.
    2. His help on breaker 1 changes criterion 2, and he answers Yes: neither says not green for it.
    3. His help on breaker 2 changes criterion 4, and he answers No: Lem records criterion 4 back and asks what it should say; while that question waits, neither says not green for the change or for its change back.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_tab_overviews.py` in `tests/unit/board/views/test_tab_overviews.py`
 5. The three backlog items of the ask are gone from the branch once their defects are fixed and checked.
+   - no test: loud: the three files leave `docs/backlog/`, which `git ls-files docs/backlog` shows; a backlog item reaches no topic
 
 ## How it works
 
