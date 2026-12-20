@@ -1,17 +1,15 @@
 """The overviews of the tabs Checks and review and Criteria and decisions, the rows Timeline
-keeps in view, and the fold of a command's last line on the board (criteria 2, 6, 7 and 9 of
-`docs/plans/2026-12-13-each-tab-opens-with-an-overview.md`, tasks 2, 3 and 4).
+keeps in view, and the fold of a command's last line on the board.
 
 The overview of Checks and review says the result of the newest run of the checks by the one rule
 of `model/landing/checks_result.py`, with its commit and its length, then the newest round of the
 review, then who merged the change, or who merges it: the owner once a merge review calls him,
 while his approval stands, while GitHub's queue holds his merge and while his word holds it. The
-overview of Criteria and decisions puts first the owner's Yes or No that waits on a criterion his
-help on a breaker changed. Timeline keeps in view a run that the checks ran again after a review's
-repair, and that review round. A command's last line goes into a closed fold on Checks and
-review and on Timeline, and opened, the fold shows the line as the record has it, byte for byte:
-the page escapes it, and no `inline` filter makes markup of it, so that the names the test entry
-gives as over their soft word limit stay whole (the plan's decision "The source line stays").
+overview of Criteria and decisions puts first the answer that waits for the owner on a criterion
+his help on a breaker changed, and says not green of a change as green does. Timeline keeps in
+view a run that the checks ran again after a review's repair, and that review round. A command's
+last line goes into a closed fold on Checks and review and on Timeline, which shows it byte for
+byte when opened: no `inline` filter makes markup of it, so names over a word limit stay whole.
 
 Each case calls the tab's view with a record, and the fold's case draws the tab's template with
 the board's own Jinja environment; no server, no browser."""
@@ -19,7 +17,7 @@ the board's own Jinja environment; no server, no browser."""
 import re
 from datetime import timedelta
 from html.parser import HTMLParser
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import msgspec
 import pytest
@@ -32,9 +30,12 @@ from lem.board.views.checks import tab as checks_tab
 from lem.board.views.criteria import tab as criteria_tab
 from lem.board.views.timeline import view as timeline_view
 from lem.board.views.world import Seen
+from lem.model.asks import change_ask
+from lem.model.asks.change_back import back_why
 from lem.model.criteria import contract
-from lem.model.landing import merge_texts
+from lem.model.landing import green, merge_texts
 from lem.model.owner.looks import MergeBasis
+from lem.records.asks import Answer
 from lem.records.journal.landing import CheckEnd, ReviewRound
 from lem.records.journal.task import StateNoted
 from lem.records.landing.checks import Checked, Outcome
@@ -45,12 +46,25 @@ from lem.records.landing.review import Counts
 from lem.records.work import Span
 from unit.board.views.small import live, world
 from unit.landing import worlds
-from unit.landing.green.test_green import HELP, MOVED, STOP, WAITS, YES
-from unit.landing.proposals import TESTED, full
+from unit.landing.green.test_green import (
+    BACK,
+    FOLLOW,
+    HELP,
+    MOVED,
+    NO,
+    STOP,
+    WAITS,
+    YES,
+    asked,
+    said,
+)
+from unit.landing.proposals import LATER, TESTED, UNTESTED, changed, full
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from lem.records.asks import Ask
+    from lem.records.decisions import CriterionChanged
     from lem.records.record import Record
 
 SLUG = "repair-page-keeps-what-did-not-change"
@@ -230,31 +244,139 @@ WAITS_SAID = "Your Yes or No on criterion 1 waits: it changed by decision 2"
 ANSWERED_SAID = "You approved 2 criteria; 1 changed after, by decision 2"
 
 
-def test_criterion_7_the_overview_of_criteria_puts_the_owner_s_yes_or_no_that_waits_first() -> (
-    None
-):
-    """A criterion that the owner's help on breaker 1 changed, with his Yes or No on it asked:
-    while it waits, the overview's verdict says so, in the owner's look; once his Yes is on
-    record, it says who approved the criteria and how many changed after."""
+# The texts criterion 1 moves between: as approved, after his help on breaker 1, and his words
+# after his No.
+Z = "The file holds the word z."
+Y = "The file holds the word y."
+# His help on breaker 1 changes criterion 1 (change 3); his No records it back (change 4) and
+# Lem asks what it should say (`FOLLOW`); his words make change 5, with its own Yes or No.
+HIS = replace(MOVED, was=TESTED.text, now=Z)
+UNDONE = replace(BACK, was=Z, now=TESTED.text)
+WORDS = Answer(words=Y, source="typed", at=LATER)
+FOLLOWED = replace(
+    FOLLOW, questions=(replace(FOLLOW.questions[0], state="answered", answer=WORDS),)
+)
+AGAIN = changed(
+    5, "changed", 1, "his words", was=TESTED.text, now=Y, decision=2, at=LATER
+)
+ASKED_AGAIN = replace(
+    WAITS, id="a3", path="asks/a3.md", idempotency_key="k3", change=AGAIN.id
+)
+YES_AGAIN = asked(3, AGAIN.id, said(change_ask.CONFIRMED))
+NO_AGAIN = asked(3, AGAIN.id, said(change_ask.REFUSED))
+UNDONE_AGAIN = changed(
+    6, "changed", 1, back_why(1, NO_AGAIN), was=Y, now=TESTED.text, decision=2, at=LATER
+)
+FOLLOW_AGAIN = asked(4, AGAIN.id, None)
+# His help changes criterion 2 (change 3); while his Yes or No waits, the lead adds a criterion
+# before it (change 4), so his No records criterion 3 back (change 5).
+HIS_SECOND = changed(
+    3, "changed", 2, "his help on breaker 1", was=UNTESTED.text, now=Z, decision=2
+)
+ADDED = changed(4, "added", 1, "a step first", now="The page opens first.", by="lead")
+MOVED_BACK = changed(
+    5, "changed", 3, back_why(3, NO), was=Z, now=UNTESTED.text, decision=2, at=LATER
+)
 
-    moved = replace(MOVED, was=TESTED.text, now="The file holds the word z.")
 
-    def verdict(asked: object) -> tuple[str, str]:
-        made = full(decisions=(STOP, HELP, moved), asks=(asked,))
-        seen = Seen(record=made, session=live())
-        glance = getattr(criteria_tab.criteria(world(seen), seen), "glance", None)
-        assert glance is not None, (
-            "the tab Criteria and decisions opens with no overview"
+class End(NamedTuple):
+    """The changes after breaker 1 and his help, the asks, and what the overview shows: its
+    verdict word for word, or the number of the criterion whose follow question waits; the
+    count of its flags of changes; and the look of each change's row of the fold, by its id."""
+
+    changes: tuple[CriterionChanged, ...]
+    asks: tuple[Ask, ...]
+    verdict: str | int
+    flags: int
+    rows: tuple[tuple[int, str], ...]
+
+
+ENDS = [
+    pytest.param(
+        End((HIS,), (WAITS,), WAITS_SAID, 1, ((3, "you"),)),
+        id="his-yes-or-no-waits",
+    ),
+    pytest.param(
+        End((HIS,), (YES,), ANSWERED_SAID, 0, ((3, "done"),)),
+        id="his-yes-confirms",
+    ),
+    pytest.param(
+        End((HIS, UNDONE), (NO, FOLLOW), 1, 0, ((3, "done"), (4, "done"))),
+        id="his-first-no",
+    ),
+    pytest.param(
+        End(
+            (HIS, UNDONE, AGAIN),
+            (NO, FOLLOWED, ASKED_AGAIN),
+            WAITS_SAID,
+            1,
+            ((3, "done"), (4, "done"), (5, "you")),
+        ),
+        id="lem-s-follow-question-answered",
+    ),
+    pytest.param(
+        End(
+            (HIS, UNDONE, AGAIN),
+            (NO, FOLLOWED, YES_AGAIN),
+            ANSWERED_SAID,
+            0,
+            ((3, "done"), (4, "done"), (5, "done")),
+        ),
+        id="his-yes-confirms-his-words",
+    ),
+    pytest.param(
+        End(
+            (HIS, UNDONE, AGAIN, UNDONE_AGAIN),
+            (NO, FOLLOWED, NO_AGAIN, FOLLOW_AGAIN),
+            1,
+            0,
+            ((3, "done"), (4, "done"), (5, "done"), (6, "done")),
+        ),
+        id="his-no-reverses-his-words",
+    ),
+    pytest.param(
+        End(
+            (HIS_SECOND, ADDED, MOVED_BACK),
+            (NO, FOLLOW),
+            3,
+            1,
+            ((3, "done"), (4, "you"), (5, "done")),
+        ),
+        id="an-added-criterion-moves-the-number",
+    ),
+]
+
+
+@pytest.mark.parametrize("end", ENDS)
+def test_the_overview_of_criteria_reads_each_change_as_the_pull_request_does(
+    end: End,
+) -> None:
+    """The verdict names the answer that waits for the owner next: his Yes or No on a change, or
+    Lem's question after his No, by the number of the change back; the flags and the fold's rows
+    say not green of exactly the changes green gives a reason."""
+    made = full(decisions=(STOP, HELP, *end.changes), asks=end.asks)
+    seen = Seen(record=made, session=live())
+    glance = getattr(criteria_tab.criteria(world(seen), seen), "glance", None)
+    assert glance is not None, "the tab Criteria and decisions opens with no overview"
+    if isinstance(end.verdict, str):
+        assert glance.verdict == end.verdict
+    else:
+        assert "Yes or No" not in glance.verdict, (
+            "his Yes or No on a refused change waits"
         )
-        return glance.look, glance.verdict
-
-    look, waits = verdict(WAITS)
-    _, answered = verdict(YES)
-    assert look == "you"
-    assert waits == WAITS_SAID, (
-        "the overview does not put his Yes or No that waits first"
-    )
-    assert answered == ANSWERED_SAID
+        named = re.findall(r"criterion (\d+)", glance.verdict, re.IGNORECASE)
+        assert set(named) == {str(end.verdict)}, "the follow question is not named"
+        assert glance.look == "you"
+    reasons = green.changed(made)
+    # A flag of a change opens no row; a breaker's and a decision's open theirs.
+    changes = [flag for flag in glance.flags if flag.link is None]
+    assert len(changes) == end.flags == len(reasons)
+    assert glance.fold is not None
+    rows = {row.id: row.look for row in glance.fold.rows}
+    looks = {f"crit-change-{number}": look for number, look in end.rows}
+    assert {name: rows.get(name) for name in looks} == looks
+    flagged = {f"crit-change-{one.key.subject}" for one in reasons}
+    assert flagged == {name for name, look in looks.items() if look == "you"}
 
 
 def repaired() -> Record:
