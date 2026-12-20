@@ -7,7 +7,8 @@ owner saw them in. An ask with a question takes its place by its message in the 
 ask with none (a talk's line, a word a refusal spent) keeps its place by its moment among them.
 With fewer than two asks with a question, the order needs no read of the Inbox. His reply that
 answers the question of an ask a newer one replaced is refused with its own line, before the
-intent is read, so that a stale pick starts nothing.
+intent is read, so that a stale pick starts nothing. An ask that holds the newest ask's own
+message is that question again, never an older one.
 """
 
 import os
@@ -81,9 +82,12 @@ def place_of(ask: Asked, places: Places) -> tuple[int, Moment]:
 
 def earlier(found: Again, places: Places) -> tuple[Put, ...]:
     """The question of each ask of the start again that a newer ask replaced: every ask with a
-    question but the newest, by the order they went out."""
-    asks = ordered(found, places)[:-1]
-    return tuple(put for put in map(put_of, asks) if put is not None)
+    question but the newest, by the order they went out, and none whose message is the newest
+    ask's own, as when one send's receipt was written twice."""
+    asks = ordered(found, places)
+    newest = asks[-1].message_id if asks else None
+    olds = [ask for ask in asks[:-1] if ask.message_id != newest]
+    return tuple(put for put in map(put_of, olds) if put is not None)
 
 
 def older(slug: str, reply: str, newest: Put | None) -> Refusal:
