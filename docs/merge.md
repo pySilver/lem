@@ -135,8 +135,10 @@ Lem skips symbolic links. Without a merge, the file stays.
   A new reason for **not green** suspends approval until Lem clears that reason.
   If approval ends, read why on the pull request. Approve it again.
 - **GitHub refuses**. Check **Waits for you** and the branch rules on GitHub.
-  After you fix the problem, type “merge” for that commit.
-- **GitHub checks or reviews are due**. Open the pull request. Check the jobs and resolve the open comments.
+  You can request a [repair](#repair-it) of the proposed commit or fix the problem and type “merge”.
+- **GitHub checks or reviews are due**. Run `gh pr checks NUMBER --required` with the pull request number.
+  Check the required jobs and the open reviews on GitHub.
+  If a job failed and the merge is yours, you can request a repair during the wait.
 - **A teammate pushed**. Lem never pushes over a commit it did not push.
   Run the `git fetch` and `git rebase --no-update-refs` commands Lem gives.
   The commit gets checks and review.

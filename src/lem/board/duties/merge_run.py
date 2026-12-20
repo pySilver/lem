@@ -67,9 +67,14 @@ def ran(duty: Duty, slug: str, asked: merge_asked.Asked, key: Key) -> None:
     except (errors.Refusal, errors.Fault) as error:
         duty.kept.ended(key, clock.now(), ran=False)
         if isinstance(error, errors.Refusal) and error.code == merge_evidence.CHECKS:
+            repair = (
+                " If a job failed, ask for a repair in the task's session."
+                if asked.by == "owner"
+                else ""
+            )
             duty.kept.said[slug] = (
                 f"{error.why}. Lem waits and checks again. "
-                "If the wait continues, check the required jobs and open reviews."
+                f"Check the required jobs and open reviews.{repair}"
             )
             return
         duty.kept.said[slug] = merge_said.refused(duty.state, slug, error)
