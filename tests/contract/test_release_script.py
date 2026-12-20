@@ -1,26 +1,24 @@
 """`scripts/release.py`, on real git in a throwaway repository with a bare origin and a bare tap,
-and stubs first on `PATH` for `uv`, `gh`, `lem` and `curl`, and for the checkout's
-`.venv/bin/python`, which takes the place of the test entry and of `move_before.py`
-(`docs/plans/2026-12-13-release-in-one-command-nightly-and-by-hand.md`, criteria 1 to 6 and 8).
-No case reaches GitHub or the network: the stub `gh` clones the bare tap, and the stub `curl`
-writes a text of its own as the tag's archive.
+a simulated GitHub, and stubs first on `PATH` for `uv`, `lem` and `curl`, and for the checkout's
+`.venv/bin/python`, which takes the place of the test entry and of `move_before.py`. No case
+reaches GitHub or the network: the simulated `gh` keeps its pull requests in a file, merges one
+with a real squash onto the bare origin's `main`, and clones the bare tap.
 
-The repository holds the release `v0.4.32` (`chore(release): Lem 0.4.32`, tagged), then three
-commits, `feat(board): a column`, `fix(land): a wait` and `docs: a page`, and an untracked file
-`amp`. Each stub appends its call to a file the case reads, so a case sees which steps ran and in
-which order.
-
-On the base the script does not exist: the case writes an empty file in its place, which runs,
-says nothing and exits 0, so each case fails on what the run did and not on its setup."""
+Origin refuses each push of `main`, as a protected `main` does, so only the simulated merge moves
+it, and it logs each refused push. The repository holds the release `v0.4.32`, then three commits
+and an untracked file `amp`. Each stub appends its call to a file the case reads, so a case sees
+which steps ran and in which order.
+"""
 
 import hashlib
+import json
 import os
 import stat
 import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -35,6 +33,8 @@ PREVIOUS = "0.4.32"
 NUMBER = "0.4.33"
 TAG = f"v{NUMBER}"
 MAIN = "refs/heads/main"
+BRANCH = f"release/{TAG}"
+SUBJECT = f"chore(release): Lem {NUMBER}"
 ARCHIVE = f"https://github.com/pySilver/lem/archive/refs/tags/{TAG}.tar.gz"
 MANIFESTS = (
     ".claude-plugin/plugin.json",
@@ -80,10 +80,6 @@ echo "uv $*" >> "$STUB_CALLS"
 if [ "uv $*" = "${STUB_EDIT_AT:-}" ]; then printf '%s' "$STUB_EDIT_TEXT" > "$STUB_EDIT"; fi
 grep -o '"version": *"[^"]*"' .claude-plugin/plugin.json > .venv/synced
 """,
-    "gh": """#!/bin/sh
-echo "gh $*" >> "$STUB_CALLS"
-if [ "$1 $2" = "repo clone" ]; then exec git clone -q "$STUB_TAP" "$4"; fi
-""",
     "lem": """#!/bin/sh
 echo "lem $*" >> "$STUB_CALLS"
 if [ "$*" = "use" ]; then printf '{"ok":true,"result":{"runs":"%s"}}\\n' "$STUB_RUNS"; fi
@@ -93,6 +89,122 @@ echo "curl $*" >> "$STUB_CALLS"
 printf 'archive of %s\\n' "$4" > "$3"
 """,
 }
+# The simulated GitHub: its pull requests in `$STUB_GITHUB`, its repository the bare origin
+# `$STUB_ORIGIN`, which it changes as GitHub does, with no hook. `$STUB_CHECKS` is what the
+# required checks say (`pass`, `fail`, or `none` for a `main` that requires none);
+# `$STUB_MOVE` lands a docs commit on `main` during `checks` or just before the `merge`;
+# `$STUB_MERGE` is `ok`, `lost` (merged, and the answer lost), `refuse`, or `tree` (a squash
+# that adds a file).
+GITHUB = r"""
+import json, os, subprocess, sys, tempfile
+from pathlib import Path
+
+args = sys.argv[1:]
+with open(os.environ["STUB_CALLS"], "a") as calls:
+    calls.write("gh " + " ".join(args).replace("\n", " | ") + "\n")
+STATE = Path(os.environ["STUB_GITHUB"])
+ORIGIN = os.environ["STUB_ORIGIN"]
+pulls = json.loads(STATE.read_text()) if STATE.exists() else []
+
+
+def git(*words, index="", text=""):
+    env = {**os.environ, "GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": "noreply@github.com"}
+    if index:
+        env["GIT_INDEX_FILE"] = index
+    done = subprocess.run(["git", "-C", ORIGIN, *words], input=text, env=env,
+                          capture_output=True, text=True, check=True)
+    return done.stdout.strip()
+
+
+def flag(name):
+    return args[args.index(name) + 1] if name in args else ""
+
+
+def with_file(tree, path, text):
+    blob = git("hash-object", "-w", "--stdin", text=text)
+    with tempfile.TemporaryDirectory() as place:
+        index = str(Path(place) / "index")
+        git("read-tree", tree, index=index)
+        git("update-index", "--add", "--cacheinfo", f"100644,{blob},{path}", index=index)
+        return git("write-tree", index=index)
+
+
+def moved(at):
+    if os.environ.get("STUB_MOVE") != at:
+        return
+    main = git("rev-parse", "refs/heads/main")
+    tree = with_file(main, "work/later.txt", "a later page\n")
+    later = git("commit-tree", tree, "-p", main, "-m", "docs: a later page")
+    git("update-ref", "refs/heads/main", later, main)
+
+
+def pull():
+    return next(p for p in pulls if str(p["number"]) == args[2])
+
+
+def done(out="", err="", code=0):
+    STATE.write_text(json.dumps(pulls))
+    print(out, end="")
+    print(err, end="", file=sys.stderr)
+    sys.exit(code)
+
+
+def merge(chosen):
+    behaviour = os.environ.get("STUB_MERGE", "ok")
+    if behaviour == "refuse":
+        done(err="the base branch policy prohibits the merge\n", code=1)
+    moved("merge")
+    head = git("rev-parse", "refs/heads/" + chosen["headRefName"])
+    if chosen["state"] != "OPEN" or head != flag("--match-head-commit"):
+        done(err="Head branch was modified\n", code=1)
+    main = git("rev-parse", "refs/heads/main")
+    tree = git("merge-tree", "--write-tree", main, head).splitlines()[0]
+    if behaviour == "tree":
+        tree = with_file(tree, "work/extra.txt", "a file nobody tested\n")
+    message = flag("--subject") + ("\n\n" + flag("--body") if flag("--body") else "")
+    squashed = git("commit-tree", tree, "-p", main, "-m", message)
+    git("update-ref", "refs/heads/main", squashed, main)
+    if "--delete-branch" in args:
+        git("update-ref", "-d", "refs/heads/" + chosen["headRefName"])
+    chosen.update(state="MERGED", mergeCommit={"oid": squashed})
+    if behaviour == "lost":
+        done(err="connection reset by peer\n", code=1)
+    done("Squashed and merged\n")
+
+
+command = " ".join(args[:2])
+if command == "repo clone":
+    subprocess.run(["git", "clone", "-q", os.environ["STUB_TAP"], args[3]], check=True)
+elif command == "pr list":
+    wanted = flag("--state") or "open"
+    done(json.dumps([p for p in pulls if p["headRefName"] == flag("--head")
+                     and wanted in ("all", p["state"].lower())]))
+elif command == "pr create":
+    head = git("rev-parse", "refs/heads/" + flag("--head"))
+    number = len(pulls) + 1
+    git("update-ref", f"refs/pull/{number}/head", head)
+    pulls.append({"number": number, "state": "OPEN", "headRefName": flag("--head"),
+                  "headRefOid": head, "title": flag("--title"), "body": flag("--body"),
+                  "mergeCommit": None})
+    done(f"https://github.com/pySilver/lem/pull/{number}\n")
+elif command == "pr checks":
+    moved("checks")
+    said = os.environ.get("STUB_CHECKS", "none")
+    if said == "pass":
+        done("All checks were successful\n")
+    if said == "fail":
+        done("the gates\tfail\n", code=1)
+    done(err=f"no required checks reported on the '{pull()['headRefName']}' branch\n", code=1)
+elif command == "pr merge":
+    merge(pull())
+elif command == "pr view":
+    done(json.dumps(pull()))
+elif command == "pr close":
+    pull()["state"] = "CLOSED"
+    done("Closed\n")
+elif command not in ("release create", "workflow run"):
+    done(err="the simulated GitHub has no " + command + "\n", code=2)
+"""
 PYTHON_STUB = """#!/bin/sh
 echo "python $*" >> "$STUB_CALLS"
 if [ "python $*" = "${STUB_EDIT_AT:-}" ]; then printf '%s' "$STUB_EDIT_TEXT" > "$STUB_EDIT"; fi
@@ -106,8 +218,20 @@ esac
 exit 0
 """
 REFUSE = "#!/bin/sh\necho 'refused by the case'\nexit 1\n"
-# The calls of the steps up to the push, in their order, with the full run.
-BEFORE_PUSH = [
+# Origin as a protected `main` and, while `refuse-tags` is there, a tag rule: each push of `main`
+# is refused and logged in `refused-main`; only the simulated GitHub, or a case landing a pull
+# request as GitHub with `STUB_AS_GITHUB`, moves `main`.
+PROTECTED = """#!/bin/sh
+while read old new ref; do
+  case "$ref" in
+    refs/heads/main) if [ -z "${STUB_AS_GITHUB:-}" ]; then
+      echo "$ref $new" >> refused-main; echo "main is protected"; exit 1; fi ;;
+    refs/tags/*) if [ -e refuse-tags ]; then echo "tags are refused"; exit 1; fi ;;
+  esac
+done
+"""
+# The calls of the steps up to the merge that run on the Mac, in their order, with the full run.
+BEFORE_MERGE = [
     "python -I -B tests --level full",
     "uv sync --locked",
     f"python -I -B tests/unit/store/move_before.py {PREVIOUS}",
@@ -117,13 +241,15 @@ BEFORE_PUSH = [
 
 @dataclass(frozen=True)
 class World:
-    """The checkout, its origin, the tap, the stubs' calls and the script's temporary folder."""
+    """The checkout, its origin, the tap, the stubs' calls, the simulated GitHub's pull requests
+    and the script's temporary folder."""
 
     checkout: Path
     seed: Path
     origin: Path
     tap: Path
     calls: Path
+    github: Path
     temporary: Path
     stubs: Path
 
@@ -155,16 +281,15 @@ def manifests(number: str) -> dict[str, bytes]:
 
 
 def made(folder: Path, subjects: tuple[str, ...]) -> World:
-    """The release `v0.4.32` with `subjects` committed after it, its bare origin and its clone,
-    the bare tap, the stubs and an untracked `amp`."""
+    """The release `v0.4.32` with `subjects` committed after it, its protected bare origin and
+    its clone, the bare tap, the stubs, the simulated GitHub and an untracked `amp`."""
     seed, origin, checkout = folder / "seed", folder / "origin.git", folder / "checkout"
     seed.mkdir()
     run_git(seed, "init", "--quiet", "--initial-branch", "main")
-    script = SCRIPT.read_bytes() if SCRIPT.exists() else b""
     files = {
         **manifests(PREVIOUS),
         "README.md": b"Lem\n",
-        "scripts/release.py": script,
+        "scripts/release.py": SCRIPT.read_bytes(),
         MOVED[0]: b'BEFORE = "0.4.31"\n',
         **dict.fromkeys(MOVED[1:], b"{}\n"),
     }
@@ -173,6 +298,7 @@ def made(folder: Path, subjects: tuple[str, ...]) -> World:
     for number, subject in enumerate(subjects):
         commit(seed, subject, {f"work/{number}.txt": subject.encode()})
     run_git(folder, "clone", "--quiet", "--bare", str(seed), str(origin))
+    executable(origin / "hooks/pre-receive", PROTECTED)
     run_git(folder, "clone", "--quiet", str(origin), str(checkout))
     tap_seed, tap = folder / "tap-seed", folder / "tap.git"
     tap_seed.mkdir()
@@ -182,11 +308,21 @@ def made(folder: Path, subjects: tuple[str, ...]) -> World:
     stubs = folder / "stubs"
     for name, text in STUBS.items():
         executable(stubs / name, text)
+    executable(stubs / "gh", f"#!{sys.executable} -I\n{GITHUB}")
     executable(checkout / ".venv/bin/python", PYTHON_STUB)
     (checkout / "amp").write_bytes(b"the owner's own file\n")
     temporary = folder / "tmp"
     temporary.mkdir()
-    return World(checkout, seed, origin, tap, folder / "calls", temporary, stubs)
+    return World(
+        checkout,
+        seed,
+        origin,
+        tap,
+        folder / "calls",
+        folder / "github.json",
+        temporary,
+        stubs,
+    )
 
 
 @dataclass(frozen=True)
@@ -201,8 +337,26 @@ class Edit:
 NO_EDIT = Edit()
 
 
+@dataclass(frozen=True)
+class GitHub:
+    """What the simulated GitHub does: its checks' answer, when a docs commit lands on `main`,
+    and how its merge goes."""
+
+    checks: str = "none"
+    move: str = ""
+    merge: str = "ok"
+
+
+AS_TODAY = GitHub()
+
+
 def released(
-    world: World, *args: str, red: str = "", runs: str = "main", edit: Edit = NO_EDIT
+    world: World,
+    *args: str,
+    red: str = "",
+    runs: str = "main",
+    edit: Edit = NO_EDIT,
+    github: GitHub = AS_TODAY,
 ) -> subprocess.CompletedProcess[str]:
     """The script as the owner runs it, from the checkout's root."""
     env = {
@@ -211,6 +365,11 @@ def released(
         "TMPDIR": str(world.temporary),
         "STUB_CALLS": str(world.calls),
         "STUB_TAP": str(world.tap),
+        "STUB_ORIGIN": str(world.origin),
+        "STUB_GITHUB": str(world.github),
+        "STUB_CHECKS": github.checks,
+        "STUB_MOVE": github.move,
+        "STUB_MERGE": github.merge,
         "STUB_RED": red,
         "STUB_RUNS": runs,
         "STUB_EDIT_AT": edit.at,
@@ -235,6 +394,16 @@ def calls(world: World) -> list[str]:
     return world.calls.read_text().splitlines()
 
 
+def on_the_mac(world: World) -> list[str]:
+    """The calls of the steps that run on the Mac: the stubs of `python` and `uv`."""
+    return [call for call in calls(world) if call.startswith(("python", "uv"))]
+
+
+def pulls(world: World) -> list[dict[str, Any]]:
+    """The simulated GitHub's pull requests."""
+    return json.loads(world.github.read_text()) if world.github.exists() else []
+
+
 def refs(repo: Path) -> dict[str, str]:
     """Each branch and tag of `repo`, with its commit."""
     listed = run_git(repo, "for-each-ref", "--format=%(refname) %(objectname)")
@@ -249,7 +418,7 @@ def tracked(world: World) -> dict[str, bytes]:
 
 def kept(world: World) -> tuple[object, ...]:
     """What a run that changes nothing leaves as it found: the branch, HEAD, the tags, the
-    files, the changes git sees and origin's refs."""
+    files, the changes git sees, origin's refs and the pull requests."""
     return (
         run_git(world.checkout, "symbolic-ref", "-q", "HEAD"),
         run_git(world.checkout, "rev-parse", "HEAD"),
@@ -257,6 +426,7 @@ def kept(world: World) -> tuple[object, ...]:
         tracked(world),
         run_git(world.checkout, "status", "--porcelain"),
         refs(world.origin),
+        pulls(world),
     )
 
 
@@ -265,62 +435,195 @@ def synced(world: World) -> str:
     return (world.checkout / ".venv/synced").read_text()
 
 
+def no_push_of_main(world: World) -> bool:
+    """Whether origin refused no push of `main`: the script never tried one."""
+    return not (world.origin / "refused-main").exists()
+
+
+def landed(world: World, subject: str, files: Mapping[str, bytes], *also: str) -> str:
+    """A commit on origin's `main` that origin takes as GitHub's own, as the merge of a pull
+    request, made in a clone of its own and pushed to `main` and to each ref of ALSO."""
+    clone = world.seed.parent / f"clone-{len(list(world.seed.parent.iterdir()))}"
+    run_git(world.seed.parent, "clone", "--quiet", str(world.origin), str(clone))
+    commit(clone, subject, files)
+    subprocess.run(
+        ["git", "-C", str(clone), "push", "--quiet", "origin", "HEAD:main"]
+        + [f"HEAD:{ref}" for ref in also],
+        env={**git_env(), "STUB_AS_GITHUB": "1"},
+        check=True,
+        capture_output=True,
+    )
+    return run_git(clone, "rev-parse", "HEAD")
+
+
+def on_origins_main(world: World) -> None:
+    """The checkout on origin's `main`, as the owner puts it: `git switch main` and a
+    fast-forward."""
+    run_git(world.checkout, "switch", "--quiet", "main")
+    run_git(world.checkout, "pull", "--quiet", "--ff-only", "origin", "main")
+
+
 SUBJECTS = ("feat(board): a column", "fix(land): a wait", "docs: a page")
 
 
-def test_one_command_takes_the_steps_up_to_the_push_and_pushes_main_and_its_tag(
-    tmp_path: Path,
+def published(world: World) -> list[list[str]]:
+    """The calls to GitHub, `lem` and `curl`, each as its first three words."""
+    return [
+        call.split(" ", 3)[:3]
+        for call in calls(world)
+        if call.startswith(("gh", "lem", "curl"))
+    ]
+
+
+@pytest.mark.parametrize(
+    ("runs", "green", "github"),
+    [
+        pytest.param(
+            "main",
+            False,
+            AS_TODAY,
+            id="a Mac that runs main, main requires no check",
+        ),
+        pytest.param(
+            "release",
+            True,
+            GitHub(checks="pass"),
+            id="the night's job with --full-run-green, the checks pass",
+        ),
+        pytest.param(
+            "main",
+            False,
+            GitHub(checks="pass", merge="lost"),
+            id="the answer of the merge is lost",
+        ),
+    ],
+)
+def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
+    tmp_path: Path, runs: str, *, green: bool, github: GitHub
 ) -> None:
     world = made(tmp_path, SUBJECTS)
     start = run_git(world.checkout, "rev-parse", "HEAD")
-    ran = released(world)
+    args = ("--full-run-green", start[:8]) if green else ()
+    ran = released(world, *args, runs=runs, github=github)
     assert ran.returncode == 0, ran.stdout
-    assert calls(world)[: len(BEFORE_PUSH)] == BEFORE_PUSH
-    released_commit = run_git(world.checkout, "rev-parse", "HEAD")
-    assert run_git(world.checkout, "log", "-1", "--format=%s %P") == (
-        f"chore(release): Lem {NUMBER} {start}"
+    assert on_the_mac(world) == BEFORE_MERGE[1 if green else 0 :]
+    [pull] = pulls(world)
+    assert (pull["state"], pull["headRefName"], pull["title"]) == (
+        "MERGED",
+        BRANCH,
+        SUBJECT,
     )
+    assert f"tested-base: {start}" in str(pull["body"]).splitlines()
     origin = refs(world.origin)
-    assert (origin[MAIN], origin[f"refs/tags/{TAG}"]) == (
-        released_commit,
-        released_commit,
+    merge = origin[MAIN]
+    assert pull["mergeCommit"] == {"oid": merge}
+    assert merge != pull["headRefOid"]
+    assert origin[f"refs/tags/{TAG}"] == merge
+    assert run_git(world.origin, "log", "-1", "--format=%s %P", merge) == (
+        f"{SUBJECT} {start}"
     )
+    assert f"refs/heads/{BRANCH}" not in origin
+    assert no_push_of_main(world)
     for name in MANIFESTS:
         text = run_git(world.origin, "show", f"{TAG}:{name}")
         assert f'"version": "{NUMBER}"' in text, name
-    market = run_git(world.origin, "show", f"{TAG}:{MANIFESTS[1]}")
-    assert f'"ref": "{TAG}"' in market
+    assert f'"ref": "{TAG}"' in run_git(world.origin, "show", f"{TAG}:{MANIFESTS[1]}")
     assert run_git(world.origin, "show", f"{TAG}:{MOVED[0]}") == (
         f'BEFORE = "{PREVIOUS}"'
     )
+    assert run_git(world.checkout, "symbolic-ref", "-q", "HEAD") == MAIN
+    assert run_git(world.checkout, "rev-parse", "HEAD") == merge
+    lem_use = (
+        [["lem", "use"], ["lem", "use", "main"]] if runs == "main" else [["lem", "use"]]
+    )
+    assert published(world) == [
+        ["gh", "pr", "list"],
+        ["gh", "pr", "create"],
+        ["gh", "pr", "checks"],
+        ["gh", "pr", "merge"],
+        ["gh", "pr", "view"],
+        *lem_use,
+        ["gh", "repo", "clone"],
+        ["curl", "-fsSL", "-o"],
+        ["gh", "release", "create"],
+        ["gh", "workflow", "run"],
+    ]
+    outside = [
+        call for call in calls(world) if call.startswith(("gh r", "gh w", "curl"))
+    ]
+    assert "pySilver/homebrew-tap" in outside[0].split()
+    assert outside[1].split()[-1] == ARCHIVE
+    assert outside[2].split()[3] == TAG
+    assert f"--title Lem {NUMBER}" in outside[2]
+    site = outside[3].split()
+    assert (site[3], site[site.index("--ref") + 1]) == ("pages.yml", "main")
+    sha256 = hashlib.sha256(f"archive of {ARCHIVE}\n".encode()).hexdigest()
+    formula = run_git(world.tap, "show", "main:Formula/lem.rb")
+    assert f'  url "{ARCHIVE}"' in formula
+    assert f'  version "{NUMBER}"' in formula
+    assert f'  sha256 "{sha256}"' in formula
+    assert f'build-commit").write("{merge}\\n")' in formula
+    assert f'assert_equal "{merge}", said.fetch("commit")' in formula
+    assert run_git(world.tap, "log", "-1", "--format=%s", "main") == f"lem {NUMBER}"
     assert ran.stdout.strip().splitlines()[-1].startswith(f"Lem {NUMBER} is released")
 
 
 @pytest.mark.parametrize(
-    ("red", "red_at"),
-    [("release", "the release level"), ("", "the push")],
-    ids=["a red release level", "a push that origin refuses"],
+    ("red", "github", "red_at", "opened"),
+    [
+        pytest.param(
+            "release",
+            AS_TODAY,
+            "the release level",
+            False,
+            id="a red release level",
+        ),
+        pytest.param(
+            "",
+            GitHub(checks="fail"),
+            "the checks",
+            True,
+            id="a required check fails",
+        ),
+        pytest.param(
+            "",
+            GitHub(move="checks"),
+            "main moved during the release",
+            True,
+            id="a docs pull request lands on main during the checks",
+        ),
+        pytest.param(
+            "",
+            GitHub(merge="refuse"),
+            "the merge",
+            True,
+            id="GitHub refuses the merge",
+        ),
+    ],
 )
-def test_a_red_before_the_push_or_a_refused_push_puts_back_only_what_the_script_made(
-    tmp_path: Path, red: str, red_at: str
+def test_a_red_before_the_merge_puts_back_only_what_the_script_made(
+    tmp_path: Path, red: str, github: GitHub, red_at: str, *, opened: bool
 ) -> None:
     world = made(tmp_path, SUBJECTS)
-    if not red:
-        executable(world.origin / "hooks/pre-receive", REFUSE)
     start = run_git(world.checkout, "rev-parse", "HEAD")
     files = tracked(world)
-    origin = refs(world.origin)
-    ran = released(world, red=red)
+    ran = released(world, red=red, github=github)
     assert ran.returncode == 1, ran.stdout
-    assert f"red at: {red_at}" in ran.stdout
-    assert [call for call in calls(world) if call.startswith(("gh", "lem"))] == []
+    assert f"red at: {red_at}" in ran.stdout.splitlines()
+    assert [call for call in calls(world) if call.startswith(("lem", "curl"))] == []
+    assert [pull["state"] for pull in pulls(world)] == (["CLOSED"] if opened else [])
     assert run_git(world.checkout, "symbolic-ref", "-q", "HEAD") == MAIN
     assert run_git(world.checkout, "rev-parse", "HEAD") == start
     assert run_git(world.checkout, "tag", "--list") == f"v{PREVIOUS}"
     assert tracked(world) == files
     assert run_git(world.checkout, "status", "--porcelain") == "?? .venv/\n?? amp"
     assert f'"{PREVIOUS}"' in synced(world)
-    assert refs(world.origin) == origin
+    origin = refs(world.origin)
+    assert f"refs/tags/{TAG}" not in origin
+    assert f"refs/heads/{BRANCH}" not in origin
+    assert run_git(world.origin, "log", "-1", "--format=%s", "main") != SUBJECT
+    assert (origin[MAIN] == start) == (not github.move)
+    assert no_push_of_main(world)
     assert list(world.temporary.iterdir()) == []
 
 
@@ -332,14 +635,24 @@ OWNERS_PLUGIN = manifests(PREVIOUS)[MANIFESTS[0]].replace(
 @pytest.mark.parametrize(
     ("edit", "red_at", "steps"),
     [
-        (Edit(BEFORE_PUSH[0], MANIFESTS[0], OWNERS_PLUGIN), "the version", 1),
-        (Edit(BEFORE_PUSH[0], MOVED[1], b'{"edited": true}\n'), "the version", 1),
-        (Edit(BEFORE_PUSH[1], MOVED[0], b'BEFORE = "edited"\n'), "move_before", 2),
-    ],
-    ids=[
-        "plugin.json edited during the full run",
-        "a record edited during the full run",
-        "before.py edited during uv sync",
+        pytest.param(
+            Edit(BEFORE_MERGE[0], MANIFESTS[0], OWNERS_PLUGIN),
+            "the version",
+            1,
+            id="plugin.json edited during the full run",
+        ),
+        pytest.param(
+            Edit(BEFORE_MERGE[0], MOVED[1], b'{"edited": true}\n'),
+            "the version",
+            1,
+            id="a record edited during the full run",
+        ),
+        pytest.param(
+            Edit(BEFORE_MERGE[1], MOVED[0], b'BEFORE = "edited"\n'),
+            "move_before",
+            2,
+            id="before.py edited during uv sync",
+        ),
     ],
 )
 def test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_release(
@@ -353,11 +666,12 @@ def test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_relea
     assert ran.returncode == 1, ran.stdout
     assert f"red at: {red_at}" in ran.stdout
     assert any(edit.path in line for line in ran.stdout.splitlines()), ran.stdout
-    assert calls(world)[:steps] == BEFORE_PUSH[:steps]
-    assert BEFORE_PUSH[2] not in calls(world)
+    assert on_the_mac(world)[:steps] == BEFORE_MERGE[:steps]
+    assert BEFORE_MERGE[2] not in calls(world)
     assert run_git(world.checkout, "rev-parse", "HEAD") == start
     assert run_git(world.checkout, "tag", "--list") == f"v{PREVIOUS}"
     assert refs(world.origin) == origin
+    assert pulls(world) == []
     assert tracked(world) == {**files, edit.path: edit.text}
     assert run_git(world.checkout, "status", "--porcelain") == (
         f" M {edit.path}\n?? .venv/\n?? amp"
@@ -370,24 +684,27 @@ def test_an_edit_nobody_committed_during_the_run_stops_it_and_goes_into_no_relea
 @pytest.mark.parametrize(
     ("subjects", "code", "said", "steps"),
     [
-        ((), 0, f"no release: no new commit since v{PREVIOUS}", []),
-        (
+        pytest.param(
+            (),
+            0,
+            f"no release: no new commit since v{PREVIOUS}",
+            [],
+            id="no commit since the tag",
+        ),
+        pytest.param(
             (f"chore(release): Lem {NUMBER}",),
             0,
             f"no release: no new commit since v{PREVIOUS}",
             [],
+            id="only a release commit since the tag",
         ),
-        (
+        pytest.param(
             ("docs: a page",),
             1,
             f"Lem {NUMBER}: the release after v{PREVIOUS}",
-            BEFORE_PUSH[:1],
+            BEFORE_MERGE[:1],
+            id="a docs commit since the tag counts",
         ),
-    ],
-    ids=[
-        "no commit since the tag",
-        "only a release commit since the tag",
-        "a docs commit since the tag counts",
     ],
 )
 def test_with_no_new_commit_since_the_last_tag_the_script_makes_no_release(
@@ -399,7 +716,7 @@ def test_with_no_new_commit_since_the_last_tag_the_script_makes_no_release(
     ran = released(world, red="full")
     assert ran.returncode == code, ran.stdout
     assert said in ran.stdout.splitlines()
-    assert calls(world) == steps
+    assert on_the_mac(world) == steps
     assert kept(world) == before
 
 
@@ -424,8 +741,7 @@ def staged(world: World) -> str:
 
 def behind(world: World) -> str:
     """Origin's `main` moved after the checkout's last fetch."""
-    commit(world.seed, "feat(board): another column", {"work/later.txt": b"later\n"})
-    run_git(world.seed, "push", "--quiet", str(world.origin), "main")
+    landed(world, "feat(board): another column", {"work/later.txt": b"later\n"})
     return "origin/main"
 
 
@@ -435,6 +751,14 @@ def ahead(world: World) -> str:
     return "origin/main"
 
 
+def open_pull(world: World) -> str:
+    """A version pull request that an earlier run left open."""
+    head = run_git(world.checkout, "rev-parse", "HEAD")
+    opened = {"number": 7, "state": "OPEN", "headRefName": BRANCH, "headRefOid": head}
+    world.github.write_text(json.dumps([{**opened, "body": "", "mergeCommit": None}]))
+    return "#7"
+
+
 def untracked(_world: World) -> str:
     """Only the untracked `amp`, which every checkout of these cases holds."""
     return ""
@@ -442,14 +766,14 @@ def untracked(_world: World) -> str:
 
 @pytest.mark.parametrize(
     "unfit",
-    [on_feature, edited, staged, behind, ahead, untracked],
-    ids=[
-        "not on main",
-        "an edit",
-        "a staged edit",
-        "behind origin",
-        "ahead of origin",
-        "an untracked file only",
+    [
+        pytest.param(on_feature, id="not on main"),
+        pytest.param(edited, id="an edit"),
+        pytest.param(staged, id="a staged edit"),
+        pytest.param(behind, id="behind origin"),
+        pytest.param(ahead, id="ahead of origin"),
+        pytest.param(open_pull, id="a version pull request still open"),
+        pytest.param(untracked, id="an untracked file only"),
     ],
 )
 def test_the_script_refuses_a_checkout_that_is_not_main_clean_at_origin_and_changes_nothing(
@@ -465,11 +789,11 @@ def test_the_script_refuses_a_checkout_that_is_not_main_clean_at_origin_and_chan
     refused = [line for line in lines if line.startswith("refused: ")]
     assert [named in line for line in refused] == ([True] if named else []), ran.stdout
     assert any(line.startswith("fix: ") for line in lines) == bool(named)
-    assert calls(world) == ([] if named else BEFORE_PUSH[:1])
+    assert on_the_mac(world) == ([] if named else BEFORE_MERGE[:1])
     assert kept(world) == before
 
 
-def test_full_run_green_skips_the_full_run_only_for_head(tmp_path: Path) -> None:
+def test_full_run_green_of_another_commit_than_head_is_refused(tmp_path: Path) -> None:
     world = made(tmp_path, SUBJECTS)
     other = run_git(world.checkout, "rev-parse", "--short=8", "HEAD~1")
     before = kept(world)
@@ -478,87 +802,147 @@ def test_full_run_green_skips_the_full_run_only_for_head(tmp_path: Path) -> None
     assert f"refused: {other} is not HEAD" in refused.stdout
     assert calls(world) == []
     assert kept(world) == before
-    head = run_git(world.checkout, "rev-parse", "--short=8", "HEAD")
-    ran = released(world, "--full-run-green", head)
-    assert ran.returncode == 0, ran.stdout
-    assert calls(world)[: len(BEFORE_PUSH) - 1] == BEFORE_PUSH[1:]
-    assert BEFORE_PUSH[0] not in calls(world)
 
 
-def formula_on_main(world: World) -> str:
-    """The tap's formula on the bare tap's `main`."""
-    return run_git(world.tap, "show", "main:Formula/lem.rb")
-
-
-@pytest.mark.parametrize("runs", ["main", "release"])
-def test_after_the_push_the_script_publishes_the_release_in_its_order(
-    tmp_path: Path, runs: str
-) -> None:
-    world = made(tmp_path, SUBJECTS)
-    ran = released(world, runs=runs)
-    assert ran.returncode == 0, ran.stdout
-    released_commit = run_git(world.checkout, "rev-parse", "HEAD")
-    after = [call.split(" ", 3)[:3] for call in calls(world)[len(BEFORE_PUSH) :]]
-    lem_use = (
-        [["lem", "use"], ["lem", "use", "main"]] if runs == "main" else [["lem", "use"]]
-    )
-    assert after == [
-        *lem_use,
-        ["gh", "repo", "clone"],
-        ["curl", "-fsSL", "-o"],
-        ["gh", "release", "create"],
-        ["gh", "workflow", "run"],
-    ]
-    published = calls(world)[len(BEFORE_PUSH) + len(lem_use) :]
-    assert "pySilver/homebrew-tap" in published[0].split()
-    assert published[1].split()[-1] == ARCHIVE
-    release = published[2].split()
-    assert release[3] == TAG
-    assert f"--title Lem {NUMBER}" in published[2]
-    assert "--repo pySilver/lem" in published[2]
-    site = published[3].split()
-    assert (site[3], site[site.index("--ref") + 1]) == ("pages.yml", "main")
-    sha256 = hashlib.sha256(f"archive of {ARCHIVE}\n".encode()).hexdigest()
-    formula = formula_on_main(world)
-    assert f'  url "{ARCHIVE}"' in formula
-    assert f'  version "{NUMBER}"' in formula
-    assert f'  sha256 "{sha256}"' in formula
-    assert f'build-commit").write("{released_commit}\\n")' in formula
-    assert f'assert_equal "{released_commit}", said.fetch("commit")' in formula
-    assert run_git(world.tap, "log", "-1", "--format=%s", "main") == f"lem {NUMBER}"
-
-
-def test_a_red_after_the_push_undoes_nothing_and_names_what_is_owed(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    ("github", "red_at", "differs", "tagged"),
+    [
+        pytest.param(
+            AS_TODAY,
+            "the tap's formula",
+            "",
+            True,
+            id="the tap refuses the push",
+        ),
+        pytest.param(
+            GitHub(move="merge"),
+            "the proof",
+            "its first parent",
+            False,
+            id="a docs commit lands just before the squash",
+        ),
+        pytest.param(
+            GitHub(merge="tree"),
+            "the proof",
+            "its tree",
+            False,
+            id="the squash holds a file nobody tested",
+        ),
+    ],
+)
+def test_a_red_after_the_merge_undoes_nothing_and_names_what_is_owed(
+    tmp_path: Path, github: GitHub, red_at: str, differs: str, *, tagged: bool
 ) -> None:
     world = made(tmp_path, SUBJECTS)
     executable(world.tap / "hooks/pre-receive", REFUSE)
     tap_main = refs(world.tap)[MAIN]
-    ran = released(world)
+    ran = released(world, github=github)
     assert ran.returncode == 1, ran.stdout
-    released_commit = run_git(world.checkout, "rev-parse", "HEAD")
-    assert run_git(world.checkout, "log", "-1", "--format=%s") == (
-        f"chore(release): Lem {NUMBER}"
-    )
-    assert run_git(world.checkout, "rev-parse", f"refs/tags/{TAG}") == released_commit
-    origin = refs(world.origin)
-    assert (origin[MAIN], origin[f"refs/tags/{TAG}"]) == (
-        released_commit,
-        released_commit,
-    )
-    assert refs(world.tap)[MAIN] == tap_main
     lines = ran.stdout.splitlines()
-    red = [line for line in lines if "red at: the tap's formula" in line]
-    assert len(red) == 1, ran.stdout
-    assert f"Lem {NUMBER} is pushed" in red[0]
-    assert [call for call in calls(world) if call.startswith("gh release")] == []
-    assert [call for call in calls(world) if call.startswith("gh workflow")] == []
-    owed = lines[lines.index(red[0]) :]
-    assert any(f"gh release create {TAG}" in line for line in owed)
-    assert any("gh workflow run pages.yml" in line for line in owed)
-    assert any(TAG in line and line.endswith(PREVIOUS) for line in owed)
+    assert f"Lem {NUMBER} is merged in #1; red at: {red_at}" in lines, ran.stdout
+    assert not [line for line in lines if line.startswith(("put back", "#1 closed"))]
+    [pull] = pulls(world)
+    merge = pull["mergeCommit"]["oid"]
+    assert pull["state"] == "MERGED"
+    assert no_push_of_main(world)
+    assert refs(world.tap)[MAIN] == tap_main
+    owed = lines[lines.index(f"Lem {NUMBER} is merged in #1; red at: {red_at}") :]
+    if tagged:
+        assert refs(world.origin)[f"refs/tags/{TAG}"] == merge
+        assert run_git(world.checkout, "rev-parse", "HEAD") == merge
+        assert [call for call in calls(world) if call.startswith("gh release")] == []
+        assert any(f"gh release create {TAG}" in line for line in owed)
+        assert any("gh workflow run pages.yml" in line for line in owed)
+        assert any(TAG in line and line.endswith(PREVIOUS) for line in owed)
+    else:
+        assert f"refs/tags/{TAG}" not in refs(world.origin)
+        assert any(line.strip().startswith(differs) for line in owed), ran.stdout
+        assert any("nothing is tagged" in line for line in owed)
+        assert [call for call in calls(world) if call.startswith("lem")] == []
     assert [
         place.name
         for place in world.temporary.iterdir()
         if place.is_dir() and place.name.startswith(f"lem-release-{TAG}-")
     ] == []
+
+
+def merged_with_no_tag(world: World) -> str:
+    """A release whose tag origin refused after the merge, then a docs pull request merged
+    after it, and the checkout put on origin's `main`; the merge commit."""
+    (world.origin / "refuse-tags").touch()
+    first = released(world)
+    assert first.returncode == 1, first.stdout
+    assert any("run the script again" in line for line in first.stdout.splitlines())
+    (world.origin / "refuse-tags").unlink()
+    merge = refs(world.origin)[MAIN]
+    landed(world, "docs: a page after the release", {"work/after.txt": b"after\n"})
+    on_origins_main(world)
+    world.calls.unlink()
+    return merge
+
+
+def merged_unversioned(world: World) -> str:
+    """A merged pull request for the version whose commit leaves each manifest at the release
+    before, with the right base and tree; the merge commit."""
+    start = run_git(world.checkout, "rev-parse", "HEAD")
+    merge = landed(
+        world, SUBJECT, {"README.md": b"Lem, released\n"}, "refs/pull/1/head"
+    )
+    merged = {
+        "number": 1,
+        "state": "MERGED",
+        "headRefName": BRANCH,
+        "headRefOid": merge,
+    }
+    body = f"The release.\n\ntested-base: {start}\n"
+    world.github.write_text(
+        json.dumps([{**merged, "body": body, "mergeCommit": {"oid": merge}}])
+    )
+    on_origins_main(world)
+    return merge
+
+
+@pytest.mark.parametrize(
+    ("taken_up", "code", "said"),
+    [
+        pytest.param(
+            merged_with_no_tag,
+            0,
+            f"Lem {NUMBER} is released",
+            id="a docs pull request merged after the release",
+        ),
+        pytest.param(
+            merged_unversioned,
+            1,
+            f"{MANIFESTS[0]} does not say {NUMBER} in each field",
+            id="the merge's manifests do not say the version",
+        ),
+    ],
+)
+def test_the_next_run_takes_up_a_merged_release_with_no_tag_and_opens_no_second_pull_request(
+    tmp_path: Path, taken_up: Callable[[World], str], code: int, said: str
+) -> None:
+    world = made(tmp_path, SUBJECTS)
+    merge = taken_up(world)
+    main = refs(world.origin)[MAIN]
+    ran = released(world)
+    assert ran.returncode == code, ran.stdout
+    assert any(said in line for line in ran.stdout.splitlines()), ran.stdout
+    assert [call for call in calls(world) if call.startswith("gh pr create")] == []
+    assert on_the_mac(world) == []
+    assert refs(world.origin)[MAIN] == main
+    assert no_push_of_main(world)
+    if code:
+        assert f"refs/tags/{TAG}" not in refs(world.origin)
+        return
+    assert refs(world.origin)[f"refs/tags/{TAG}"] == merge != main
+    formula = run_git(world.tap, "show", "main:Formula/lem.rb")
+    assert f'build-commit").write("{merge}\\n")' in formula
+    assert [
+        call.split(" ", 3)[:3] for call in calls(world) if call.startswith("gh")
+    ] == [
+        ["gh", "pr", "list"],
+        ["gh", "repo", "clone"],
+        ["gh", "release", "create"],
+        ["gh", "workflow", "run"],
+    ]
