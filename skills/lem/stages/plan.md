@@ -253,13 +253,17 @@ met his order: go on.
         finds the record.
       - The `hold` is `held`: the defender tripped the breaker. Close the pair, read the
         defender's handoff and take up the breaker as `stages/breaker.md` says under "After it".
-      - The `hold` is `blocked`: a seat of the talk gave an error, and no fallback could stand in
-        for it. Close the pair, mark this session as waiting for the owner (`mark-waiting`), then
-        say the block's first line in one line, with that it waits in the task's thread of his
-        Inbox and that he may type his answer here, the last text of your turn, and wait. On his
-        "go on", run `lem --repo WORKTREE seat again SLUG`, which writes `building` again and
-        names the seat it tries again, and open the pair at step 2 once more: its defender goes
-        on from `talk-turns.md`.
+      - The `hold` is `blocked`: close the pair, then read the block's line, `hold_line` of
+        `lem --repo WORKTREE task show SLUG`. A line that opens with "the page of the breaker's
+        stop cannot be made" is the defender's breaker with its page skill missing, and names no
+        seat: take "A block of the breaker's page" of `prompts/session.md`, "What comes next",
+        and never `lem seat again`. Any other block is a seat of the talk that gave an error,
+        with no fallback to stand in for it: mark this session as waiting for the owner
+        (`mark-waiting`), then say the block's first line in one line, with that it waits in the
+        task's thread of his Inbox and that he may type his answer here, the last text of your
+        turn, and wait. On his "go on", run `lem --repo WORKTREE seat again SLUG`, which writes
+        `building` again and names the seat it tries again, and open the pair at step 2 once
+        more: its defender goes on from `talk-turns.md`.
       - `"companion"`: the pair is gone and no state came. Read `talk` in
         `lem --repo WORKTREE task show SLUG` and the plan's `## Plan talk` first. A record there
         means the talk ended and its defender stopped before its state: go on as on `planned`. No
