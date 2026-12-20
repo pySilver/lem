@@ -1,13 +1,14 @@
 """The panels of a task that has not ended, which retention keeps whatever their date.
 
-`lem cast run-dir SLUG` names a task's panel `panels/DAY-SLUG`, and a further panel of the task
-that day `DAY-SLUG-2`, `DAY-SLUG-3` and on, a slug and a suffix after `-`. A task has ended
-only when its record reads, this Lem may write it, and it says landed, answered or dropped: a
-task folder whose record does not read, or that a newer release or another form wrote, may be
-live, so its panels stay until a Lem that reads it says it ended. This is why the set is taken
-from the folder names under `tasks/` and not from `old.records_of`, which leaves those tasks
-out. A linked task folder counts as live, and a linked `tasks/` folder leaves all panels in place.
-A shorter slug that is live keeps the panels of a longer one too: in doubt a panel stays.
+A panel here is `panels/DAY-SLUG`, `DAY-SLUG-2` and on: a slug's of no task, or a task's that a
+release before made, since `lem cast run-dir` makes a task's panel in the task's folder. A task
+has ended only when its record reads, this Lem may write it, and it says landed, answered or
+dropped: a task folder whose record does not read, or that a newer release or another form
+wrote, may be live, so its panels stay until a Lem that reads it says it ended. This is why the
+set is taken from the folder names under `tasks/` and not from `old.records_of`, which leaves
+those tasks out. A linked task folder counts as live, and a linked `tasks/` folder leaves all
+panels in place. A shorter slug that is live keeps the panels of a longer one too: in doubt a
+panel stays.
 """
 
 from typing import TYPE_CHECKING
