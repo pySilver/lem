@@ -1,5 +1,5 @@
-"""What the owner's own word keeps when it is refused because another task holds the front of
-the merge line (`merge_front.py`): his approval that stands for the tip he saw, with the
+"""While GitHub checks the pull request or another task holds the front of the
+merge line, keep the owner's approval for the tip he saw, with the
 reasons and criteria he saw, as a word refused for a moved base keeps it
 (`merge_standing.kept`). The task joins the line by the moment of his word, and the board's
 server merges it after the front with no second approval; on a base that moved, it takes its
@@ -15,7 +15,12 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import merge_approval, merge_front, merge_standing
+from lem.model.landing import (
+    merge_approval,
+    merge_evidence,
+    merge_front,
+    merge_standing,
+)
 
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
@@ -27,10 +32,10 @@ if TYPE_CHECKING:
 
 def keeps(record: Record, refused: Refusal, asked: Asked) -> bool:
     """Whether this refusal keeps the owner's word: his own, with the proof Lem checked,
-    refused for the front, with no approval of his that stands already
+    waiting for GitHub or the front, with no approval of his that stands already
     (`merge_approval.stands`)."""
     return (
-        refused.code == merge_front.CODE
+        refused.code in {merge_front.CODE, merge_evidence.CHECKS}
         and merge_standing.word(asked)
         and asked.proof is not None
         and merge_approval.stands(record).standing is None

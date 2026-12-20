@@ -101,6 +101,9 @@ The round of your repair counts toward [the review’s stop](when-lem-needs-you.
 
 ## One merge at a time
 
+If GitHub blocks the merge or still checks the pull request, Lem waits.
+You can approve the commit in Lem during this wait. Your approval stands when GitHub clears the merge.
+
 **Waits behind** names the task ahead.
 For several tasks in one `/lem land` request, specify the order. Otherwise, Lem starts with the oldest pull request.
 

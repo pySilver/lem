@@ -174,17 +174,28 @@ def test_merge_authority_with_no_reason_the_merge_agent_merges(
     assert merge.authority(record, world) is None
     assert isinstance(merge.decide(record, world, BY_MERGER, TREE), merge_call.Merging)
     assert world.pull
-    for status in ("BLOCKED", "UNKNOWN", "UNSTABLE"):
+    for status in ("BLOCKED", "UNKNOWN"):
         held = replace(world, pull=replace(world.pull, merge_status=status))
         assert merge.due(record, held).step == "wait"
         assert (
             refused(merge.decide(record, held, BY_MERGER, TREE)).code == "github-checks"
         )
     moved = replace(world, pull=replace(world.pull, base_oid="a" * 40))
-    assert refused(merge.decide(record, moved, BY_MERGER, TREE)).code == "base-moved"
+    assert isinstance(merge.decide(record, moved, BY_MERGER, TREE), merge_call.Merging)
+    optional = replace(world.pull, merge_status="UNSTABLE")
+    assert isinstance(
+        merge.decide(record, replace(world, pull=optional), BY_MERGER, TREE),
+        merge_call.Merging,
+    )
+    strict = replace(moved, link_case=True)
+    assert refused(merge.decide(record, strict, BY_MERGER, TREE)).code == "base-moved"
     proof = replace(world, link_case=True)
     assert refused(merge.decide(record, proof, BY_MERGER, TREE)).code == "github-checks"
     clean = replace(world.pull, merge_status="CLEAN", base_oid=world.base)
+    optional = replace(proof, pull=replace(clean, merge_status="UNSTABLE"))
+    assert (
+        refused(merge.decide(record, optional, BY_MERGER, TREE)).code == "github-checks"
+    )
     assert isinstance(
         merge.decide(record, replace(proof, pull=clean), BY_MERGER, TREE),
         merge_call.Merging,

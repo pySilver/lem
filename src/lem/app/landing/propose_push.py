@@ -55,13 +55,13 @@ def sent(context: Context, last: str | None) -> str:
     return made
 
 
-def pushed(context: Context, *, push: bool) -> Record:
+def pushed(context: Context, *, push: bool, link_case: bool) -> Record:
     """Push the tip when origin lacks it, and record the commit sent before any call to the
     forge; a commit that is not the checked tip is recorded, and refused."""
     record, world = context.record, context.world
     made = sent(context, lease(record, world)) if push else world.tip
     record = context.write(
-        record, partial(recorded, made=made, now=world.now, link_case=world.link_case)
+        record, partial(recorded, made=made, now=world.now, link_case=link_case)
     )
     slug = record.task.slug
     if made != world.tip:

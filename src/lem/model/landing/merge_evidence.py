@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 TIP = "tip"
+CHECKS = "github-checks"
 
 
 def hold_refusal(record: Record) -> Refusal | None:
@@ -80,22 +81,38 @@ def pending(world: World) -> Refusal | None:
     if not pull or pull.state != "open":
         return None
     status = pull.merge_status
-    if pull.base_oid and pull.base_oid != world.base:
-        return Refusal(
-            "base-moved", "GitHub has a newer base", "refresh the task from origin"
-        )
     if pull.draft:
         return Refusal(
             "draft", "the pull request is a draft", "finish the proposal first"
         )
-    if status in {"BLOCKED", "UNKNOWN", "UNSTABLE"} or (
+    if world.link_case and pull.base_oid and pull.base_oid != world.base:
+        return Refusal(
+            "base-moved", "GitHub reports another base", "refresh the task from origin"
+        )
+    if status in {"BLOCKED", "UNKNOWN"} or (
         world.link_case and (status != "CLEAN" or not pull.base_oid)
     ):
         return Refusal(
-            "github-checks",
+            CHECKS,
             f"GitHub reports {status} for {pull.url}",
             "check the required jobs and unresolved reviews on GitHub",
         )
+    return None
+
+
+def waiting(blocked: Refusal | None) -> Due | None:
+    """The step that names the forge's reason for the wait."""
+    if blocked is None:
+        return None
+    return Due(step="wait", why=f"{blocked.why}. {blocked.fix}")
+
+
+def checks_wait(world: World, due: Due) -> Refusal | None:
+    """Identify a wait for GitHub's checks alone. A draft or another wait cannot
+    take an approval or tell the server to wait for the checks."""
+    blocked = pending(world)
+    if blocked and blocked.code == CHECKS and due == waiting(blocked):
+        return blocked
     return None
 
 
@@ -126,7 +143,7 @@ def forge_side(record: Record, world: World, proposed: Proposed) -> Refusal | No
             f"the pull request's head is {pull.head}, not the proposed {proposed.tip}",
             f"lem land next {slug} names the new round",
         )
-    return pending(world)
+    return pending(world) if pull.draft else None
 
 
 def covered(record: Record, world: World, tip: str) -> Refusal | None:

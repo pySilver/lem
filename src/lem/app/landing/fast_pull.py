@@ -107,7 +107,9 @@ def created(context: Context) -> Remote:
 def published(context: Context) -> Context:
     """Use only the draft with the task's own recorded push, title and destination."""
     world = context.world
-    record = propose_push.pushed(context, push=world.remote != world.tip)
+    record = propose_push.pushed(
+        context, push=world.remote != world.tip, link_case=world.link_case
+    )
     pull = created(context)
     checked(context, pull)
     if not neutral(pull, record.task.slug):

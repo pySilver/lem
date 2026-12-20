@@ -24,7 +24,7 @@ from lem.model.landing import (
     merge_recheck,
     merge_standing,
 )
-from lem.model.landing.merge_evidence import new_call_refusal
+from lem.model.landing.merge_evidence import checks_wait, new_call_refusal
 from lem.records.journal.task import OwnerAct
 
 if TYPE_CHECKING:
@@ -98,7 +98,8 @@ def admits(asked: Asked, context: Context, due: world.Due) -> bool:
         context.record.landing, context.world.base
     ):
         return asked.standing or (merge_standing.word(asked) and asked.tip is not None)
-    beside = due.step in BESIDE or building(context, due)
+    checks = checks_wait(context.world, due)
+    beside = due.step in BESIDE or building(context, due) or checks is not None
     return beside and merge_standing.word(asked) and asked.tip is not None
 
 

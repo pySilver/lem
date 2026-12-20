@@ -18,7 +18,7 @@ from lem.app.landing import merge
 from lem.app.owner import merge_look
 from lem.board.duties import merge_said
 from lem.kernel import clock, errors
-from lem.model.landing import merge_asked
+from lem.model.landing import merge_asked, merge_evidence
 
 if TYPE_CHECKING:
     from lem.board.duties.context import Duty
@@ -66,6 +66,12 @@ def ran(duty: Duty, slug: str, asked: merge_asked.Asked, key: Key) -> None:
         )
     except (errors.Refusal, errors.Fault) as error:
         duty.kept.ended(key, clock.now(), ran=False)
+        if isinstance(error, errors.Refusal) and error.code == merge_evidence.CHECKS:
+            duty.kept.said[slug] = (
+                f"{error.why}. Lem waits and checks again. "
+                "If the wait continues, check the required jobs and open reviews."
+            )
+            return
         duty.kept.said[slug] = merge_said.refused(duty.state, slug, error)
         duty.say(f"the server's merge of {slug} did not go: {error}")
         return

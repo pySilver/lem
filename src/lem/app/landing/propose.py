@@ -202,7 +202,7 @@ def opened(
         text=published(context, words[1]),
         details=details_published(context, details),
     )
-    record = propose_push.pushed(context, push=proposal.push)
+    record = propose_push.pushed(context, push=proposal.push, link_case=made.link_case)
     pull = propose_push.pulled(context, proposal, words)
     picture_posted(context, pull.number, picture)
     ready(context, pull)

@@ -79,10 +79,8 @@ def due(record: Record, world: World) -> Due:
     found = lined(record, world)
     if found.step != STEP:
         return found
-    blocked = merge_evidence.pending(world)
-    if blocked:
-        return Due(step="wait", why=f"{blocked.why}. {blocked.fix}")
-    return front_wait(record, world) or found
+    wait = merge_evidence.waiting(merge_evidence.pending(world))
+    return wait or front_wait(record, world) or found
 
 
 def front_wait(record: Record, world: World) -> Due | None:
@@ -185,6 +183,7 @@ def decide(
     )
     refused = (
         refused
+        or merge_evidence.pending(world)
         or merger_refusal(record, world, asked)
         or front_refusal(record, world, stands=word(asked) or asked.standing)
     )
