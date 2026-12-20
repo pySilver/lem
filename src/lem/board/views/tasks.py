@@ -40,14 +40,27 @@ COLUMNS = (
 )
 TITLES = MappingProxyType({spec.key: spec.title for spec in COLUMNS})
 DONE = "done"
+YOURS = "you"
+# The empty words of Waits for you while the sidebar counts a wait that stands in no column.
+ELSEWHERE = "No task needs your step here"
 
 
 def tasks(world: World) -> Tasks:
     """The four columns of the world's tasks, from the rows of what waits read once."""
     rows = owed.rows(world)
     placed = placed_of(world, rows)
-    columns = (column(world, spec, placed, rows) for spec in COLUMNS)
+    waits = len(owed.stacks(world)) + len(world.lines)
+    specs = (emptied(spec, waits) for spec in COLUMNS)
+    columns = (column(world, spec, placed, rows) for spec in specs)
     return Tasks(columns=tuple(columns))
+
+
+def emptied(spec: Spec, waits: int) -> Spec:
+    """The column, whose empty words in Waits for you say that nothing waits only when the
+    sidebar's count of `waits` (`counted.Counted.waits`) is none."""
+    if spec.key != YOURS or not waits:
+        return spec
+    return spec._replace(empty=ELSEWHERE)
 
 
 def placed_of(world: World, rows: Rows) -> list[Placed]:
