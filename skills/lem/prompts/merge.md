@@ -20,10 +20,15 @@ of each finding against the project's rule and the owner's decision, if he gave 
 ## Reply
 
 Start with one line per criterion, in order. Use the actual number and a file with its
-line. Give the input and result in a sentence. Use one of these forms for each line.
+line. Give the input and result in a sentence. For a defect, the input is the shortest
+case that breaks the criterion. Say who ran it: "Ran" when you ran it, "Ran in" and the
+source for a capture or log of another check on this tip, or "Not run, read in the code".
+Then give the correction: the places it changes and the check to run again.
+Use one of these forms for each line.
 
 - `Verified: 1. report.css:16 The date stayed on one line at 390 px.`
-- `Defect: 2. report.css:24 At 375 px the date wraps. Extend the same rule to the compact view.`
+- `Defect: 2. report.css:24 Ran at 375 px: the date wraps onto two lines. Extend the 390 px rule to the compact view, then take one screenshot at 375 px.`
+- `Defect: 2. report.css:24 Not run, read in the code: at 375 px the date would wrap. Extend the 390 px rule to the compact view, then take one screenshot at 375 px.`
 - `Owner: 3. criteria.md:8 The owner must choose which value wins.`
 - `Unknown: 4. checks.md:12 The published page has no phone capture.`
 
@@ -37,11 +42,15 @@ When `moved` is present, follow the criteria immediately with `Base: safe. REASO
 behavior. In doubt, request another round.
 
 Only for a question for the owner, add the applicable lines below. Each label starts
-a new line. Give each problem its own lines.
+a new line. Give each problem its own lines. Lem joins the sentences of one label on one
+line with "; ". So open each `Failure:` and `Fix:` sentence with its criterion, or with
+"Outside the criteria" for an issue no criterion covers, never a verified one. End them
+with no full stop.
 
-- `Failure:` what failed and how to see it
+- `Failure:` what failed and how to see it: the case and who ran it, as in a Defect line
 - `Risk:` what the owner could lose
-- `Fix:` a specific correction
+- `Fix:` a specific correction, the places it changes and the check to run again, never who
+  does the work
 - `Check:` what only the owner can verify
 - `Recommended: Repair. REASON` when every fix fits the approved scope and no check needs him
 
