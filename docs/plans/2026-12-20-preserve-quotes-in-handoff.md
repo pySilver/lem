@@ -14,15 +14,18 @@ Size: full, because an autonomous task takes the standard track; the code shows 
    3. Lem copies nothing and refuses with `talk-from`: no turn of the owner starts with `Repair the stop`.
    4. The refusal's fix names `--from '"Repair" the stop,'`: as many of his words as the session gave, as he typed them, so the comma after `stop` stays.
    5. For a turn `"Don't" stop`, the fix names `--from '"Don'"'"'t" stop'`, the shell's form of those same words with the apostrophe kept.
+   - no test: loud: `lem session talk` refuses with `talk-from` before and after the change, and only the fix's words for a person change; a fix that names no words, or wrong ones, shows in that refusal, and the talk is copied by no path the change adds, so no topic is in reach
 2. The retry with the words the refusal shows copies the talk from that turn, and a turn still matches only when it begins with exactly the words given.
    1. The transcript holds an older owner turn `Repair the old check` and the newer turn `"Repair" the stop, then land it`.
    2. `--from '"Repair" the stop,'` copies from the newer turn.
    3. `--from 'Repair the'` copies from the older turn: the newer turn begins with a quotation mark, so it does not match.
+   - no test: the change keeps the match: `starts`, `owner_turns` and the paths of `from_start` and `leaving` that find a turn are as on the base, so each lookup takes the base's turn; a retry with words that miss is loud, a second `talk-from` refusal
 3. `--leave`, which names a later turn of the owner on another topic to leave out of the copy, gets the same fix: when it finds no turn of the owner only because the shell removed his quotation marks, Lem copies nothing and refuses with `talk-leave`, and the fix shows `--leave` with that turn's own first words, quotation marks intact, quoted so that the shell passes them unchanged.
    1. The copy runs from the owner's turn `Add a gift note`, and a later turn of his reads `"Lunch" is at noon`.
    2. The session runs `--leave "Lunch is at noon"`, and the shell passes `Lunch is at noon`.
    3. Lem copies nothing and refuses with `talk-leave`.
    4. The refusal's fix names `--leave '"Lunch" is at noon'`.
+   - no test: loud: `lem session talk` refuses with `talk-leave` before and after the change, and only the fix's words for a person change; no path the change adds copies or leaves out a turn, so no topic is in reach
 
 ## How it works
 
