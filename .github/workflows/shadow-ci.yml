@@ -66,6 +66,33 @@ jobs:
         run: .venv/bin/playwright install --only-shell chromium
       - name: Codex sandbox
         run: npm install --global @openai/codex@0.179.0
+      - name: ShellCheck
+        run: brew install shellcheck
+      - name: A real agterm window for the session test
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 2 -o agterm.dmg https://github.com/umputun/agterm/releases/download/v0.47.2/agterm-0.47.2.dmg
+          echo '682cd4dd61dfb6ded3c82b5ca7d5b3abf4a5ae0462ef9877c054f680ae9dc6e3  agterm.dmg' | shasum -a 256 -c -
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image" agterm.dmg
+          ditto image/agterm.app agterm.app
+          hdiutil detach "$RUNNER_TEMP/image"
+          echo "$RUNNER_TEMP/agterm.app/Contents/MacOS" >> "$GITHUB_PATH"
+
+          # A fresh profile with no restore, as in agterm's test-surface-teardown.py.
+          # The journey needs a selected session before it opens its own.
+          state="$HOME/Library/Application Support/agterm"
+          mkdir "$state"
+          echo '{"restoreMode":"none"}' > "$state/settings.json"
+          open -a "$RUNNER_TEMP/agterm.app"
+          for attempt in {1..60}; do
+            if agterm.app/Contents/MacOS/agtermctl tree --json 2>/dev/null |
+              jq -e '[.result.tree.workspaces[].sessions[] | select(.active)] | length == 1'; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "agterm has no selected session after $attempt attempts" >&2
+          exit 1
       - name: Plannotator
         run: |
           curl -fsSL -o "$RUNNER_TEMP/plannotator-install.sh" https://plannotator.ai/install.sh
