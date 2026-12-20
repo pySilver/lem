@@ -78,14 +78,13 @@ MAIN = "refs/heads/main"
 RELEASE_SUBJECT = re.compile(r"chore\(release\): Lem [0-9]+\.[0-9]+\.[0-9]+")
 # The line of the pull request's body that names the commit of `main` the script tested.
 TESTED_BASE = re.compile(r"^tested-base: ([0-9a-f]{40})$", re.MULTILINE)
-# The jobs of GitHub Actions that must pass on the pull request's head before the merge, by the
-# `name` of their check runs, which is the job's name alone: GitHub shows them as
-# "Lem / portable" and "Lem / full", WORKFLOW / JOB. A run counts only when its app is
-# `ACTIONS` and its `head_sha` is the release commit; the newest such run of a name decides.
-JOBS = ("portable", "full")
+# The jobs of GitHub Actions that must pass on the pull request's head before the merge, and
+# on a merged one's head before its tag, by the `name` of their check runs: the `name:` value
+# of each job in the workflows `CI` and `Full checks`, which holds the slash. A run counts only
+# when its app is `ACTIONS` and its `head_sha` is the release commit; the newest such run of a
+# name decides. Any conclusion but `success` is red.
+JOBS = ("Lem / portable", "Lem / full")
 ACTIONS = "github-actions"
-# A check run's `status` before it is `completed`; any conclusion but `success` is red.
-RUNNING = frozenset(("queued", "in_progress", "waiting", "requested", "pending"))
 # GitHub's `mergeStateStatus` of a pull request that the merge may take, and of one that the
 # script waits for; any other (`BEHIND`, `DIRTY`, `DRAFT`) is red.
 READY = frozenset(("CLEAN", "UNSTABLE", "HAS_HOOKS"))
@@ -815,6 +814,20 @@ def job(release: Release, name: str) -> str:
     return "success" if conclusion == "success" else f"red: {conclusion}"
 
 
+def jobs_passed(release: Release) -> str:
+    """Each job of `JOBS` passed on the head of the merged pull request, read once: red, with
+    no tag, when one ended in another way, and when one is absent or still runs."""
+    said = {name: job(release, name) for name in JOBS}
+    lines = [f"{name}: {word}" for name, word in said.items()]
+    if any(word.startswith("red") for word in said.values()):
+        raise Red([f"a job of #{release.pull} on {release.commit[:12]}:", *lines])
+    if not all(word == "success" for word in said.values()):
+        raise Red(
+            [*lines, f"run the script again after the checks of #{release.pull} pass"]
+        )
+    return f"{', '.join(JOBS)} passed on {release.commit[:12]}"
+
+
 def merge_state(release: Release) -> tuple[str | None, str]:
     """GitHub's `mergeStateStatus` of the pull request and a line for it; None when unread.
     `BEHIND` and `DIRTY` are red at `main moved during the release`, and any state but those
@@ -1185,9 +1198,22 @@ AFTER_MERGE = (
     ),
     Step("the site", site, lambda _: shell_line(SITE)),
 )
-# A merge with no tag, taken up by the next run: the proof, then the changelog that the run
-# which merged may have left in no file, then the steps from the tag on.
-RESUMED = (PROOF, Step("the changelog", notes), *AFTER_MERGE[1:])
+# A merge with no tag, taken up by the next run: the proof, the jobs on the merged head (a
+# person may have merged before they ended), the changelog that the run which merged may have
+# left in no file, then the steps from the tag on.
+RESUMED = (
+    PROOF,
+    Step(
+        "the jobs",
+        jobs_passed,
+        lambda release: (
+            f"nothing is tagged; a next run tags the merge of #{release.pull} only once "
+            f"{' and '.join(JOBS)} passed on its head {release.commit[:12]}"
+        ),
+    ),
+    Step("the changelog", notes),
+    *AFTER_MERGE[1:],
+)
 
 
 # ---- The run, its red and its restore. ----

@@ -248,6 +248,9 @@ elif command[:3] == "api":
         done(err="HTTP 502: Bad Gateway\n", code=1)
     split = urlsplit(args[1])
     sha = split.path.split("/")[-2]
+    raw = split.query.split("check_name=", 1)[1].split("&", 1)[0]
+    if " " in args[1] or "/" in raw:
+        done(err="HTTP 400: check_name is not encoded\n", code=1)
     name = parse_qs(split.query)["check_name"][0]
     chosen = next(p for p in pulls if p.get("headRefOid") == sha)
     runs = check_runs(chosen, name)
@@ -446,7 +449,7 @@ def released(
         "STUB_PROTECTED": "1" if github.protected else "",
         "STUB_LATE": str(github.late),
         "STUB_STOP": "1" if github.stop else "",
-        "STUB_JOBS": f"portable={github.portable},full={github.full}",
+        "STUB_JOBS": f"Lem / portable={github.portable},Lem / full={github.full}",
         "STUB_MISSING": github.missing,
         "STUB_API_FAIL": str(github.api_fail),
         "STUB_MOVE": github.move,
@@ -749,21 +752,21 @@ def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
             GitHub(protected=True, late=1, full="failure"),
             "the checks",
             True,
-            id="the job full fails on a protected main",
+            id="the job Lem / full fails on a protected main",
         ),
         pytest.param(
             "",
             GitHub(portable="skipped"),
             "the checks",
             True,
-            id="the job portable is skipped",
+            id="the job Lem / portable is skipped",
         ),
         pytest.param(
             "",
-            GitHub(missing="full", limit="0"),
+            GitHub(missing="Lem / full", limit="0"),
             "the checks",
             True,
-            id="only another app's job full passes, and the limit comes",
+            id="only another app's job Lem / full passes, and the limit comes",
         ),
         pytest.param(
             "",
@@ -1134,6 +1137,7 @@ def merged_by_hand(world: World, files: Mapping[str, bytes]) -> str:
         "state": "MERGED",
         "headRefName": BRANCH,
         "headRefOid": merge,
+        "baseRefOid": start,
         "isCrossRepository": False,
     }
     body = f"The release.\n\ntested-base: {start}\n"
@@ -1149,41 +1153,67 @@ def merged_unversioned(world: World) -> str:
     return merged_by_hand(world, {MOVED[0]: b'BEFORE = "0.4.32"\n'})
 
 
+def merged_as_released(world: World) -> str:
+    """A merge that passes the proof: the release's subject, base, tree and files."""
+    return merged_by_hand(world, manifests(NUMBER))
+
+
 def merged_beyond_the_release(world: World) -> str:
     """A merge whose commit says the version and also changes `README.md`."""
     return merged_by_hand(world, {**manifests(NUMBER), "README.md": b"Lem, released\n"})
 
 
 @pytest.mark.parametrize(
-    ("taken_up", "code", "said"),
+    ("taken_up", "github", "code", "said"),
     [
         pytest.param(
             merged_with_no_tag,
+            AS_TODAY,
             0,
             f"Lem {NUMBER} is released",
             id="a docs pull request merged after the release",
         ),
         pytest.param(
             merged_unversioned,
+            AS_TODAY,
             1,
             f"{MANIFESTS[0]} does not say {NUMBER} in each field",
             id="the merge's manifests do not say the version",
         ),
         pytest.param(
             merged_beyond_the_release,
+            AS_TODAY,
             1,
             "its changes reach README.md",
             id="the merge changes a file that a release does not write",
         ),
+        pytest.param(
+            merged_as_released,
+            GitHub(full="failure"),
+            1,
+            "Lem / full: red: failure",
+            id="a person merged it, and the job full failed on its head",
+        ),
+        pytest.param(
+            merged_as_released,
+            GitHub(missing="Lem / full"),
+            1,
+            "run the script again after the checks of #1 pass",
+            id="a person merged it before the job full ran",
+        ),
     ],
 )
 def test_the_next_run_takes_up_a_merged_release_with_no_tag_and_opens_no_second_pull_request(
-    tmp_path: Path, taken_up: Callable[[World], str], code: int, said: str
+    tmp_path: Path,
+    taken_up: Callable[[World], str],
+    github: GitHub,
+    code: int,
+    said: str,
 ) -> None:
     world = made(tmp_path, SUBJECTS)
     merge = taken_up(world)
     main = refs(world.origin)[MAIN]
-    ran = released(world)
+    ran = released(world, github=github)
     assert ran.returncode == code, ran.stdout
     assert any(said in line for line in ran.stdout.splitlines()), ran.stdout
     assert [call for call in calls(world) if call.startswith("gh pr create")] == []
@@ -1192,6 +1222,7 @@ def test_the_next_run_takes_up_a_merged_release_with_no_tag_and_opens_no_second_
     assert no_push_of_main(world)
     if code:
         assert f"refs/tags/{TAG}" not in refs(world.origin)
+        assert [pull["state"] for pull in pulls(world)] == ["MERGED"]
         return
     assert refs(world.origin)[f"refs/tags/{TAG}"] == merge != main
     formula = run_git(world.tap, "show", "main:Formula/lem.rb")
@@ -1200,6 +1231,16 @@ def test_the_next_run_takes_up_a_merged_release_with_no_tag_and_opens_no_second_
         call.split(" ", 3)[:3] for call in calls(world) if call.startswith("gh")
     ] == [
         ["gh", "pr", "list"],
+        [
+            "gh",
+            "api",
+            f"repos/pySilver/lem/commits/{pulls(world)[0]['headRefOid']}/check-runs?check_name=Lem%20%2F%20portable&filter=latest&per_page=100",
+        ],
+        [
+            "gh",
+            "api",
+            f"repos/pySilver/lem/commits/{pulls(world)[0]['headRefOid']}/check-runs?check_name=Lem%20%2F%20full&filter=latest&per_page=100",
+        ],
         ["gh", "repo", "clone"],
         ["gh", "release", "create"],
         ["gh", "workflow", "run"],
