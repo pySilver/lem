@@ -46,6 +46,8 @@ LABELS = frozenset(
 )
 NO_KEY = "none"
 OTHER = "another source"
+# The labels that name no source of a login, which a row never names as one.
+UNNAMED = frozenset((NO_KEY, OTHER))
 USED_FOR = "the login of a role that Lem starts with Claude Code and flags of its own"
 WAYS = (
     "The owner puts the settings of the login in the managed settings, which every role "
@@ -137,19 +139,27 @@ def lost(row: Row, flags: str, plain: Status) -> Row:
     detail = (
         f"not logged in with {flags} (exit 1), where the plain `claude` is logged in"
     )
-    if plain.source not in {NO_KEY, OTHER}:
+    if plain.source not in UNNAMED:
         detail = f"{detail} with {plain.source}"
     return msgspec.structs.replace(row, detail=detail)
 
 
 def moved(row: Row, roles: str, flags: str, source: str, plain: Status) -> Row:
-    """The row apart of a role that logs in through another source than the plain `claude`."""
+    """The row apart of a role that logs in through another source than the plain `claude`,
+    which names a source only by a label that names one."""
+    how = f"through {source} in place of {plain.source}"
+    if source in UNNAMED and plain.source in UNNAMED:
+        how = "from another source than the plain `claude`"
+    elif source in UNNAMED:
+        how = f"but not through {plain.source} as the plain `claude`"
+    elif plain.source in UNNAMED:
+        how = f"through {source}, where the plain `claude` names no known source"
     return msgspec.structs.replace(
         row,
         name=f"Claude login source of the {roles}",
         need=RECOMMENDED,
         found=False,
-        detail=f"logged in with {flags}, through {source} in place of {plain.source}",
+        detail=f"logged in with {flags}, {how}",
         without_it=MOVED,
     )
 
