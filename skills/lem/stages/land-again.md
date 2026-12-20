@@ -48,10 +48,10 @@ waits for him as `stages/land-owner.md` says: "Waits for you" shows "Read the me
   When the read's verdict is `merge`, that round is the board server's run once the task holds the
   front of the merge line (`stages/land-owner.md`): take its steps only where `lem land next SLUG`
   gives them to you, with `actor` `session`.
-- It names `lem land gap SLUG`: the read calls the owner only to name a gap a builder can close
-  (a missing test, a test that asserts less than its criterion), in a careful change,
-  nothing else makes him merge, and the task had no gap round yet; in any other change a call with
-  a gap is his, as any call. Run it: it writes the task's one gap round on its record, and the
+- It names `lem land gap SLUG` when the only issue is one defect a builder can fix within scope,
+  nothing else makes the owner merge and the task had no gap round yet. An older review that
+  named a gap on an ordinary change keeps the owner's wait.
+  Run it: it writes the task's one gap round on its record, and the
   start of its builder's span, and its `next` starts a builder with the job "the close of a gap":
   the `paths` line of its brief (at the end of `stages/land.md`) gives the review's path from
   `paths` and the gap's sentence from `why`. Tell the owner in one line that a builder closes the
@@ -60,8 +60,8 @@ waits for him as `stages/land-owner.md` says: "Waits for you" shows "Read the me
   `start` for the moved tip: run `lem land start SLUG` first, and only then end its span,
   `lem task span SLUG builder end --job "the close of a gap"`. Then run the rest of
   the new round as for a moved tip (`base`, `checks`, the review that is due, `propose`), and
-  the new tip gets its review whatever rounds came before the gap, and a fresh merge agent's
-  read. When the builder replies with no commit, end its span first, and then do what
+  the new tip gets its review whatever rounds came before the gap. Get the fresh read when
+  `next` names it. When the builder replies with no commit, end its span first, and then do what
   `lem land next SLUG` names: the owner's wait, which a move of origin's base meanwhile keeps, as
   `stages/land-owner.md` says, or a new round when it names one. A builder that ends with no commit
   and a second gap of the same task are the owner's, as for any call: never a second builder.

@@ -506,8 +506,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The lessons, the retro and Jev stay; a night that builds a backlog item ends as a pull request;
   naps are not shown.** A night writes the criteria itself, builds, and opens a pull request that
   says "not green: you did not approve the criteria", which he approved: "Yes this is what I want".
-  The night of Lem's own repository makes no branch and writes proposals. (2026-11-17, 2026-11-18
-  and 2026-11-23)
+  In Lem's own repository the nightly search writes proposals only. The release runs separately.
+  (2026-11-17, 2026-11-18, 2026-11-23, 2026-12-20)
 - **Lem releases nightly and by hand through a version pull request from `scripts/release.py`.**
   Only the release may publish at night. It needs a green full run on `main` and the checks
   of the version pull request. Tag the verified merge. (2026-12-13, 2026-12-20)

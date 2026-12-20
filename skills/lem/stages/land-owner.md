@@ -6,7 +6,8 @@ of `stages/land.md`.
 ## Step 7
 
 - It is a wait, with a why that the owner merges it. A task he said he reviews (`stages/correct.md`,
-  "hold-merge"), an autonomous task, a request that is not green, and every task where `branch.land`
+  "hold-merge"), autonomous work except a link correction Lem proved under the project's rule
+  outside the night, a request that is not green, and every task where `branch.land`
   is `owner` call him, whatever the agent found, but one whose merge his Merge at the review's stop
   approved while that approval stands: a read that says `merge` gives that merge to the board's
   server, in his name (`stages/land.md`, steps 5 and 7), and a read that calls him makes it his wait

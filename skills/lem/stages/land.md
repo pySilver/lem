@@ -1,8 +1,8 @@
 # land
 
 The land phase of a task's own session, and the end of the fast track's. It takes the task from
-`ready` to a pull request on GitHub, has a fresh merge agent read it, and takes it from that agent's
-merge, or the owner's, to a clean end and the close of the session. Nothing reaches the base branch
+`ready` to a pull request on GitHub, through review and merge to the close of the session.
+Nothing reaches the base branch
 without the machine checks and a review by an agent that did not build it. Each task lands in its
 own session, so any number land at the same time, and none waits for another's landing. Three rules
 join them: the checks start only in a free place of the machine's count of landings, at their
@@ -204,7 +204,7 @@ last run that passed.
      repair builder's reply names it) runs again on the same tip after his repair with `lem land
      checks SLUG`, with `run-in-background`: `lem land run` takes no `checks` on a tip whose last
      run was red until a new commit of the task (`held`).
-5. **The review**, before anything is proposed, when `lem land next SLUG` names `read`. A review
+5. **The review**, when `lem land next SLUG` names `read`. A review
    that covers the change as it is now, with no must-fix left, makes `next` name the step after
    it; so do two rounds used, a round whose fix builder ended it as out of scope (`lem land
    scope`, step 5 of `stages/land-repair.md`), and two attempts in a row that nobody answered,
