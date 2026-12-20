@@ -71,3 +71,31 @@ The approved criteria's chart says "The run's files are written, then the record
 - A stop (Ctrl-C, a term or a hangup) or a crash (power, a kill with no term) between the write of the record and the last file of the run: the record names the run's files, and the base file holds the words of the run before, or a branch file is missing, until the next run writes both again. The write is a few file writes after one record write; no mechanism guards that moment (it would hold the signals off), and nothing of Lem's can order a file write against a power cut.
 - A worktree of the developer's at exactly `SLUG.red-tip` or `SLUG.red-base`: the check takes these two names as its own and removes them, as on `main`. This task changes no name.
 - A `git worktree list` that hangs past git's time limit (`TIMEOUT`, 300 s, `src/lem/adapters/git_cli_shell.py`) while a stop is read: the stop ends as a fault (exit 3) and not in the words of a stop. The removal before it runs git with the same limit and faults the same way on `main`.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex on the seat `codex/gpt-6.3-astra:high` (from `.lem/settings.local.toml`, this machine's choice; status line: GPT 6.3 Astra, high), one reviewer, no stand-in; the defender, Claude Code (status line: Opus 5.5, high). Not one family. Four turns; the say-back agreed with the criteria and the code, so there is no question 1.
+
+The list, as the reviewer gave it:
+
+2. **A stop inside `shutil.rmtree` is lost** (`checks_red_places.removed`, `ignore_errors=True`). Repaired in 56e01bd9d: an `onexc` that raises an `InterruptedError` again. The reviewer held it at the cause: Python 3.14's own `except OSError` around `entry.is_dir` in `rmtree` (shutil.py:782-788) and `os.path.exists` in `stays` still take the stop, so the run can go on with `Stopper.stopping` true. No refutation. **Design choice**: the plan as repaired (the onexc in `removed`) against a check, after the removal and the read of what stays, that a stop came while the check lock was held. `stages/plan.md`, step 5, takes it.
+3. **The stop read what stays after the check lock was let go** (`ready`, `stopped`), so run B could remove or make worktrees before A named them. Repaired in 56e01bd9d: the context that holds the check lock reads `stays` and passes the stop on as a subclass of `InterruptedError` with the names. Settled, closed, settled by the two, not checked by the review.
+4. **Task 1 wrote files inside the change of `tasks.applied`**, against "The record lock covers read, `revision` check and write, never an effect" (`docs/plans/2026-11-25-lem-built-again.md`, "Locks"; `step.py`). Repaired in 56e01bd9d at the root: the record first, as a pure change, the run's files after it, under the check lock. The reviewer held the changed decision: a write error after the record (a full disk) leaves a run that `checks_judge.taken` takes (checks_judge.py:52-64 reads no file of the run) with the run before's base log, with no stop and no crash. No refutation. **Design choice**: the record first and the files after it (the record lock's rule kept) against the files written inside the change (that state cannot come, the lock held across an effect). `stages/plan.md`, step 5, takes it.
+5. **`again` loses its failure log** when `Run.tried` stops writing the whole output at once (`checks_criteria.again` takes only `side.codes`). Repaired in 56e01bd9d: `End` keeps the failed whole output, and `again` writes it once its side ran. Settled, closed at the cause, settled by the two, not checked by the review.
+6. **When git cannot list the worktrees, `stays` names both**, a removed one too, and a `subprocess.TimeoutExpired` escapes. Refuted: naming both is the plan's stated safe side, and a timeout is git past `TIMEOUT` = 300 s (`adapters/git_cli_shell.py:25`), a fault that shows, which `removed` gives on `main` the same way. The reviewer closed it as a design choice on the decision question 3 named, and as a question of what a person sees. **Open**: `stages/plan.md`, step 5, takes it, with both positions.
+7. **Places missing from "Rules and their places"** (`Run.tried`, `Heard.write`, `End.write`, `removed`, `stays`, `trapped`, `Stopper.__call__`, `tests/contract/test_probes.py` `checked`). Repaired in 56e01bd9d. Settled, closed, settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- The `onexc` of `removed` (question 2) sits on the existing code's `ignore_errors=True`, and changes it at that place: at the cause, as the reviewer said, but not enough (the design choice above).
+- The stop's own kind, a subclass of `InterruptedError` with the names of what stays (question 3), sits on the plan's decision "The stop reads what stays", which criterion 4 cites: a layer over that decision, which stays.
+- The record first and the files after it (question 4) changed a decision of the plan (root): it reversed "The files are written in the change of `tasks.applied`".
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the record first as a pure change, the files after it under the check lock (question 4); `End` keeps a failed test's whole output and `again` writes it (question 5).
+- Task 2: what stays is read under the check lock and carried by the stop (question 3); `removed`'s `rmtree` passes a stop on (question 2); the reorder in `cli/criteria/red.py` is dropped; a second staged stop inside `rmtree`.
+- "Rules and their places": the places of question 7 and the rule of the record lock (questions 4 and 7).
+- "Decisions of the plan" and "What it will not verify": the new order, the stop read under the lock, and git's time limit (questions 4 and 6).
