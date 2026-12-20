@@ -175,3 +175,58 @@ found none); the skill texts the change makes false are in the tasks that change
   the next real tasks.
 - The join with the tester probe changes: the maintainers check it outside this task, as the ask
   says.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.3 Astra, effort high, as its pane's status line showed them
+  (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.local.toml`, this machine's choice); it
+  sat alone, with no stand-in.
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The say-back agreed with the criteria and the code, so the list has no question 1. Six turns, five
+questions, each repaired in commit 8cdda3d03 and closed. Each is settled by the two, not checked by
+the review.
+
+2. **A panel of no task.** Task 2 put every panel under `tasks/SLUG`, and `/lem panel layout breaks
+   on a phone` (`skills/lem/commands.md`) would make `tasks/layout/` with no record, which
+   `task_file.published` counts and `tasks.every` refuses (`unread-task-record`). Settled: the task's
+   folder only when the task's record is a file; a panel of no task keeps `.lem/state/panels/`.
+   Mechanism: that condition in `setup.run_dir`. It sits on the decision "The panel's folder moves
+   into the task's folder", which rests on the ask's "with the existing write limits" and on
+   `reach_edit.path_refusal`; it reaches `run_dir` only. The reviewer: closed, at the cause.
+3. **A fresh lead and the page's block.** A fresh lead went from "The build" to `stages/plan.md`,
+   whose step 3 skips the talk when `talk` is recorded, and step 6's move clears the hold
+   (`holds.left`); `SKILL.md`'s `blocked` row said no breaker document remains, while
+   `breaker.py`, `tripped`, keeps it. Settled: the page's block has its own route in
+   `prompts/session.md`, "What comes next", before "The build"; plan.md step 4.3 points to it;
+   `SKILL.md`'s row names the exception. The reviewer: closed, at the cause.
+4. **What tells the two blocks apart.** The plan split by `seat_blocks`, which lists seats under any
+   hold. Settled: the split reads `hold_line`, whose page block opens with
+   `stop_pages.PAGE`. The reviewer withdrew the late seat error under the page's block as a case of
+   a normal talk: the defender closes the reviewer before the breaker (`prompts/defender.md`,
+   step 6). The reviewer: closed, at the cause.
+5. **Which test fails on the base.** Criteria 1 and 5 hold on the base, and criterion 4's bug is a
+   refusal. Settled: criteria 2 and 3 get tests; 1, 4 and 5 none; the ask's checks are runs whose
+   output tasks 1 and 2 put in their reports (a new decision beside decision 14). It held once: the
+   repair said the existing case of `tests/unit/addons/outside/test_cast.py` (its `first_dir`)
+   changes under rule 7, but that case writes no `task.json`, so the repaired `run_dir` keeps its
+   old path. **Correction: that case does not change; it now holds the branch of a panel with no
+   task record, and rule 7 removes nothing.** The defender refuted the need for a change with that
+   cite, and the reviewer closed it.
+6. **Who owns criterion 8's text and the check before each removal.** Settled: each task removes
+   its item in a commit of its own after its check; the lead's `report.md` names each item with
+   its fix's and its removal's commits under a heading of its own, and says that the branch removes
+   the two items the record does not hold, so that the notes of `stages/land.md`, step 6, do not
+   list them under `## Not done`. The reviewer: closed.
+
+No question was raised after the first turn, and no addition was refused.
+
+What changed in the plan: criteria 1, 4 and 5 now read "no test" with their reasons (question 5);
+task 1 has the check run of both efforts and the removal in its own commit (5, 6); task 2 has the
+panel of no task, the hook's check run and the removal in its own commit (2, 5, 6); task 3 splits by
+`hold_line`, writes the page's route in `prompts/session.md` and the exception in `SKILL.md`, and
+checks its texts before the removal (3, 4, 6); a paragraph after the tasks gives criterion 8's text
+to the lead's report (6); the decisions name the panel of no task (2) and the tests of criteria 2
+and 3 only (5).
