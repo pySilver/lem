@@ -7,7 +7,8 @@ own ask (`planned`).
 
 A list of installs that does not read is the offer's `unread`, its refusal's code, why and fix:
 the notice still shows from the app and the lists that read, and the overlay shows that refusal's
-words and the steps by hand in place of the confirm.
+words and the steps by hand in place of the confirm. When no install that read is behind and a
+list did not read, the board offers `Unknown`, each refusal, and never says that Lem is current.
 """
 
 from typing import TYPE_CHECKING
@@ -38,6 +39,13 @@ class Offer(msgspec.Struct, frozen=True, kw_only=True):
     unread: Refused | None = None
 
 
+class Unknown(msgspec.Struct, frozen=True, kw_only=True):
+    """No install that read is behind the newest release, and these lists did not read: the
+    refusal of each."""
+
+    unread: tuple[Refused, ...]
+
+
 def planned(releases: tuple[Release, ...], found: installs.Gathered) -> Offer | None:
     """The offer of the newest of `releases` to the Mac of `found`; None when every install
     the update takes has it, or there is no release."""
@@ -52,13 +60,18 @@ def planned(releases: tuple[Release, ...], found: installs.Gathered) -> Offer | 
 
 def offered(
     home: Path, environ: Mapping[str, str], package: Path = paths.PACKAGE
-) -> Offer | None:
+) -> Offer | Unknown | None:
     """The offer of the last answer of the look in Lem's home folder `home` to the Mac of
-    `environ`, read now; None with no answer, where Lem asks nothing, or when every install
-    has the newest release."""
+    `environ`, read now; `Unknown` when no install that read is behind and a list did not
+    read; None with no answer, where Lem asks nothing, or when every install has the newest
+    release."""
     if release_look.quiet(home, environ, package):
         return None
-    found = release_look.read(home)
-    if found is None:
+    looked = release_look.read(home)
+    if looked is None:
         return None
-    return planned(found.releases, installs.gathered(environ, package))
+    found = installs.gathered(environ, package)
+    told = planned(looked.releases, found)
+    if told is None and found.unread:
+        return Unknown(unread=found.unread)
+    return told

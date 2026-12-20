@@ -6,17 +6,20 @@ plugin is behind, one line for each such install; then the commands of the plan 
 the installs it leaves, and the confirm "Update to NUMBER", which names the release and the
 plan's digest that `lem update` checks at its start. With an app that is no Homebrew keg, or a
 list of installs that does not read, the board runs no step: the body gives the commands to run
-by hand and no confirm.
+by hand and no confirm. When no install that read is behind and a list did not read, the body
+says that Lem cannot tell, and names each list, why, and the owner's next step.
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.board.inputs.update import ByHand, Command, Kept, Note, Offered
+from lem.app.update.offer import Unknown
+from lem.board.inputs.update import ByHand, Command, Kept, Note, Offered, Unread
 
 if TYPE_CHECKING:
     from lem.app.update.offer import Offer
+    from lem.kernel.envelope import Refused
     from lem.model.update.news import Install
     from lem.model.update.plan import Plan
     from lem.model.update.steps import Hand, Step
@@ -28,6 +31,13 @@ NOTHING = Offered(
         "the board knows of."
     ),
 )
+UNKNOWN = Offered(
+    head="Lem cannot tell if it is up to date",
+    said=(
+        "No install of Lem that the board read is behind the newest release it knows of, "
+        "but these did not read, so the board cannot tell about the installs they hold:"
+    ),
+)
 RUNS = "The update runs these commands, in this order:"
 BY_HAND = "Run these by hand, in this order:"
 NO_KEG = (
@@ -37,10 +47,19 @@ NO_KEG = (
 NO_STEP = "The update has no step to run: each install behind is left as it is."
 
 
-def offered(offer: Offer | None) -> Offered:
-    """The overlay's body for `offer`, None when the update offers nothing."""
+def offered(offer: Offer | Unknown | None) -> Offered:
+    """The overlay's body for `offer`: None when the update offers nothing, `Unknown` when
+    no install that read is behind and a list did not read."""
     if offer is None:
         return NOTHING
+    if isinstance(offer, Unknown):
+        return replace(UNKNOWN, unread=tuple(map(unread_of, offer.unread)))
+    return ready(offer)
+
+
+def ready(offer: Offer) -> Offered:
+    """The overlay's body for an install behind: the notes, then the confirm, or the steps by
+    hand when the board runs no step."""
     plan = offer.plan
     target = plan.target
     head = Offered(
@@ -72,6 +91,18 @@ def offered(offer: Offer | None) -> Offered:
         steps=commands(plan),
         confirm=f"Update to {target}",
     )
+
+
+def unread_of(refused: Refused) -> Unread:
+    """A list that did not read: its why and the owner's next step, each a sentence."""
+    return Unread(why=sentence(refused.why), fix=sentence(refused.fix))
+
+
+def sentence(words: str) -> str:
+    """`words` as a sentence: a capital first letter and a full stop."""
+    said = words.strip().rstrip(".")
+    first, rest = said[:1], said[1:]
+    return f"{first.upper()}{rest}."
 
 
 def by_hand(head: Offered, plan: Plan, said: str) -> Offered:
