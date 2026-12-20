@@ -86,7 +86,7 @@ def approval_row(world: World, seen: Seen) -> Row | None:
 def change_row(world: World, change: CriterionChanged, settled: str | None) -> Row:
     """A change of an approved criterion during the build: why it is no cause of not green,
     `settled`, or None when the pull request is not green for it (`green.counted`)."""
-    yours = settled is not None
+    no_cause = settled is not None
     how = HOW[change.how]
     said = {
         "changed": f"was “{change.was}”, now “{change.now}”",
@@ -95,8 +95,8 @@ def change_row(world: World, change: CriterionChanged, settled: str | None) -> R
     }
     return Row(
         id=f"crit-change-{change.id}",
-        look="done" if yours else "you",
-        icon="check" if yours else "triangle-exclamation",
+        look="done" if no_cause else "you",
+        icon="check" if no_cause else "triangle-exclamation",
         head=f"Criterion {change.criterion} {how} during the build",
         subs=(said[change.how], why_of(change, settled)),
         time=stamp(change.at, world.clock.now, world.clock.zone),
