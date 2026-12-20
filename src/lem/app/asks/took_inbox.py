@@ -26,11 +26,13 @@ from lem.app.asks import (
     taking,
     took_version,
 )
-from lem.app.asks.took_out import Note, Took
+from lem.app.asks.took_out import Note, Took, notes_of
+from lem.app.owner import asked
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.model.asks import (
     answering,
+    criteria_rule,
     explain_asked,
     made,
     mockup_end,
@@ -86,7 +88,16 @@ def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
     if not made.waiting(ask):
         return Took(task=now.where.slug)
     read = criteria_read.of_inbox(ask, message, now.unhandled)
-    return criteria_took.took(now.where, ask, read, "inbox")
+    if read[0] != criteria_rule.PICK_YES:
+        return criteria_took.took(now.where, ask, read, "inbox")
+    page = asked.correction(now.task, ask)
+    if page is None or page.said is None:
+        return criteria_took.took(now.where, ask, read, "inbox")
+    # A later Yes in the Inbox cannot approve over an unread correction.
+    said = page.said
+    notes = notes_of(said.notes, page=page.number)
+    before = (said.pick, (*notes, *read[1]), said.approved)
+    return criteria_took.took(now.where, ask, before, "page", before_yes=True)
 
 
 def held_of(ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:

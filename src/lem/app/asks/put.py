@@ -135,7 +135,7 @@ def put_in_place(
     """Write the checked ask `text` in its place, which its write reads, and send it to the
     Inbox `inbox` as the session when that is its place; what the command says of it."""
     where = (workspace.state, slug)
-    done = recorded.written(*where, asked, text)
+    done = recorded.written(*where, asked, text, inbox)
     if done.ask.place == place.IN_SESSION:
         return put_of(where, done.ask)
     sender = made.sender_of(asked.claude)

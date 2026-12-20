@@ -12,12 +12,17 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from lem.app.asks import took_page
+from lem.app.asks import moving, show, took_inbox, took_page
 from lem.app.asks.took_out import PageEnd
+from lem.app.criteria import answer_no
+from lem.app.owner import asked as owner_asked
+from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest
 from lem.model.criteria.read import sheet_of
 from lem.ports.plannotator_pages import AnnotateEnd
+from lem.ports.plannotator_threads import ThreadAnswer
+from lem.store import places
 from unit.asks import pages, talk_pages, world
 from unit.criteria.world import FULL
 
@@ -26,6 +31,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.asks.took_out import Took
+    from lem.records.ask_steps import PageAnswer
     from lem.records.asks import Ask
 
 SEVERAL = (
@@ -222,6 +228,41 @@ def test_criterion_2_his_answer_is_bound_to_the_bytes_of_criteria_md_the_page_sh
     assert wait is not None
     assert took.criteria is not None
     assert f"--source page --shown {wait.shown}" in took.criteria.say
+    # A restart before the session records his No must give it his correction first.
+    inbox = pages.pages()
+
+    def saved() -> PageAnswer | None:
+        return show.show(noted, world.SLUG, inbox, None).asks[-1].page_answer
+
+    answer = saved()
+    assert answer is not None and answer.pick == "No"
+    assert any("also cover empty rows" in note for note in answer.notes)
+    sheet = world.folder_of(noted) / "criteria.md"
+    original = sheet.read_bytes()
+    sheet.write_bytes(original + b"3. One more line.\n")
+    assert saved() is None
+    sheet.write_bytes(original)
+    # The server can move the same wait to the Inbox before the restart.
+    where = (places.workspace(noted).state, world.SLUG)
+    moved = moving.sent(inbox, where, clock.now())
+    assert moved is not None and moved.receipt is not None
+    assert saved() == answer
+    proof = owner_asked.criteria(world.read(noted).task, approves=False, on_page=True)
+    assert proof.page is not None and proof.page.said == answer
+    receipt = moved.receipt
+    reply = inbox.owner_answers(
+        receipt.thread_id,
+        {f"{receipt.message_id}/q-1": ThreadAnswer(selected=("Yes",))},
+        "Yes",
+    )
+    later = took_inbox.took(noted, world.SLUG, reply, inbox)
+    assert later.criteria is not None and later.criteria.pick == "No"
+    assert "page note came first" in later.criteria.say
+    assert not world.read(noted).task.criteria.approvals
+    assert saved() == answer
+    given = (wait.question, "page", wait.shown)
+    answer_no.taken(noted, world.SLUG, "also cover empty rows", given, inbox)
+    assert saved() is None
     # His yes and his bare No to a criteria.md changed under his page are refused alike.
     bare = {"decision": "annotated", "feedback": ONE_BARE_NO, "target": ONE}
     for name, export in (("yes", ANSWERS[1][1]), ("no", bare)):

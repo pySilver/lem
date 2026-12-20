@@ -454,8 +454,9 @@ personal rule of the owner's or a hook (Plannotator's prompt hook asks every ses
 decision to the Inbox) does not add a message in a task's session: the ask is that message.
 
 **`lem ask show SLUG`** runs at the start of every session of the task and on a wake `lem: SLUG
-inbox`. Before
-anything else with an ask, take each reply it lists: `lem ask took SLUG --inbox ID`, or his words
+inbox`. Read `page_answer` first. The session can stop after the page kept his note and
+before it recorded his answer. Take that note and pick as the page's answer, even after a
+move. Then take each reply the command lists: `lem ask took SLUG --inbox ID`, or his words
 with `--typed`. An ask of a talk that still waits is asked again: say a line's question again, or
 run `lem ask page SLUG ID` for the criteria's page or a talk's page, which refuses one he closed
 with no answer.

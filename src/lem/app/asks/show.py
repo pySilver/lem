@@ -15,18 +15,23 @@ from typing import TYPE_CHECKING
 
 from lem.app.asks import due, late_listed, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
+from lem.app.criteria import stopped, where
+from lem.app.owner import asked
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.model.asks import kept, made, mockup_end, moved_line, waits
+from lem.model.criteria import digest
+from lem.records.ask_steps import PageAnswer
 from lem.records.asks import CriteriaWait, Kind
 from lem.records.base import Frozen
-from lem.store import places, tasks
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.plannotator import Inbox, Plannotator
     from lem.records.asks import Ask
+    from lem.records.record import Record
 
 
 class Listed(Frozen, frozen=True, kw_only=True):
@@ -41,6 +46,7 @@ class Listed(Frozen, frozen=True, kw_only=True):
     waiting: int
     open: tuple[str, ...] = ()
     criteria: CriteriaWait | None = None
+    page_answer: PageAnswer | None = None
     say: str | None = None
     mockup: str | None = None
     answer: str | None = None
@@ -60,7 +66,24 @@ class Shown(Frozen, frozen=True, kw_only=True):
     old: tuple[old_listed.Listed, ...] = ()
 
 
-def listed(ask: Ask) -> Listed:
+def saved(ask: Ask, record: Record, sheet: Path) -> PageAnswer | None:
+    """A page can end before the session records the owner's correction. Offer it
+    again only for the open question on the text he saw."""
+    if ask.criteria is None:
+        return None
+    page = asked.correction(record.task, ask)
+    if page is None or not sheet.is_file():
+        return None
+    mark = digest.shown(sheet.read_bytes())
+    if mark == ask.criteria.shown and stopped.page_mark(record, "owner") in {
+        None,
+        mark,
+    }:
+        return page.said
+    return None
+
+
+def listed(ask: Ask, answer_on_page: PageAnswer | None) -> Listed:
     """The ask as the command lists it."""
     keys = tuple(
         f"{ask.id}/{question.number}"
@@ -76,6 +99,7 @@ def listed(ask: Ask) -> Listed:
         waiting=len(keys),
         open=keys,
         criteria=ask.criteria,
+        page_answer=answer_on_page,
         say=moved_line.line_of(ask),
         mockup=ask.mockup if version else None,
         answer=answer.words if answer else None,
@@ -99,25 +123,25 @@ def sent_now(
 def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Shown:
     """What of the task's asks waits for the session, after the effects due and the send of
     each ask with no receipt."""
-    state = places.workspace(folder).state
-    record = release.checked(state, slug)
-    notes = old_notes.kept_of(places.task_folder(state, slug))
+    here = where.here_of(folder, slug)
+    record = release.checked(here.workspace.state, slug)
+    notes = old_notes.kept_of(here.folder)
     if kept.unsent(record) or kept.read_now(record) or notes:
         inboxes.running(inbox)
-    failed = due.ran(state, slug, inbox)
-    sent = sent_now(state, slug, inbox, claude)
-    record = tasks.read(state, slug)
+    failed = due.ran(here.workspace.state, slug, inbox)
+    sent = sent_now(here.workspace.state, slug, inbox, claude)
+    record = here.read()
     return Shown(
-        asks=tuple(map(listed, record.task.asks)),
+        asks=tuple(
+            listed(ask, saved(ask, record, here.sheet)) for ask in record.task.asks
+        ),
         sent=sent,
         replies=replies.unhandled(
             inbox, late_listed.scanned(record, inbox), record.task.heard
         ),
         waits=waits.unasked(record.task),
         due=failed,
-        old=old_listed.read(
-            (places.task_folder(state, slug), slug), record.task.heard, inbox
-        )
+        old=old_listed.read((here.folder, slug), record.task.heard, inbox)
         if notes
         else (),
     )

@@ -19,7 +19,7 @@ from lem.ports.plannotator_messages import Put
 if TYPE_CHECKING:
     from lem.app.owner.word import Act
     from lem.ports.plannotator_messages import Replies
-    from lem.ports.plannotator_threads import ThreadMessage
+    from lem.ports.plannotator_threads import ThreadAnswer, ThreadMessage
     from lem.records.asks import Ask, Question, Receipt
     from lem.records.owner_word import OwnerWord
     from lem.records.task import Task
@@ -39,6 +39,12 @@ def refused(task: Task, reply: str, why: str) -> Refusal:
     )
 
 
+def has_words(answer: ThreadAnswer) -> bool:
+    """Words beside the picks can change a choice."""
+    words = (answer.other, answer.note, answer.text)
+    return any(part and part.strip() for part in words)
+
+
 def setting(
     question: Question, put: Put, message: ThreadMessage, decision: Choice
 ) -> tuple[Put, str] | None:
@@ -51,8 +57,7 @@ def setting(
     if len(sent) != 1:
         return None
     answer = sent[0]
-    words = (answer.other, answer.note, answer.text)
-    if any(part and part.strip() for part in words):
+    if has_words(answer):
         raise Refusal(
             "owner-word-ambiguous",
             f"the owner's reply {decision.reply} adds words to the settings. "

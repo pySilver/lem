@@ -16,7 +16,7 @@ from lem.app.criteria import texts, where
 from lem.app.decisions import experts, owner_word
 from lem.app.decisions.writing import Change, committed
 from lem.kernel import clock
-from lem.model.decisions import chart, log
+from lem.model.decisions import chart, first_settings, log
 
 if TYPE_CHECKING:
     from lem.app.owner import asked_reply
@@ -35,7 +35,9 @@ class Given:
     answer: asked_reply.Reply | None = None
 
 
-def taking(asked: log.Logged, given: Given, record: Record) -> tuple[Change, Taken]:
+def taking(
+    asked: log.Logged, given: Given, record: Record
+) -> tuple[Change | None, Taken]:
     """The decision `asked` for the record as it is; in the owner's name, with his word as
     `hear` checks it (`owner_word.heard`)."""
     hear = given.hear
@@ -45,6 +47,9 @@ def taking(asked: log.Logged, given: Given, record: Record) -> tuple[Change, Tak
         asked = owner_word.heard(asked, record, hear)
     now = clock.now()
     taken = log.taken_of(asked, len(record.task.decisions) + 1, now)
+    previous = first_settings.previous(record.task, taken)
+    if previous is not None:
+        return None, previous
     return partial(log.logged, asked=asked, now=now), taken
 
 
