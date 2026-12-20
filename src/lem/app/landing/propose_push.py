@@ -11,7 +11,7 @@ first write of the step, which comes before every merge.
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app import branch_writes
+from lem.app import branch_writes, publication
 from lem.app.landing import changes, push_said
 from lem.kernel.errors import Refusal
 from lem.model.landing import autonomous
@@ -46,6 +46,8 @@ def sent(context: Context, last: str | None) -> str:
     give the commit git sent."""
     world, slug = context.world, context.record.task.slug
     tip = checked_tip(context)
+    publication.check("branch", world.branch)
+    publication.history(context.ports.git, context.worktree, world.base, tip)
     branch_writes.check(context.workspace.checkout, world.branch, "pushes")
     made = context.ports.git.push(context.worktree, world.branch, last, commit=tip)
     if not isinstance(made, str):

@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.app import publication
 from lem.app.landing import (
     pr_events,
     pr_text,
@@ -183,6 +184,7 @@ def opened(
 ) -> propose_made.Made:
     """Publish the proposal's body and its details, then keep the pull request the forge
     confirms, with the picture of its explainer page."""
+    publication.check("pull request", "\n".join(words))
     made = msgspec.structs.replace(
         proposal.proposed,
         text=published(context, words[1]),

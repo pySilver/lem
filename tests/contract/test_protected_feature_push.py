@@ -40,7 +40,7 @@ def split_push(space: Workspace, tree: Path) -> Callable[[], object]:
 
 def sync_push_of(space: Workspace, tree: Path) -> Callable[[], object]:
     """The sync's push of the worktree's head, with a lease on origin's branch."""
-    start = run_git(tree, "rev-parse", "HEAD~1")
+    start = run_git(tree, "rev-parse", "origin/main")
     found = sync_push.Synced(
         task=SLUG,
         branch=BRANCH,
@@ -64,7 +64,9 @@ def landing_push(space: Workspace, tree: Path) -> Callable[[], object]:
         record=record,
         world=world.in_worktree(given, tree, gathered),
     )
-    return partial(propose_push.sent, context, run_git(tree, "rev-parse", "HEAD~1"))
+    return partial(
+        propose_push.sent, context, run_git(tree, "rev-parse", "origin/main")
+    )
 
 
 PUSHES = {"split": split_push, "sync": sync_push_of, "landing": landing_push}
@@ -80,7 +82,10 @@ def refusal_of(push: Callable[[], object]) -> Refusal | None:
 
 
 @pytest.mark.parametrize("row", PUSHES)
-def test_a_protected_branch_receives_no_push(tmp_path: Path, row: str) -> None:
+@pytest.mark.parametrize("cause", ["protected", "commit", "text"])
+def test_a_protected_branch_receives_no_push(
+    tmp_path: Path, row: str, cause: str
+) -> None:
     repo = RealRepo.init(tmp_path, {".lem/settings.toml": SETTINGS.encode()})
     space = workspace(repo.checkout)
     made(space, SLUG, branch=BRANCH)
@@ -90,12 +95,23 @@ def test_a_protected_branch_receives_no_push(tmp_path: Path, row: str) -> None:
     if row != "split":
         run_git(tree, "push", "--quiet", "origin", BRANCH)
     before = repo.head_of(BRANCH)
-    run_git(tree, "commit", "--quiet", "--allow-empty", "--message", "the notes")
+    private = ".claude/" + "projects/local-example/thread.jsonl"
+    note = tree / "note"
+    note.write_text(private if cause == "text" else "public")
+    run_git(tree, "add", "note")
+    run_git(tree, "commit", "-qm", private if cause == "commit" else "the notes")
+    run_git(tree, "rm", "note")
+    run_git(tree, "commit", "-qm", "drop the local note")
     push = PUSHES[row](space, tree)
-    protect(repo.checkout)
+    if cause == "protected":
+        protect(repo.checkout)
     refused = refusal_of(push)
     assert repo.head_of(BRANCH) == before, f"the {row} pushed to the protected {BRANCH}"
     assert refused is not None, f"the {row} raised no refusal"
+    if cause != "protected":
+        assert refused.code == "private-text", refused.why
+        assert private not in refused.why + refused.fix
+        return
     assert refused.code == "protected", refused.why
     assert BRANCH in refused.why, refused.why
     assert "branch.protected" in refused.why, refused.why

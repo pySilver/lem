@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.app import publication
 from lem.app.landing import changes, merge_notes, merge_picks, pr_size
 from lem.kernel import files, release
 from lem.kernel.errors import Refusal
@@ -69,6 +70,7 @@ def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record
     edit due.
     """
     pull, body = edit
+    publication.check("pull request", body)
     named = named_of(record, body)
     files.publish(context.folder / named, body.encode())
     waits = context.write(record, partial(waiting, text=named))
