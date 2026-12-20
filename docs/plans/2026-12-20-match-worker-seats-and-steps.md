@@ -1,0 +1,136 @@
+# Match worker seats and steps
+
+careful: yes. Task 2 moves where a lead writes the persona panel's files, next to the reach rule
+that keeps a lead's edits inside its own task (the owner's topic "A builder or a lead works
+outside its brief: it edits the main checkout ..."); a defect there could open another task's
+files to a lead.
+
+Three places where what Lem says and what Lem does disagree: the backlog items
+`the-builder-seat-lem-seat-show-prints-names-no-effort-while-lem-seat-run-starts.md`,
+`a-lead-s-edit-tool-cannot-write-the-persona-panel-s-criteria-md-in-the-main-checkout.md` and
+`the-lead-can-mistake-a-missing-breaker-page-for-a-failed-seat.md`.
+
+## Acceptance criteria
+
+Size: full, because three separate repairs touch the seats, the panel's folder and the plan talk's stage text.
+
+1. When the project's own builder file names a model and an effort, a task led on Codex shows and starts its builder with that model and that effort.
+   1. The task's session runs on Codex, and the builder's seat is Lem's default, `claude/opus:high`.
+   2. The project keeps `.claude/agents/lem-builder.md` with `model: sonnet` and `effort: low`.
+   3. `lem seat show SLUG builder` prints the seat `claude/sonnet:low`.
+   4. `lem seat run SLUG builder` starts `claude` with `--model sonnet --effort low`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_worker_reach.py` in `tests/unit/sessions/test_worker_reach.py`
+2. When the project's own builder file names a model and no effort, a task led on Codex shows and starts its builder on the file's model at Lem's default effort, `high`, and `lem seat show` says that the model comes from the file and the effort from Lem's default.
+   1. The task's session runs on Codex, and the builder's seat is Lem's default, `claude/opus:high`.
+   2. The project keeps `.claude/agents/lem-builder.md` with `model: sonnet` and no `effort:` line.
+   3. `lem seat show SLUG builder` prints the seat `claude/sonnet:high`: the model from the file, the effort from Lem's default seat.
+   4. `lem seat run SLUG builder` starts `claude` with `--model sonnet --effort high`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_worker_reach.py` in `tests/unit/sessions/test_worker_reach.py`
+3. In a task led on Claude Code, with the same file of `model: sonnet` and no effort, `lem seat show SLUG builder` prints `claude/sonnet` with no effort, names the file's path as the source, and says that Claude Code chooses the effort itself.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_worker_reach.py` in `tests/unit/sessions/test_worker_reach.py`
+4. A lead gives its criteria to the persona panel inside its own task's folder: for the task `fix-export`, `lem cast run-dir fix-export` prints a folder under `.lem/state/tasks/fix-export/`, the lead writes `criteria.md` there with its normal edit tool and the write succeeds, and git ignores the file, so it never appears in the pull request.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py tests/unit/addons/outside/test_cast.py` in `tests/unit/hooks/test_reach.py` and `tests/unit/addons/outside/test_cast.py`
+5. Another task's panel stays out of a lead's reach: when the lead of `fix-export` edits `.lem/state/tasks/fix-import/panels/2026-12-20/criteria.md`, Lem refuses the edit and names the lead's own task folder as the place to write.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+6. When the plan discussion stops and Lem cannot make the page that explains the stop because a skill is not installed, the task waits for the owner on that cause, and no model is tried again.
+   1. The plan discussion stops the task, and the skill `plannotator-visual-explainer`, which makes the stop's page, is not installed.
+   2. The task waits with the line "the page of the breaker's stop cannot be made: the skill plannotator-visual-explainer is not installed", and its fix names `lem doctor`; the line names no model.
+   3. The lead says that line to the owner.
+   4. After the owner installs the skill and says go on, the lead makes the page and puts the stop to him again.
+   5. The lead never runs `lem seat again` for this wait.
+   - no test: a stage text; its test is a real plan discussion whose page skill is missing.
+7. When a model of the plan discussion gives an error and no other model may stand in, the task waits with a line that names the model that failed, the planner's or the reviewer's; after the owner says go on, the lead runs `lem seat again SLUG` and starts the discussion again.
+   - no test: a stage text; its test is a real plan discussion whose model fails.
+8. The branch removes exactly the three backlog items this task repairs from `docs/backlog/`: `the-builder-seat-lem-seat-show-prints-names-no-effort-while-lem-seat-run-starts.md`, `a-lead-s-edit-tool-cannot-write-the-persona-panel-s-criteria-md-in-the-main-checkout.md` and `the-lead-can-mistake-a-missing-breaker-page-for-a-failed-seat.md`, and the pull request names each one and says which change fixes it.
+   - no test: loud: `ls docs/backlog` lists an item while it stays.
+
+## How it works
+
+A plan talk that ends with the task blocked is taken up by the cause of its block (criteria 6 and 7).
+
+```mermaid
+flowchart TD
+  A["The plan talk's pair ends with the task blocked"] --> B{"Does the block name a seat?"}
+  B -->|"yes"| C["On the owner's go on: lem seat again, the pair opens again"]
+  B -->|"no: the breaker's page cannot be made"| D["On the owner's go on: the block's own fix, the page, the breaker again"]
+```
+
+## Tasks
+
+1. **The seat a Codex lead reads is the seat its worker starts.** Criteria 1, 2 and 3. Tests after:
+   the shape of the shared seat function decides where its table test belongs.
+   `lem seat run` takes a default Claude worker's model and effort from
+   `builder_definition.selection(own, configured.selected())` (`src/lem/cli/seat/run.py`,
+   `seat_of`), while `lem seat show` takes them from `builder_definition.named(path)`
+   (`src/lem/app/sessions/seats.py`, `worker_seat`), which leaves the effort out when the file has
+   none. A Codex lead starts every worker with `lem seat run` (`skills/lem/harness/codex.md`,
+   "spawn-builder", which says it starts the seat `lem seat show` prints); a Claude Code lead
+   starts a default worker with the Agent tool, which reads the file itself. So `worker_seat`
+   reads the agent of the task's session (the newest line of the task's sessions, as
+   `lem cast run-dir` reads its `family`, `src/lem/addons/cast/setup.py`): on Codex it gives the
+   seat of the one function `lem seat run` also calls, so the two cannot part again; on Claude
+   Code it keeps today's `named` values. Beside `source`, `seat` and `definition`, which stay as they are (a Claude Code lead reads `source` to choose its Agent tool, `skills/lem/harness/claude-code.md`, "A seat from the settings"), the output gets one more part that says where the model and the effort come from: the file, Lem's default seat, or Claude Code, which chooses the effort itself when the file names none (decisions 9 and 10). The function moves out of the command line layer into
+   `src/lem/app/sessions/seats.py` or a module beside it, within the import-linter layers. Bring
+   the docstrings of `builder_definition`, `seats.worker_seat`, `WorkerShown` and
+   `src/lem/cli/seat/show.py` in line with the change. Remove
+   `docs/backlog/the-builder-seat-lem-seat-show-prints-names-no-effort-while-lem-seat-run-starts.md`.
+   Files: `src/lem/app/sessions/seats.py`, `src/lem/cli/seat/run.py`, `src/lem/cli/seat/show.py`,
+   `src/lem/adapters/builder_definition.py`.
+2. **The panel's folder is in the task's own folder.** Criteria 4 and 5. Tests after: the folder's
+   new place decides which reach cases change. `setup.run_dir` (`src/lem/addons/cast/setup.py`)
+   makes `.lem/state/tasks/SLUG/panels/DAY`, then `DAY-2`, `DAY-3` and on for a further panel of
+   the task that day, in place of `.lem/state/panels/DAY-SLUG`. The reach rule
+   (`src/lem/hooks/reach_edit.py`) does not change: a file of the task's folder that is not one of
+   Lem's records is free to the task's agents already, and another task's folder is a file of the
+   main checkout, which it refuses. The retention of the old `panels/` folder
+   (`src/lem/store/retention/live.py`, `folders.py`, `src/lem/cli/prune/command.py`) stays, so
+   the panels of a release before still go when their task ends. Change the place in
+   `skills/lem-panel/SKILL.md` ("Steps", the paragraph of `PANEL_DIR`) and in the docstring of
+   `src/lem/cli/cast/run_dir.py`. Remove
+   `docs/backlog/a-lead-s-edit-tool-cannot-write-the-persona-panel-s-criteria-md-in-the-main-checkout.md`.
+   Files: `src/lem/addons/cast/setup.py`, `src/lem/cli/cast/run_dir.py`,
+   `skills/lem-panel/SKILL.md`.
+3. **A blocked plan talk is taken up by its cause.** Criteria 6 and 7. No tests: a stage text.
+   In `skills/lem/stages/plan.md`, step 4.3, the bullet of a `blocked` hold names one cause, a
+   seat. A breaker that the defender trips with the page skill missing blocks the task with no
+   seat (`src/lem/model/task/stop_pages.py`, `block`; `src/lem/app/decisions/stop_block.py`),
+   and `lem seat again` then refuses with `no-seat-block`
+   (`src/lem/app/sessions/seats_again.py`). The bullet splits by `seat_blocks` of
+   `lem task show SLUG` (or the hold's seat): a seat's block takes today's path; the block of the
+   breaker's page takes the block's own fix (`lem task move SLUG STATUS --line "go on"` on his go
+   on), then the page by `load-skill` of the page skill, and the breaker tripped again by the
+   lead from `handoff.md` and `breaker.md` (`skills/lem/stages/breaker.md`, steps 4 and 5).
+   Check `skills/lem/prompts/session.md` ("The build", the block of the planner's seat) and
+   `skills/lem/stages/talk.md` for the same one-cause reading, and change them only where they
+   send this block to the seat retry. Remove
+   `docs/backlog/the-lead-can-mistake-a-missing-breaker-page-for-a-failed-seat.md`.
+   Files: `skills/lem/stages/plan.md`, perhaps `skills/lem/prompts/session.md` and
+   `skills/lem/stages/talk.md`.
+
+No documentation task: no page of `docs/`, `README.md` or `landing/` names the panel's folder, the
+worker's seat or the plan talk's block (`grep -rn "panels/" docs/*.md README.md`, 2026-12-20,
+found none); the skill texts the change makes false are in the tasks that change them.
+
+## Decisions
+
+- **A Codex lead's `lem seat show` gives the seat `lem seat run` starts, and a Claude Code lead's
+  keeps the file's own values.** It assumes that the reader of `lem seat show` is the task's lead,
+  whose agent is the agent of the task's newest session line. It rests on the two harness files:
+  Codex starts every worker through `lem seat run`, and Claude Code starts a default worker
+  through its Agent tool, which reads the file. Dropping the default effort from `lem seat run`
+  instead would start a Codex lead's worker below the seat's effort, against the ruling that every
+  builder runs on the model and effort of its seat (2026-12-11).
+- **The panel's folder moves into the task's folder, and the reach rule stays as it is.** It
+  assumes that the ask's "with the existing write limits" rules out a wider reach rule. It rests on
+  `reach_edit.path_refusal`, which lets an agent of the task edit any file of the task's folder but
+  Lem's records, and refuses every other file of the main checkout.
+- **The old `.lem/state/panels/` folder keeps its retention.** It assumes that panels a release
+  before made still exist on the developers' Macs. It rests on `store/retention/live.py`, which
+  removes them only when their task ended.
+
+## What this plan will not verify
+
+- A real plan talk with the page skill missing, and a real Codex-led task: the stage text of task 3
+  and the seat of task 1 are checked by their tests and by the next real tasks.
+- The join with the tester probe changes: the maintainers check it outside this task, as the ask
+  says.
