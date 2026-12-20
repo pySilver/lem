@@ -3,7 +3,7 @@ records before any is written (`project.cmd_proposals_verdict` on `main`).
 
 A verdict names one proposal as the list gives it, `retro of DATE #N`, and either refutes it
 with a reason or passes it with its area, its harm from 1 to 5 and one line of why; a pass of a
-change that came back after the work of a finding the owner kept landed names that earlier
+change that came back after the item of a finding the owner kept went names that earlier
 proposal as `again`. Only the reviewer's prompt of the same release writes the verdict file, so
 no older reader meets the key. Beside the verdicts, `fixed` names each open finding the judge
 read again on the code and found fixed, with its reason (`review_findings.py`). A proposal with
