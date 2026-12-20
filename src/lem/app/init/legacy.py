@@ -38,12 +38,14 @@ class Migration(Frozen, frozen=True, kw_only=True):
         )
 
 
-def initial(path: Path, codex: str) -> tuple[TOMLDocument, set[str]]:
+def initial(
+    path: Path, codex: str, own: frozenset[str]
+) -> tuple[TOMLDocument, set[str]]:
     """The draft and the values that the current file already holds, if any."""
     try:
         body = path.read_bytes()
     except FileNotFoundError:
-        return tomlkit.parse(template.written(None, codex)), set()
+        return tomlkit.parse(template.written(None, codex, own=own)), set()
     tables = files.decoded(body, str(path))
     files.converted(tables, Team, str(path))
     return tomlkit.parse(body.decode("utf-8")), keys_in(tables)
@@ -101,11 +103,11 @@ def default_base(doc: TOMLDocument, checkout: Path) -> None:
 
 
 def migrated(
-    path: Path, old: Path, base: str | None, codex: str, *, own_experts: bool
+    path: Path, old: Path, base: str | None, codex: str, *, own: frozenset[str]
 ) -> tuple[str, Migration]:
     """The text with the old defaults and the account of where each old key went;
-    `own_experts` when the developer's own files name `seats.experts`."""
-    doc, keep = initial(path, codex)
+    keep defaults out of seats the developer chose."""
+    doc, keep = initial(path, codex, own)
     if base and "branch.base" not in keep:
         doc.setdefault("branch", tomlkit.table())["base"] = base
         keep.add("branch.base")
@@ -113,7 +115,7 @@ def migrated(
     for table, given in old_tables(old).items():
         outcomes.extend(carry(doc, table, given, keep))
     default_base(doc, path.parent.parent)
-    without_codex(doc, codex, own_experts=own_experts)
+    without_codex(doc, codex, own_experts="seats.experts" in own)
     return tomlkit.dumps(doc), Migration.counted(outcomes)
 
 

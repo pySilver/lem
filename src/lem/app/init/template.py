@@ -90,7 +90,7 @@ topics = []
 # own, "claude/opus:high" for each seat but the experts and the brainstorm.
 # The reviewer, on the agent "claude" or "codex", which talks the plan of a careful or large
 # task through with its defender.
-reviewer = "$reviewer"
+$reviewer
 # The defender of a careful or large plan in its talk with the reviewer: "claude" or "codex".
 planner = "claude/opus:high"
 # The merge agent, which reads each proposed task and merges it or calls the owner: "claude" or
@@ -106,7 +106,7 @@ planner = "claude/opus:high"
 # The experts, the last level of the ladder of a decision in doubt: two model families, so that
 # their agreement is worth more than two of one. Where the machine has one of their agents, that
 # expert answers alone.
-experts = [$experts]
+$experts
 # The agent of the brainstorm, which the owner may take before the interview of a task: a fresh
 # session beside the task's, which looks wide at the ask and shows the owner the ways to its
 # result: "claude" or "codex". Left out, it is "claude/fable:high".
@@ -166,12 +166,16 @@ def experts_of(codex: str) -> tuple[str, ...]:
     )
 
 
-def written(base: str | None, codex: str) -> str:
+NO_SEATS: frozenset[str] = frozenset()
+
+
+def written(base: str | None, codex: str, *, own: frozenset[str] = NO_SEATS) -> str:
     """The text for the base branch `base`, on a machine with Codex (`yes`) or without."""
     listed = ", ".join(map(quoted_of, experts_of(codex)))
-    reviewer = reviewer_of(codex)
+    reviewer = "" if "seats.reviewer" in own else f'reviewer = "{reviewer_of(codex)}"'
+    experts = "" if "seats.experts" in own else f"experts = [{listed}]"
     base_line = "" if base is None else f"base = {quoted_of(base)}"
-    return TEMPLATE.substitute(base=base_line, reviewer=reviewer, experts=listed)
+    return TEMPLATE.substitute(base=base_line, reviewer=reviewer, experts=experts)
 
 
 def quoted_of(word: str) -> str:

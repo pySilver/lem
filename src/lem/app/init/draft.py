@@ -18,6 +18,7 @@ class Draft(Frozen, frozen=True, kw_only=True):
 
     text: str
     team: Team
+    reviewer: str
     migration: legacy.Migration | None = None
 
 
@@ -32,23 +33,50 @@ def prepared(
     where = reading.Where(
         checkout=path.parent.parent, home=paths.home(environ), environ=environ
     )
-    text, migration = (
-        (template.written(origin.base_of(path.parent.parent, base), codex), None)
-        if old is None
-        else legacy.migrated(path, old, base, codex, own_experts=own_experts(where))
-    )
-    name = str(places.TEAM)
+    personal = reading.read(where, places.OWN)
+    text, migration = generated(path, old, base, codex, personal)
+    return checked(text, migration, where, personal)
+
+
+def generated(
+    path: Path,
+    old: Path | None,
+    base: str | None,
+    codex: str,
+    personal: list[effective.Named],
+) -> tuple[str, legacy.Migration | None]:
+    """Only explicit team settings override the developer's defaults."""
+    sources = effective.sources(personal)
+    own = frozenset(key for key in sources if sources[key] != places.DEFAULT)
     if old is not None:
+        return legacy.migrated(path, old, base, codex, own=own)
+    target = origin.base_of(path.parent.parent, base)
+    return template.written(target, codex, own=own), None
+
+
+def checked(
+    text: str,
+    migration: legacy.Migration | None,
+    where: reading.Where,
+    personal: list[effective.Named],
+) -> Draft:
+    """Check the team draft and report the seat the normal reader will use."""
+    name = str(places.TEAM)
+    if migration is not None:
         name = f"{name} draft from {places.LEGACY_TEAM}"
     tables = files.decoded(text.encode("utf-8"), name)
     reading.check(tables, places.Scope.team, name, where)
+    reviewer = reviewer_of(personal, (tables, name))
     return Draft(
-        text=text, team=files.converted(tables, Team, name), migration=migration
+        text=text,
+        team=files.converted(tables, Team, name),
+        migration=migration,
+        reviewer=reviewer,
     )
 
 
-def own_experts(where: reading.Where) -> bool:
-    """Whether the developer's home or local file names `seats.experts`, which an import must
-    not override with the team's file."""
-    own = reading.read(where, places.OWN)
-    return effective.sources(own)["seats.experts"] != places.DEFAULT
+def reviewer_of(personal: list[effective.Named], team: effective.Named) -> str:
+    """Apply local, team and home in the usual order before init writes the file."""
+    local, home = personal
+    settings = effective.merged([local, team, home])
+    return files.converted(settings, effective.Effective, team[1]).seats.reviewer

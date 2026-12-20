@@ -215,14 +215,38 @@ def initialized_in(checkout: Path, base: str) -> Initialized:
     return setup.initialized_in(checkout, base, "no", environ)
 
 
+@pytest.mark.parametrize(
+    "scope",
+    [
+        pytest.param(None, id="defaults"),
+        pytest.param("home", id="home-seats"),
+        pytest.param("local", id="local-seats"),
+    ],
+)
 def test_init_keeps_the_owners_ignore_lines_and_adds_each_missing_line_of_lems_once(
     tmp_path: Path,
+    scope: str | None,
 ) -> None:
     checkout = tmp_path / "checkout"
     ignore = checkout / ".lem" / ".gitignore"
     ignore.parent.mkdir(parents=True)
     ignore.write_text("# my exports\nexport-*\nstate/\n")
+    if scope:
+        path = (
+            checkout / places.LOCAL
+            if scope == "local"
+            else tmp_path / "home" / ".config" / "lem" / places.HOME
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '[seats]\nreviewer = "claude/fable:high"\nexperts = ["claude/opus:high"]\n'
+        )
     made = initialized_in(checkout, "main")
+    if scope:
+        assert made.reviewer == "claude/fable:high"
+        assert not {"experts", "reviewer"}.intersection(
+            tomllib.loads((checkout / places.TEAM).read_text())["seats"]
+        )
     assert made.ignore == str(ignore)
     assert ignore.read_text() == "# my exports\nexport-*\nstate/\nsettings.local.toml\n"
 
