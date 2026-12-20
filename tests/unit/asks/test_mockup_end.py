@@ -133,35 +133,54 @@ def answered(checkout: Path, index: int = -1) -> tuple[tuple[str, ...], str | No
 
 
 # The one way: his pick on the card is his answer, with his notes in the same reply, the answer's
-# box first, then his note on the attached version; the Inbox closed the card at his send.
+# box first, then his note on the attached version; the Inbox closed the card at his send. A pick
+# with no note is his answer with none, but "Change it". No valid answer makes a restart's `lem ask
+# show` name the version to put again (criterion 4).
 @pytest.mark.parametrize(
     ("pick", "note"),
-    [(mockup_end.CHANGE, NOTE), (mockup_end.RIGHT, "but make the button red")],
+    [
+        pytest.param(mockup_end.CHANGE, NOTE, id="change-it-with-a-note"),
+        pytest.param(
+            mockup_end.RIGHT, "but make the button red", id="it-is-right-with-a-note"
+        ),
+        pytest.param(mockup_end.RIGHT, None, id="it-is-right-with-no-note"),
+        pytest.param(
+            mockup_end.CANCEL, "the old one was fine", id="cancel-with-a-note"
+        ),
+        pytest.param(mockup_end.CANCEL, None, id="cancel-with-no-note"),
+    ],
 )
 def test_his_pick_on_the_card_is_his_answer_with_his_notes_in_the_same_reply(
-    tmp_path: Path, pick: str, note: str
+    tmp_path: Path, pick: str, note: str | None
 ) -> None:
     checkout, fake, version = started(tmp_path)
-    reply = answers(fake, version, ThreadAnswer(selected=(pick,), note=note), FEEDBACK)
+    body = FEEDBACK if note else ""
+    reply = answers(fake, version, ThreadAnswer(selected=(pick,), note=note), body)
 
     took = took_inbox.took(checkout, world.SLUG, reply, fake)
+    shown = world.show_asks(checkout, fake)
 
     picked_now, said = answered(checkout)
     assert [one.number for one in took.recorded] == [1]
     assert picked_now == (pick,)
-    assert said is not None
-    assert said.index(note) < said.index(BLUE)
+    if note:
+        assert said is not None
+        assert said.index(note) < said.index(BLUE)
+    else:
+        assert said is None
     assert card_of(version)[1] in fake.states
     assert fake.states[card_of(version)[1]] == "sent"
     assert world.ask_of(checkout).due == ()
     assert reply in world.ask_of(checkout).handled
+    assert [one.again for one in shown.asks] == [None]
 
 
 # "Change it" with no note, his words with no pick and a skip, sent on the card, answer nothing:
 # the take records nothing, keeps the reply as read and withdraws the card the Inbox closed at his
 # send. A session that stops after the take (criterion 1), or after a `lem ask close` of the
 # release before (criterion 2), is followed by one whose `lem ask show` waits on no closed card and
-# names the version to put again; its put makes the one open card, where his pick is his answer.
+# names the version to put again; its put makes the one open card, where his pick is his answer,
+# and a restart after it names nothing to put again (criterion 3).
 @pytest.mark.parametrize(
     "closed",
     [
@@ -205,12 +224,16 @@ def test_a_sent_answer_that_answers_nothing_records_nothing_and_the_version_is_p
     assert [one.again for one in shown.asks] == ["mockup-1.html"]
 
     again = version_put(checkout, fake)
+    restarted = world.show_asks(checkout, fake)
     waiting = [name for name, state in fake.states.items() if state in WAITING]
     right = answers(fake, again, ThreadAnswer(selected=(mockup_end.RIGHT,)))
     took_inbox.took(checkout, world.SLUG, right, fake)
 
     assert again.mockup == "mockup-1.html"
     assert waiting == [card_of(again)[1]]
+    # Criterion 3: a restart after the put again names nothing to put and waits on the new card.
+    assert [one.again for one in restarted.asks] == [None, None]
+    assert [one.open for one in restarted.asks] == [(), (f"{again.id}/1",)]
     assert answered(checkout) == ((mockup_end.RIGHT,), None)
 
 
