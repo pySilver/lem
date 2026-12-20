@@ -25,7 +25,7 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
     task = seen.record.task
     breaker = isinstance(task.hold, BreakerHold)
     line = None if breaker else shown.shown(seen.record) or None
-    found = () if breaker else ways_of(world, seen, rows, standing)
+    offered = () if breaker else ways_of(world, seen, rows, standing)
     return Now(
         look=standing.look,
         icon=standing.icon,
@@ -37,9 +37,9 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
         more=more_of(seen),
         found=now_parts.found(task.investigation),
         report=report_of(seen),
-        where=where_of(seen, standing, line, rows, found),
+        where=where_of(seen, standing, line, rows, offered),
         breaker=BREAKER if breaker and not working(seen) else None,
-        ways=found,
+        ways=offered,
         foot=now_parts.foot(world, seen, standing),
     )
 
@@ -66,7 +66,7 @@ def where_of(
     standing: Standing,
     line: str | None,
     rows: Rows,
-    found: tuple[Way, ...],
+    offered: tuple[Way, ...],
 ) -> str | None:
     """Where the owner answers, while the task is his and neither the line above nor, for
     rows whose kind gives their place (an answered task's choice), the Inbox's way with its
@@ -75,15 +75,15 @@ def where_of(
     if standing.column != "you" or isinstance(task.hold, BreakerHold):
         return None
     fixed = fixed_of(rows)
-    if fixed is not None and linked(found):
+    if fixed is not None and linked(offered):
         return None
     said = recovery(seen.record) or fixed or answer(task, dropped_before(rows))
     return None if said == line else said
 
 
-def linked(found: tuple[Way, ...]) -> bool:
-    """Whether a way of `found` is the Inbox's, with its link to the task's thread."""
-    inbox = (way for way in found if way.kind == ways.INBOX)
+def linked(offered: tuple[Way, ...]) -> bool:
+    """Whether a way of `offered` is the Inbox's, with its link to the task's thread."""
+    inbox = (way for way in offered if way.kind == ways.INBOX)
     return any(way.link is not None for way in inbox)
 
 
