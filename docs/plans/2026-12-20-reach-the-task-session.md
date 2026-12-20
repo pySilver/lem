@@ -84,6 +84,8 @@ The task's own session is the session that its newest open started. Its line in 
 
    No code. When every case ran as the criteria say, the builder removes `docs/backlog/a-review-process-can-become-the-recipient-of-an-inbox-question.md` and `docs/backlog/an-ask-of-the-start-again-from-another-session-never-wakes-the-task-s-session.md` in one commit. When a case could not run, or ran otherwise, both items stay, and `live-check.md` says which case and why. The builders of tasks 1 and 2 remove no item.
 
+4. **The documentation of the start again.** The writer's task, no code and no tests. `skills/lem/stages/again.md`: "Its refusals" lists the new refusal `again-older-ask`, whose line says that a newer question replaced the one he answered, that the task, its branch and its worktree stay as they were, and whose fix tells the owner in the thread and waits for his answer to the newest question; "His word", the paragraph "Typed in another session", says that the question goes as the task's session and that the asking session takes no step on his answer. Builder 2's report, `reports/02-start-again-reaches-the-task-session.md`, "Sentences my change made false", names both.
+
 ## Decisions
 
 - **Task 1 reads, and writes nothing new.** A key on a reviewer's line would be a change of the record's form (two releases) and would not fix the lines already in the history, which criterion 2 and the ask name. The rule of "How it works" uses keys every line already has.
