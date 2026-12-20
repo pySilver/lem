@@ -101,8 +101,10 @@ The list:
    takes; a refusal asks the expert once more and drops that expert's answer after a second one
    (`skills/lem-ask-expert/SKILL.md`, step 3), while a wrong pick gives no error. The reviewer's
    position: exact comparison on `found.string` keeps both distinct replies, at the risk of a
-   wrong pick when an expert drops the final space. `stages/plan.md`, step 5, takes it up the
-   ladder; its pick is below.
+   wrong pick when an expert drops the final space. `stages/plan.md`, step 5, took it up the
+   ladder: the gate judged it cheap (no ruling covers it, no such options on record, a reversal
+   changes only `PICK` and `parsed` with no record migration), and the kept decision stands:
+   the skip of the numbered read, as task 2 says. Decision 11.
 3. Task 2 asked for a table test, but the bug was a refusal of `lem experts record`
    (`expert-pick`), which is loud, and the owner's ruling "A test only for a break worth catching"
    (`docs/rulings/rulings.md`) gives a fix a test only when its bug was silent. **Settled**: the
