@@ -44,8 +44,7 @@ type Due = Literal["pending", "review", "withdraw", "count", "nothing"]
 class Text(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One chosen finding with its text: its proposal's name, the judge's harm and line of why,
     the proposal's area, move, body, source and place, and the line that says it came back
-    after the work from a finding the owner kept landed (`review_again.py`), null when it did
-    not come back."""
+    after a finding the owner kept (`review_again.py`), null when it did not come back."""
 
     name: str
     harm: int

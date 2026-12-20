@@ -3,7 +3,7 @@ a head that says what the file holds, then a line for each run it tells that pro
 and in a retro's file the line of builder decisions of each run it tells, each under its own
 moment, then for each proposal its Lem heading, its area, its move, body, source and place, and
 the judge's verdict. A pass carries its harm, the judge's line of why, the line that says it
-came back after the work from a finding he kept landed when it did (`review_again.py`), and its
+came back after a finding he kept, when it did (`review_again.py`), and its
 state in the owner's review (`review_findings.py`), with the path its item gets at his Keep; a
 pass that the release before wrote, which the review does not hold, carries the Backlog item it
 became, as then. A refuted proposal gets no item (`planning.py`), and its line says so.
