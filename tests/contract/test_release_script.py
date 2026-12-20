@@ -195,8 +195,12 @@ def merge_state(chosen):
     return "CLEAN" if passed(chosen) else "BLOCKED"
 
 
-def done(out="", err="", code=0):
+def done(out="", err="", code=0, *, stop=False):
     STATE.write_text(json.dumps(pulls))
+    # The script can kill this child as soon as it gets the signal.
+    # Its cleanup must find the pull request intact.
+    if stop:
+        os.kill(os.getppid(), signal.SIGTERM)
     print(out, end="")
     print(err, end="", file=sys.stderr)
     sys.exit(code)
@@ -269,7 +273,7 @@ elif command == "pr view" and "mergeStateStatus" in flag("--json"):
     if chosen["views"] == 1:
         moved("view")
         if os.environ.get("STUB_STOP"):
-            os.kill(os.getppid(), signal.SIGTERM)
+            done(stop=True)
     state = merge_state(chosen)
     mergeable = {"UNKNOWN": "UNKNOWN", "DIRTY": "CONFLICTING"}.get(state, "MERGEABLE")
     done(json.dumps({**chosen, "mergeStateStatus": state, "mergeable": mergeable}))
