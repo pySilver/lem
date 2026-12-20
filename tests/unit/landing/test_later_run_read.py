@@ -5,6 +5,7 @@ run printed on the branch (criterion 3, step 4, of
 the verdicts given before the failure bind no later run on that tip, and the records it writes
 are read by the release before."""
 
+import dataclasses
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 from unittest.mock import Mock
@@ -16,7 +17,7 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.app.landing import checks_criteria, checks_judge, frame, pr_head
+from lem.app.landing import checks_criteria, checks_judge, frame, next_record, pr_head
 from lem.app.landing.world import gather
 from lem.app.tasks import where
 from lem.board.views.panel.verdict import verdict as panel_verdict
@@ -42,8 +43,11 @@ from lem.store import tasks
 from unit.landing.proposals import full, with_landing
 from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run, with_run
 from unit.landing.worlds import (
+    BASED,
+    CHECKED,
     MOMENT,
     OPENED,
+    OTHER,
     PREPARED,
     PROPOSED,
     REVIEWED,
@@ -253,6 +257,15 @@ def test_an_open_pull_request_gets_a_new_round_for_the_short_read_of_a_later_run
     assert phases.due(round_two, world(now=READ_AT)) == Due(
         step="read", why=review.LATER_RUN
     )
+    answer = review.decide(round_two, world(now=READ_AT), said(), FACTS)
+    assert isinstance(answer, Reviewed), answer
+    pending = with_landing(later, reviews=(*reviews_of(later), answer))
+    assert review_owed.seen(pending)
+    assert "update the pull request" in review_owed.reason(pending)
+    renewed = with_landing(again, reviews=(*reviews_of(again), answer))
+    assert review_owed.shows_green(renewed)
+    assert not review.renewal(renewed)
+    assert not review.renewal(renewed, world(now=READ_AT))
 
 
 # What each test of the run printed on the branch, by the masked digest the run records: as the
@@ -299,40 +312,104 @@ def silent_read(attempt: int) -> Reviewed:
     )
 
 
+def steps(record: Record, state: Path) -> str:
+    """Compare the live rule with the step of `lem land next SLUG --record`."""
+    live = phases.due(record, world(now=READ_AT))
+    kept, _ = next_record.stepped(state, record, None)
+    assert kept.step == live.step
+    return live.step
+
+
+def carried_run(record: Record) -> Record:
+    """The same output after a clean rebase of the reviewed commit onto a new base."""
+    before = replace(read_output(), tip=OTHER)
+    based = replace(BASED, before=OTHER, reviewed=OTHER, carried=True, at=FAILED_AT)
+    landing = record.landing
+    assert landing is not None
+    prepared = replace(
+        Landing(**PREPARED),
+        based=based,
+        checked=replace(CHECKED, at=FAILED_AT),
+        reviews=(before, *landing.reviews[1:]),
+    )
+    return replace(
+        record, task=replace(record.task, status="landing"), landing=prepared
+    )
+
+
 @pytest.mark.parametrize(
-    ("printed", "silent", "owed"),
+    ("printed", "failure", "silent", "owed"),
     [
-        pytest.param(READ_OUTPUT, 0, False, id="the-output-the-review-read"),
-        pytest.param(SKIPPED_OUTPUT, 0, True, id="new-output-on-its-own-commits"),
-        pytest.param(SKIPPED_OUTPUT, 2, True, id="new-output-after-two-silent-reads"),
+        pytest.param(READ_OUTPUT, None, 0, False, id="the-output-the-review-read"),
+        pytest.param(SKIPPED_OUTPUT, None, 0, True, id="new-output-on-its-own-commits"),
+        pytest.param(SKIPPED_OUTPUT, None, 1, True, id="new-output-one-silent-read"),
+        pytest.param(
+            READ_OUTPUT, None, 1, False, id="old-output-after-one-silent-read"
+        ),
+        pytest.param(SKIPPED_OUTPUT, None, 2, True, id="new-output-two-silent-reads"),
+        pytest.param(
+            READ_OUTPUT, Failed(tip=TIP, at=FAILED_AT), 0, True, id="pass-after-failure"
+        ),
+        pytest.param(
+            READ_OUTPUT,
+            Failed(tip=TIP, at=FAILED_AT),
+            2,
+            True,
+            id="pass-two-silent-reads",
+        ),
+        pytest.param(
+            READ_OUTPUT,
+            Failed(tip=TIP, at=FAILED_AT + timedelta(minutes=30)),
+            2,
+            True,
+            id="another-failure-after-two-silent-reads",
+        ),
+        pytest.param(
+            READ_OUTPUT, Failed(tip=ITEMS, at=FAILED_AT), 0, False, id="another-tip"
+        ),
+        pytest.param(
+            READ_OUTPUT,
+            Failed(tip=TIP, at=MOMENT - timedelta(hours=1)),
+            0,
+            False,
+            id="review-after-failure",
+        ),
     ],
 )
-def test_an_open_pull_request_whose_tests_print_new_output_is_green_nowhere_until_the_read(
+def test_a_later_run_costs_the_proposal_its_green_until_a_review_covers_it(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     printed: tuple[RedTest, ...],
+    failure: Failed | None,
     silent: int,
     *,
     owed: bool,
 ) -> None:
-    """Criterion 1 of the task skipped-test-voids-review on an open pull request: a run on its
-    own commits whose output no verdict binds gives a new round for the short read, and
-    meanwhile the board's panel, the wait of its merge and its text on GitHub, which the checks
-    edit when they take that run, say not green; two silent reads end the reads, not that."""
-    red = replace(run(ok=True), tests=printed)
+    """A failure after the review or changed output costs the proposal its green. Two
+    unanswered reads end the attempts. Only a review can restore the verdict."""
+    red = replace(run(ok=True), tests=printed, at=READ_AT)
     reads = tuple(silent_read(2 + at) for at in range(silent))
     record = with_run({**OPENED, "reviews": (read_output(), *reads)}, red)
-    found = phases.due(record, world(now=READ_AT))
-    new_round = found == Due(step="start", why=f"{review.LATER_RUN}: a new round")
-    assert new_round is (owed and not silent)
-    panel = panel_verdict(Mock(), Seen(record=record))
-    assert panel is not None
-    assert (panel.look, panel.text == review_owed.REASON) == (
-        ("you", True) if owed else ("done", False)
+    criteria = replace(record.task.criteria, failed=failure)
+    record = replace(
+        record, task=replace(record.task, criteria=criteria, status="open")
     )
-    wait = merging.proposed_wait(Look(record=record), record.landing or Landing())
-    assert (wait == merging.RELANDS) is owed
     space = workspace(tmp_path)
+    retry = owed and silent < 2
+    assert steps(record, space.state) == ("start" if retry else "merge-review")
+    carried = carried_run(record)
+    assert steps(carried, space.state) == (
+        "read" if retry or silent == 1 else "propose"
+    )
+    panel = panel_verdict(Mock(), Seen(record=record))
+    assert panel is not None and panel.text is not None
+    assert panel.look == ("you" if owed else "done")
+    if silent == 2:
+        assert "two review attempts got no answer" in panel.text
+    elif owed:
+        assert "review" in panel.text
+    wait = merging.proposed_wait(Look(record=record), record.landing or Landing())
+    assert wait == (merging.RELANDS if retry else "reads")
     ports = Mock()
     context = frame.Context(
         ports=ports,
@@ -350,6 +427,14 @@ def test_an_open_pull_request_whose_tests_print_new_output_is_green_nowhere_unti
         )
     ]
     assert edits == ([(SEEN.number, False, True)] if owed else [])
+    if owed:
+        body = ports.forge.update_pull.call_args.args[2]
+        again = world(pull=replace(SEEN, body=body), now=READ_AT)
+        checks_judge.criteria_run(dataclasses.replace(context, world=again), READ_AT)
+        moved = world(pull=replace(SEEN, head=OTHER, body=BODY), now=READ_AT)
+        checks_judge.criteria_run(dataclasses.replace(context, world=moved), READ_AT)
+        ports.forge.update_pull.assert_called_once()
+        assert "The rest of the text." in body
 
 
 def test_the_record_keeps_the_newest_failed_run_past_a_later_one_that_holds() -> None:

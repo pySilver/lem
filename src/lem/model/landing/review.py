@@ -38,6 +38,7 @@ from lem.records.landing.review import Reviewed
 
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
+    from lem.records.landing.propose import Proposed
     from lem.records.record import Record
     from lem.records.red import Red
 
@@ -83,59 +84,53 @@ def unmet(record: Record, review: Reviewed | None, world: World) -> tuple[str, .
     return tuple(reason for reason in left if reason)
 
 
-def later_run(record: Record, world: World) -> Red | None:
-    """The later run of the criteria's tests whose short read is due (`standing`): a run
-    failed on this tip or the checked tip after the newest answered review
-    (`green_proof.fenced`), or what a test of it printed is not what that review read
-    (`changed`). None otherwise."""
-    found = standing(record, world)
-    if found is None:
+def answered(landing: Landing, through: Proposed | None = None) -> Reviewed | None:
+    """The last answer, including a short read. For a proposal, take only answers it saw."""
+    for attempt in reversed(landing.reviews):
+        if attempt.answered and (through is None or attempt.at <= through.at):
+            return attempt
+    return None
+
+
+def unread_run(
+    record: Record, tip: str | None, last: Reviewed, proposed: Proposed | None = None
+) -> Red | None:
+    """A later pass the answer cannot cover. A proposal after a failure already had its
+    round for that failure. Changed output always needs its own verdict: a run can finish
+    after the proposal even when it started before it."""
+    red = record.task.criteria.red
+    if red is None or red.inputs.tip != tip:
         return None
-    red, last = found
     since = green_proof.fenced(record)
-    if since is not None and last.at <= since:
+    after = last.at if proposed is None else max(proposed.at, last.at)
+    if since is not None and after <= since:
         return red
     return red if green_proof.unbound(red, last) else None
 
 
-def changed(record: Record, world: World) -> Red | None:
-    """The later run whose short read is due because a test of it has evidence that no
-    verdict of the newest answered review binds (`green_proof.unbound`), failed run or not."""
-    found = standing(record, world)
-    if found is None:
+def later_run(record: Record, world: World) -> Red | None:
+    """The run that needs a short read on this tip. A full review that is due instead
+    covers the run itself."""
+    last = answered(record.landing or Landing())
+    if last is None or unmet(record, last, world):
         return None
-    red, last = found
-    return red if green_proof.unbound(red, last) else None
+    return unread_run(record, world.tip, last)
 
 
-def standing(record: Record, world: World) -> tuple[Red, Reviewed] | None:
-    """The run on record, when it is on this tip, and the newest answered review, when that
-    review leaves the change nothing else (`unmet`), so that no round is due in place of a
-    short read. None otherwise."""
-    red = record.task.criteria.red
-    if red is None or red.inputs.tip != world.tip:
-        return None
-    answered = [one for one in (record.landing or Landing()).reviews if one.answered]
-    if not answered or unmet(record, answered[-1], world):
-        return None
-    return red, answered[-1]
-
-
-def renewal(record: Record, world: World) -> bool:
-    """Whether an open pull request owes a new round for a short read (`later_run`): after a
-    failed run, when its proposal came before it (`green_proof.fenced`), as a later proposal
-    came from a round that asked for it; for changed output (`changed`), by the record alone,
-    until two silent reads (`later_held`), as an answered read binds the new output. So a
-    read nobody answers is not asked round after round."""
+def renewal(record: Record, world: World | None = None) -> bool:
+    """Whether an open proposal needs a round for a later run. Without a Git look, the
+    board takes a green proposal as evidence of cover. Two silent reads end either case."""
     landing = record.landing
-    proposed = landing.proposed if landing else None
-    if landing is None or proposed is None:
+    if landing is None or landing.proposed is None or review_cover.later_held(landing):
         return False
-    since = green_proof.fenced(record)
-    failed = since is not None and proposed.at <= since
-    if failed and later_run(record, world) is not None:
-        return True
-    return changed(record, world) is not None and not review_cover.later_held(landing)
+    proposed = landing.proposed
+    last = answered(landing)
+    if last is None:
+        return False
+    covered = proposed.green if world is None else not unmet(record, last, world)
+    if not covered or (world is not None and proposed.tip != world.tip):
+        return False
+    return unread_run(record, proposed.tip, last, proposed) is not None
 
 
 def holds(record: Record, world: World) -> Held | Due:
@@ -166,6 +161,11 @@ def rounds(record: Record, landing: Landing, world: World) -> Held | Due:
         if len(left) == 1:
             return merged
         return Due(step=STEP, why=left[-1])
+    return remaining(record, landing, left)
+
+
+def remaining(record: Record, landing: Landing, left: tuple[str, ...]) -> Held | Due:
+    """An unmet review costs another attempt until a round or silence limit applies."""
     floor = "full" if careful_words.after_proposal(record) else None
     gone = review_cover.gone_on(
         review_due.after_merge(landing),

@@ -17,7 +17,14 @@ record's.
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import carry, filing, review_stop, waits_for
+from lem.model.landing import (
+    carry,
+    filing,
+    review,
+    review_cover,
+    review_stop,
+    waits_for,
+)
 from lem.model.landing.world import Due
 from lem.records.landing.record import Landing
 
@@ -42,7 +49,7 @@ def preparing(record: Record) -> Due:
     if ahead is not None:
         return ahead
     landing = record.landing or Landing()
-    return started(record, landing) or checked(landing) or reviewed(landing)
+    return started(record, landing) or checked(landing) or reviewed(record, landing)
 
 
 def started(record: Record, landing: Landing) -> Due | None:
@@ -69,12 +76,29 @@ def checked(landing: Landing) -> Due | None:
     return None
 
 
-def reviewed(landing: Landing) -> Due:
-    """The review while none answered covers the checked tip (newer than its run, or carried
-    over the rebase), then the filing while a finding waits for its place, then the proposal."""
-    review, run, based = carry.newest(landing), landing.checked, landing.based
-    carried = based is not None and based.carried
-    fresh = review is not None and run is not None and review.at >= run.at
-    if review is None or not (fresh or carried):
+def reviewed(record: Record, landing: Landing) -> Due:
+    """A clean rebase carries the review of the change. A later test run can still need
+    a read of its own before the findings are filed or the change is proposed."""
+    change, run, based = carry.newest(landing), landing.checked, landing.based
+    if change is None or run is None:
         return UNREAD
+    if change.at < run.at and not (based and based.carried):
+        return UNREAD
+    due = later(record, landing, run.tip)
+    if due is not None:
+        return due
     return UNFILED if filing.waiting(landing) else PROPOSE
+
+
+def later(record: Record, landing: Landing, tip: str) -> Due | None:
+    """A later pass may need a short read. If output returns to what a review covered
+    after a silent attempt, the ordinary review limit applies instead."""
+    last = review.answered(landing)
+    if last is not None and review.unread_run(record, tip, last) is not None:
+        if review_cover.later_held(landing) is None:
+            return Due(step="read", why=review.LATER_RUN)
+    elif review.newest(landing) is None:
+        remaining = review.remaining(record, landing, (UNREAD.why,))
+        if isinstance(remaining, Due):
+            return remaining
+    return None

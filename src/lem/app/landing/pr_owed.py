@@ -1,4 +1,4 @@
-"""The line of an open pull request whose own commits owe the short read of changed output
+"""The line of an open pull request whose review does not cover its later test run
 (`review_owed.owed`), written into its text in place of its green at once after the run of the
 criteria's tests on its tip is on record (`checks_judge.criteria_run`), through the forge's edit
 of a text that `propose_push.asked` makes too. The proposal on record does not change, so the
@@ -27,6 +27,8 @@ def told(context: frame.Context) -> None:
     text says no green (the line is there already, or the proposal was not green)."""
     pull = context.world.pull
     if pull is None or pull.state != "open":
+        return
+    if pull.head != context.world.tip:
         return
     record = tasks.read(context.workspace.state, context.record.task.slug)
     if not review_owed.owed(record, context.world):

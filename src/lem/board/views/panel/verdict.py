@@ -1,6 +1,6 @@
 """Green or not green, on a task's Overview (`board_task.verdict` on `main`): each reason a row
 of its own; before a proposal, when the word comes; nothing for a task that ended with none. A
-green proposal whose own commits owe the short read of changed output is not green, with that
+green proposal with a later run its review does not cover is not green, with that
 reason (`review_owed.seen`)."""
 
 from typing import TYPE_CHECKING
@@ -37,7 +37,7 @@ def verdict(world: World, seen: Seen) -> Verdict | None:
         )
     if review_owed.seen(record):
         return Verdict(
-            look="you", icon=ALERT, word="not green:", text=review_owed.REASON
+            look="you", icon=ALERT, word="not green:", text=review_owed.reason(record)
         )
     if proposed.green:
         return Verdict(look="done", icon="check", word="green:", text=GREEN)

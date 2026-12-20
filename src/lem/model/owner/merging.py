@@ -3,7 +3,7 @@ read counts for the proposed tip and fetched base (`kept_read.kept`). `merges` g
 a cleared, standing or queued merge. `front` waits behind another holder.
 
 `relands` covers a new round, conflict, later careful word, moved-base recheck, short read of
-changed output, gap or repair work. While his repair needs words, ask what to repair instead of
+a later run, gap or repair work. While his repair needs words, ask what to repair instead of
 asking for a merge. A call or refusal that needs him stays his. With no outcome for an intent
 ask him to check GitHub. A park asks for no new merge.
 """
@@ -23,7 +23,7 @@ from lem.model.landing import (
 from lem.model.landing.front_authority import of as authority_of
 from lem.model.landing.kept_read import counts
 from lem.model.landing.owner_repair import running
-from lem.model.landing.review_owed import seen as read_owed
+from lem.model.landing.review import renewal
 from lem.model.owner import merge_behind
 from lem.records.holds import Parked
 from lem.records.landing.record import Landing
@@ -104,18 +104,14 @@ def repairing(look: Look) -> OwnerRepair | None:
 
 def proposed_wait(look: Look, landing: Landing) -> Wait:
     """Who waits on a proposal no merge was refused for: a new round (one a read asked, the
-    owner's merge that stands on a moved base, or the short read of changed output that its
-    own commits owe, `review_owed.seen`), the owner's merge that stands, the newest read of
+    owner's merge that stands on a moved base, or a later test run that still needs a
+    review, `review.renewal`), the owner's merge that stands, the newest read of
     the tip, or the gap it names."""
     base = look.basis.base
     stands = merge_approval.stands(look.record).standing is not None
     lined = authority_of(look.record, look.basis.land) is not None
     restands = bool(base and merge_recheck.moved(landing, base) and lined)
-    if (
-        restands
-        or mergeread.another_round(landing) is not None
-        or read_owed(look.record)
-    ):
+    if restands or mergeread.another_round(landing) is not None or renewal(look.record):
         return RELANDS
     read = counted(look)
     if read is None or mergeread.criteria_changed(look.record, read):

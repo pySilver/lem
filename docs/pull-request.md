@@ -51,7 +51,9 @@ Read each reason before you [merge](merge.md#merge-it).
   Check that each new test ran on the branch and failed on the old code.
   Review your project’s first checks too.
   If a test prints other output than the review read, Lem asks an agent to read it. For example, `OK` can change to `OK (skipped=1)`.
-  The pull request can show “one read of new test output is due”. Lem tries this read two times.
+  A test that fails after the review and then passes also needs a new review.
+  At the next check of the pull request, Lem shows “the review does not cover the latest test run”.
+  Lem tries this review two times.
   Wait for the result before you merge.
   If no attempt gets an answer, the pull request stays **not green**. Read the merge review before you merge.
   A new test time from pytest, unittest or the Lem test runner is not other output.
