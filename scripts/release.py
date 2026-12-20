@@ -208,6 +208,8 @@ class Release:
     pushed: bool = False
     pull: str = ""
     merge: str = ""
+    # The branch the pull request merged into, as GitHub names it; empty when gh gave none.
+    base: str = ""
     # After the merge: the archive's `sha256` once computed, and what the tap's formula says.
     sha256: str = ""
     tap_says: str = "not read"
@@ -446,7 +448,10 @@ def own_pulls(release: Release, state: str) -> list[dict[str, object]] | None:
     of the same name; None when gh gives no list."""
     _, pulls = gh_json(
         *("pr", "list", "--repo", LEM_REPO, "--head", release.branch, "--state", state),
-        *("--json", "number,state,mergeCommit,headRefOid,body,isCrossRepository"),
+        *(
+            "--json",
+            "number,state,mergeCommit,headRefOid,baseRefName,body,isCrossRepository",
+        ),
     )
     if not isinstance(pulls, list):
         return None
@@ -560,6 +565,7 @@ def from_pull(release: Release, pull: dict[str, object]) -> None:
     release.commit = str(pull.get("headRefOid") or "")
     release.merge = str(merge.get("oid") or "") if isinstance(merge, dict) else ""
     release.start = tested[1] if tested else ""
+    release.base = str(pull.get("baseRefName") or "")
 
 
 def new_commits(release: Release) -> int:
@@ -866,7 +872,8 @@ def squash(release: Release) -> str:
         *("--body", "", "--delete-branch"),
     )
     read, pull = gh_json(
-        "pr", "view", release.pull, "--repo", LEM_REPO, "--json", "state,mergeCommit"
+        *("pr", "view", release.pull, "--repo", LEM_REPO),
+        *("--json", "state,mergeCommit,baseRefName"),
     )
     if not isinstance(pull, dict):
         look = f"gh pr view {release.pull} --repo {LEM_REPO}"
@@ -886,6 +893,7 @@ def squash(release: Release) -> str:
         raise Red([f"#{release.pull} is {pull.get('state')}", *ran.lines])
     merge = pull.get("mergeCommit")
     release.merge = str(merge.get("oid") or "") if isinstance(merge, dict) else ""
+    release.base = str(pull.get("baseRefName") or "")
     if not release.merge:
         raise Red(
             [f"#{release.pull} is merged with no merge commit read"], restore=False
@@ -914,9 +922,10 @@ BEFORE_MERGE = (
 
 def proof(release: Release) -> str:
     """Red, naming each difference, unless the merge commit is the release the script tested:
-    the tested base as its first parent, the tree of the checked head, the release's subject
-    and NUMBER in each manifest."""
+    on origin's `main`, the tested base as its first parent and as the one parent of the head,
+    the tree of the checked head, the release's subject and NUMBER in each manifest."""
     passed(git("fetch", "--quiet", "origin", "main"))
+    main = said("rev-parse", "FETCH_HEAD")
     passed(git("fetch", "--quiet", "origin", f"refs/pull/{release.pull}/head"))
     fetched = said("rev-parse", "FETCH_HEAD")
     merge = release.merge
@@ -924,6 +933,7 @@ def proof(release: Release) -> str:
         f"{what} is {found or 'unread'}, not {wanted or 'named'}"
         for what, found, wanted in (
             ("the pull request's head", fetched, release.commit),
+            ("the parent of that head", parents_of(fetched), release.start),
             ("its first parent", said("rev-parse", f"{merge}^1"), release.start),
             (
                 "its tree",
@@ -934,6 +944,7 @@ def proof(release: Release) -> str:
         )
         if not found or found != wanted
     ]
+    differs.extend(off_main(release, main))
     differs.extend(unversioned(release))
     beyond = outside_release(f"{merge}^1", merge) if merge else []
     if beyond:
@@ -943,6 +954,32 @@ def proof(release: Release) -> str:
             [f"the merge commit {merge or '(none)'} of #{release.pull}:", *differs]
         )
     return f"{merge[:12]} is the release that the script tested on {release.start[:12]}"
+
+
+def parents_of(commit: str) -> str:
+    """The parents of COMMIT, one space between two, or nothing when there is no such
+    commit."""
+    line = said("rev-list", "--parents", "-n", "1", commit) if commit else ""
+    return " ".join(line.split()[1:])
+
+
+def off_main(release: Release, main: str) -> list[str]:
+    """Why the merge commit is not on origin's `main` at MAIN, which a later merge may have
+    moved: a pull request whose base GitHub names another branch, or a merge that `main`
+    does not hold."""
+    wrong = (
+        [f"its base is {release.base}, not main"]
+        if release.base not in {"", "main"}
+        else []
+    )
+    held = (
+        main
+        and release.merge
+        and not git("merge-base", "--is-ancestor", release.merge, main).code
+    )
+    if not held:
+        wrong.append(f"origin's main {main[:12] or '(unread)'} does not hold it")
+    return wrong
 
 
 def tree_of(commit: str) -> str:

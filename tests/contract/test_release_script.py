@@ -99,8 +99,9 @@ printf 'archive of %s\\n' "$4" > "$3"
 # the jobs pass, `BEHIND` once it moved, and refuses the merge before; the first read of the
 # merge state is always `UNKNOWN`. `$STUB_MOVE` lands a docs commit on `main` at the first `view` of the state
 # or just before the `merge`; `$STUB_STOP` sends the script SIGTERM at that first `view`;
-# `$STUB_MERGE` is `ok`, `lost` (merged, and the answer lost), `refuse`, or `tree` (a squash
-# that adds a file).
+# `$STUB_MERGE` is `ok`, `lost` (merged, and the answer lost), `refuse`, `tree` (a squash
+# that adds a file), or `astray` (the base changed to `elsewhere`, a branch at `main`, and the
+# squash lands there, with `main` left where it was).
 GITHUB = r"""
 import json, os, signal, subprocess, sys, tempfile
 from urllib.parse import parse_qs, urlsplit
@@ -210,12 +211,16 @@ def merge(chosen):
     if chosen["state"] != "OPEN" or head != flag("--match-head-commit"):
         done(err="Head branch was modified\n", code=1)
     main = git("rev-parse", "refs/heads/main")
+    if behaviour == "astray":
+        chosen["baseRefName"] = "elsewhere"
+        git("update-ref", "refs/heads/elsewhere", main)
+    target = "refs/heads/" + chosen["baseRefName"]
     tree = git("merge-tree", "--write-tree", main, head).splitlines()[0]
     if behaviour == "tree":
         tree = with_file(tree, "work/extra.txt", "a file nobody tested\n")
     message = flag("--subject") + ("\n\n" + flag("--body") if flag("--body") else "")
     squashed = git("commit-tree", tree, "-p", main, "-m", message)
-    git("update-ref", "refs/heads/main", squashed, main)
+    git("update-ref", target, squashed, main)
     if "--delete-branch" in args:
         git("update-ref", "-d", "refs/heads/" + chosen["headRefName"])
     chosen.update(state="MERGED", mergeCommit={"oid": squashed})
@@ -238,6 +243,7 @@ elif command == "pr create":
     pulls.append({"number": number, "state": "OPEN", "headRefName": flag("--head"),
                   "headRefOid": head, "title": flag("--title"), "body": flag("--body"),
                   "mergeCommit": None, "isCrossRepository": False, "views": 0,
+                  "baseRefName": flag("--base"),
                   "baseRefOid": git("rev-parse", "refs/heads/main")})
     done(f"https://github.com/pySilver/lem/pull/{number}\n")
 elif command[:3] == "api":
@@ -528,14 +534,21 @@ def no_push_of_main(world: World) -> bool:
     return not (world.origin / "refused-main").exists()
 
 
-def landed(world: World, subject: str, files: Mapping[str, bytes], *also: str) -> str:
-    """A commit on origin's `main` that origin takes as GitHub's own, as the merge of a pull
-    request, made in a clone of its own and pushed to `main` and to each ref of ALSO."""
+def landed(
+    world: World,
+    subject: str,
+    files: Mapping[str, bytes],
+    *also: str,
+    onto: str = "main",
+) -> str:
+    """A commit on origin's ONTO that origin takes as GitHub's own, as the merge of a pull
+    request, made in a clone of its own from `main` and pushed to ONTO and to each ref of
+    ALSO."""
     clone = world.seed.parent / f"clone-{len(list(world.seed.parent.iterdir()))}"
     run_git(world.seed.parent, "clone", "--quiet", str(world.origin), str(clone))
     commit(clone, subject, files)
     subprocess.run(
-        ["git", "-C", str(clone), "push", "--quiet", "origin", "HEAD:main"]
+        ["git", "-C", str(clone), "push", "--quiet", "origin", f"HEAD:{onto}"]
         + [f"HEAD:{ref}" for ref in also],
         env={**git_env(), "STUB_AS_GITHUB": "1"},
         check=True,
@@ -1074,6 +1087,13 @@ def test_an_option_the_script_cannot_use_is_refused_and_changes_nothing(
             False,
             id="the squash holds a file nobody tested",
         ),
+        pytest.param(
+            GitHub(merge="astray"),
+            "the proof",
+            "its base is elsewhere, not main",
+            False,
+            id="the pull request's base changed and the squash lands off main",
+        ),
     ],
 )
 def test_a_red_after_the_merge_undoes_nothing_and_names_what_is_owed(
@@ -1127,11 +1147,13 @@ def merged_with_no_tag(world: World) -> str:
     return merge
 
 
-def merged_by_hand(world: World, files: Mapping[str, bytes]) -> str:
+def merged_by_hand(
+    world: World, files: Mapping[str, bytes], *, onto: str = "main"
+) -> str:
     """A merged pull request for the version, with the right base and tree, whose commit
-    changes FILES; the merge commit."""
+    changes FILES and lands on ONTO; the merge commit."""
     start = run_git(world.checkout, "rev-parse", "HEAD")
-    merge = landed(world, SUBJECT, files, "refs/pull/1/head")
+    merge = landed(world, SUBJECT, files, "refs/pull/1/head", onto=onto)
     merged = {
         "number": 1,
         "state": "MERGED",
@@ -1156,6 +1178,34 @@ def merged_unversioned(world: World) -> str:
 def merged_as_released(world: World) -> str:
     """A merge that passes the proof: the release's subject, base, tree and files."""
     return merged_by_hand(world, manifests(NUMBER))
+
+
+def merged_off_main(world: World) -> str:
+    """A merge that passes each other check, on a branch `elsewhere`, with `main` left at the
+    tested base and no base named by gh."""
+    return merged_by_hand(world, manifests(NUMBER), onto="refs/heads/elsewhere")
+
+
+def merged_from_a_hand_made_head(world: World) -> str:
+    """A merge that passes each other check, whose pull request's head has the merge's tree
+    but the commit before the tested base as its parent."""
+    merge = merged_as_released(world)
+    start = run_git(world.checkout, "rev-parse", f"{merge}^1")
+    head = run_git(
+        world.checkout,
+        *("commit-tree", f"{merge}^{{tree}}", "-p", f"{start}^1", "-m", SUBJECT),
+    )
+    run_git(
+        world.checkout,
+        "push",
+        "--quiet",
+        "--force",
+        "origin",
+        f"{head}:refs/pull/1/head",
+    )
+    [record] = pulls(world)
+    world.github.write_text(json.dumps([{**record, "headRefOid": head}]))
+    return merge
 
 
 def merged_beyond_the_release(world: World) -> str:
@@ -1200,6 +1250,20 @@ def merged_beyond_the_release(world: World) -> str:
             1,
             "run the script again after the checks of #1 pass",
             id="a person merged it before the job full ran",
+        ),
+        pytest.param(
+            merged_off_main,
+            AS_TODAY,
+            1,
+            "does not hold it",
+            id="the merge is on another branch, not on main",
+        ),
+        pytest.param(
+            merged_from_a_hand_made_head,
+            AS_TODAY,
+            1,
+            "the parent of that head is ",
+            id="the head has the tree but not the tested base as its parent",
         ),
     ],
 )
