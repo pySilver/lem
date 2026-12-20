@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -73,13 +74,20 @@ RELEASE_SUBJECT = re.compile(r"chore\(release\): Lem [0-9]+\.[0-9]+\.[0-9]+")
 TESTED_BASE = re.compile(r"^tested-base: ([0-9a-f]{40})$", re.MULTILINE)
 # What `gh pr checks` says when the pull request has no check, or none that `main` requires.
 NO_CHECKS = re.compile(r"no (required )?checks reported on the '")
+# GitHub's `mergeStateStatus` of a pull request that the merge may take, and of one that the
+# script waits for; any other (`BEHIND`, `DIRTY`, `DRAFT`) is red.
+READY = frozenset(("CLEAN", "UNSTABLE", "HAS_HOOKS"))
+WAITING = frozenset(("UNKNOWN", "BLOCKED"))
+# The exit of `gh pr checks` while a check still runs.
+PENDING = 8
 PULL_URL = re.compile(r"/pull/([0-9]+)\s*$")
-# How long the script waits for the pull request's required checks: a guess at a run on GitHub's
-# macOS runner, kept under the 45 minutes in which the night's job lets the whole script run
-# (its RELEASE_LIMIT, read 2026-12-20), so that the script's own red, which closes the pull
-# request, comes before the job stops it. `gh` asks again every `CHECKS_EVERY` seconds.
+# How long the script waits for GitHub to call the pull request mergeable: a guess at a run of
+# its required checks on GitHub's macOS runner, kept under the 45 minutes in which the night's
+# job lets the whole script run (its RELEASE_LIMIT, read 2026-12-20), so that the script's own
+# red, which closes the pull request, comes before the job kills it. The script asks again every
+# `--every` seconds, 30 unless the caller says otherwise.
 CHECKS_LIMIT = 30 * 60
-CHECKS_EVERY = "30"
+EVERY = 30.0
 # How many of a red step's last lines the red shows.
 TAIL = 20
 LEM_REPO = "pySilver/lem"
@@ -131,6 +139,23 @@ class Red(Exception):
         self.restore = restore
 
 
+class Stopped(Red):
+    """A stop signal (SIGINT, SIGTERM) during the steps: a red like any other, so that the
+    restore runs before the merge, and the owed steps are named after it."""
+
+
+STOPS = (signal.SIGINT, signal.SIGTERM)
+
+
+def stopping(number: int, _frame: object) -> None:
+    """Raise `Stopped` at the first stop signal; a later one is ignored, so that the restore
+    or the lines of what is owed come to their end. `subprocess.run` kills its child."""
+    for each in STOPS:
+        signal.signal(each, signal.SIG_IGN)
+    name = signal.Signals(number).name
+    raise Stopped([f"the script got {name}"], f"stopped by {name}")
+
+
 @dataclass(frozen=True)
 class Ran:
     """What a command ended with."""
@@ -165,6 +190,8 @@ class Release:
     # After the merge: the archive's `sha256` once computed, and what the tap's formula says.
     sha256: str = ""
     tap_says: str = "not read"
+    # How many seconds the script waits between two reads of the pull request's state.
+    every: float = EVERY
 
     @property
     def tag(self) -> str:
@@ -207,9 +234,8 @@ def cleaned() -> dict[str, str]:
     return {name: word for name, word in os.environ.items() if name not in CLEARED}
 
 
-def command(*words: str, limit: float | None = None) -> Ran:
-    """A step's command, in the checkout, its output and its errors kept in their order;
-    `subprocess.TimeoutExpired` past LIMIT seconds."""
+def command(*words: str) -> Ran:
+    """A step's command, in the checkout, its output and its errors kept in their order."""
     done = subprocess.run(
         words,
         cwd=ROOT,
@@ -219,7 +245,6 @@ def command(*words: str, limit: float | None = None) -> Ran:
         text=True,
         errors="replace",
         check=False,
-        timeout=limit,
     )
     return Ran(done.returncode, done.stdout or "", "")
 
@@ -393,22 +418,34 @@ def last_release() -> tuple[str, str]:
     return ".".join(str(part) for part in greatest), found[greatest]
 
 
+def own_pulls(release: Release, state: str) -> list[dict[str, object]] | None:
+    """The pull requests of `release/vNUMBER` in STATE whose branch is Lem's own, not a fork's
+    of the same name; None when gh gives no list."""
+    _, pulls = gh_json(
+        *("pr", "list", "--repo", LEM_REPO, "--head", release.branch, "--state", state),
+        *("--json", "number,state,mergeCommit,headRefOid,body,isCrossRepository"),
+    )
+    if not isinstance(pulls, list):
+        return None
+    return [
+        pull
+        for pull in pulls
+        if isinstance(pull, dict) and pull.get("isCrossRepository") is False
+    ]
+
+
 def resumed(release: Release) -> bool:
     """Whether GitHub merged the release's pull request, which the next steps then take up;
     `Refused` at two merges, or at one still open from an earlier run."""
-    ran, pulls = gh_json(
-        *("pr", "list", "--repo", LEM_REPO, "--head", release.branch, "--state", "all"),
-        *("--json", "number,state,mergeCommit,headRefOid,body"),
-    )
-    if not isinstance(pulls, list):
+    pulls = own_pulls(release, "all")
+    if pulls is None:
         raise Refused(
-            f"gh pr list --head {release.branch} gave no list: " + " ".join(ran.lines),
+            f"gh pr list --head {release.branch} gave no list",
             "put right what gh names (gh auth status), then run the script again",
         )
     by_state: dict[str, list[dict[str, object]]] = {}
     for pull in pulls:
-        if isinstance(pull, dict):
-            by_state.setdefault(str(pull.get("state")), []).append(pull)
+        by_state.setdefault(str(pull.get("state")), []).append(pull)
     merged, opened = by_state.get("MERGED", []), by_state.get("OPEN", [])
     if len(merged) > 1:
         raise Refused(
@@ -427,6 +464,30 @@ def resumed(release: Release) -> bool:
             "script again",
         )
     return False
+
+
+def swept(release: Release) -> str:
+    """A `release/vNUMBER` that an earlier run left on origin with no pull request open or
+    merged, deleted while it names the commit read; what was done, or nothing."""
+    ref = f"refs/heads/{release.branch}"
+    held = on_origin(ref)
+    if held.code:
+        raise Refused(
+            f"git ls-remote origin {ref} failed: " + " ".join(held.lines),
+            "put right what git names, then run the script again",
+        )
+    if not held.out:
+        return ""
+    gone = git("push", f"--force-with-lease={ref}:{held.out}", "origin", f":{ref}")
+    if gone.code:
+        raise Refused(
+            f"{release.branch} at {held.out} on origin, with no pull request open or "
+            "merged, and its delete failed: " + " ".join(gone.lines),
+            f"git push origin --delete {release.branch}, then run the script again",
+        )
+    return (
+        f"deleted {release.branch} at {held.out[:12]} on origin: an earlier run left it"
+    )
 
 
 def from_pull(release: Release, pull: dict[str, object]) -> None:
@@ -632,44 +693,54 @@ def pull_request(release: Release) -> str:
     if made:
         release.pull = made[1]
         return f"#{release.pull}"
-    _, pulls = gh_json(
-        *(
-            "pr",
-            "list",
-            "--repo",
-            LEM_REPO,
-            "--head",
-            release.branch,
-            "--state",
-            "open",
-        ),
-        *("--json", "number"),
-    )
-    if isinstance(pulls, list) and len(pulls) == 1 and isinstance(pulls[0], dict):
+    pulls = own_pulls(release, "open")
+    if pulls is not None and len(pulls) == 1:
         release.pull = str(pulls[0].get("number"))
         return f"#{release.pull}; gh's answer was lost"
     raise Red([f"exit {ran.code}", *ran.lines])
 
 
 def checks(release: Release) -> str:
-    """The pull request's required checks, waited for up to `CHECKS_LIMIT`; a pull request
-    with none, as on a `main` that requires none, passes, and GitHub's merge then holds."""
-    try:
-        ran = command(
-            *("gh", "pr", "checks", release.pull, "--repo", LEM_REPO, "--required"),
-            *("--watch", "--fail-fast", "--interval", CHECKS_EVERY),
-            limit=CHECKS_LIMIT,
+    """Wait, up to `CHECKS_LIMIT`, until GitHub calls the pull request mergeable: its
+    `mergeStateStatus` read every `release.every` seconds. A required check that failed, a
+    `main` that moved, a conflict or a draft is red at once; a check not yet reported waits."""
+    deadline = time.monotonic() + CHECKS_LIMIT
+    while True:
+        read, pull = gh_json(
+            *("pr", "view", release.pull, "--repo", LEM_REPO),
+            *("--json", "mergeStateStatus,mergeable"),
         )
-    except subprocess.TimeoutExpired as error:
-        minutes = CHECKS_LIMIT // 60
-        raise Red(
-            [f"the checks of #{release.pull} did not end in {minutes} minutes"]
-        ) from error
-    if not ran.code:
-        return "the required checks are green"
-    if NO_CHECKS.search(ran.out):
-        return "no required check reported"
-    raise Red([f"exit {ran.code}", *ran.lines])
+        state = pull.get("mergeStateStatus") if isinstance(pull, dict) else None
+        said = (
+            f"mergeStateStatus {state}, mergeable {pull.get('mergeable')}"
+            if isinstance(pull, dict)
+            else "unread: " + " ".join(read.lines)
+        )
+        if state in READY:
+            return f"GitHub says {said}"
+        if state in {"BEHIND", "DIRTY"}:
+            raise Red([f"#{release.pull}: {said}"], "main moved during the release")
+        if state is not None and state not in WAITING:
+            raise Red([f"#{release.pull}: {said}"])
+        if state == "BLOCKED":
+            failed(release)
+        if time.monotonic() >= deadline:
+            minutes = CHECKS_LIMIT // 60
+            raise Red(
+                [f"#{release.pull} is not mergeable after {minutes} minutes: {said}"]
+            )
+        time.sleep(release.every)
+
+
+def failed(release: Release) -> None:
+    """Red with its lines when a required check of the pull request failed; nothing while
+    each is green, still running or not yet reported."""
+    ran = command("gh", "pr", "checks", release.pull, "--repo", LEM_REPO, "--required")
+    if ran.code in {0, PENDING} or NO_CHECKS.search(ran.out):
+        return
+    raise Red(
+        [f"a required check of #{release.pull} failed, exit {ran.code}", *ran.lines]
+    )
 
 
 def squash(release: Release) -> str:
@@ -1147,6 +1218,13 @@ def parsed(argv: list[str] | None) -> argparse.Namespace:
         "order, stopped at the first red step.",
     )
     parser.add_argument(
+        "--every",
+        metavar="SECONDS",
+        type=float,
+        default=EVERY,
+        help="how many seconds to wait between two reads of the pull request's state",
+    )
+    parser.add_argument(
         "--full-run-green",
         metavar="COMMIT",
         default="",
@@ -1161,13 +1239,19 @@ def main(argv: list[str] | None = None) -> int:
     options = parsed(argv)
     try:
         release = started(options.full_run_green)
+        release.every = options.every
         again = resumed(release)
         if not again and not new_commits(release):
             print(f"no release: no new commit since v{release.previous}", flush=True)
             return 0
+        left = "" if again else swept(release)
     except Refused as refused:
         print(f"refused: {refused.why}\nfix: {refused.fix}", flush=True)
         return 1
+    if left:
+        print(left, flush=True)
+    for each in STOPS:
+        signal.signal(each, stopping)
     taken: list[str] = []
     if again:
         print(
@@ -1180,12 +1264,32 @@ def main(argv: list[str] | None = None) -> int:
     try:
         ran_steps(BEFORE_MERGE, release, taken)
     except Red as red:
-        shown(red)
-        if red.restore:
-            for line in restored(release):
-                print(line, flush=True)
+        stopped_before_merge(release, red)
         return 1
     return published(release, AFTER_MERGE, taken)
+
+
+def stopped_before_merge(release: Release, red: Red) -> None:
+    """A red before the merge: its lines and the restore; a stop that came after GitHub
+    merged takes the lines of a red after the merge instead."""
+    if isinstance(red, Stopped) and merged_on_github(release):
+        shown(red, f"Lem {release.number} is merged in #{release.pull}; ")
+        print(f"  {said_owed(AFTER_MERGE[1], release)}", flush=True)
+        return
+    shown(red)
+    if red.restore:
+        for each in STOPS:
+            signal.signal(each, signal.SIG_IGN)
+        for line in restored(release):
+            print(line, flush=True)
+
+
+def merged_on_github(release: Release) -> bool:
+    """Whether GitHub merged the pull request, for a stop that came during the merge."""
+    if not release.pull:
+        return False
+    _, pull = gh_json("pr", "view", release.pull, "--repo", LEM_REPO, "--json", "state")
+    return isinstance(pull, dict) and pull.get("state") == "MERGED"
 
 
 def published(release: Release, steps: tuple[Step, ...], taken: list[str]) -> int:
