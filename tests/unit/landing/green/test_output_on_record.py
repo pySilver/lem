@@ -9,6 +9,7 @@ the check lock are the kernel's."""
 import contextlib
 import sys
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -16,6 +17,7 @@ import pytest
 
 from fakes.records import MOMENT
 from lem.app.landing import checks_criteria, checks_red_run, checks_red_words
+from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
@@ -82,12 +84,14 @@ sys.exit(0 if Path("branch.txt").exists() else 1)
 class Row(NamedTuple):
     """What the other writer does while the first run's test runs (`form` or `decision`),
     whether a second run starts while the first is at its prune, the code the first run is
-    refused with, or None, and whether the other writer's write is on the record after."""
+    refused with or the name of the error it ends with, or None, whether the other writer's
+    write is on the record after, and the error the sync of the record's rename raises."""
 
     act: str
     paused: bool
     refused: str | None
     written: Callable[[Record], bool]
+    fault: type[OSError] | None = None
 
 
 ROWS = [
@@ -109,7 +113,29 @@ ROWS = [
         ),
         id="c2-a-second-run-while-the-first-is-at-its-prune",
     ),
+    pytest.param(
+        Row(
+            act="decision",
+            paused=False,
+            refused="OSError",
+            written=lambda record: len(record.task.decisions) == 1,
+            fault=OSError,
+        ),
+        id="c2-an-error-of-the-sync-after-the-record-s-rename",
+    ),
+    pytest.param(
+        Row(
+            act="decision",
+            paused=False,
+            refused="InterruptedError",
+            written=lambda record: len(record.task.decisions) == 1,
+            fault=InterruptedError,
+        ),
+        id="c2-a-stop-in-the-sync-after-the-record-s-rename",
+    ),
 ]
+# The real sync of a folder, which a row's stand-in calls before its error.
+SYNC = files.sync_folder
 
 
 def made_place(_run: checks_red_run.Run, _where: Path, *args: str) -> None:
@@ -154,6 +180,14 @@ def recorded(space: places.Workspace, command: str) -> Record:
 def branch_name(words: bytes) -> str:
     """A name of run 0's branch file, of the form a run gives it."""
     return f"red/criterion-1.1-branch-{words.hex()[:12]}.log"
+
+
+def synced(fault: type[OSError], record: Path, folder: Path) -> None:
+    """Sync `folder`, then raise `fault` when it is the task's folder of the `record`, as the
+    sync after the rename of the record's write can: the record is on disk already."""
+    SYNC(folder)
+    if folder == record.parent:
+        raise fault("the sync after the record's rename failed")
 
 
 def kept(folder: Path) -> dict[str, bytes]:
@@ -206,11 +240,23 @@ def test_the_files_of_red_are_the_recorded_run_s(
         prune(at, ran)
 
     monkeypatch.setattr(checks_red_words, "pruned", paused)
+    unpruned: dict[str, bytes] = {}
+    if row.fault is not None:
+        monkeypatch.setattr(
+            files, "sync_folder", partial(synced, row.fault, folder / tasks.RECORD)
+        )
+        # The error ends the run before its prune, so run 0's files stay.
+        unpruned = kept(folder)
     words.write_bytes(WORDS[FIRST])
     try:
         checks_criteria.red(space, record, FIRST)
     except Refusal as refusal:
         code = refusal.code
+    except OSError as fault:
+        # A stop comes back as the check's own kind of stop, a subclass of its error.
+        assert row.fault is not None, fault
+        assert isinstance(fault, row.fault), fault
+        code = row.fault.__name__
     else:
         code = None
     assert code == row.refused
@@ -221,4 +267,5 @@ def test_the_files_of_red_are_the_recorded_run_s(
     [test] = on_record.tests
     named = {test.base_output, test.branch_output}
     spoken = WORDS[on_record.at]
-    assert kept(folder) == dict.fromkeys(sorted(str(name) for name in named), spoken)
+    on_disk = dict.fromkeys(sorted(str(name) for name in named), spoken)
+    assert kept(folder) == unpruned | on_disk

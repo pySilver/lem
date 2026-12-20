@@ -6,7 +6,8 @@ each line (`checks_red_mask.masked`), and by the digest the run records on the t
 that passes and prints more than `checks_red_words.TAIL` bytes keeps its whole output too
 (`RedTest.branch_whole`), so that a skip before the kept end is on the reader's page. The two
 runs of a row share the task's folder, and the review's brief (`review_proof.told`) gives each
-the files of its own output, which a run with another output does not write over."""
+the files of its own output, which the other run does not write over, also when the two mask
+the same."""
 
 import tempfile
 from pathlib import Path
@@ -132,6 +133,14 @@ PAIRS = [
         id="kept-a-skip-before-the-kept-end",
     ),
     pytest.param(
+        Pair(
+            PYTEST.replace(b"{0}", b"1 passed").replace(b"{1}", b"0.12") + LONG,
+            PYTEST.replace(b"{0}", b"1 passed").replace(b"{1}", b"0.31") + LONG,
+            same=True,
+        ),
+        id="masked-a-time-before-the-kept-end",
+    ),
+    pytest.param(
         Pair(b"wrote /tmp/seed-1d095fa2\n", b"wrote /tmp/seed-deadbeef\n", same=False),
         id="kept-two-hex-names-under-tmp",
     ),
@@ -241,8 +250,6 @@ def test_changed_output(
     for seen in (first, second):
         longer = len(seen.output) > checks_red_words.TAIL
         assert given(seen)[1] == (seen.output if longer else None)
-    # The second run writes over the end the first kept only when the two count as one.
+    # Each run's files keep its own words, also when the two outputs count as one.
     ends = [given(seen)[0] for seen in (first, second)]
-    kept = [seen.output[-checks_red_words.TAIL :] for seen in (first, second)]
-    assert ends[1] == kept[1]
-    assert (ends[0] == kept[0]) is (not pair.same or kept[0] == kept[1])
+    assert ends == [seen.output[-checks_red_words.TAIL :] for seen in (first, second)]
