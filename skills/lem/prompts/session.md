@@ -112,6 +112,9 @@ The session takes the place. The test uses the Mac sandbox or Codex on other sys
 exit and output for its next step or repair. If you cannot verify or run the test this
 way, report the block. Never run it bare or repeat a test failure as a queue refusal.
 
+If the sandbox denies a local server or a runtime, use the project's own check for that
+case in your normal test run. Keep the case blocked until you get its result.
+
 ## What comes next
 
 - **A worker's block**, before every route below (`hold_line` names a failed builder, tester

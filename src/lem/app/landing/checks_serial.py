@@ -103,10 +103,8 @@ def ran(folder: Path, words: Sequence[str], environ: Mapping[str, str]) -> int:
     command = words_of(words)
     workspace = places.workspace(folder)
     with ExitStack() as freeing:
-        try:
+        with fence_run.queue_access():
             stop = acquired(freeing, workspace, " ".join(command), environ)
-        except PermissionError as error:
-            raise fence_run.denied(error) from error
         if stop is not None:
             return stop
         return checks_group.exited(

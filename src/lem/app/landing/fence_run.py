@@ -14,6 +14,7 @@ did not run.
 
 import contextlib
 import dataclasses
+import errno
 import signal
 import sys
 from typing import TYPE_CHECKING
@@ -32,7 +33,7 @@ from lem.kernel.errors import Refusal
 from lem.store import places
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Generator, Mapping, Sequence
     from pathlib import Path
 
     import psutil
@@ -106,25 +107,29 @@ def limit_of(environ: Mapping[str, str]) -> float | None:
     return checks_group.LIMIT
 
 
-def denied(error: PermissionError) -> Refusal:
-    """A worker can lack access to the machine's queue or the repository's serial lock."""
-    return Refusal(
-        "test-queue",
-        f"the test did not run because Lem could not take its place or lock: {error}",
-        "report the exact call, its --repo and its working folder to the task's "
-        "session. It checks the test and uses the same gate with --for-worker SLUG",
-    )
+@contextlib.contextmanager
+def queue_access() -> Generator[None]:
+    """A worker can lack access to the queue or serial lock on a read-only mount."""
+    try:
+        yield
+    except OSError as error:
+        if not isinstance(error, PermissionError) and error.errno != errno.EROFS:
+            raise
+        raise Refusal(
+            "test-queue",
+            f"the test did not run because Lem could not take its place or lock: {error}",
+            "report the exact call, its --repo and its working folder to the task's "
+            "session. It checks the test and uses the same gate with --for-worker SLUG",
+        ) from error
 
 
 def stopped(gate: checks_gate.Gate) -> int | None:
     """Wait at the gate; None when the run may start, else the exit of what stopped it."""
-    with checks_group.trapped():
+    with checks_group.trapped(), queue_access():
         try:
             gate.passed()
         except InterruptedError as stop:
             return checks_group.SIGNALLED + stop.args[0]
-        except PermissionError as error:
-            raise denied(error) from error
     return None
 
 

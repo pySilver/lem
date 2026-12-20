@@ -18,7 +18,7 @@ from lem.kernel.errors import Refusal
 from lem.store import places
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Generator, Mapping
 
 OPTION = click.Option(
     ["--for-worker"],
@@ -27,9 +27,8 @@ OPTION = click.Option(
 )
 
 
-def test_root(folder: Path, slug: str) -> Path:
+def test_root(workspace: places.Workspace, slug: str) -> Path:
     """Only the task's own tree, a probe of it or the tester's break copy."""
-    workspace = places.workspace(folder)
     task = places.task_folder(workspace.state, slug)
     root = places.top_of(Path.cwd())
     parent = probes_gone.folder(workspace)
@@ -47,7 +46,7 @@ def test_root(folder: Path, slug: str) -> Path:
 
 
 @contextmanager
-def environment(folder: Path, slug: str | None) -> Iterator[Mapping[str, str]]:
+def environment(folder: Path, slug: str | None) -> Generator[Mapping[str, str]]:
     """Give the test a private temporary directory and the worker's sandbox. A worker
     inside an existing sandbox cannot hand a command to itself."""
     if (
@@ -72,7 +71,8 @@ def environment(folder: Path, slug: str | None) -> Iterator[Mapping[str, str]]:
             "give the test to the session of its own task",
         )
     test_sandbox.require(nested=bool(os.environ.get(seat_profile.SANDBOX)))
-    root = test_root(folder, slug)
+    workspace = places.workspace(folder)
+    root = test_root(workspace, slug)
     with TemporaryDirectory(prefix="lem-test-") as scratch:
         yield {
             **os.environ,
@@ -80,5 +80,6 @@ def environment(folder: Path, slug: str | None) -> Iterator[Mapping[str, str]]:
             "LEM_TASK": slug,
             "GIT_ALLOW_PROTOCOL": "",
             test_sandbox.ROOT: str(root),
+            test_sandbox.COMMON: str(workspace.checkout / ".git"),
             seat_profile.ENV: seat_profile.writable_paths((str(root),)),
         }

@@ -158,7 +158,7 @@ def sandboxed(
     root = environ.get(test_sandbox.ROOT)
     if root and sys.platform == "darwin":
         child[SANDBOX] = "seatbelt"
-        return test_sandbox.command(root, child["TMPDIR"], argv), child
+        return test_sandbox.command(environ, argv), child
     words = ["codex", "sandbox", "-P", NAME, *config(table, network=False)]
     words.extend(("-C", str(Path.cwd()), "--", *argv))
     return words, child

@@ -76,6 +76,8 @@ For every builder, unless its job above says otherwise:
    or `worker-sandbox` on a plain call, stop before the step that needs the result. Report
    the refusal, the exact call with its `--repo` if any, and the working folder. The test
    did not run. Never run it bare.
+   If the sandbox denies a local server or a runtime, report the denied operation to the
+   session with the same details. The test is blocked. A code repair needs a test result.
 3. **A criterion, and a bug's fix, gets a test only by rule 2 of "The rules of a test"** in the
    tester's file,
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
