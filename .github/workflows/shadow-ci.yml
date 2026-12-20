@@ -24,7 +24,6 @@ jobs:
     # Lem's users are on macOS, and the run to compare with is the Mac's.
     runs-on: macos-latest
     env:
-      BASE_REV: ${{ github.event.pull_request.base.sha || github.sha }}
       TEST_REV: ${{ github.sha }}
       HEAD_REV: ${{ github.event.pull_request.head.sha || github.sha }}
       WORKTREE: ${{ github.workspace }}/.lem/worktrees/full
@@ -45,9 +44,11 @@ jobs:
       - name: Verify the exact pull request and base
         run: |
           test "$(git rev-parse HEAD)" = "$TEST_REV"
+          BASE_REV="$TEST_REV"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            test "$(git rev-parse HEAD^1)" = "$BASE_REV"
             test "$(git rev-parse HEAD^2)" = "$HEAD_REV"
+            # The event can name an older base than the one GitHub merged.
+            BASE_REV="$(git rev-parse HEAD^1)"
             git update-ref "refs/remotes/origin/$GITHUB_BASE_REF" "$BASE_REV"
           fi
           git worktree add --detach "$WORKTREE" "$TEST_REV"
