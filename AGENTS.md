@@ -121,14 +121,17 @@ The script works in the checkout that holds it, with that checkout's `.venv`. It
 file does not stop it. The last release is the greatest `vX.Y.Z` that origin holds, `PREVIOUS` is
 its number and `NUMBER` the next patch number; a local tag `vNUMBER` that origin does not hold
 stops the start too. Then it asks GitHub for the pull requests of the branch
-`release/vNUMBER`. One that is still open stops the start, with `gh pr close` as the fix. One that
-GitHub merged is a release that a red after its merge left with no tag: the script takes it up at
-the proof of step 4 and goes on from there, with no new pull request, also when a docs merge came
-to `main` after it. When every commit since `vPREVIOUS` is a release commit, whose whole subject
-is `chore(release): Lem NUMBER` with NUMBER of three numbers, or there is none, it prints
+`release/vNUMBER`, and a fork's pull request of the same branch name does not count. One that is
+still open stops the start, with `gh pr close` as the fix. One that GitHub merged is a release
+that a red after its merge left with no tag: the script takes it up at the proof of step 4 and
+goes on from there, with no new pull request, also when a docs merge came to `main` after it.
+When every commit since `vPREVIOUS` is a release commit, whose whole subject is
+`chore(release): Lem NUMBER` with NUMBER of three numbers, or there is none, it prints
 `no release: no new commit since vPREVIOUS`, runs no step and exits 0; any other commit counts, a
-`docs` one too, and a `chore(release)` one with other words. Then it takes each step in this
-order, prints each step's line as it ends, and stops at the first red one:
+`docs` one too, and a `chore(release)` one with other words. A `release/vNUMBER` on origin with
+no such pull request, which a stopped run left, the script then deletes, and says so in one line.
+Then it takes each step in this order, prints each step's line as it ends, and stops at the first
+red one:
 
 1. The full run, `.venv/bin/python -I -B tests --level full` on `main`. A landing runs the fast
    levels and the task's own case files of journeys and browser. This run and the night's run
@@ -156,19 +159,20 @@ order, prints each step's line as it ends, and stops at the first red one:
    has to stay `main` at `START`, or the run is red at `main moved during the release`. Then the
    changelog, the push of the branch alone, `git push origin COMMIT:refs/heads/release/vNUMBER`,
    `COMMIT` the release's, and the pull request into `main`, titled `chore(release): Lem NUMBER`,
-   whose body names the start in a line `tested-base: START`. The script waits for the pull
-   request's required checks with `gh pr checks --required --watch` for at most 30 minutes, a guess
-   at a run on GitHub's macOS runner that keeps the script inside the time limit of the night's job;
-   a pull request with no required check passes, as on a `main` that requires none, and GitHub's own
-   rule still holds at the merge. Before the merge, origin's `main` has to be `START` still, or the
-   run is red at `main moved during the release`, and the next run starts from the new `main`. The
-   merge is `gh pr merge N --squash --match-head-commit COMMIT --subject "chore(release): Lem
-   NUMBER"` with `--delete-branch`, and the script reads what GitHub did with `gh pr view`, whatever
-   the merge answered. The changelog, the body of the GitHub release, is
-   `lem-release-vNUMBER-notes.md` in the system's temporary folder: each commit subject since
-   `vPREVIOUS` once, as `git log` prints it, under a heading for its type (`feat`, `fix`, `perf`,
-   `refactor`, `docs`, `test`, `chore`, each other type by name, then `other`), and no release
-   commit.
+   whose body names the start in a line `tested-base: START`. Then the script reads GitHub's
+   `mergeStateStatus` of the pull request every 30 seconds (`--every SECONDS`), for at most 30
+   minutes, a guess at a run on GitHub's macOS runner. `CLEAN`, `UNSTABLE` and `HAS_HOOKS` go to the
+   merge. `UNKNOWN` and `BLOCKED` wait, and at `BLOCKED` a failed required check in `gh pr checks
+   --required` is red at once; a check that is not reported yet waits. `BEHIND` and `DIRTY` are red
+   at `main moved during the release`, and `DRAFT` and the end of the 30 minutes are red. Before the
+   merge, origin's `main` has to be `START` still, or the run is red at `main moved during the
+   release`, and the next run starts from the new `main`. The merge is `gh pr merge N --squash
+   --match-head-commit COMMIT --subject "chore(release): Lem NUMBER"` with `--delete-branch`, and
+   the script reads what GitHub did with `gh pr view`, whatever the merge answered. The changelog,
+   the body of the GitHub release, is `lem-release-vNUMBER-notes.md` in the system's temporary
+   folder: each commit subject since `vPREVIOUS` once, as `git log` prints it, under a heading for
+   its type (`feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `chore`, each other type by name,
+   then `other`), and no release commit.
 4. The proof and the tag. The merge commit has `START` as its first parent, the tree of the
    release commit, the release's subject and `NUMBER` in the three files, or the run is red at
    `the proof` and tags nothing. Then the script pushes the tag alone,
@@ -201,10 +205,20 @@ commit, puts back a file it wrote while the file still holds the script's bytes,
 and it touches no untracked file. A push or a merge whose answer is lost is read back: the branch
 with `git ls-remote`, the merge with `gh pr view`. A pull request that GitHub merged goes on to
 step 4, an open one is red and moved back, and one that cannot be read is red at
-`the merge; GitHub's state is unknown`, with nothing moved back.
+`the merge; GitHub's state is unknown`, with nothing moved back; so is a merged one whose merge
+commit cannot be read. A stop signal, SIGINT or SIGTERM, is a red like any other: before the
+merge the script ends its child, moves back what it made, and ignores a second signal until it
+is done; after the merge it names what is owed. SIGKILL cannot be caught, so a caller with a time
+limit, as the night's job is, gives the script at least 40 minutes when it passes
+`--full-run-green`: the 30 minutes of the wait, the release level (the six fast levels have
+5 minutes of budgets in `tests/levels.py`, and its own checks and `uv build` are unmeasured), and
+the push and publish steps (unmeasured). A caller that runs the full level in the script adds its
+time.
 
 A red step after the merge undoes nothing, since the release is on `main`: the script prints
-`Lem NUMBER is merged in #N; red at: NAME` and the last lines of the step, and exits 1. A red at
+`Lem NUMBER is merged in #N; red at: NAME` and the last lines of the step, and exits 1. From the
+merge to the push of the tag, `main` holds a `marketplace.json` whose `ref` is `vNUMBER`, a tag
+that origin does not hold yet; a red there leaves it so until the next run tags the merge. A red at
 the proof tags nothing, and each next run stops at the same proof until the owner looks at the pull
 request. A red before the tag is on origin asks only for the next run, which takes the release up
 at the proof. After the tag, the script prints each step that did not run with its command, and
