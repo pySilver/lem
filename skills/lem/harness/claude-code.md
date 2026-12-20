@@ -209,7 +209,11 @@ the session `active` again at the end of its turn. `lem ask page` marks the sess
 its page opens, and writes the page's small file under the session's agterm id; while that page's
 program runs (for a talk's page, the task's Inbox thread, the `lem ask page` itself), the plugin's
 Stop hook (`stop`) reads the file and sets the session `blocked` again. The file goes when the page
-ends. A question asked in the terminal, a line of `ask-owner` too, loses its mark.
+ends. With no page, the same hook sets the session `blocked` again, only over `active` or
+`completed`, while a line of its own waits in its terminal: a line of an open, or a task's line or
+its hold of a request or an order, placed in its session, of this agterm session, pane and
+conversation. An `idle` mark, the owner's visit, stays; a line answered, withdrawn or moved to his
+Inbox marks nothing. Run with a fake `agtermctl` only (lem, 2026-12-20).
 
 Its reverse, for an answer from the Inbox while the owner never visited the session
 (`inbox-reply`): `agtermctl session status idle --target "$AGTERM_SESSION_ID"` (the states of the
