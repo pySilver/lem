@@ -11,26 +11,26 @@ Size: full, because an autonomous task takes the standard track; the fix reaches
    2. Its turn ends, and another hook marks the session working.
    3. Within a few seconds the sidebar shows the session as waiting again.
    4. The same holds for "here or new?" of `/lem new` before its task exists.
-   - no test: the sidebar mark reaches no topic of `flow.topics` and no compatibility rule, and is no main journey; the builder shows it with disposable fixtures and a fake agterm, and reports the runs.
+   - no test: the sidebar mark reaches no topic of `flow.topics` and no compatibility rule, and is no main journey; the builder shows it with disposable fixtures and a fake agterm, and reports the runs. No picture: the mark is drawn in agterm's sidebar, and the ask forbids any use of the owner's terminal, so the fake `agtermctl` run stands in, as "What it will not verify" says.
 2. Once that question is answered, withdrawn, or moved to your Inbox, the end of the session's next turn leaves the sidebar mark as the other hooks set it, as today.
    1. You answer "y" to "Fast track? (y/n)"; or the session takes the question back; or, while you are away from the Mac, the question moves to your Inbox.
    2. The session's next turn ends, and another hook marks it working or done.
    3. The sidebar shows that mark, as it does today.
-   - no test: as for criterion 1; the builder's fixture runs cover the answered, withdrawn and moved questions.
+   - no test: as for criterion 1; the builder's fixture runs cover the answered, withdrawn and moved questions. No picture: as for criterion 1.
 3. A line of another session, another pane or another conversation, or a question that waits in the Inbox, never marks this session.
    1. A `/lem new` request waits on "here or new?" in the left pane of session A.
    2. Session B ends a turn, and a turn ends in the right pane of session A.
    3. You type `/clear` in A's left pane, and the new conversation ends a turn.
    4. A question of task gift-note waits in your Inbox, and session A ends a turn.
    5. None of these turns shows session B, the right pane of A or the new conversation in A as waiting.
-   - no test: as for criterion 1; the builder's fixture runs cover each case.
+   - no test: as for criterion 1; the builder's fixture runs cover each case. No picture: as for criterion 1.
 4. When you select a session that is waiting for you, the sidebar shows it idle, and the end of a turn leaves that idle mark; a later turn that another hook marks working or done shows it waiting again while the question is still open.
    1. Session A waits on "Fast track? (y/n)" and shows as waiting.
    2. You select session A; the sidebar shows it idle, and the turn that was ending leaves it idle.
    3. Later a message starts a new turn of A, another hook marks it working, and the question is still open: the sidebar shows A as waiting again.
-   - no test: as for criterion 1.
+   - no test: as for criterion 1. No picture: as for criterion 1.
 5. While Lem shows you a page to answer, the sidebar keeps showing that session as waiting for you, as it does today.
-   - no test: the page path does not change; the builder's fixture run shows it unchanged.
+   - no test: the page path does not change; the builder's fixture run shows it unchanged. No picture: as for criterion 1.
 
 ## How it works
 
