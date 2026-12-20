@@ -112,14 +112,17 @@ def published(context: Context) -> Context:
     checked(context, pull)
     if not neutral(pull, record.task.slug):
         raise mismatch()
+    prior = (record.landing or Landing()).draft
+    if prior and (prior.tip, prior.base) == (pull.head, world.base):
+        return replace(context, record=record)
     draft = Draft(
         number=pull.number,
         url=pull.url,
         tip=pull.head,
         base=world.base,
     )
-    saved = context.write(record, lambda prior: changes.landing(prior, draft=draft))
-    return replace(context, record=saved)
+    record = context.write(record, lambda old: changes.landing(old, draft=draft))
+    return replace(context, record=record)
 
 
 def mismatch() -> Refusal:

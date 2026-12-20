@@ -21,8 +21,13 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import (
     bar,
     careful,
+    dispatches,
+    fast_review,
+    front_authority,
     green,
     green_proof,
+    jobs,
+    merge,
     phases,
     review,
     review_due,
@@ -33,7 +38,9 @@ from lem.model.landing.bar import Found
 from lem.model.landing.review_must import Must
 from lem.model.landing.review_said import Judged, Named, Outside, Said
 from lem.model.landing.world import Due, Held
-from lem.records.landing.record import Landing
+from lem.model.owner import merging
+from lem.model.owner.looks import Look
+from lem.records.landing.record import Draft, Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Based, Resolution
 from lem.records.red import Inputs, Proved, Red, RedTest
@@ -42,11 +49,14 @@ from lem.records.work import Plan
 from unit.landing.worlds import (
     BASE,
     CHECKED,
+    CRITERION,
     MOMENT,
+    OPENED,
     OTHER,
     PREPARED,
     PROPOSED,
     REVIEWED,
+    SEEN,
     TIP,
     task,
     world,
@@ -56,6 +66,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from lem.records.criterion import Criterion
     from lem.records.record import Record
 
 FACTS = review_due.Facts(at_base=frozenset({"docs/backlog/held.md"}))
@@ -425,7 +436,21 @@ def test_a_commit_of_one_machine_s_own_settings_is_careful_and_says_how() -> Non
 # What the review covers.
 
 
-def test_the_review_covers_its_tip_and_the_commit_file_made_after_it() -> None:
+@pytest.mark.parametrize(
+    "changed",
+    [
+        pytest.param(None, id="commit"),
+        pytest.param(replace(CRITERION, text="Login works offline."), id="sentence"),
+        pytest.param(replace(CRITERION, no_test="a manual check"), id="reason"),
+        pytest.param(replace(CRITERION, chart="flowchart LR\nA-->B"), id="chart"),
+    ],
+)
+def test_the_review_covers_its_tip_and_the_commit_file_made_after_it(
+    changed: Criterion | None,
+) -> None:
+    if changed:
+        assert_criteria_coverage(changed)
+        return
     record = task(**PREPARED)
     assert review.holds(record, world()).why.startswith("the newest review covers")
     moved = review.holds(record, world(tip=OTHER))
@@ -443,6 +468,56 @@ def test_the_review_covers_its_tip_and_the_commit_file_made_after_it() -> None:
         }
     )
     assert due_of(review.holds(stale, proved)) == "read"
+
+
+def assert_criteria_coverage(changed: Criterion) -> None:
+    """A later approval can change the criterion without a new commit."""
+    pull = replace(SEEN, draft=True)
+    draft = Draft(number=pull.number, url=pull.url, tip=TIP, base=BASE)
+    before = task(checked=CHECKED, draft=draft)
+    brief = review_changes.started(before, attempt=1, now=MOMENT)
+    assert brief.landing and brief.landing.draft
+    read = review.decide(brief, world(), said(), FACTS)
+    assert not isinstance(read, Refusal)
+    source = review_changes.Source(verified="Verified: 1. login.py:42 Login works.")
+    reviewed = review_changes.recorded(
+        brief,
+        review=replace(read, review="reviews/review-1.json"),
+        world=world(),
+        edits=careful.Edits(),
+        source=source,
+    )
+    saved = fast_review.covered(reviewed, world(), PROPOSED, pull)
+    assert saved and saved.criteria_digest == green_proof.criteria_digest(before.task)
+    edited = replace(reviewed.task.criteria, criteria=(changed,))
+    current = replace(reviewed, task=replace(reviewed.task, criteria=edited))
+    assert fast_review.covered(current, world(), PROPOSED, pull) is None
+
+    # If the proposal already took the draft review, the board and the merge
+    # under the lock must also give up that clearance.
+    opened = task("open", reads=(saved,), **OPENED)
+    pending = replace(opened, task=replace(opened.task, criteria=edited))
+    assert phases.due(pending, world(pull=SEEN)).step == "merge-review"
+    assert merging.merge_wait(Look(record=pending)) == "reads"
+    assert front_authority.cleared(pending, "agent") is None
+    assert merge.authority(pending, world(pull=SEEN)) is not None
+
+    # A reply to a separate brief can cross the same edit.
+    assert opened.landing
+    request = (TIP, BASE, "claude")
+    sent = dispatches.started(opened.landing, request, MOMENT, saved.criteria_digest)
+    landing = replace(opened.landing, dispatches=(sent,))
+    pinned = dispatches.Pinned(tip=TIP, base=BASE, dispatch=sent.number)
+    active = replace(opened, landing=landing)
+    assert dispatches.resolved(active, pinned) == sent
+    assert jobs.dispatched(active, BASE) == sent
+    # A pending reply from the previous release cannot clear this tip.
+    older = replace(landing, dispatches=(replace(sent, criteria_digest=None),))
+    for stale in (replace(pending, landing=landing), replace(opened, landing=older)):
+        assert code_of(dispatches.resolved(stale, pinned)) == "old-dispatch"
+        assert jobs.dispatched(stale, BASE) is None
+    new = green_proof.criteria_digest(pending.task)
+    assert dispatches.started(landing, request, MOMENT, new).number != sent.number
 
 
 @pytest.mark.parametrize(

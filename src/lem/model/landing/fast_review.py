@@ -44,19 +44,20 @@ def current(landing: Landing, world: World, pull: PullSeen) -> bool:
     return draft.base == checked.base == world.base and not any(holds)
 
 
-def proof(record: Record, landing: Landing) -> tuple[Reviewed, str] | None:
-    """Bind the reviewer’s evidence to this report and to the pushed tip."""
+def proof(record: Record, landing: Landing) -> tuple[Reviewed, str, str] | None:
+    """Bind the evidence to the report, pushed tip and criteria in the brief."""
     draft, last = landing.draft, review.newest(landing)
     if not draft or not draft.evidence or not last or not clean(last):
         return None
     if not last.review or draft.review != last.review:
         return None
-    if last.tip != draft.tip:
+    digest = draft.criteria_digest
+    if last.tip != draft.tip or digest != green_proof.criteria_digest(record.task):
         return None
     report = merge_findings.report(record, draft.evidence, moved=False)
     if merge_said.verdict_of(report) != "merge":
         return None
-    return last, draft.evidence
+    return last, draft.evidence, digest
 
 
 def covered(
@@ -71,7 +72,7 @@ def covered(
     found = proof(record, landing)
     if not found:
         return None
-    last, evidence = found
+    last, evidence, digest = found
     return MergeRead(
         tip=pull.head,
         base=world.base,
@@ -81,5 +82,5 @@ def covered(
         at=last.at,
         verdict="merge",
         why=evidence,
-        criteria_digest=green_proof.criteria_digest(record.task),
+        criteria_digest=digest,
     )

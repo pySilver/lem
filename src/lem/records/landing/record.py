@@ -97,12 +97,13 @@ class ScopeEnd(Frozen, frozen=True, kw_only=True):
 
 
 class Draft(Frozen, frozen=True, kw_only=True):
-    """The fast review's pull request. Only its exact tip and base can take the review."""
+    """The fast review's pull request and the criteria its brief covered."""
 
     number: int
     url: str
     tip: Sha
     base: Sha
+    criteria_digest: str | None = None
     review: str | None = None
     evidence: str | None = None
 

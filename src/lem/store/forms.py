@@ -34,6 +34,7 @@ NEEDS = MappingProxyType(
     {
         "task.criteria.protected": 3,
         "landing.draft": 3,
+        "landing.dispatches[].criteria_digest": 3,
         "landing.proposed.link_case": 3,
         "task.criteria.red.tests[].branch_digest": 2,
         "task.criteria.red.tests[].branch_whole": 2,

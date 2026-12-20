@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes, review_archive
-from lem.model.landing import review_due, review_stop, stop_list
+from lem.model.landing import green_proof, review_due, review_stop, stop_list
 from lem.records.journal.landing import CarefulMissed, CheckEnd, ReviewRound
 from lem.records.journal.task import SpanMark, StateNoted
 from lem.records.landing.record import Landing
@@ -76,13 +76,27 @@ def assigned(record: Record, attempt: int) -> bool:
     return False
 
 
+def briefed(record: Record, *, repeated: bool) -> Record:
+    """Two briefs of one attempt accept the same reply. If their criteria
+    differ, neither brief can clear the merge."""
+    draft = (record.landing or Landing()).draft
+    if draft is None:
+        return record
+    digest = green_proof.criteria_digest(record.task)
+    if repeated and draft.criteria_digest != digest:
+        digest = None
+    draft = replace(draft, criteria_digest=digest, review=None, evidence=None)
+    return changes.landing(record, draft=draft)
+
+
 def started(record: Record, *, attempt: int, now: Moment) -> Record:
     """The record with the review's span started, once for its attempt."""
     if assigned(record, attempt):
-        return record
-    job, spans = job_of(attempt), record.task.spans
+        return briefed(record, repeated=True)
+    record = briefed(record, repeated=False)
+    job = job_of(attempt)
     span = Span(name=SPAN, job=job, start=now)
-    task = replace(record.task, spans=(*spans, span))
+    task = replace(record.task, spans=(*record.task.spans, span))
     mark = SpanMark(at=now, name=SPAN, edge="start", job=job)
     return changes.noted(replace(record, task=task), mark)
 
