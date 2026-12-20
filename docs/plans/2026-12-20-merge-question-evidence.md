@@ -70,3 +70,24 @@ flowchart TD
 ## Not verified
 
 - A live merge agent on a real pull request: task 2 uses a fresh builder on made-up briefs, which reads the same prompt but knows that it is a check.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra, effort high, as its pane's status line showed them (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.local.toml`). Not the defender's family.
+- The defender: Claude Code, Opus 5.5, effort high, as its pane's status line showed them.
+
+The list (no question 1: both paragraphs of the say-back agreed with the criteria and the code):
+
+2. **A single in-scope defect that the owner must merge.** The plan said such a defect reaches him through the verdict's reason. On a moved base, `merge_why.verdict_why` is None, and `merge_reasons.reason` gives only the sentence that names the read's review file. Repaired in 5d2412649: the `Defect:` line names its places and the check to run again, and Decisions say where the line reaches him (the `Gap:` line on a base that did not move, the review file on a moved one). The reviewer held that the approved chart's node I sends every owner question to `Failure:` and `Fix:`, and that the reference names the read's own file. Refuted: the chart is the approved criteria's "how", criterion 2 covers the agent's own question, and `mergeread.py` writes the same text to the read's file (`merged_read.reviewed`) and to `merge-review.md`. The question box names the read's own file. Closed, at the cause. Settled by the two, not checked by the review.
+3. **An issue outside the criteria on an all-verified read.** No criterion fits an unrelated deletion of data. Repaired in 5d2412649: such sentences open with "Outside the criteria". Closed, at the cause, after the reviewer rendered it through `body.question`. Settled by the two, not checked by the review.
+4. **A run that another check made on this tip.** Neither "Ran" nor "Not run, read in the code" describes a capture that an earlier review round made, which the merge agent inspects. Repaired in 5d2412649: the run part says "Ran in" and the source for a run of another check on this tip. The reviewer held that the approved chart's node D sends that case to "Not run, read in the code". The refutation (task 1 says "on this tip", and the agent ties evidence to the tip as it does today) did not close it. A design choice. One position is the plan as the talk left it: "Ran in SOURCE" answers the ask's "whether anyone tried it" (task.md). The other is the approved agent-only distinction of criterion 1 and node D: "Ran" only for the agent's own run, else "Not run, read in the code". The ladder of `stages/plan.md`, step 5, takes it after the talk.
+5. **Task 2's briefs did not reach an owner question with and without a replay.** Single-defect briefs give a gap and no question on an agent-merge task. `body.offered` alone shows no choices. Repaired in 5d2412649: briefs A and B (two defects, with and without a replay), C (`branch.land = "owner"`, base unmoved and moved), and D (all verified, and with an unrelated deletion), each through the whole `body.question`. The reviewer held that the test helper raises on D and on C. Refuted: the plan builds the facts from each brief, and D's empty `merge_rows` is criterion 4's result. Closed, at the cause. Settled by the two, not checked by the review.
+6. **The rules list missed the pairing rule, the second pull request quote and the guide.** Repaired in 5d2412649: the list names `fix_of`, `body.question`, `pr_his_repairs.merge_line`, `pr_reviews.quoted` and `repaired_line` (through `pr_results.review_line`), a second rule for the pairing, and both guide pages. Task 2 renders both quotes. Closed, at the cause. Settled by the two, not checked by the review.
+
+Mechanisms that a repair added: none. Each repair changed the prompt's words, a task's check or the list. The reviewer called each one "at the cause".
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan: the rules list (questions 2, 6); task 1 (questions 2, 3, 4: the `Defect:` line's work, "Outside the criteria", the run's source, the check inside `Fix:`); task 2 (questions 5, 6: briefs A to D through `body.question`, both pull request quotes); task 3 (question 2: where the owner sees the case); Decisions (questions 2, 3, 4).
