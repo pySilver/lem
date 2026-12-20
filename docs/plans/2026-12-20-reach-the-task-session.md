@@ -12,15 +12,21 @@ Size: full, because two separate paths route the owner's Inbox reply, and a wron
    3. The server puts a question of `demo-task` in his Inbox.
    4. The question names the session of `demo-task` as its recipient.
    5. He replies, and that session gets his reply once.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py` in `tests/unit/sessions/test_here_shape.py`
 2. If a question about `demo-task` was addressed to a reviewer before this fix, his reply to it still reaches the session of `demo-task`: Lem's server wakes that session once with `lem: demo-task inbox`, never again for the same reply, and when no session of `demo-task` is open at his reply, the next session that opens for it is woken once.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py`
 3. After the session of `demo-task` restarts in its own terminal pane (its context is compacted, it is cleared, or it resumes), the next question Lem asks the owner about `demo-task` is still addressed to that session.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py` in `tests/unit/sessions/test_here_shape.py`
 4. When a session with no task asks the owner whether to start `demo-task` again and he picks Start again, only the session of `demo-task` gets his answer, once, and the session that asked does nothing; when no session of `demo-task` is open at his answer, the next session that opens for it gets his answer once.
    1. A session with no task runs `lem task again demo-task --ask`.
    2. The question waits in the thread of `demo-task` in his Inbox.
    3. He picks Start again.
    4. The session of `demo-task` gets his answer once, and runs `lem task again demo-task --reply ID`.
    5. The session that asked takes no step.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_release_pair.py` in `tests/unit/store/test_release_pair.py`
 5. If the owner picks Start again on an older question after a newer Start again question about `demo-task` went out, Lem refuses that answer with a line that says a newer question replaced it, every other check on his word stays as it is, and the task, its branch and its worktree stay as they were.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py`
 
 ## How it works
 
