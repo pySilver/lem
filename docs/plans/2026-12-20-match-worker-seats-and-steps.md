@@ -19,7 +19,7 @@ Size: full, because three separate repairs touch the seats, the panel's folder a
    2. The project keeps `.claude/agents/lem-builder.md` with `model: sonnet` and `effort: low`.
    3. `lem seat show SLUG builder` prints the seat `claude/sonnet:low`.
    4. `lem seat run SLUG builder` starts `claude` with `--model sonnet --effort low`.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_worker_reach.py` in `tests/unit/sessions/test_worker_reach.py`
+   - no test: the base holds it already (`builder_definition.named` and `selection` both read `model: sonnet` and `effort: low`, and `seat_command.claude` passes both flags), so no test of it can fail on the base (rule 5 of `agents/lem-tester.md`); the ask's check of an explicit effort is task 1's run of both commands, whose output its builder's report holds.
 2. When the project's own builder file names a model and no effort, a task led on Codex shows and starts its builder on the file's model at Lem's default effort, `high`, and `lem seat show` says that the model comes from the file and the effort from Lem's default.
    1. The task's session runs on Codex, and the builder's seat is Lem's default, `claude/opus:high`.
    2. The project keeps `.claude/agents/lem-builder.md` with `model: sonnet` and no `effort:` line.
@@ -29,9 +29,9 @@ Size: full, because three separate repairs touch the seats, the panel's folder a
 3. In a task led on Claude Code, with the same file of `model: sonnet` and no effort, `lem seat show SLUG builder` prints `claude/sonnet` with no effort, names the file's path as the source, and says that Claude Code chooses the effort itself.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_worker_reach.py` in `tests/unit/sessions/test_worker_reach.py`
 4. A lead gives its criteria to the persona panel inside its own task's folder: for the task `fix-export`, `lem cast run-dir fix-export` prints a folder under `.lem/state/tasks/fix-export/`, the lead writes `criteria.md` there with its normal edit tool and the write succeeds, and git ignores the file, so it never appears in the pull request.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py tests/unit/addons/outside/test_cast.py` in `tests/unit/hooks/test_reach.py` and `tests/unit/addons/outside/test_cast.py`
+   - no test: loud: on the base the reach rule refuses the lead's edit of the panel's `criteria.md` with its reason, and a file of the task's own folder is free already (`made.folder / "report.md"` in `test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records`); the existing case of `tests/unit/addons/outside/test_cast.py` that names the old folder (its `first_dir`) changes with the code in task 2, as rule 7 of `agents/lem-tester.md` says, and is no new test.
 5. Another task's panel stays out of a lead's reach: when the lead of `fix-export` edits `.lem/state/tasks/fix-import/panels/2026-12-20/criteria.md`, Lem refuses the edit and names the lead's own task folder as the place to write.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+   - no test: the base holds it, and the change does not touch the reach rule: another task's folder is a file of the main checkout, which `reach_edit.path_refusal` refuses with a reason that names the task's folder, as `test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records` holds for `made.main / "src" / "shop" / "export.py"`; the ask's check of a foreign panel is task 2's run of the hook on that path, whose output its builder's report holds.
 6. When the plan discussion stops and Lem cannot make the page that explains the stop because a skill is not installed, the task waits for the owner on that cause, and no model is tried again.
    1. The plan discussion stops the task, and the skill `plannotator-visual-explainer`, which makes the stop's page, is not installed.
    2. The task waits with the line "the page of the breaker's stop cannot be made: the skill plannotator-visual-explainer is not installed", and its fix names `lem doctor`; the line names no model.
@@ -72,21 +72,37 @@ flowchart TD
    Code it keeps today's `named` values. Beside `source`, `seat` and `definition`, which stay as they are (a Claude Code lead reads `source` to choose its Agent tool, `skills/lem/harness/claude-code.md`, "A seat from the settings"), the output gets one more part that says where the model and the effort come from: the file, Lem's default seat, or Claude Code, which chooses the effort itself when the file names none (decisions 9 and 10). The function moves out of the command line layer into
    `src/lem/app/sessions/seats.py` or a module beside it, within the import-linter layers. Bring
    the docstrings of `builder_definition`, `seats.worker_seat`, `WorkerShown` and
-   `src/lem/cli/seat/show.py` in line with the change. Remove
+   `src/lem/cli/seat/show.py` in line with the change. The ask's check, kept apart from the tests:
+   in a throwaway project with a task led on Codex, run `lem seat show SLUG builder` and read the
+   flags `lem seat run SLUG builder` builds (`seat_command.claude` on the seat `seat_of` gives),
+   once with `effort: low` in the file and once with no `effort:` line, and put both outputs in the
+   report. Then, in a commit of its own, remove
    `docs/backlog/the-builder-seat-lem-seat-show-prints-names-no-effort-while-lem-seat-run-starts.md`.
    Files: `src/lem/app/sessions/seats.py`, `src/lem/cli/seat/run.py`, `src/lem/cli/seat/show.py`,
    `src/lem/adapters/builder_definition.py`.
 2. **The panel's folder is in the task's own folder.** Criteria 4 and 5. Tests after: the folder's
    new place decides which reach cases change. `setup.run_dir` (`src/lem/addons/cast/setup.py`)
    makes `.lem/state/tasks/SLUG/panels/DAY`, then `DAY-2`, `DAY-3` and on for a further panel of
-   the task that day, in place of `.lem/state/panels/DAY-SLUG`. The reach rule
+   the task that day, in place of `.lem/state/panels/DAY-SLUG`, when the task `SLUG` has its
+   record (`places.task_folder(state, SLUG) / task_file.RECORD` is a file). A panel of no task
+   keeps today's `.lem/state/panels/DAY-SLUG`: the owner's `/lem panel layout breaks on a phone`
+   (`skills/lem/commands.md`) names a slug, `layout`, of no task, and a folder `tasks/layout/`
+   with no record would make `task_file.published` count it as a task whose record does not read,
+   so that `tasks.every` refuses every step that needs all records (`unread-task-record`, as in
+   `app/tasks/open.py`, `recorded`). Such a panel runs in no task's session, where the reach rule
+   does not apply. The reach rule
    (`src/lem/hooks/reach_edit.py`) does not change: a file of the task's folder that is not one of
    Lem's records is free to the task's agents already, and another task's folder is a file of the
    main checkout, which it refuses. The retention of the old `panels/` folder
    (`src/lem/store/retention/live.py`, `folders.py`, `src/lem/cli/prune/command.py`) stays, so
-   the panels of a release before still go when their task ends. Change the place in
-   `skills/lem-panel/SKILL.md` ("Steps", the paragraph of `PANEL_DIR`) and in the docstring of
-   `src/lem/cli/cast/run_dir.py`. Remove
+   the panels of a release before, and a panel of no task, still go by its rules. Change the place in
+   `skills/lem-panel/SKILL.md` ("Steps", the paragraph of `PANEL_DIR`: the task's folder for a
+   task, the old folder for a panel of no task) and in the docstrings of `setup.run_dir` and
+   `src/lem/cli/cast/run_dir.py`. The ask's check, kept apart from the tests: run the edit hook
+   through its dispatcher, as `tests/unit/hooks/test_reach.py` does, for the lead of a task on
+   `criteria.md` in the folder `lem cast run-dir` printed for it (not refused) and in another
+   task's `panels/` folder (refused, with the lead's task folder in the reason), and put both
+   outputs in the report. Then, in a commit of its own, remove
    `docs/backlog/a-lead-s-edit-tool-cannot-write-the-persona-panel-s-criteria-md-in-the-main-checkout.md`.
    Files: `src/lem/addons/cast/setup.py`, `src/lem/cli/cast/run_dir.py`,
    `skills/lem-panel/SKILL.md`.
@@ -95,17 +111,35 @@ flowchart TD
    seat. A breaker that the defender trips with the page skill missing blocks the task with no
    seat (`src/lem/model/task/stop_pages.py`, `block`; `src/lem/app/decisions/stop_block.py`),
    and `lem seat again` then refuses with `no-seat-block`
-   (`src/lem/app/sessions/seats_again.py`). The bullet splits by `seat_blocks` of
-   `lem task show SLUG` (or the hold's seat): a seat's block takes today's path; the block of the
-   breaker's page takes the block's own fix (`lem task move SLUG STATUS --line "go on"` on his go
-   on), then the page by `load-skill` of the page skill, and the breaker tripped again by the
-   lead from `handoff.md` and `breaker.md` (`skills/lem/stages/breaker.md`, steps 4 and 5).
-   Check `skills/lem/prompts/session.md` ("The build", the block of the planner's seat) and
-   `skills/lem/stages/talk.md` for the same one-cause reading, and change them only where they
-   send this block to the seat retry. Remove
+   (`src/lem/app/sessions/seats_again.py`). The value that tells the two blocks apart is the
+   block's line, `hold_line` of `lem task show SLUG`: the page's block opens with "the page of the
+   breaker's stop cannot be made" (`stop_pages.PAGE`, `block`) and carries no seat, while a seat's
+   block names its seat. `seat_blocks` is not that value: it lists seats under any hold. The page's
+   block has one route, written once in `skills/lem/prompts/session.md`, "What comes next", as a
+   bullet beside "A worker's block" and before "The build", so that a fresh lead takes it too
+   (today "The build" sends every block to `brief.md` and `stages/plan.md`, whose step 3 skips the
+   talk when `talk` is on the record, and step 6's move to `building` would clear the hold,
+   `holds.left`): mark the session as waiting (`mark-waiting`), say the block's line, and on his
+   go on run the block's own fix (`lem task move SLUG STATUS --line "go on"`), then make the page by
+   `load-skill` of the page skill and trip the breaker again from `handoff.md` and `breaker.md`
+   (`skills/lem/stages/breaker.md`, steps 4 and 5); never `lem seat again`. Step 4.3's `blocked`
+   bullet of `skills/lem/stages/plan.md` splits by that line: a seat's block takes today's path,
+   the page's block that route. In `skills/lem/SKILL.md`, the `blocked` row's "it leaves no
+   breaker's document" gets its one exception: the block of the breaker's page keeps `breaker.md`
+   for the trip after his go on (`app/decisions/breaker.py`, `tripped`). Check
+   `skills/lem/stages/talk.md` for the same one-cause reading, and change it only where it sends
+   this block to the seat retry. The check before the removal: read the three texts against
+   criteria 6 and 7 and the chart under "How it works", and say in the report which line of each
+   text takes each case. Then, in a commit of its own, remove
    `docs/backlog/the-lead-can-mistake-a-missing-breaker-page-for-a-failed-seat.md`.
-   Files: `skills/lem/stages/plan.md`, perhaps `skills/lem/prompts/session.md` and
-   `skills/lem/stages/talk.md`.
+   Files: `skills/lem/stages/plan.md`, `skills/lem/prompts/session.md`, `skills/lem/SKILL.md`,
+   perhaps `skills/lem/stages/talk.md`.
+
+Criterion 8's pull request text is the lead's: its `report.md` names each of the three items with
+the task and the commit that fixed it and the commit that removed it, under a heading of its own,
+so that `notes.md` of `stages/land.md`, step 6, which is written from `report.md`, carries them.
+The record holds only the seat's item (`backlog_item`); the report says that the branch removes the
+other two, so that the notes do not list them under `## Not done` as items that stay.
 
 No documentation task: no page of `docs/`, `README.md` or `landing/` names the panel's folder, the
 worker's seat or the plan talk's block (`grep -rn "panels/" docs/*.md README.md`, 2026-12-20,
@@ -123,7 +157,13 @@ found none); the skill texts the change makes false are in the tasks that change
 - **The panel's folder moves into the task's folder, and the reach rule stays as it is.** It
   assumes that the ask's "with the existing write limits" rules out a wider reach rule. It rests on
   `reach_edit.path_refusal`, which lets an agent of the task edit any file of the task's folder but
-  Lem's records, and refuses every other file of the main checkout.
+  Lem's records, and refuses every other file of the main checkout. A panel of no task keeps the
+  old folder, since a task folder with no record stops every read of all tasks
+  (`task_file.published`, `tasks.every`).
+- **Criteria 2 and 3 get tests; 1, 4 and 5 none.** The base already holds criteria 1 and 5, and
+  criterion 4's bug is a refusal, loud; the ask's checks of the explicit effort and of a foreign
+  panel are runs whose output the builders' reports hold, not tests. This changes decision 14,
+  which gave criteria 1 to 5 tests.
 - **The old `.lem/state/panels/` folder keeps its retention.** It assumes that panels a release
   before made still exist on the developers' Macs. It rests on `store/retention/live.py`, which
   removes them only when their task ended.
@@ -131,6 +171,7 @@ found none); the skill texts the change makes false are in the tasks that change
 ## What this plan will not verify
 
 - A real plan talk with the page skill missing, and a real Codex-led task: the stage text of task 3
-  and the seat of task 1 are checked by their tests and by the next real tasks.
+  and the seat of task 1 are checked by the tests of criteria 2 and 3, the builders' check runs and
+  the next real tasks.
 - The join with the tester probe changes: the maintainers check it outside this task, as the ask
   says.
