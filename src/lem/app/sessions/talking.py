@@ -4,16 +4,25 @@
 The copy runs from the newest owner turn that starts with the words `--from` gives to the newest
 turn, each with who said it and only its text, less each owner turn that a `--leave` text
 starts (another topic) with the agent's turns that answer it. The turns come from the harness's
-reader of the session's transcript (`adapters/claude_talk_turns.py`).
+reader of the session's transcript (`adapters/claude_talk_turns.py`). A match stays exact: when
+the words miss an owner turn only by its quotation marks, which a shell takes away, the refusal's
+fix names that turn's first words as he typed them, quoted for the shell.
 """
 
 import itertools
+import shlex
 from functools import partial
 from operator import itemgetter
 from typing import TYPE_CHECKING
 
 from lem.app.sessions.talk_text import Copied, Left, text_of
-from lem.app.sessions.talk_words import flat, lem_said, owner_turns, starts
+from lem.app.sessions.talk_words import (
+    flat,
+    lem_said,
+    owner_turns,
+    starts,
+    typed,
+)
 from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.store import guard
@@ -61,9 +70,22 @@ def from_start(turns: tuple[Turn, ...], start: str) -> tuple[Turn, ...]:
         raise Refusal(
             "talk-from",
             f"no turn of the owner starts with {start!r}",
-            "give the first words of his turn where the topic began, as he typed them",
+            retried("--from", turns, start)
+            or "give the first words of his turn where the topic began, as he typed them",
         )
     return turns[places[-1] :]
+
+
+def retried(option: str, turns: tuple[Turn, ...], words: str) -> str | None:
+    """The fix that names `option` with an owner turn's first words as typed, quoted for the
+    shell, when `words` miss it only by its quotation marks; None otherwise."""
+    exact = typed(turns, words)
+    if exact is None:
+        return None
+    return (
+        f"run it again with {option} {shlex.quote(exact)}: "
+        "the first words of the owner's turn as typed, quotation marks and all"
+    )
 
 
 type Span = tuple[Left, tuple[int, ...]]
@@ -77,7 +99,8 @@ def leaving(kept: tuple[Turn, ...], words: str) -> Span:
         raise Refusal(
             "talk-leave",
             f"no turn of the owner after the first one starts with {words!r}",
-            "--leave names an owner turn of the copy, as he typed it",
+            retried("--leave", kept[1:], words)
+            or "--leave names an owner turn of the copy, as he typed it",
         )
     first = places[-1] + 1
     span = (first, *answers(kept, first))
