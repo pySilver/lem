@@ -6,10 +6,10 @@ read of it sees a skip printed before the end. A command of `checks.setup` that 
 fresh worktree is kept whole too, in one file for each side.
 
 All a test printed on the branch, masked line by line (`checks_red_mask`), gives its digest
-(`RedTest.branch_digest`), and the branch files take the digest's start in their names
-(`tail`); the base end and a failed test's whole output take the start of the digest of their
-own bytes. So no other bytes take a file's name, and a run never writes over a file that is
-there, which a recorded run may name. The files stay in memory while the run goes on, and are
+(`RedTest.branch_digest`), which binds a verdict; each file takes the start of the digest of
+its own raw bytes in its name (`tail`, `whole_of`, `failed_of`). So no other bytes take a
+file's name, and a run never writes over a file that is there, which a recorded run may name,
+also when two outputs mask the same. The files stay in memory while the run goes on, and are
 written whole or not at all once it ended and its worktrees were removed, before its record,
 whose writer then removes those it does not name (`pruned`). In each name, the test's place is
 its place among the tests of its own criterion (`place_of`): criterion 2's first is `2.1`.
@@ -17,11 +17,12 @@ its place among the tests of its own criterion (`place_of`): criterion 2's first
 
 import os
 import tempfile
+from contextlib import contextmanager
 from typing import IO, TYPE_CHECKING
 
 import msgspec
 
-from lem.kernel import files
+from lem.kernel import errors, files
 from lem.model.landing import checks_red_mask
 from lem.records.base import TaskPath
 
@@ -83,23 +84,26 @@ class End(msgspec.Struct, frozen=True, kw_only=True):
         places: Sequence[Path],
         kept: Path | None,
     ) -> End:
-        """The end of what `test` printed on the branch in `output`, by the digest of all of
+        """The end of what `test` printed on the branch in `output`, with the digest of all of
         it masked with the run's `places`; all of it too when it passed past the end, or, when
-        it failed, beside `kept` (`failed_of`)."""
+        it failed, beside `kept` (`failed_of`). Each file is named by its own raw bytes."""
         output.seek(0)
         digest = checks_red_mask.digest(output, places)
-        end = cls.of(tail(test, place, BRANCH, digest), output)
-        whole = None
-        if kept is None and output.tell() > TAIL:
-            output.seek(0)
-            whole = cls(name=whole_of(test, place, digest), words=output.read())
+        end = cls.of("", output)
+        whole = long_of(test, place, output) if kept is None else None
         failed = None if kept is None else failed_of(kept, output)
-        return msgspec.structs.replace(end, digest=digest, whole=whole, kept=failed)
+        return msgspec.structs.replace(
+            end,
+            name=tail(test, place, BRANCH, files.digest(end.words)),
+            digest=digest,
+            whole=whole,
+            kept=failed,
+        )
 
     def written(self, folder: Path) -> Generator[Path]:
         """Write the end, and all of it when it is kept, each whole or not at all into its
         file of the task's `folder`, never over a file that is there, which holds the same
-        bytes or a recorded run's (`tail`); give each file made new as soon as it is."""
+        bytes (`tail`); give each file made new as soon as it is."""
         ends = (end for end in (self, self.whole, self.kept) if end is not None)
         for end in ends:
             target = folder / end.name
@@ -151,6 +155,17 @@ def whole(kept: Path, output: IO[bytes]) -> None:
     kept.write_bytes(output.read())
 
 
+def long_of(test: RedTest, place: int, output: IO[bytes]) -> End | None:
+    """All that `test`, which passed on the branch, printed there in `output`, in memory, for
+    the file named by the start of the digest of all its bytes (`whole_of`); None when the end
+    holds all of it."""
+    if output.seek(0, os.SEEK_END) <= TAIL:
+        return None
+    output.seek(0)
+    words = output.read()
+    return End(name=whole_of(test, place, files.digest(words)), words=words)
+
+
 def failed_of(kept: Path, output: IO[bytes]) -> End:
     """All that a test that failed on the branch printed in `output`, in memory, for the file
     beside `kept` that takes the start of the digest of its bytes, as its refusal names it:
@@ -165,7 +180,7 @@ def failed_of(kept: Path, output: IO[bytes]) -> End:
 def tail(test: RedTest, place: int, side: str, digest: str | None = None) -> TaskPath:
     """The name in the task's folder of the file that keeps the end of what `test` printed on
     `side`, by its criterion, its `place` among that criterion's tests and the start of the
-    `digest` of its output, masked on the branch, of the end's bytes on the base:
+    `digest` of the end's own bytes:
     `red/criterion-2.1-branch-0123456789ab.log`; with none, `red/criterion-2.1-branch.log`."""
     if digest is None:
         return named(test, place, side)
@@ -175,7 +190,8 @@ def tail(test: RedTest, place: int, side: str, digest: str | None = None) -> Tas
 
 def whole_of(test: RedTest, place: int, digest: str) -> TaskPath:
     """The name in the task's folder of the file that keeps all that `test` printed on the
-    branch when it passed past the end: `red/criterion-2.1-branch-0123456789ab-whole.log`."""
+    branch when it passed past the end, by the start of the `digest` of all those bytes:
+    `red/criterion-2.1-branch-0123456789ab-whole.log`."""
     short = digest[:SHORT]
     return named(test, place, f"{BRANCH}-{short}-whole")
 
@@ -202,7 +218,13 @@ def pruned(folder: Path, tests: Tests) -> None:
             found.unlink(missing_ok=True)
 
 
-def undone(made: Sequence[Path]) -> None:
-    """Remove each file of `made`, those a run made new before its record was refused."""
-    for path in made:
-        path.unlink(missing_ok=True)
+@contextmanager
+def undone(made: Sequence[Path]) -> Generator[None]:
+    """Remove each file of `made`, those a run made new, when a refusal ends the block, which
+    comes before its record is written; any other end keeps them for a later prune."""
+    try:
+        yield
+    except errors.Refusal:
+        for path in made:
+            path.unlink(missing_ok=True)
+        raise

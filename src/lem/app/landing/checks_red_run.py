@@ -304,9 +304,9 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
     ) -> tuple[int, checks_red_words.End]:
         """Run the test at `index` on one side of the run's `places`, and give its exit and the
         end of what it printed, in memory, named by the test's place among its criterion's
-        tests (`checks_red_words.place_of`) and by a digest: on the branch of all it printed
-        there, masked with both places, on the base of the end's bytes. When it fails on the
-        branch, all it printed there is kept in memory too, for the file its refusal names."""
+        tests (`checks_red_words.place_of`) and by the digest of the end's bytes, with, on the
+        branch, the digest of all it printed there, masked with both places. When it fails on
+        the branch, all it printed there is kept in memory too, for the file its refusal names."""
         test = self.tests[index]
         place = checks_red_words.place_of(self.tests, index)
         with checks_red_words.printed() as output:

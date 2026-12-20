@@ -13,7 +13,6 @@ with its status kept, before the refusal goes on (`waits_for.stepped`):
 the builder's `lem criteria red`, the polish pass and the landing's checks all run it here.
 """
 
-from contextlib import ExitStack
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -194,7 +193,7 @@ def red(
     lock, which first removes what a dead run left: the tests, the removal of their worktrees,
     then `recorded`. A run with no test makes no worktree and takes no place; only the gate of
     `lem criteria red` gives one with tests a place and a time limit (`checks_red_run.placed`).
-    A stopped run writes no file."""
+    A run stopped before its logs writes no file."""
     slug = record.task.slug
     run = prepared(workspace, record)
     with checks_red_places.locked(workspace, slug) as both:
@@ -214,22 +213,21 @@ def recorded(
     made: Red,
 ) -> None:
     """Write the files of `heard`, then `made` on the task's record as a pure change, then
-    prune the files of `red/` it does not name. When a write or the record fails, a refusal
-    (`record-form`, `newer-release`, `contract-moved`) too, each file this run made new goes,
-    and no other, so the output on record stays the recorded run's."""
+    prune the files of `red/` it does not name. A refusal, which comes before the record's
+    write (`record-form`, `newer-release`, `contract-moved`, `ended`), removes each file this
+    run made new and no other; any other end keeps them, as they name no record or the record
+    that names them, and the next run whose record goes through prunes them."""
     slug = record.task.slug
     folder = places.task_folder(workspace.state, slug)
     new: list[Path] = []
-    with ExitStack() as undo:
-        undo.callback(checks_red_words.undone, new)
-        # `extend` appends each file as it is made: a write that fails leaves those before it.
+    with checks_red_words.undone(new):
+        # `extend` appends each file as it is made: a refusal leaves those before it.
         new.extend(heard.written(folder))
         tasks.applied(
             workspace.state,
             slug,
             lambda before: with_red(before, made=made, ran=record, now=clock.now()),
         )
-        undo.pop_all()
     checks_red_words.pruned(folder, made.tests)
 
 
