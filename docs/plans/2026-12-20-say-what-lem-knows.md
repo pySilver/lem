@@ -71,6 +71,61 @@ flowchart TD
    the port when it takes them."), and the three backlog items leave `docs/backlog/` (criterion
    4), after tasks 1 and 2. No test, so no mark of the tests.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml` (this
+  machine's choice); its pane's status line showed `GPT 6.3 Astra high`. Another family than the
+  defender.
+- the defender: Claude Code; its pane's status line showed `Opus 5.5 high`.
+
+The say-back's two paragraphs agreed with the criteria and the worktree's code: no question 1.
+The talk had 6 turns (bound 10).
+
+The list:
+
+2. Task 2's numbered read after `PICK` trims a pick's trailing whitespace: with the options
+   `("Keep", "1. Keep ")` (`ask.inputs` keeps an option's whitespace), the second option copied
+   word for word reaches `parsed` as `1. Keep`, the numbered line of `Keep`, and the planned read
+   would record `Keep` with no error; `answers.family_of` carries it into the lead's decision.
+   **A design choice.** The repair (commit `e338773e6`) skips the numbered read when the pick
+   equals an option with its whitespace trimmed, so that pick stays refused, as on the base. The
+   reviewer held it twice, a layer over the decision "a pick is read as a numbered line only when
+   the literal read fails" (cite: criterion 2, case 5): the guard also refuses `pick: 1. Keep`
+   copied as the first option's exact numbered line, which criterion 2 and its chart take, and
+   `found.string` in `parsed` still holds the trailing space that tells the two replies apart. The
+   defender's position: `brief.options` prints the second option as `2. 1. Keep `, whose trailing
+   space no reader sees, so `1. Keep` is either option as the expert saw it; the base refuses both
+   replies (`record.parsed`, `pick.strip() not in options`), so the guard loses no pick the base
+   takes; a refusal asks the expert once more and drops that expert's answer after a second one
+   (`skills/lem-ask-expert/SKILL.md`, step 3), while a wrong pick gives no error. The reviewer's
+   position: exact comparison on `found.string` keeps both distinct replies, at the risk of a
+   wrong pick when an expert drops the final space. `stages/plan.md`, step 5, takes it up the
+   ladder; its pick is below.
+3. Task 2 asked for a table test, but the bug was a refusal of `lem experts record`
+   (`expert-pick`), which is loud, and the owner's ruling "A test only for a break worth catching"
+   (`docs/rulings/rulings.md`) gives a fix a test only when its bug was silent. **Settled**: the
+   defender first refuted it with tester rule 2's "read the change"; the reviewer held it with the
+   ruling's words; the defender repaired it (commit `41b2ec4bf`): criterion 2 says `- no test:
+   loud ...`, task 2 has no tests mark, and its builder reports a run of `record.parsed` on each
+   case. This reverses the lead's decision 9, which the lead logs. Settled by the two, not checked
+   by the review.
+
+Each mechanism a repair added: the skip of the numbered read for a pick that equals a trimmed
+option (question 2), on the decision "literal first" (criterion 2, case 5): the reviewer's word
+is "layer over D", and the question closed as a design choice.
+
+Raised, not argued: `src/lem/addons/proposals/verdicts.py`, module docstring line 6, also says a
+pass "came back after the work of a finding the owner kept landed", and task 1's list of
+docstrings does not name it (raised by the defender after the list).
+
+No addition was refused as unpriced.
+
+What changed in the plan: task 2 got the skip of the numbered read and its decision line
+(question 2), and lost its table test and tests-first mark for a builder's report of the cases,
+with criterion 2's `- no test` line (question 3). Tasks 1 and 3 did not change.
+
 ## Decisions
 
 - The no-landing line names no "no task landed" either: Lem's state keeps a task record a limited
