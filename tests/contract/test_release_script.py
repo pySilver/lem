@@ -90,13 +90,15 @@ printf 'archive of %s\\n' "$4" > "$3"
 """,
 }
 # The simulated GitHub: its pull requests in `$STUB_GITHUB`, its repository the bare origin
-# `$STUB_ORIGIN`, which it changes as GitHub does, with no hook. `$STUB_CHECKS` is what the
-# required checks say (`pass`, `fail`, or `none` for a `main` that requires none);
-# `$STUB_MOVE` lands a docs commit on `main` during `checks` or just before the `merge`;
+# `$STUB_ORIGIN`, which it changes as GitHub does, with no hook. On a `main` that
+# `$STUB_PROTECTED` protects, the required check is not reported for the first `$STUB_LATE`
+# reads of the state after the first, which is always `UNKNOWN`, then says `$STUB_CHECKS`
+# (`pass` or `fail`). `$STUB_MOVE` lands a docs commit on `main` at the first `view` of the state
+# or just before the `merge`; `$STUB_STOP` sends the script SIGTERM at that first `view`;
 # `$STUB_MERGE` is `ok`, `lost` (merged, and the answer lost), `refuse`, or `tree` (a squash
 # that adds a file).
 GITHUB = r"""
-import json, os, subprocess, sys, tempfile
+import json, os, signal, subprocess, sys, tempfile
 from pathlib import Path
 
 args = sys.argv[1:]
@@ -142,6 +144,24 @@ def pull():
     return next(p for p in pulls if str(p["number"]) == args[2])
 
 
+PROTECTED = bool(os.environ.get("STUB_PROTECTED"))
+CHECKS = os.environ.get("STUB_CHECKS", "pass")
+
+
+def reported(chosen):
+    return chosen.get("views", 0) > 1 + int(os.environ.get("STUB_LATE") or 0)
+
+
+def merge_state(chosen):
+    if chosen["views"] == 1:
+        return "UNKNOWN"
+    if not PROTECTED:
+        return "CLEAN"
+    if git("rev-parse", "refs/heads/main") != chosen["baseRefOid"]:
+        return "BEHIND"
+    return "CLEAN" if reported(chosen) and CHECKS == "pass" else "BLOCKED"
+
+
 def done(out="", err="", code=0):
     STATE.write_text(json.dumps(pulls))
     print(out, end="")
@@ -151,7 +171,7 @@ def done(out="", err="", code=0):
 
 def merge(chosen):
     behaviour = os.environ.get("STUB_MERGE", "ok")
-    if behaviour == "refuse":
+    if behaviour == "refuse" or PROTECTED and not (reported(chosen) and CHECKS == "pass"):
         done(err="the base branch policy prohibits the merge\n", code=1)
     moved("merge")
     head = git("rev-parse", "refs/heads/" + chosen["headRefName"])
@@ -185,18 +205,27 @@ elif command == "pr create":
     git("update-ref", f"refs/pull/{number}/head", head)
     pulls.append({"number": number, "state": "OPEN", "headRefName": flag("--head"),
                   "headRefOid": head, "title": flag("--title"), "body": flag("--body"),
-                  "mergeCommit": None})
+                  "mergeCommit": None, "isCrossRepository": False, "views": 0,
+                  "baseRefOid": git("rev-parse", "refs/heads/main")})
     done(f"https://github.com/pySilver/lem/pull/{number}\n")
 elif command == "pr checks":
-    moved("checks")
-    said = os.environ.get("STUB_CHECKS", "none")
-    if said == "pass":
+    if PROTECTED and reported(pull()) and CHECKS == "pass":
         done("All checks were successful\n")
-    if said == "fail":
+    if PROTECTED and reported(pull()):
         done("the gates\tfail\n", code=1)
     done(err=f"no required checks reported on the '{pull()['headRefName']}' branch\n", code=1)
 elif command == "pr merge":
     merge(pull())
+elif command == "pr view" and "mergeStateStatus" in flag("--json"):
+    chosen = pull()
+    chosen["views"] = chosen.get("views", 0) + 1
+    if chosen["views"] == 1:
+        moved("view")
+        if os.environ.get("STUB_STOP"):
+            os.kill(os.getppid(), signal.SIGTERM)
+    state = merge_state(chosen)
+    mergeable = {"UNKNOWN": "UNKNOWN", "DIRTY": "CONFLICTING"}.get(state, "MERGEABLE")
+    done(json.dumps({**chosen, "mergeStateStatus": state, "mergeable": mergeable}))
 elif command == "pr view":
     done(json.dumps(pull()))
 elif command == "pr close":
@@ -339,12 +368,16 @@ NO_EDIT = Edit()
 
 @dataclass(frozen=True)
 class GitHub:
-    """What the simulated GitHub does: its checks' answer, when a docs commit lands on `main`,
-    and how its merge goes."""
+    """What the simulated GitHub does: whether `main` is protected, how many reads of the
+    state its required check comes after and what it says, when a docs commit lands on `main`,
+    how its merge goes, and whether it stops the script."""
 
-    checks: str = "none"
+    protected: bool = False
+    late: int = 0
+    checks: str = "pass"
     move: str = ""
     merge: str = "ok"
+    stop: bool = False
 
 
 AS_TODAY = GitHub()
@@ -367,6 +400,9 @@ def released(
         "STUB_TAP": str(world.tap),
         "STUB_ORIGIN": str(world.origin),
         "STUB_GITHUB": str(world.github),
+        "STUB_PROTECTED": "1" if github.protected else "",
+        "STUB_LATE": str(github.late),
+        "STUB_STOP": "1" if github.stop else "",
         "STUB_CHECKS": github.checks,
         "STUB_MOVE": github.move,
         "STUB_MERGE": github.merge,
@@ -377,7 +413,7 @@ def released(
         "STUB_EDIT_TEXT": edit.text.decode(),
     }
     return subprocess.run(
-        [sys.executable, "-I", "-B", "scripts/release.py", *args],
+        [sys.executable, "-I", "-B", "scripts/release.py", "--every", "0", *args],
         cwd=world.checkout,
         capture_output=True,
         text=True,
@@ -467,47 +503,101 @@ SUBJECTS = ("feat(board): a column", "fix(land): a wait", "docs: a page")
 
 
 def published(world: World) -> list[list[str]]:
-    """The calls to GitHub, `lem` and `curl`, each as its first three words."""
+    """The calls to GitHub, `lem` and `curl`, each as its first three words, without the
+    reads of the pull request's state and checks while the script waits."""
     return [
         call.split(" ", 3)[:3]
         for call in calls(world)
         if call.startswith(("gh", "lem", "curl"))
+        and not call.startswith(("gh pr view", "gh pr checks"))
     ]
 
 
+def nothing_before(_world: World) -> str:
+    """No leftover of an earlier run, and no fork."""
+    return ""
+
+
+def stale_branch(world: World) -> str:
+    """A `release/v0.4.33` that an earlier run pushed before it was killed, with no pull
+    request."""
+    run_git(world.checkout, "push", "--quiet", "origin", f"HEAD~1:refs/heads/{BRANCH}")
+    return f"deleted {BRANCH} at "
+
+
+def fork_pull(world: World) -> str:
+    """An open pull request from a fork whose branch has the same name."""
+    head = run_git(world.checkout, "rev-parse", "HEAD")
+    fork = {"number": 1, "state": "OPEN", "headRefName": BRANCH, "headRefOid": head}
+    world.github.write_text(
+        json.dumps(
+            [{**fork, "body": "", "mergeCommit": None, "isCrossRepository": True}]
+        )
+    )
+    return ""
+
+
 @pytest.mark.parametrize(
-    ("runs", "green", "github"),
+    ("runs", "green", "github", "before"),
     [
         pytest.param(
             "main",
             False,
             AS_TODAY,
+            nothing_before,
             id="a Mac that runs main, main requires no check",
         ),
         pytest.param(
             "release",
             True,
-            GitHub(checks="pass"),
-            id="the night's job with --full-run-green, the checks pass",
+            GitHub(protected=True, late=2),
+            nothing_before,
+            id="the night's job, a protected main whose check comes late and passes",
         ),
         pytest.param(
             "main",
             False,
-            GitHub(checks="pass", merge="lost"),
+            GitHub(merge="lost"),
+            nothing_before,
             id="the answer of the merge is lost",
+        ),
+        pytest.param(
+            "main",
+            False,
+            AS_TODAY,
+            stale_branch,
+            id="a release branch that an earlier run left with no pull request",
+        ),
+        pytest.param(
+            "main",
+            False,
+            AS_TODAY,
+            fork_pull,
+            id="a fork's open pull request with the same branch name",
         ),
     ],
 )
 def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
-    tmp_path: Path, runs: str, *, green: bool, github: GitHub
+    tmp_path: Path,
+    runs: str,
+    *,
+    green: bool,
+    github: GitHub,
+    before: Callable[[World], str],
 ) -> None:
     world = made(tmp_path, SUBJECTS)
+    said = before(world)
     start = run_git(world.checkout, "rev-parse", "HEAD")
     args = ("--full-run-green", start[:8]) if green else ()
     ran = released(world, *args, runs=runs, github=github)
     assert ran.returncode == 0, ran.stdout
+    assert any(line.startswith(said) for line in ran.stdout.splitlines()), ran.stdout
     assert on_the_mac(world) == BEFORE_MERGE[1 if green else 0 :]
-    [pull] = pulls(world)
+    [pull] = [pull for pull in pulls(world) if not pull["isCrossRepository"]]
+    forks = [pull["state"] for pull in pulls(world) if pull["isCrossRepository"]]
+    assert forks == (["OPEN"] if before is fork_pull else [])
+    asked = [call for call in calls(world) if call.startswith("gh pr checks")]
+    assert len(asked) == (github.late if github.protected else 0)
     assert (pull["state"], pull["headRefName"], pull["title"]) == (
         "MERGED",
         BRANCH,
@@ -539,9 +629,7 @@ def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
     assert published(world) == [
         ["gh", "pr", "list"],
         ["gh", "pr", "create"],
-        ["gh", "pr", "checks"],
         ["gh", "pr", "merge"],
-        ["gh", "pr", "view"],
         *lem_use,
         ["gh", "repo", "clone"],
         ["curl", "-fsSL", "-o"],
@@ -580,17 +668,31 @@ def test_a_release_goes_through_a_version_pull_request_and_tags_its_merge(
         ),
         pytest.param(
             "",
-            GitHub(checks="fail"),
+            GitHub(protected=True, late=1, checks="fail"),
             "the checks",
             True,
-            id="a required check fails",
+            id="a required check fails on a protected main",
         ),
         pytest.param(
             "",
-            GitHub(move="checks"),
+            GitHub(move="view"),
             "main moved during the release",
             True,
             id="a docs pull request lands on main during the checks",
+        ),
+        pytest.param(
+            "",
+            GitHub(protected=True, move="view"),
+            "main moved during the release",
+            True,
+            id="a docs pull request lands on a protected main during the checks",
+        ),
+        pytest.param(
+            "",
+            GitHub(stop=True),
+            "stopped by SIGTERM",
+            True,
+            id="a stop signal while the script waits for the checks",
         ),
         pytest.param(
             "",
@@ -755,7 +857,11 @@ def open_pull(world: World) -> str:
     """A version pull request that an earlier run left open."""
     head = run_git(world.checkout, "rev-parse", "HEAD")
     opened = {"number": 7, "state": "OPEN", "headRefName": BRANCH, "headRefOid": head}
-    world.github.write_text(json.dumps([{**opened, "body": "", "mergeCommit": None}]))
+    world.github.write_text(
+        json.dumps(
+            [{**opened, "body": "", "mergeCommit": None, "isCrossRepository": False}]
+        )
+    )
     return "#7"
 
 
@@ -893,6 +999,7 @@ def merged_unversioned(world: World) -> str:
         "state": "MERGED",
         "headRefName": BRANCH,
         "headRefOid": merge,
+        "isCrossRepository": False,
     }
     body = f"The release.\n\ntested-base: {start}\n"
     world.github.write_text(
