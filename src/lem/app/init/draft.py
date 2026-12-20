@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from lem.app.init import legacy, origin, template
 from lem.kernel import paths
 from lem.records.base import Frozen
-from lem.settings import files, places, reading
+from lem.settings import effective, files, places, reading
 from lem.settings.team import Team
 
 if TYPE_CHECKING:
@@ -29,13 +29,13 @@ def prepared(
     environ: Mapping[str, str],
 ) -> Draft:
     """Refuse a draft that the normal reader for the team's file would refuse."""
+    where = reading.Where(
+        checkout=path.parent.parent, home=paths.home(environ), environ=environ
+    )
     text, migration = (
         (template.written(origin.base_of(path.parent.parent, base), codex), None)
         if old is None
-        else legacy.migrated(path, old, base, codex)
-    )
-    where = reading.Where(
-        checkout=path.parent.parent, home=paths.home(environ), environ=environ
+        else legacy.migrated(path, old, base, codex, own_experts=own_experts(where))
     )
     name = str(places.TEAM)
     if old is not None:
@@ -45,3 +45,10 @@ def prepared(
     return Draft(
         text=text, team=files.converted(tables, Team, name), migration=migration
     )
+
+
+def own_experts(where: reading.Where) -> bool:
+    """Whether the developer's home or local file names `seats.experts`, which an import must
+    not override with the team's file."""
+    own = reading.read(where, places.OWN)
+    return effective.sources(own)["seats.experts"] != places.DEFAULT

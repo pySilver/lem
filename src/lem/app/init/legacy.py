@@ -101,9 +101,10 @@ def default_base(doc: TOMLDocument, checkout: Path) -> None:
 
 
 def migrated(
-    path: Path, old: Path, base: str | None, codex: str
+    path: Path, old: Path, base: str | None, codex: str, *, own_experts: bool
 ) -> tuple[str, Migration]:
-    """The text with the old defaults and the account of where each old key went."""
+    """The text with the old defaults and the account of where each old key went;
+    `own_experts` when the developer's own files name `seats.experts`."""
     doc, keep = initial(path, codex)
     if base and "branch.base" not in keep:
         doc.setdefault("branch", tomlkit.table())["base"] = base
@@ -112,15 +113,14 @@ def migrated(
     for table, given in old_tables(old).items():
         outcomes.extend(carry(doc, table, given, keep))
     default_base(doc, path.parent.parent)
-    without_codex(doc, codex)
+    without_codex(doc, codex, own_experts=own_experts)
     return tomlkit.dumps(doc), Migration.counted(outcomes)
 
 
-def without_codex(doc: TOMLDocument, codex: str) -> None:
-    """On a machine with no usable Codex (`no`), the reviewer and the experts that a fresh init
-    writes, where neither file names them; else Lem's default would seat Codex."""
-    if codex != "no":
+def without_codex(doc: TOMLDocument, codex: str, *, own_experts: bool) -> None:
+    """On a machine with no usable Codex (`no`), the Claude experts of a fresh init where no file
+    names experts; else Lem's default experts would seat Codex. Its default reviewer is Claude."""
+    if codex != "no" or own_experts:
         return
     seats = doc.setdefault("seats", tomlkit.table())
-    seats.setdefault("reviewer", template.reviewer_of(codex))
     seats.setdefault("experts", list(template.experts_of(codex)))

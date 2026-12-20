@@ -227,10 +227,25 @@ def test_init_keeps_the_owners_ignore_lines_and_adds_each_missing_line_of_lems_o
     assert ignore.read_text() == "# my exports\nexport-*\nstate/\nsettings.local.toml\n"
 
 
+@pytest.mark.parametrize(
+    ("home", "seats"),
+    [
+        pytest.param(
+            None, '\n[seats]\nexperts = ["claude/fable:high"]\n', id="no-own-experts"
+        ),
+        pytest.param(
+            '[seats]\nexperts = ["claude/opus:high"]\n', "", id="home-experts"
+        ),
+    ],
+)
 def test_an_import_keeps_the_owners_newer_choice_and_the_old_file_until_the_new_is_written(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, home: str | None, seats: str
 ) -> None:
     checkout = tmp_path / "checkout"
+    if home is not None:
+        settings = tmp_path / "home" / ".config" / "lem" / places.HOME
+        settings.parent.mkdir(parents=True)
+        settings.write_text(home)
     team = checkout / places.TEAM
     old = checkout / places.LEGACY_TEAM
     team.parent.mkdir(parents=True)
@@ -250,11 +265,10 @@ def test_an_import_keeps_the_owners_newer_choice_and_the_old_file_until_the_new_
             initialized_in(checkout, "release")
     assert (team.read_bytes(), old.read_bytes()) == before
     made = initialized_in(checkout, "release")
-    # With no usable Codex, the import seats Claude where neither file names a seat.
-    seats = '[seats]\nreviewer = "claude/opus:high"\nexperts = ["claude/fable:high"]\n'
+    # With no usable Codex, the import seats Claude experts where no file names them.
     assert (
         team.read_text()
-        == f"# Mine\n[branch]\nbase = 'trunk'\nland = \"owner\"\n\n{seats}"
+        == f"# Mine\n[branch]\nbase = 'trunk'\nland = \"owner\"\n{seats}"
     )
     assert not old.exists()
     assert made.base == "trunk"

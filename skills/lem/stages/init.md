@@ -124,8 +124,11 @@ set, then from `.lem/project.toml`, then the base in `examined.md`. In the main 
 branch. Record the keys `.lem/settings.toml` already holds, if the file is there. Run
 `lem init --codex yes`, or `lem init --codex no` if step 1 found no usable Codex. The old base
 is a default. The command writes a Codex or Claude seat only where neither file names one: a seat
-the owner set in either file stays as he wrote it. If the command refuses `no-base`, use the base
-from `examined.md` in the command of step 4. If the command still refuses, stop and give its fix.
+the owner set in either file stays as he wrote it. When `.lem/settings.toml` is there, `--codex no`
+writes only the Claude experts, and none when `~/.config/lem/settings.toml` or
+`.lem/settings.local.toml` names experts; Lem's default reviewer is Claude. If the command
+refuses `no-base`, use the base from `examined.md` in the command of step 4. If the command still
+refuses, stop and give its fix.
 
 Keep `migration` from the result for the hand-over. `imported` names the settings that came
 from `.lem/project.toml`, `kept` names the keys with a current choice, and `dropped` names the
