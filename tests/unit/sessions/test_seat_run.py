@@ -191,7 +191,7 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes(
         "--permission-prompts",
         "none",
         "--permission-mode",
-        "acceptEdits",
+        "auto",
         "--settings",
         seat_command.CLAUDE_SANDBOX,
         "--add-dir",
@@ -208,6 +208,11 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes(
         "high",
         "--no-session-persistence",
     ]
+    sandbox = msgspec.json.decode(seat_command.CLAUDE_SANDBOX)["sandbox"]
+    assert sandbox["failIfUnavailable"] and sandbox["enabled"]
+    assert not sandbox["allowUnsandboxedCommands"]
+    assert not sandbox["autoAllowBashIfSandboxed"]
+    assert sandbox["excludedCommands"] == []
     reader = seat_command.claude(seat, seat_command.Access())
     assert "--safe-mode" not in reader
 
@@ -257,7 +262,7 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     assert "--restricted" in merger
     sandbox = msgspec.json.decode(merger[merger.index("--settings") + 1])["sandbox"]
     assert sandbox["enabled"] is True
-    assert sandbox["autoAllowBashIfSandboxed"] is True
+    assert sandbox["autoAllowBashIfSandboxed"] is False
     assert sandbox["allowUnsandboxedCommands"] is False
     assert sandbox["filesystem"]["denyWrite"] == [
         str(tree),

@@ -108,7 +108,7 @@ lem --repo WORKTREE fence --for-worker SLUG -- COMMAND
 lem --repo WORKTREE serial --for-worker SLUG -- COMMAND
 ```
 
-The session takes the place. The test needs the Codex sandbox for this retry. Give the worker the
+The session takes the place. The test uses the Mac sandbox or Codex on other systems. Give the worker the
 exit and output for its next step or repair. If you cannot verify or run the test this
 way, report the block. Never run it bare or repeat a test failure as a queue refusal.
 

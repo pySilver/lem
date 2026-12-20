@@ -26,8 +26,8 @@ needs, read once per session; each other capability and role has a part of its o
 
 `lem` is the command of Lem's app, the package `lem` installed with a Python of its own
 (Homebrew's `lem`, or a checkout's `.venv/bin/lem` after `uv sync`), on the Bash tool's `PATH`.
-One permission rule, `Bash(lem *)`, covers every script of Lem's on every machine and after every
-update, but only in a plain call: run each `lem` call alone and read what it prints, never inside
+Use auto mode. The developer can run `/auto-mode-setup` and check Recently blocked in `/permissions`. Run each `lem` call alone and read what it prints. A refusal needs its own
+result, so keep the call out of
 `$(...)`, before a pipe or after an `&&`. Where the shell does not find it (`command not found`),
 Lem's app is not installed, or its folder is not on the `PATH`: stop, and tell the owner the install
 command, `brew install pySilver/tap/lem`. The plugin has no Python of its own.

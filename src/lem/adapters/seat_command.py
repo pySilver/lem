@@ -128,7 +128,7 @@ def claude_reach(access: Access) -> list[str]:
     return [
         *CLAUDE_COMMON,
         "--permission-mode",
-        "acceptEdits",
+        "auto",
         "--settings",
         CLAUDE_SANDBOX,
         "--add-dir",
@@ -163,12 +163,14 @@ def claude_reader(access: Access) -> list[str]:
         "enabled": True,
         "failIfUnavailable": True,
         "allowUnsandboxedCommands": False,
-        "autoAllowBashIfSandboxed": True,
+        "autoAllowBashIfSandboxed": False,
         "filesystem": {"denyWrite": [access.shell, *access.git, *access.read]},
     }
     return [
         "--tools",
         "Read,Glob,Grep,Bash",
+        "--permission-mode",
+        "auto",
         "--settings",
         json.dumps({"sandbox": sandbox}),
         *added,
@@ -182,11 +184,8 @@ CLAUDE_SANDBOX = json.dumps(
             "enabled": True,
             "failIfUnavailable": True,
             "allowUnsandboxedCommands": False,
-            "autoAllowBashIfSandboxed": True,
-            # Lem's own commands write Lem's state and its home, outside the worktree; the
-            # owner's permission rule for `lem` decides them, as for a builder of Claude Code's
-            # Agent tool.
-            "excludedCommands": ["lem *"],
+            "autoAllowBashIfSandboxed": False,
+            "excludedCommands": [],
         }
     }
 )

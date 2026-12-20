@@ -8,7 +8,7 @@ alone keeps every descriptor its shell passed (`keep_fds`), so that a test's wor
 `/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true\n')` exits 126 through a Python
 subprocess with the default and 0 with every descriptor kept (run on 2026-11-30). A command
 that a Codex worker started, through the developer's rule that lets Codex run `lem` outside its
-sandbox, runs inside that worker's write profile again, with the network on for it alone
+sandbox, runs inside that worker's write profile again, without network access
 (`seat_profile.sandboxed`): a test's write outside the worker's reach is refused as the
 worker's own write is.
 """
@@ -116,14 +116,14 @@ def started(
     """The command started in a group of its own, which is stopped however the run ends; it
     keeps the caller's standard input, output and errors, and with `keep_fds` every other
     descriptor the caller has open. A Codex worker's command runs in that worker's write
-    profile, with the network on (`seat_profile.sandboxed`)."""
+    profile, without network access (`seat_profile.sandboxed`)."""
     words, child = seat_profile.sandboxed(argv, environ)
     proc = subprocess.Popen(
         words,
         cwd=Path.cwd(),
         env=child,
         start_new_session=True,
-        close_fds=not keep_fds,
+        close_fds=not keep_fds or seat_profile.HELD in child,
     )
     try:
         yield proc

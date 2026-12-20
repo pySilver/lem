@@ -240,35 +240,9 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   families disagree more usefully than one family twice and a reviewer on another provider's quota
   does not spend the builders'; otherwise a second Claude. Keep the three lines as written;
 
-Lem assumes that Claude Code and Codex run in auto mode: a builder works in the background, and a
-permission prompt stops it until someone answers. Lem never writes `.claude/settings.json` or any
-other file of permission rules: an agent does not write its own permissions, and auto mode refuses
-the write (a scratch repository, 2026-11-21). In the `default` or `acceptEdits` mode each command
-that no rule allows asks for permission in the task's session, where the task waits, at night with
-nobody to answer (the machine check's `permission mode` row says which mode a new session starts in
-here). For a developer in such a mode the rules are an offer of step 6: write
-`settings.proposed.json` in the onboarding's directory, his `.claude/settings.local.json` as it is
-(`{}` when there is none) with these rules added to `permissions.allow`, each one that is not there
-yet, and no rule taken out and no other key changed:
-
-- `Bash(lem *)`;
-- `Bash(agst lem land round *)`, the review round's line when `agst` is on the `PATH`;
-- `Bash(git worktree add *)`, `Bash(git add *)`, `Bash(git commit *)`, `Bash(git rm *)`, `Bash(git mv *)`;
-- the calls of agterm the harness file makes: `Bash(agtermctl msg send *)`, `Bash(agtermctl session
-  overlay open *)`, `Bash(agtermctl session new *)`, `Bash(agtermctl session split *)`,
-  `Bash(agtermctl session type *)`, `Bash(agtermctl session close *)`, `Bash(agtermctl session
-  rename *)`, `Bash(agtermctl session context *)`, `Bash(agtermctl session text *)`,
-  `Bash(agtermctl session status *)`, `Bash(agtermctl tree *)`;
-- `Bash(mailbox-chat.py *)`, `Bash(revmux *)`, and `Bash(codex exec *)` for the experts;
-- `Edit(/.lem/worktrees/**)`, the worktrees' one place (`/` is the root of the project in a rule
-  of its settings file);
-- one rule for each command of `checks.commands`, `checks.serial` and `checks.setup`, the command
-  as written: `Bash(COMMAND)`. A command joined with `&&` needs each of its parts allowed, so
-  write one rule for each part.
-
-They allow no push, no merge and no command of the project beyond its checks. No rule asks the
-owner at a merge: every merge goes through the task's pull request on GitHub, under GitHub's own
-rules.
+A background worker cannot answer a permission prompt. Read the machine check's
+`permission mode` row. Leave permission settings to the developer. If auto mode refuses
+a check, show the refusal and the command. A project test runs inside the sandbox.
 
 Run each command of the checks once, at the root, for the last line the hand-over page shows, and each
 `checks.serial` command through `lem serial -- COMMAND`. Then look at
@@ -428,10 +402,9 @@ as corrections: edit, commit on the same branch, say for each file what changed.
   own skills folder, so where your agent refuses you the step, give him the guide's commands;
 - **the night and the retro on a schedule** (step 7), whatever step 1 showed of cronn;
 - **a paragraph for the project's agent document** (step 5);
-- **the allow rules**, only when the `permission mode` row shows no auto mode: their count, what they
-  let a builder run with no question, and the one line he types to take them, with `DRAFT`
-  replaced by the absolute path of `settings.proposed.json`:
-  `! cp "DRAFT" .claude/settings.local.json`;
+- **auto mode**, when the permission row asks for it. Give the developer the steps from
+  the harness. A refusal on
+  a worker's test goes to the task session with the command and folder;
 - **naps**: now and then, after a task ends, a fresh agent reads the recent tasks, dreams, and
   writes the dream down for the retro (`stages/nap.md`). What it
   costs: an agent's session of some minutes, a few times a day while Lem works. Nobody has shown
