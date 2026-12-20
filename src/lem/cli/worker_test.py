@@ -33,6 +33,7 @@ def test_root(workspace: places.Workspace, slug: str) -> Path:
     task = places.task_folder(workspace.state, slug)
     root = places.top_of(Path.cwd())
     tree = probes_gone.folder(workspace) / slug
+    # A tester started on 0.4.37 still uses break-copy. Drop it after the release pair.
     if root in {tree, task / "break-copy"}:
         return root
     if probe.detached(str(tree), root.name) == str(root):
