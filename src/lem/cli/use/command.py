@@ -29,13 +29,12 @@ if TYPE_CHECKING:
 
 type Which = Literal["main", "release"]
 
-GAP = "a-whole-record-write-of-the-release-before-drops-the-keys-it-does-not-know.md"
-BACKLOG = f"docs/backlog/{GAP}"
-# What the way back can do to the open tasks.
 BACK = (
-    "A record of an open task that the release cannot read waits for that task's own session "
-    "to repair it (skills/lem/stages/record.md); a key that main added to a record the release "
-    f"reads goes at the release's next save of that record ({BACKLOG})."
+    "An older release can lose task details that only main uses. "
+    "If Lem reports record-form or newer-release, the task stays intact. "
+    "Update Lem and try again. If the latest release cannot save the task, run lem use main. "
+    "For record-unread, the task's own session repairs the record (skills/lem/stages/record.md). "
+    "See docs/update.md, Run main."
 )
 
 

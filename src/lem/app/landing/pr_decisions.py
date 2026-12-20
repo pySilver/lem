@@ -77,6 +77,10 @@ def after(decision: Taken, one_lab: experts.OneLab, shown: str | None = None) ->
         )
     why = forge_reason.of(decision)
     line = f"{line}{pr_votes.said(decision, one_lab)}. {why}"
+    if decision.proof is not None:
+        line = line.rstrip()
+        if not line.endswith((".", "!", "?")):
+            line = f"{line}."
     levels = "; ".join(map(": ".join, decision.levels))
     if levels:
         line = f"{line} Each level: {levels}."

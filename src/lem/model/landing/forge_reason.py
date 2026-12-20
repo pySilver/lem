@@ -34,6 +34,11 @@ def of(decision: Taken) -> str:
 
 def holds(why: str, proof: OwnerWord) -> bool:
     """Whether the reason `why` holds words of the proof's message beyond its quote."""
+    # A question such as "Careful?" can be part of the very option he picked.
+    # Both forms repeat only the quote the proof already shows.
+    labels = {proof.quote, f"his answer: {proof.quote}"}
+    if proof.source == "reply" and why in labels:
+        return False
     reason = folded(why)
     quote = folded(proof.quote)
     if not reason:

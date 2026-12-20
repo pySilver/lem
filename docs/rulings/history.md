@@ -22,6 +22,9 @@ bullet.
 - **A task has a type and a track, and they are two words.**
   `tests/unit/task/test_queue.py::test_the_read_keeps_the_type_the_track_and_what_comes_next`;
   `skills/lem/stages/request.md` (the first line). (2026-11-17)
+- **Release, last-tag and the review of another person's pull request leave the core.**
+  `tests/unit/guides/test_rulings_held.py::test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list`
+  (each belongs to the add-ons, with no stage or skill in the core). (2026-11-17 and 2026-11-18)
 - **Every edit of the settings file is careful.**
   `tests/journeys/landing/test_review.py::test_an_edit_of_lem_s_own_settings_gets_the_full_set_whatever_the_shape_says`. (decided 2026-11-17)
 - **A persona's file names its models.**
@@ -186,10 +189,6 @@ bullet.
   well-known library for each job, and its texts say "the owner""). (decided 2026-11-17)
 - **A night's brake: with two or more of its pull requests that nobody merged or closed, a night
   opens nothing.** `skills/lem/stages/night.md` (step 1, "The brake"). (decided 2026-11-18)
-- **Release, last-tag and the review of another person's pull request leave the core.**
-  `docs/backlog/add-ons-after-the-core.md` (what may come back as an add-on);
-  `tests/unit/guides/test_rulings_held.py::test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list`
-  (no stage of those names, and the list of add-ons is there). (2026-11-17 and 2026-11-18)
 - **Lem's code has a modern style that tools hold.** `tests/gates.py` (the gates: ruff, pyrefly,
   wemake-python-styleguide, import-linter and ESLint); `AGENTS.md` ("The app is Python 3.14 on the
   well-known library for each job, and its texts say "the owner"": the gates hold the style with no

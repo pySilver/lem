@@ -10,6 +10,7 @@ from starlette.routing import Route
 
 from lem.board.inputs.switcher import Failure
 from lem.board.pages import fallback, place, render, stamps, task_tab
+from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from starlette.requests import Request
@@ -40,6 +41,12 @@ def endpoint(request: Request, *, name: str = "tasks") -> Response:
     provider = provided(request)
     try:
         return resolved(request, provider)
+    except Refusal as problem:
+        board = Failure(
+            title="The page did not open", said=problem.why, fix=problem.fix
+        )
+        html = render.section("failure.html", board, request)
+        return HTMLResponse(html, status_code=HTTPStatus.SERVICE_UNAVAILABLE)
     except HTTPException as refused:
         board = Failure(title="The page did not open", said=refused.detail)
         html = render.section("failure.html", board, request)

@@ -3,6 +3,7 @@ the file changes, every other line and comment kept, and the value then in force
 `from`; nothing writes the team's file."""
 
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
 import pytest
@@ -17,6 +18,8 @@ from lem.settings.write import Asked, set_setting
 from unit.settings.given import Given, given, slug
 
 if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
+    from io import TextIOWrapper
     from pathlib import Path
 
     from lem.settings.answer import Set
@@ -160,10 +163,19 @@ def test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file(
     assert shown["seats"]["reviewer"]["agent"] == "codex"
 
 
+@pytest.mark.parametrize(
+    "existing",
+    [
+        pytest.param(True, id="change-a-line"),
+        pytest.param(False, id="create-the-file"),
+    ],
+)
 def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, existing: bool
 ) -> None:
-    setup = given(tmp_path, machine="[load]\nstart = 9\n")
+    """The first writer changes the file while the second waits. At the second
+    writer's rename another writer must still find the lock taken."""
+    setup = given(tmp_path, home="")
     where = reading.Where(checkout=None, home=setup.home, environ=setup.environ)
     lock = setup.home / "machine.lock"
     second = edit.Edit(
@@ -174,14 +186,31 @@ def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(
         key="tokens",
         given=200_000,
     )
-    writer = threading.Thread(target=edit.applied, args=(second, where))
-    with locks.held(lock):
-        writer.start()
-        writer.join(timeout=0.5)
-        assert writer.is_alive()
-        (setup.home / "machine.toml").write_text("[load]\nstart = 12\n")
-    writer.join()
-    assert (setup.home / "machine.toml").read_text() == (
+    if existing:
+        second.path.write_text("[load]\nstart = 9\n")
+    waiting = threading.Event()
+    held = locks.held
+    write = edit.files.write_whole
+
+    def attempted(path: Path) -> AbstractContextManager[TextIOWrapper]:
+        if path == lock:
+            waiting.set()
+        return held(path)
+
+    def publish(path: Path, body: bytes) -> None:
+        with locks.tried(lock) as free:
+            assert free is None, "another writer can take the lock before the write"
+        write(path, body)
+
+    monkeypatch.setattr(locks, "held", attempted)
+    monkeypatch.setattr(edit.files, "write_whole", publish)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with held(lock):
+            writer = pool.submit(edit.applied, second, where)
+            assert waiting.wait(timeout=10)
+            second.path.write_text("[load]\nstart = 12\n")
+        writer.result()
+    assert second.path.read_text() == (
         "[load]\nstart = 12\n\n[handoff]\ntokens = 200000\n"
     )
 
