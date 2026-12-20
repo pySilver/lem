@@ -214,6 +214,11 @@ place that holds it: read it when a change touches one.
 
 ## Checks
 
+Run `bash scripts/check.sh` for the portable checks in a fresh clone with the release tags.
+The same command runs on Ubuntu for each pull request and before a remote Claude session
+stops. The full job on macOS tests the combined revision. For a review use the base's
+`REVIEW.md`. The two jobs check the code, and the independent review checks the request.
+
 ```bash
 uv sync --locked                                     # .venv: Lem from this checkout, editable, and its tools
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript and TypeScript
@@ -329,33 +334,16 @@ its bytes (`skills/lem/harness/claude-code/task-session.md`). An edit of those t
 next task session the clone opens; a session already open keeps the texts it started with, also
 when agterm starts it again.
 
-## Layout
+## Project conventions
 
-Each module's docstring says what it does and why, in at most 15 lines ("Rules for a change
-here"), and `ls` shows where each thing is. Part 2 of `docs/plans/2026-11-25-lem-built-again.md`
-gives the package tree, and the contracts of `[tool.importlinter]` in `pyproject.toml` hold its
-layers. This list keeps what none of them says.
-
-- `skills/lem/assets/`: `lem.css` and `lem.js` are the look and the palette every page of Lem
-  shares, and a new page for the owner links both and brings no style of its own.
-- `docs/plans/`: the plans that built Lem, each finished one with a status line that names its
-  commits and where later decisions changed it.
-- `zensical.toml`, `overrides/` and `docs/assets/`: the docs.
-- `scripts/`: the maintainer's scripts, outside the sdist and the wheel of Lem's package:
-  `release.py` makes a release ("A release").
-- `landing/`: the site's landing page, by hand: the pitch, the scene, the board's pictures, the
-  install lines of `docs/install.md`, short sections with their figures, and links into the
-  docs, with no guide text.
-- `.claude-plugin/` and `hooks/`: the plugin `lem`. Every text and message says `lem NAME`, so one
-  permission rule, `Bash(lem *)`, covers them on every machine and after every update.
-  `hooks/mod/` is its hooks module, TypeScript with erasable syntax only, which Claude Code and
-  Node run as it is: ESLint checks it in the gates, and the unit level runs its cases,
-  `node --test tests/unit/hooks/reloader.test.ts`, through `tests/unit/hooks/test_reload_module.py`.
-  An interactive Claude Code writes `.claude-plugin/types/` and `tsconfig.json` into the plugin
-  folder it loads; git ignores both, and ESLint the first.
-- `.codex-plugin/`, `.agents/plugins/` and `hooks/codex.json`: the same plugin for Codex, its
-  marketplace and its hooks, with the skills of `skills/`. One Codex rule,
-  `prefix_rule(pattern=["lem"], decision="allow")`, lets Codex run every `lem` command.
+- Each page for the owner links `lem.css` and `lem.js` in `skills/lem/assets/` so that the
+  pages share one palette. Keep the style there.
+- `docs/plans/` holds the plans that built Lem. Finish each with a status line that names
+  its commits and where later decisions changed it.
+- The landing page uses the install lines from `docs/install.md`. Keep the guides in `docs/`.
+- Use `lem NAME` in examples so the same command rules apply after an update.
+- Use only erasable TypeScript in `hooks/mod/`. Claude Code and Node run it as written.
+  Leave the types and `tsconfig.json` that Claude Code writes in the plugin out of git.
 
 ## The shipped skills are copies, not yet under the rules above
 

@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own from its build to its merge, and its shape with the owner runs there too or, by his answer to one line, in the session he typed `/lem new` in, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
+description: "Coordinate coding agents in one repository from a request to a reviewed pull request. Use for /lem with a request or a command (new, land, night, status, serve, learn, retro, scan, init), for a request to put the board on a phone, or when the user asks to use Lem."
 ---
 
 # Lem

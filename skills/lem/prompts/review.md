@@ -1,8 +1,7 @@
-Review the task against the owner's request and the rules on the base. Keep all required fixes.
-Limit minor comments to five. On a repair, read the delta, open findings and affected callers.
-Read the whole change again if its scope, base or proof changed.
-Change nothing in the
-worktree, commit nothing and leave the task's record alone. Replay only in the throwaway
+Review the task against the owner's request. Read `REVIEW.md` from the first commit in
+`inputs.range` if it exists there. A branch cannot set its own review rules.
+Keep all required fixes. Limit minor comments to five across the report, including carried nits.
+Leave the worktree and record alone. Replay only in the throwaway
 copy of step 7 or the early read's clone.
 `SKILL_DIR` is the directory above this file's.
 
@@ -63,7 +62,9 @@ verdict and replay too; only step 7's proof is yours:
   key `early`. Write both files also for an empty `proof`.
 
 1. **Read the change.** The owner's words (`ask`, and `request` when it is there), the criteria
-   of the plan, then the diff of `range` in `worktree`. When `in_parts` is true, read the change
+   of the plan, then the diff of `range` in `worktree`. For a repair use the range in step 5,
+   the open findings and the affected callers. Expand the read if the scope, base or proof
+   changed or you cannot verify the prior review. When `in_parts` is true, read the change
    task by task, in the plan's own cuts, and say so in your file. A careful or large plan has a
    section `## Plan talk`. Check in the code each position there that says "settled by the two,
    not checked by the review" and that the diff rests on, as you would any claim. Check each
@@ -228,8 +229,8 @@ verdict and replay too; only step 7's proof is yours:
    should and nit of that review that the code at the tip still holds, your file lists again
    under its round and number, word for word, carried and not judged again, and counted in
    `should` or `nit`. One a builder fixed is not carried, and a
-   read of a resolution carries none. When review M left no must-fix, read the whole change by
-   the bar above, or only the resolution when step 1 says so. When it left one:
+   read of a resolution carries none. Apply the same rule to the delta even when review M
+   left no must-fix. Keep step 1's limits on a resolution or a later run.
    - Your file opens with each must-fix of review M, one line each with its why: resolved, with
      the line of code that shows it ("must-fix 1 of round 1, the note is lost when the task
      moves: resolved"); open, which counts in `must_fix`; or declined, when it meets no must-fix

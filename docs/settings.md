@@ -48,9 +48,11 @@ If `notice` appears, check `from` for the base and commit.
 | `branch.base` | Default branch at `/lem init` | Tasks start from and land on this branch. |
 | `branch.land` | `"agent"` | Lem [merges safe changes](merge.md#the-merge-review) unless you set `"owner"` or reserve one merge with `/lem hold-merge <task>`. |
 | `branch.one_lab` | `"agent"` | With `"owner"`, a [decision by one model family](when-lem-needs-you.md#a-decision-in-doubt) makes the pull request **not green** and the merge yours. |
-| `branch.fix_link_case` | `false` | Set this to `true` on the base branch to permit [one link correction](merge.md#one-link-correction) on the fast track. |
 | `branch.history` | `"squash"` | Land one commit or set `"keep"` to keep the branch’s commits. |
 | `branch.protected` | `[]` | Lem cannot push to, merge into or delete these branches. |
+
+Set `branch.fix_link_case = true` on the base branch to permit [one link correction](merge.md#one-link-correction) on the fast track.
+The default is `false`.
 
 ### `[checks]`
 

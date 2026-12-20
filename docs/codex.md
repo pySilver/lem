@@ -36,8 +36,9 @@ Let Codex run Lem commands.
 mkdir -p ~/.codex/rules && printf '%s\n' 'prefix_rule(pattern=["lem"], decision="allow")' >> ~/.codex/rules/default.rules
 ```
 
-A builder, tester or writer runs without the plugin or its hooks. Its sandbox has no network
-access. Tests that run through `lem fence -- COMMAND` or `lem serial -- COMMAND` have network access.
+A builder, tester or writer runs without the plugin or its hooks.
+The sandbox keeps the worker and its tests off the network.
+If the worker cannot enter the test queue, the task session takes a place and runs the test in a sandbox.
 
 ## Plugin
 
