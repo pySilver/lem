@@ -18,6 +18,9 @@ round's minutes count as the interview's: write no state, hold or span for it.
      questions on the thing (`stages/interview.md`, step 2);
    - `lem ask show` lists a reply to a version's ask, or a version's ask that still waits: take
      each reply as `ask-owner` says; with no answer recorded, wait for his answer on its card;
+   - `lem ask show` names a version in `again`, with its line in `say`: Lem withdrew its card
+     at an answer that answered nothing. Step 3 for that version: put it again with its ask
+     file, and make no new version;
    - the highest version has his `answer`: read its `note` when present. Finish step 4,
      only the lines the files do not hold yet. For a question about a note, take the question
      already put before you act on the note again (step 4);
@@ -65,8 +68,11 @@ round's minutes count as the interview's: write no state, hold or span for it.
    one still waits (`mockup-waits`). It is one block, its options exactly these three labels, with
    no explainer: the version is its picture. Lem's guess is "It is right" when the version shows
    each step of his ask and takes each note of his; its `Why:` names them. Keep the line on
-   what counts and what an empty approval means. Omit the copy instruction on a version
-   without controls:
+   what counts, that "Change it" needs a note, and what an empty approval means. Omit the copy
+   instruction on a version without controls. A version that `lem ask show` names in `again`
+   goes out again with its own `mockup-N-ask.md`: when that file still says "Pick one answer.",
+   put the line of the example in its place first, and on an `ask-words` refusal cut other words
+   as its fix says, then put it again:
 
    ```
    # Is the mockup of refund-confirm right?
@@ -74,7 +80,7 @@ round's minutes count as the interview's: write no state, hold or span for it.
    :::question
    Is the mockup right? mockup-2.html
 
-   Only your reply on this card counts. Pick one answer.
+   Only your reply on this card counts. “Change it” needs a note.
    Select Copy choices, then paste the note here. Or type your choices.
    “It is right” without a note approves the version as it opened.
 
@@ -96,7 +102,9 @@ round's minutes count as the interview's: write no state, hold or span for it.
    `answer` of `took` (`recorded`), and his notes in the same reply as its `note`. Nothing else
    answers a version: for any other reply `took` says in `unread` what you tell him, in one line,
    and his words typed here are refused (`mockup-card`), since the one exception of his typed
-   words does not hold for a version.
+   words does not hold for a version. For "Change it" with no note, his words with no pick or
+   his skip on the card, the take withdrew the card the Inbox closed: close nothing, put the
+   same version again as its line says (step 3), and tell him in one line.
 
    For "Change it" and "It is right", keep each note once in `interview-notes.md`, in his
    words, with the version and the part it names (`mockup-1.html, on "Refund 30 EUR?": "name

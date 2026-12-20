@@ -5,9 +5,11 @@ the answer's box first, then his own words in that reply, the feedback on the at
 among them (`mockup_end.answer`). It records them in one write, with the replies it handles, so
 the next version, which waits for that answer (`mockup_checks.read_first`), is made from them.
 Other replies give the card's directions once, never a typed alternative. Mark the reply read
-so its notes cannot return as a later answer. A version that no longer waits, and his request
-for an explainer, are read as any ask's (`took_inbox.py`): no reply after the answer is a note
-on that version.
+so its notes cannot return as a later answer. An answer on the card that answers nothing, at
+which the Inbox closed the card, withdraws the question and marks the ask `put_again` in that
+same write, so no restart waits on the closed card or loses the version to put again. A version
+that no longer waits, and his request for an explainer, are read as any ask's (`took_inbox.py`):
+no reply after the answer is a note on that version.
 """
 
 from functools import partial
@@ -15,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.asks import inbox_read
+from lem.app.asks import close, inbox_read
 from lem.model.asks import answer_owes, answering, mockup_end, picked, unread
 
 if TYPE_CHECKING:
@@ -37,10 +39,9 @@ type Sent = tuple[str | None, Said]
 type Ended = picked.Pick | tuple[unread.Unread, ...]
 
 # Where he answers a version, as the take's line says it.
-CARD = (
-    f'he answers a version only on its card in the Inbox: one pick, "{mockup_end.CHANGE}", '
-    f'"{mockup_end.RIGHT}" or "{mockup_end.CANCEL}", with his notes in the same reply'
-)
+CARD = mockup_end.CARD
+# Why the take withdraws a version's question, in the withdrawal's message.
+WHY = "no answer on the card"
 
 
 def stray_of(now: Taking, ask: Ask, sent: str | None) -> Ids:
@@ -71,15 +72,14 @@ def stray_fault(ask: Ask, replies: Ids) -> unread.Unread:
 def closed_fault(ask: Ask, slug: str, missing: tuple[str, str | None]) -> unread.Unread:
     """The line of his sent answer on the card of the version `ask` shows, which answers
     nothing for the reason `missing` gives, sent in the reply it gives: the Inbox closed the
-    card at it."""
+    card at it, and the take withdrew its question."""
     why, reply = missing
     question = ask.questions[0]
+    again = mockup_end.AGAIN.format(slug=slug, mockup=ask.mockup)
     found = (
         f"his answer on the card of the version {ask.mockup}, sent in {reply}, is no answer "
-        f"({why}), and Lem recorded nothing; the Inbox closed the card at it, so close the ask "
-        f'with lem ask close {slug} {ask.id} --why "no answer on the card", put the version '
-        f"again with lem ask put {slug} --file FILE --mockup {ask.mockup}, and tell him in one "
-        f"line that {CARD}"
+        f"({why}), and Lem recorded nothing; the Inbox closed the card at it, and Lem withdrew "
+        f"its question, so {again}"
     )
     return unread.Unread(
         number=question.number, why=unread.why_of(question, found), reply=reply
@@ -137,13 +137,24 @@ def words_in(now: Taking, reply: str | None) -> str | None:
     return None if found is None else inbox_read.own_words(found.body)
 
 
+def withdrawn(step: taking.Step, ask: Ask) -> answering.Applied:
+    """The step `step` on the version's `ask`, then its question withdrawn as `lem ask close`
+    withdraws it and the ask marked `put_again`, in the same write; nothing recorded."""
+    done = step(ask)
+    closed = replace(close.closing(WHY, done.ask).ask, put_again=True)
+    return replace(done, ask=closed)
+
+
 def unanswered(now: Taking, ask: Ask, sent: Sent, pick: picked.Pick | None) -> Stepped:
     """His answer on the card of the version `ask` shows, `sent` with its reply, read as `pick`,
-    which answers nothing: its line, with nothing recorded, and its reply kept as read."""
+    which answers nothing: its line, with nothing recorded, its reply kept as read, and the
+    question the Inbox closed withdrawn (`withdrawn`)."""
     reply, said = sent
-    why = mockup_end.missing(said, pick)
-    closed = closed_fault(ask, now.where.slug, (why, reply))
-    return stepped(now, ask, reply, (closed,))
+    missing = (mockup_end.missing(said, pick), reply)
+    shown, step = stepped(
+        now, ask, reply, (closed_fault(ask, now.where.slug, missing),)
+    )
+    return shown, partial(withdrawn, step)
 
 
 def on_card(now: Taking, ask: Ask, read: inbox_read.InboxRead, sent: Sent) -> Stepped:

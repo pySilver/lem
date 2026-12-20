@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 class Listed(Frozen, frozen=True, kw_only=True):
     """One ask with the keys that wait, its thread, criteria wait and the line for a move
     (`model/asks/moved_line.py`). Keep the mockup version, answer and note so the next session
-    can act on them after a handover.
+    can act on them after a handover, and the version to put again (`mockup_end.again`).
     """
 
     id: str
@@ -51,6 +51,7 @@ class Listed(Frozen, frozen=True, kw_only=True):
     mockup: str | None = None
     answer: str | None = None
     note: str | None = None
+    again: str | None = None
 
 
 class Shown(Frozen, frozen=True, kw_only=True):
@@ -83,8 +84,17 @@ def saved(ask: Ask, record: Record, sheet: Path) -> PageAnswer | None:
     return None
 
 
-def listed(ask: Ask, answer_on_page: PageAnswer | None) -> Listed:
-    """The ask as the command lists it."""
+def again_line(slug: str, mockup: str) -> str:
+    """The line of the version `mockup`, whose card a take withdrew, to put again."""
+    again = mockup_end.AGAIN.format(slug=slug, mockup=mockup)
+    return f"Lem withdrew the card of {mockup}, whose answer answered nothing: {again}"
+
+
+def listed(
+    ask: Ask, answer_on_page: PageAnswer | None, again: tuple[str, str | None]
+) -> Listed:
+    """The ask as the command lists it, with `again`, the task's slug and the version to put
+    again (`mockup_end.again`) or None, and its line in `say`."""
     keys = tuple(
         f"{ask.id}/{question.number}"
         for question in ask.questions
@@ -92,6 +102,7 @@ def listed(ask: Ask, answer_on_page: PageAnswer | None) -> Listed:
     )
     version = mockup_end.is_version(ask)
     answer = ask.questions[0].answer if version and ask.questions else None
+    slug, mockup = again
     return Listed(
         id=ask.id,
         kind=ask.kind,
@@ -100,10 +111,27 @@ def listed(ask: Ask, answer_on_page: PageAnswer | None) -> Listed:
         open=keys,
         criteria=ask.criteria,
         page_answer=answer_on_page,
-        say=moved_line.line_of(ask),
+        say=again_line(slug, mockup) if mockup else moved_line.line_of(ask),
         mockup=ask.mockup if version else None,
         answer=answer.words if answer else None,
         note=answer.note if answer else None,
+        again=mockup,
+    )
+
+
+def asks_of(record: Record, sheet: Path) -> tuple[Listed, ...]:
+    """Each ask of the task as the command lists it. This is the one place that sees the asks
+    whole, so it decides for each whether a later ask shows its version again
+    (`mockup_end.again`)."""
+    asks = record.task.asks
+    slug = record.task.slug
+    return tuple(
+        listed(
+            ask,
+            saved(ask, record, sheet),
+            (slug, mockup_end.again(ask, asks[index + 1 :])),
+        )
+        for index, ask in enumerate(asks)
     )
 
 
@@ -132,9 +160,7 @@ def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Sho
     sent = sent_now(here.workspace.state, slug, inbox, claude)
     record = here.read()
     return Shown(
-        asks=tuple(
-            listed(ask, saved(ask, record, here.sheet)) for ask in record.task.asks
-        ),
+        asks=asks_of(record, here.sheet),
         sent=sent,
         replies=replies.unhandled(
             inbox, late_listed.scanned(record, inbox), record.task.heard
