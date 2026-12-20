@@ -1,7 +1,7 @@
 """Where the owner answers a row of what waits for him (`board_model.wait_say` on `main`, its
 `where`): a session the task lacks or one that stopped, a merge review, the question of what
-the owner's repair at the merge call should change, a refused or conflicting merge; every other
-row is answered where the task says (`answer`).
+the owner's repair at the merge call should change, an answered task's choice in his Inbox, a
+refused or conflicting merge; every other row is answered where the task says (`answer`).
 
 Waits for you, the sidebar's hover, a task's header and its large card say the same words.
 """
@@ -52,6 +52,13 @@ CONFLICT = (
 # Where he answers the question of what his repair at the merge call should change, which his
 # Repair with no note left (`merges.repair_row`): its one place, the task's thread in his Inbox.
 REPAIRING = "Answer the question of what to repair in the task’s thread in your Inbox."
+# Where he answers an answered task's choice: its one place, the task's thread in his Inbox.
+CHOICE = (
+    "Pick an option, or write your answer, in the task’s thread in your Inbox. "
+    "The task’s session takes your answer."
+)
+# Where he answers a row whose words follow from its kind alone.
+FIXED = MappingProxyType({"choice": CHOICE})
 
 
 def where(seen: Seen, row: Row) -> str:
@@ -60,14 +67,23 @@ def where(seen: Seen, row: Row) -> str:
     task = seen.record.task
     if row.kind in {"session", "stopped"}:
         return lacking(task.status, row)
-    if row.key == repair_key(task.slug):
-        return REPAIRING
+    fixed = fixed_where(row)
+    if fixed is not None:
+        return fixed
     if row.kind in {"review", "merge"}:
         return merge(seen, row)
     landing = seen.record.landing
     if row.kind == "blocked" and landing is not None and landing.unclean is not None:
         return landing.unclean.fix
     return answer_of(task, row.after)
+
+
+def fixed_where(row: Row) -> str | None:
+    """Where he answers a row whose one place is the task's thread in his Inbox: the question
+    of what his repair should change, or an answered task's choice; None for another row."""
+    if row.key == repair_key(row.task):
+        return REPAIRING
+    return FIXED.get(row.kind)
 
 
 def lacking(status: str, row: Row) -> str:

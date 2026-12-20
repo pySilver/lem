@@ -27,6 +27,7 @@ GROUPS = MappingProxyType(
         "held": "held",
         "after_dropped": "after_dropped",
         "blocked": "blocked",
+        "choice": "choices",
         "plan": "plans",
         "review": "reviews",
         "merge": "pull_requests",

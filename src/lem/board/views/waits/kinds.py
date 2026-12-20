@@ -41,6 +41,7 @@ YOURS = MappingProxyType(
         "held": Said(YOU, USER, IN_STATE),
         "plan": Said(YOU, PAGE, IN_STATE),
         "review": Said(YOU, PAGE, "since the merge agent wrote it"),
+        "choice": Said(YOU, USER, "since the choice reached your Inbox"),
     }
 )
 # The hover of a row of the shape whose time counts from his newest question (`Row.asked`).

@@ -29,7 +29,7 @@ type Link = Callable[[str], str | None]
 NOTHING = "Nothing waits for you."
 UNSEEN = "Nothing that Lem can see waits for you."
 # The kinds whose one place is the task's thread in the Inbox.
-INBOX = frozenset(("breaker", "plan"))
+INBOX = frozenset(("breaker", "choice", "plan"))
 # The kinds whose place the write of their hold or ask kept.
 KEPT = frozenset(("criteria", "held"))
 PULL = frozenset(("review", "merge"))

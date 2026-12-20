@@ -40,8 +40,9 @@ from lem.records.base import Moment
 OWN_NOTE = frozenset(("session", "stopped", "after_dropped"))
 # The rows of the owner's hold: of the criteria, and of his other waits (`model/owner/held.py`).
 HELD = frozenset(("criteria", "held"))
-# The rows the Inbox never sends: a merge review, which goes as the question of its merge.
-UNSENT = frozenset(("review",))
+# The rows the Inbox never sends: a merge review, which goes as the question of its merge, and
+# an answered task's choice, which its session's ask put in the Inbox as its one message.
+UNSENT = frozenset(("review", "choice"))
 type Live = dict[str, str]
 type Facts = tuple[RowFacts, ...]
 

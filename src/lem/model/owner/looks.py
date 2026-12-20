@@ -20,6 +20,7 @@ type Kind = Literal[
     "held",
     "after_dropped",
     "blocked",
+    "choice",
     "plan",
     "review",
     "merge",
