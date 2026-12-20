@@ -145,7 +145,9 @@ def halted(
 
 
 def held(home: Path, environ: Mapping[str, str], folder: Path) -> Shown:
-    """Check both ports under the serve lock, before any server stops."""
+    """Check both ports under the serve lock, before any server stops, and whether Tailscale
+    keeps a wanted door shut: once, before any connection to a server opens, since a slow
+    `tailscale status` on that connection would outlast the server's keep-alive."""
     settings = machine.settings(home)
     port = machine.guarded(settings.port, environ)
     door = Wanted()
