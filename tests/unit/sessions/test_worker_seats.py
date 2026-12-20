@@ -99,6 +99,8 @@ def test_a_default_worker_seat_shows_the_seat_its_lead_starts_and_where_its_part
     own = agents / "lem-builder.md"
     own.write_text(f"---\nname: lem-builder\nmodel: sonnet\n{front}---\nOur rules.\n")
     printed = msgspec.to_builtins(seats.worker_seat(here, SLUG, "builder"))
+    parts = (printed["agent"], printed["model"], printed["effort"])
+    assert parts == ("claude", "sonnet", seat.partition(":")[2] or None)
     assert (printed["seat"], printed["source"]) == (seat, DEFAULT)
     path = str(own.resolve())
     assert printed["definition"] == path
