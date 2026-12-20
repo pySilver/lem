@@ -241,12 +241,13 @@ def test_init_keeps_the_owners_ignore_lines_and_adds_each_missing_line_of_lems_o
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
-            '[seats]\nreviewer = "claude/fable:high"\nexperts = ["claude/opus:high"]\n'
+            '[seats]\nreviewer = "claude/fable:high"\nplanner = "codex/plan:high"\n'
+            'experts = ["claude/opus:high"]\n'
         )
     made = initialized_in(checkout, "main")
     if scope:
         assert made.reviewer == "claude/fable:high"
-        assert not {"experts", "reviewer"}.intersection(
+        assert not {"experts", "reviewer", "planner"}.intersection(
             tomllib.loads((checkout / places.TEAM).read_text())["seats"]
         )
     assert made.ignore == str(ignore)

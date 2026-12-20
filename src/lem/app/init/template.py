@@ -93,7 +93,7 @@ topics = []
 # task through with its defender.
 $reviewer
 # The defender of a careful or large plan in its talk with the reviewer: "claude" or "codex".
-planner = "claude/opus:high"
+$planner
 # The merge agent, which reads each proposed task and merges it or calls the owner: "claude" or
 # "codex", read-only.
 # merger = "agent/model:effort"
@@ -174,9 +174,12 @@ def written(base: str | None, codex: str, *, own: frozenset[str] = NO_SEATS) -> 
     """The text for the base branch `base`, on a machine with Codex (`yes`) or without."""
     listed = ", ".join(map(quoted_of, experts_of(codex)))
     reviewer = "" if "seats.reviewer" in own else f'reviewer = "{reviewer_of(codex)}"'
+    planner = "" if "seats.planner" in own else 'planner = "claude/opus:high"'
     experts = "" if "seats.experts" in own else f"experts = [{listed}]"
     base_line = "" if base is None else f"base = {quoted_of(base)}"
-    return TEMPLATE.substitute(base=base_line, reviewer=reviewer, experts=experts)
+    return TEMPLATE.substitute(
+        base=base_line, reviewer=reviewer, planner=planner, experts=experts
+    )
 
 
 def quoted_of(word: str) -> str:
