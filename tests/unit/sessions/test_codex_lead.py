@@ -104,9 +104,8 @@ def test_the_lead_and_the_plan_talks_defender_on_codex_both_start_off_the_daemon
 def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
     tmp_path: Path,
 ) -> None:
-    """This repository's own seat, `claude/opus:high`, written in the team's file: the line
-    `main` gives at dd5640d6e (Lem 0.4.31), word for word, with its file of the standing texts,
-    and a Claude defender gets no line of Lem's."""
+    """The project's Claude seat gets the standing texts and reads of the installed
+    prompts for its workers. A Claude defender gets no line of Lem's."""
     here = lead_of(
         tmp_path, 'session = "claude/opus:high"\nplanner = "claude/opus:high"'
     )
@@ -123,6 +122,9 @@ def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
         "high",
         "--plugin-dir",
         str(paths.root()),
+        "--allowedTools",
+        f"Read(/{paths.root()}/skills/**)",
+        f"Read(/{paths.root()}/agents/**)",
         "--append-system-prompt-file",
         str(texts),
         "--exclude-dynamic-system-prompt-sections",

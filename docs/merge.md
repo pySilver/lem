@@ -82,6 +82,7 @@ The round of your repair counts toward [the review’s stop](when-lem-needs-you.
 
 - **Repair with no note and no fix**. Lem asks in the task’s thread what to change. **Waits for you** shows
   “Say what your repair of the pull request should change.” Answer there or in the session.
+  To return to the merge question, type only **Back**. Lem waits for your approval.
 - **An older question**. If a newer merge review replaced it, nothing starts. The thread links the new question.
 - **No commit**. The merge question comes again with “Lem asks again, since the repair ‘…’ made
   no commit” and the builder’s reason.

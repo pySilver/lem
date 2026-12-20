@@ -5,7 +5,7 @@ import re
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from lem.adapters import seat_profile
+from lem.adapters import claude_checkouts, seat_profile
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 
@@ -133,6 +133,7 @@ def claude_reach(access: Access) -> list[str]:
         CLAUDE_SANDBOX,
         "--add-dir",
         access.reach.task,
+        *claude_checkouts.brief_reads(access.reach.common),
     ]
 
 

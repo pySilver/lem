@@ -246,32 +246,57 @@ CHANGES = ("Careful", STOP, THINK)
 
 
 @pytest.mark.parametrize(
-    ("selected", "expected"),
+    ("group", "expected"),
     (
         pytest.param(None, (), id="single-question"),
-        pytest.param((KEEP,), ORDINARY, id="keep"),
-        pytest.param(("Careful",), ("Careful", "Build", "Interview"), id="change-one"),
+        pytest.param(ThreadAnswer(selected=(KEEP,)), ORDINARY, id="keep"),
         pytest.param(
-            (KEEP, "Careful"), ("Careful", "Build", "Interview"), id="override-keep"
+            ThreadAnswer(selected=("Careful",)),
+            ("Careful", "Build", "Interview"),
+            id="change-one",
         ),
-        pytest.param(CHANGES, CHANGES, id="change-all"),
-        pytest.param((KEEP,), CHANGES, id="reversed-proposals"),
-        pytest.param(("Keep both", STOP), (STOP, "Interview"), id="already-careful"),
-        pytest.param((), (), id="only-another-block"),
+        pytest.param(
+            ThreadAnswer(selected=(KEEP, "Careful")),
+            ("careful", "build", "interview"),
+            id="override-keep",
+        ),
+        pytest.param(ThreadAnswer(selected=CHANGES), CHANGES, id="change-all"),
+        pytest.param(ThreadAnswer(selected=(KEEP,)), CHANGES, id="reversed-proposals"),
+        pytest.param(
+            ThreadAnswer(selected=("Keep both", STOP)),
+            (STOP, "Interview"),
+            id="already-careful",
+        ),
+        pytest.param(ThreadAnswer(), (), id="only-another-block"),
+        pytest.param(
+            ThreadAnswer(selected=(KEEP,), note="Make it careful."),
+            (),
+            id="note-against-keep",
+        ),
+        pytest.param(
+            ThreadAnswer(selected=(KEEP,), other="But careful please."),
+            (),
+            id="other-against-keep",
+        ),
+        pytest.param(
+            ThreadAnswer(selected=("Careful",), text="Wait for my plan review."),
+            (),
+            id="words-beside-a-change",
+        ),
     ),
 )
 def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    selected: tuple[str, ...] | None,
+    group: ThreadAnswer | None,
     expected: tuple[str, ...],
 ) -> None:
     from lem.records.owner_word import OwnerWord
 
     made = shaped(tmp_path, monkeypatch)
-    if selected is not None:
-        first_answer(made, capsys, selected, expected)
+    if group is not None:
+        first_answer(made, capsys, group, expected)
         return
     ours = inbox_asked(made, SLUG)
     theirs = inbox_asked(made, OTHER)
@@ -324,10 +349,11 @@ def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision
 def first_answer(
     made: Shaped,
     capsys: pytest.CaptureFixture[str],
-    selected: tuple[str, ...],
+    answer: ThreadAnswer,
     expected: tuple[str, ...],
 ) -> None:
     """Each choice keeps its proof, even when a different change is his only pick."""
+    selected = answer.selected
     text = FIRST
     alternatives = CHANGES
     marked = len(expected) == 2
@@ -351,7 +377,7 @@ def first_answer(
         f"{receipt.message_id}/q-2": ThreadAnswer(selected=("Yes",), note="Careful.")
     }
     if selected:
-        answers[f"{receipt.message_id}/q-1"] = ThreadAnswer(selected=selected)
+        answers[f"{receipt.message_id}/q-1"] = answer
     reply = made.inbox.owner_answers(receipt.thread_id, answers, ", ".join(selected))
     log = (
         "decisions",
@@ -377,12 +403,18 @@ def first_answer(
         assert isinstance(decision, Taken) and decision.proof is not None
         assert decision.proof.quote == (change if change in selected else selected[0])
     task = made.record().task
-    assert bool(task.owner_careful) == (marked or "Careful" in expected)
+    careful = marked or "careful" in map(str.lower, expected)
+    assert bool(task.owner_careful) == careful
     assert len(task.decisions) == len(expected)
-    wrong = "Not careful" if marked or "Careful" in expected else "Careful"
-    for invalid in (wrong, "Yes", "careful until its merge"):
+    wrong = "Not careful" if careful else "Careful"
+    code = "owner-word-reply"
+    invalid_picks: tuple[str, ...] = (wrong, "Yes", "careful until its merge")
+    if selected and not expected:
+        code = "owner-word-ambiguous"
+        invalid_picks = ("not careful", "careful")
+    for invalid in invalid_picks:
         refused = made.run(capsys, *log, "--what", SETTINGS[0], "--chose", invalid)
-        assert refused.get("refusal", {}).get("code") == "owner-word-reply", refused
+        assert refused.get("refusal", {}).get("code") == code, refused
     assert made.record().task.decisions == task.decisions
 
 

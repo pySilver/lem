@@ -34,7 +34,7 @@ from lem.kernel.errors import Refusal
 from lem.store import guard, places
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+    from collections.abc import Generator, Mapping, Sequence
     from io import TextIOWrapper
 
 LOCK = "serial.lock"
@@ -97,35 +97,49 @@ def named(stream: IO[str], line: str) -> None:
     stream.flush()
 
 
-def ran(folder: Path, words: Sequence[str]) -> int:
+def ran(folder: Path, words: Sequence[str], environ: Mapping[str, str]) -> int:
     """Run the command under the lock of the repository `folder` is in, after the gate
     (`gated`), and give its exit, `checks_group.LIMITED` past its limit."""
     command = words_of(words)
     workspace = places.workspace(folder)
-    guard.writable(workspace.state)
     with ExitStack() as freeing:
-        stop = gated(freeing, workspace.checkout)
+        try:
+            stop = acquired(freeing, workspace, " ".join(command), environ)
+        except PermissionError as error:
+            raise fence_run.denied(error) from error
         if stop is not None:
             return stop
-        with holding(
-            places.locks_folder(workspace.state) / LOCK,
-            " ".join(command),
-            checks_lender.of_serial(
-                os.environ, workspace, fence_run.slug_of(os.environ)
-            ),
-        ):
-            code = checks_group.exited(
-                command, limit=fence_run.limit_of(os.environ), name="lem serial"
-            )
-    return code if code >= 0 else checks_group.SIGNALLED - code
+        return checks_group.exited(
+            command,
+            environ=environ,
+            limit=fence_run.limit_of(environ),
+            name="lem serial",
+        )
 
 
-def gated(freeing: ExitStack, checkout: Path) -> int | None:
+def acquired(
+    freeing: ExitStack,
+    workspace: places.Workspace,
+    shown: str,
+    environ: Mapping[str, str],
+) -> int | None:
+    """Take a place, then the serial lock. Release both on exit, even if the lock fails."""
+    guard.writable(workspace.state)
+    slug = fence_run.slug_of(environ)
+    stop = gated(freeing, workspace.checkout, slug)
+    if stop is None:
+        lock = places.locks_folder(workspace.state) / LOCK
+        lender = checks_lender.of_serial(environ, workspace, slug)
+        freeing.enter_context(holding(lock, shown, lender))
+    return stop
+
+
+def gated(freeing: ExitStack, checkout: Path, slug: str) -> int | None:
     """Wait at the gate, whose place `freeing` gives back: before the lock, as a landing waits,
     so that no run holds the lock while it waits. None when the run may go on, else the exit of
     what stopped its wait."""
     gate = checks_gate.Gate(
-        slug=fence_run.slug_of(os.environ),
+        slug=slug,
         repo=checkout,
         teller=checks_tellers.Spoken(name="lem serial"),
         test=True,

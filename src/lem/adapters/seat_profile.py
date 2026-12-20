@@ -119,10 +119,14 @@ def prepared(reach: Reach) -> Reach:
 
 def filesystem(reach: Reach) -> str:
     """The profile's filesystem table, as TOML on one line."""
+    return writable_paths(reach.writable())
+
+
+def writable_paths(paths: tuple[str, ...]) -> str:
+    """Grant writes to these paths and private scratch space. A test needs no git writes."""
     table = tomlkit.inline_table()
-    table.update(
-        {":root": "read", ":tmpdir": "write"} | dict.fromkeys(reach.writable(), "write")
-    )
+    table.update({":root": "read", ":tmpdir": "write"})
+    table.update(dict.fromkeys(paths, "write"))
     return table.as_string()
 
 

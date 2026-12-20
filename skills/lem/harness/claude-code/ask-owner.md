@@ -531,7 +531,8 @@ review's stop at round N, the blocked task, his order), and only while that thin
    question named, with no `lem decisions log`: the repair keeps his reply as its proof, the
    merge agent's fix that his question showed, and his note in it as his own words. Lem asks what
    to repair only after a bare Repair on a question that showed no fix, or a fix beside a
-   `Check:`, whose Repair is the one that makes the repair his note names. Its builder then goes as
+   `Check:`. On **Back** alone the command returns to the merge question. Wait for a new answer.
+   When the command gives a builder, it goes as
    `stages/land-owner.md`, step 7, says, and `lem land repair SLUG --none "REASON"` ends it when
    it commits nothing. His Repair, Merge or Drop at the review's stop is `lem land answer SLUG
    --round N repair|merge|drop --reply ID`, his label in lower case, and his note on a Repair goes

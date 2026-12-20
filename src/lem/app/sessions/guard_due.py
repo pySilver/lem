@@ -23,12 +23,15 @@ def due(line: Timeline, facts: Facts, now: datetime) -> Due | None:
     if not facts.working() or facts.limit:
         return None
     start = clock_start(line)
-    since = max(start, facts.sign) if facts.read and facts.sign else start
+    since = max(start, facts.sign) if facts.sign else start
     worked = worked_due(line, facts, start)
     if worked is not None:
         return worked
     place = sent_wake(line, facts, since)
     if place is None:
+        # An interrupt delays the first status message. It answers no message already sent.
+        if facts.interrupted is not None:
+            since = max(since, facts.interrupted)
         quiet = (now - since).total_seconds() >= QUIET_SECONDS
         return Due(step="status", since=since) if quiet else None
     return after_wake(line, facts, place, now)
@@ -42,11 +45,10 @@ def clock_start(line: Timeline) -> datetime:
 
 
 def worked_due(line: Timeline, facts: Facts, start: datetime) -> Due | None:
-    """`worked` when the signs read and show a turn at or after the newest status wake that
-    the unread clock sent after the clock's start."""
+    """Work at or after an unread status wake answers it even without a process read."""
     wakes = line.status_after(start)
     sign = facts.sign
-    if not (wakes and facts.read and sign):
+    if not (wakes and sign):
         return None
     newest = line.events[wakes[-1]]
     if not newest.unread or sign < newest.at:

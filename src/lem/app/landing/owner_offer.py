@@ -3,9 +3,9 @@
 Check the reply against the review the question showed. A typed Repair takes the fix of the
 read that counts now. Keep the owner's note apart from the merge agent's fix (`repair_offer`).
 
-The question binds the read as the Inbox shows it (`merge_calls.calling`, which gives a merge
-verdict Lem's reason why the merge is still his), so the read his reply is checked against is
-that one too, from the same function on the landing's world (`shown_read`).
+The question binds the read as the Inbox shows it (`merge_calls.review`, which gives a merge
+verdict Lem's reason why the merge is still his). The edit of the pull request must finish
+first. A merge over a lost answer already passed `merge_word.explicit` under the lock.
 """
 
 from typing import TYPE_CHECKING
@@ -41,8 +41,18 @@ def check_read(
     if shown is None:
         return None
     read = shown_read(context)
+    slug = context.record.task.slug
     if shown != repair_offer.identity(read):
-        raise older(context.record.task.slug, proof)
+        raise older(slug, proof)
+    landing = context.record.landing
+    proposed = landing.proposed if landing else None
+    if proposed is not None and proposed.text_waits is not None:
+        raise Refusal(
+            "text-waits",
+            f"the review matches the owner's reply {proof.reply}. GitHub still needs "
+            f"the new pull request text for {slug}",
+            "the board retries the edit. After it succeeds, try the same reply again",
+        )
     return read
 
 
@@ -59,7 +69,7 @@ def shown_read(context: Context) -> MergeRead | None:
         feature=world.feature is not None,
         front=world.front,
     )
-    return merge_calls.calling(Look(record=context.record, basis=basis))
+    return merge_calls.review(Look(record=context.record, basis=basis))
 
 
 def older(slug: str, proof: OwnerWord) -> Refusal:

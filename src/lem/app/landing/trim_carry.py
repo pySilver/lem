@@ -9,7 +9,7 @@ lose and gain `model/landing/trim_plan.py`'s. A commit with any other line is no
 review that is due is the usual one.
 """
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from msgspec.structs import replace
 
@@ -29,6 +29,14 @@ type Texts = tuple[bytes | None, bytes | None]
 type Named = tuple[OutOfReach, ...]
 
 
+class Trim(NamedTuple):
+    """Where the branch started, the repair's parent and tip, and the review's entries."""
+
+    base: str
+    span: Span
+    named: Named
+
+
 def one_child(git: Git, where: Path, span: Span) -> bool:
     """The newer commit is the only commit after the older, with the older as its parent."""
     commits = git.commits(where, *span)
@@ -44,42 +52,49 @@ def shown(git: Git, where: Path, span: Span, path: str) -> Texts:
     return before, git.show(where, span[1], path)
 
 
-def path_trimmed(git: Git, where: Path, span: Span, path: str, named: Named) -> bool:
-    """One changed path only trims what the entries name: a test file by its tests, the plan
-    by the test lines of the named criteria."""
-    texts = shown(git, where, span, path)
-    tests = tuple(one for one in named if one.path == path)
-    if tests:
-        return trim_lines.tests_trimmed(*texts, tests)
-    criteria = frozenset(one.criterion for one in named)
-    return trim_plan.plan_trimmed(*texts, criteria)
+def path_trimmed(git: Git, where: Path, trim: Trim, path: str) -> bool:
+    """Only a test the branch added may go. A file already on the base must stay.
+    In the plan only the test lines of the named criteria may change."""
+    texts = shown(git, where, trim.span, path)
+    tests = tuple(one for one in trim.named if one.path == path)
+    if not tests:
+        criteria = frozenset(one.criterion for one in trim.named)
+        return trim_plan.plan_trimmed(*texts, criteria)
+    base = git.show(where, trim.base, path)
+    return trim_lines.tests_trimmed(*texts, tests, base=base)
 
 
-def trimmed(git: Git, where: Path, span: Span, plan: str | None, named: Named) -> bool:
+def trimmed(git: Git, where: Path, trim: Trim, plan: str | None) -> bool:
     """The commit after the review's tip changes only the named files and the plan, and each
     of them only by its trim."""
-    if not one_child(git, where, span):
+    if not one_child(git, where, trim.span):
         return False
-    changed = git.changed_paths(where, *span)
-    allowed = {one.path for one in named}
+    changed = git.changed_paths(where, *trim.span)
+    allowed = {one.path for one in trim.named}
     if plan:
         allowed.add(plan)
     if not changed or not allowed.issuperset(changed):
         return False
-    return all(path_trimmed(git, where, span, path, named) for path in changed)
+    moved = git.gone(where, trim.base, trim.span[0])
+    if any(entry.to in changed for entry in moved):
+        return False
+    return all(path_trimmed(git, where, trim, path) for path in changed)
 
 
 def gathered(git: Git, where: Path, record: Record, world: World) -> World:
     """The newest answered review's tip, when git proves the trim from it up to the start of
     the item commits, or up to the tip."""
-    landing = record.landing
-    last = newest(landing) if landing else None
+    last = newest(record.landing) if record.landing else None
     tip = world.item_chain[0] if world.item_chain else world.tip
-    if last is None or tip is None or last.tip == tip:
+    if last is None or not last.out_of_reach:
+        return world
+    if tip is None or last.tip == tip:
+        return world
+    base = git.merge_base(where, world.base, last.tip)
+    if base is None:
         return world
     plan = record.task.plan.path if record.task.plan else None
-    if last.out_of_reach and trimmed(
-        git, where, (last.tip, tip), plan, last.out_of_reach
-    ):
+    trim = Trim(base, (last.tip, tip), last.out_of_reach)
+    if trimmed(git, where, trim, plan):
         return replace(world, trimmed_from=last.tip)
     return world

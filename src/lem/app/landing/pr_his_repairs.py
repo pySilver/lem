@@ -56,6 +56,8 @@ def merge_line(repair: OwnerRepair) -> str:
         said = f"the fix was the merge agent's: '{one_line(repair.fix)}'"
     elif repair.what is not None:
         said = f"his words: '{one_line(repair.proof.quote)}'"
+    elif repair.ended is not None:
+        return f"{head} {proof_of(repair.proof)}, then went back. No builder started."
     else:
         said = "the question of what to repair waits for his words"
     return finished(head, repair, said)

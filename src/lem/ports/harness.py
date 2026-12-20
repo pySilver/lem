@@ -54,9 +54,8 @@ class Limit(Frozen, frozen=True, kw_only=True):
 
 
 class Signs(Frozen, frozen=True, kw_only=True):
-    """A session's newest sign can come from its transcript even with `read=False`. Only a read of
-    its process tells whether a turn runs, when it ended and whether it met a plan limit,
-    another API error or the owner's interrupt.
+    """A transcript can show a turn even with `read=False`. Only a read of the process
+    can show that no shell command runs and a restart is safe.
     """
 
     sign: Moment | None = None

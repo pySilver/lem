@@ -73,7 +73,13 @@ def turn(row: Row, latest: Moment | None) -> Signs | None:
     """The native event that proves the latest turn started or ended."""
     event = decoded(row.payload, Event) if row.kind == "event_msg" else None
     if event and event.kind in {"task_complete", "turn_aborted"}:
-        return Signs(sign=latest, turn="ended", ended=row.timestamp, read=False)
+        return Signs(
+            sign=latest,
+            turn="ended",
+            ended=row.timestamp,
+            interrupted=event.kind == "turn_aborted",
+            read=False,
+        )
     if event and event.kind == "task_started":
         return Signs(sign=latest, turn="runs", read=False)
     return None

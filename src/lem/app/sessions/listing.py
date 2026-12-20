@@ -238,7 +238,7 @@ def read_now(
     if look.shown.carries(opened, now) is None:
         return signs.Read()
     counted = look.counted().get(slug, ())
-    return signs.read_signs(here, slug, opened.session, counted)
+    return signs.read_signs(here, slug, opened.session, now, counted)
 
 
 def closed_in(acts: tuple[Act, ...], session: str) -> str | None:

@@ -170,23 +170,47 @@ def test_criterion_2_a_whole_sentence_he_typed_merges_and_shows_only_its_quote(
     assert owner_word.shown(proof.at) == owner_word.shown(minutes(minute))
 
 
-def test_criterion_3_words_he_typed_before_the_proposal_do_not_count(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize(
+    "new_review",
+    (
+        pytest.param(False, id="before-proposal"),
+        pytest.param(True, id="before-new-review-of-same-tip"),
+    ),
+)
+def test_criterion_3_words_he_typed_before_the_merge_question_do_not_count(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    *,
+    new_review: bool,
 ) -> None:
     from lem.records import owner_word
+    from unit.landing import test_owner_repair_word as repair
+    from unit.landing.merges import opened
 
-    proposed = owner_word.shown(PROPOSED)
-    made = shop(tmp_path, monkeypatch)
+    if new_review:
+        first = repair.offered(repair.FIX_A, 10)
+        second = repair.offered(repair.FIX_B, 40)
+        made = shop(tmp_path, monkeypatch, opened(reads=(first, second)))
+        repair.moved_on(made)
+        since = second.at
+    else:
+        made = shop(tmp_path, monkeypatch)
+        since = PROPOSED
     talk = in_session(made, monkeypatch, SLUG)
-    talk.typed(minutes(-60), "merge it when it is green")
-    talk.typed(minutes(-20), "yes")
-    for words in ("yes", "merge it when it is green"):
-        said = lem(capsys, made.checkout, *owner_merge("--typed", words))
+    words = "merge it" if new_review else "merge it when it is green"
+    talk.typed(minutes(20 if new_review else -60), words)
+    talk.typed(since, "yes")
+    for quote in (words, "yes"):
+        said = lem(capsys, made.checkout, *owner_merge("--typed", quote))
         refused(made, said)
         assert said["refusal"]["code"] == "owner-word-typed", said
-        assert proposed in said["refusal"]["why"], said
+        assert owner_word.shown(since) in said["refusal"]["why"], said
     landing = made.record().landing or Landing()
     assert (landing.intent, landing.standing) == (None, None)
+    talk.typed(minutes(50), words)
+    assert lem(capsys, made.checkout, *owner_merge("--typed", words))["ok"]
+    assert proven(made).at == minutes(50)
 
 
 def inbox_of(made: Shop, monkeypatch: pytest.MonkeyPatch) -> FakePlannotator:

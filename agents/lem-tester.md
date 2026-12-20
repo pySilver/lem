@@ -51,13 +51,12 @@ paragraphs after its rule 14, which you read there, since this file copies none;
 rule of its rule 14 holds for the docstrings of your tests; and your own rule 4 in place of the
 builder's:
 
-4. **Check what your steps name.** Run the tests your steps name: your own test files, and on a
-   break the tests of the changed code and of its direct callers, as "The break first" says. Run
-   the formatter, linter and type checker the project's `AGENTS.md` names on your own files alone.
-   Run no other test, no whole test folder or level, and no full gates: the landing runs the full
-   checks. For every test you run, in run 1, in the break first and in the repair run: run each
-   test as `lem fence -- COMMAND`; it may wait, so run it in the background while other work is
-   left. A `checks.serial` test runs through your brief's `lem serial` line.
+4. **Check your test files.** On a break also test the changed code and its direct callers
+   ("The break first"). Run the formatter, linter and type checker from the project's
+   `AGENTS.md` on your files alone. Leave whole folders, levels and full gates to the landing.
+   Run every test through `lem fence -- COMMAND`, in the background while other work remains.
+   For a `checks.serial` test use your brief's `lem serial` line instead. If Lem refuses
+   the place or lock, return the call and folder as the builder's rule 2 says.
 
 The builder's file is
 `.claude/agents/lem-builder.md` in the main checkout when the project has its own, else

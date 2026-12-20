@@ -3,7 +3,7 @@ builder makes and one review round reads (`model/landing/owner_repair.py`).
 
 A repair keeps the tip he asked to repair, his own words of what to repair (none while the
 question of what to repair waits for his answer), its moment, the proof of his word as Lem
-checked it, and, when its builder ended with no commit, the moment and the builder's reason.
+checked it, and the moment and reason if he went back or the builder ended with no commit.
 On a question that showed the merge agent's fix, it keeps that fix and his note apart, and his
 pick fills his words, so that the release before reads a started repair. Each is a record of
 its own in `Landing.repairs`, a key the release before reads past.
@@ -14,8 +14,7 @@ from lem.records.owner_word import OwnerWord
 
 
 class RepairEnded(Frozen, frozen=True, kw_only=True):
-    """The end of the builder of his repair with no commit: its moment, and the builder's
-    reason."""
+    """When and why a repair ended without a change, including a return before a build."""
 
     at: Moment
     why: str
@@ -23,7 +22,7 @@ class RepairEnded(Frozen, frozen=True, kw_only=True):
 
 class OwnerRepair(Frozen, frozen=True, kw_only=True):
     """One repair of the owner's at the merge call: the tip he asked to repair, his words or
-    his pick (`what`, None while the question of what to repair waits), its moment, the proof of
+    his pick (`what`, None if no builder started), its moment, the proof of
     his word, its end with no commit (`ended`), the merge agent's fix his Repair sends (`fix`),
     and his note beside it (`note`, None for a bare pick)."""
 

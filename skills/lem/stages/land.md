@@ -317,10 +317,11 @@ last run that passed.
      findings", and as its paths `reviews/review-N.md` and the plan. It deletes only those tests,
      and only a row's lines where an entry names a row (`test_x[ID]`), with each import, helper or
      local that only they used, and puts `- no test: REASON` in the place of each test line it
-     took, in one commit that changes nothing else. Then `lem land next SLUG` names the checks of
-     the new tip and no new round: the review that named the tests covers that commit (Lem's trim
-     takes a row of a Python file alone, and a row of another language's file takes a round). Such a should alone keeps the request green, and it is no line
-     of `## Left open`.
+     took, in one commit that changes nothing else. Run `lem land next SLUG` for the checks of
+     the new tip. The review covers the commit only when Lem can prove that the branch added
+     the named Python tests, rows or checks and the commit only trims them. Another language
+     or an uncertain result needs the usual read. A proven trim alone keeps the request green
+     and adds no line to `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
      recorded ones. `lem land file SLUG` writes one item in the
      backlog folder, `worth: later`, for each one over the bar whose `open` item neither the tip

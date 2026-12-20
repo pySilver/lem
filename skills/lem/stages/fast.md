@@ -35,7 +35,7 @@ builder (`prompts/session.md`, "A queued task").
      task.
 
      ```bash
-     lem task read SLUG --type fix --why "WHY" --track small --then fast --wait criteria
+     lem task read SLUG --type fix --why "WHY" --track small --then fast --someone-else --wait criteria
      ```
 
      Say its `say`. Then show him the criterion as `criteria.md` has it, its case with it, and put

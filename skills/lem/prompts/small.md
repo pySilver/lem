@@ -52,7 +52,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    denies a test command without it. A test that the settings' `checks.serial` lists
    (`lem --repo WORKTREE settings show`), or that belongs to such a suite, two tasks cannot run at
    the same time: run it through `lem --repo WORKTREE serial -- COMMAND`, which takes its place
-   itself, never bare. When your brief has a line `check: ...`, run that check too, on the change
+   itself, never bare. If Lem refuses the place or lock, give the task's session the call
+   and folder as the builder's rule 2 says. When your brief has a line `check: ...`, run it on the change
    as you commit it, and fix what it finds.
 5. **Does the fast track still fit?** Read `flow.topics` in `lem --repo WORKTREE settings show`, the sentences of
    what must never go wrong here. Stop when the change could reach one (in doubt, it could), needs

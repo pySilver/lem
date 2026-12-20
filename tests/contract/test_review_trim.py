@@ -10,6 +10,7 @@ landing gathers (`app/landing/world.py::gather`), since git's proof of the commi
 from typing import TYPE_CHECKING
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
 from fakes.forge import LocalForge
@@ -118,14 +119,27 @@ def ports_of(repo: RealRepo, home: Path) -> wiring.Ports:
     )
 
 
+@pytest.mark.parametrize(
+    ("original", "before", "expected"),
+    [
+        pytest.param(CASES, OLDER, Held, id="branch-added-the-test"),
+        pytest.param(CASES, f"{OLDER}\n\n{ADDED}", Due, id="base-held-the-named-test"),
+        pytest.param(
+            "tests/test_before.py", f"{OLDER}\n\n{ADDED}", Due, id="renamed-base-file"
+        ),
+    ],
+)
 def test_the_review_covers_the_commit_that_only_deletes_the_test_it_named(
-    tmp_path: Path,
+    tmp_path: Path, original: str, before: str, expected: type[Held | Due]
 ) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {".lem/settings.toml": SETTINGS.encode()})
+    base = {".lem/settings.toml": SETTINGS.encode(), original: before.encode()}
+    repo = RealRepo.init(tmp_path / "repo", base)
     space = workspace(repo.checkout)
     record = planned(task(**{**PREPARED, "filed": ()}))
     worktree = where.worktree(space, record.task.slug)
     run_git(repo.checkout, "worktree", "add", "--quiet", "-b", BRANCH, str(worktree))
+    if original != CASES:
+        run_git(worktree, "mv", original, CASES)
     write(worktree, {CASES: f"{OLDER}\n\n{ADDED}".encode(), PLAN: CRITERIA.encode()})
     run_git(worktree, "add", "--all")
     run_git(worktree, "commit", "--quiet", "--message", "feat: the card")
@@ -151,7 +165,10 @@ def test_the_review_covers_the_commit_that_only_deletes_the_test_it_named(
         run_git(worktree, "commit", "--quiet", "--message", "test: the repair")
         seen = gather(ports, space, record, MOMENT, fetch=False)
         held[name] = review.holds(record, seen)
-    assert isinstance(held["only the named test"], Held), held
+    result = held["only the named test"]
+    assert isinstance(result, expected), held
+    if isinstance(result, Due):
+        assert result.step == "read"
     for name in ("and a line", "and an older test"):
         found = held[name]
         assert isinstance(found, Due), (name, found)

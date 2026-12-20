@@ -85,21 +85,32 @@ def test_a_codex_worker_commits_in_its_worktree_and_writes_nothing_of_the_checko
     )
 
 
-def test_lem_fence_runs_a_codex_workers_command_in_its_profile(tmp_path: Path) -> None:
-    repo, tree, _, reach = repository(tmp_path)
-    environ = {
-        **scratch(tmp_path),
-        seat_profile.ENV: seat_profile.filesystem(reach),
-        "LEM_TASK": "one",
-    }
+@pytest.mark.parametrize(
+    ("gate", "handed_over"),
+    [
+        pytest.param("fence", False, id="worker"),
+        pytest.param("fence", True, id="session-fence"),
+        pytest.param("serial", True, id="session-serial"),
+    ],
+)
+def test_lem_fence_runs_a_codex_workers_command_in_its_profile(
+    tmp_path: Path, gate: str, *, handed_over: bool
+) -> None:
+    repo, tree, other, reach = repository(tmp_path)
+    environ = {**scratch(tmp_path), "LEM_TASK": "one"}
+    call = ["--repo", str(tree), gate]
+    if handed_over:
+        call.extend(("--for-worker", "one"))
+    else:
+        environ[seat_profile.ENV] = seat_profile.filesystem(reach)
     readme = repo.checkout / "README.md"
-    refused = lem(
-        "fence", "--", "sh", "-c", f"echo x >> {readme}", cwd=tree, env=environ
-    )
+    refused = lem(*call, "--", "sh", "-c", f"echo x >> {readme}", cwd=tree, env=environ)
     assert refused.code != 0
     assert readme.read_text() == "base\n"
-    wrote = lem(
-        "fence", "--", "sh", "-c", "echo x >> fenced.txt", cwd=tree, env=environ
-    )
-    assert wrote.code == 0
+    wrote = lem(*call, "--", "sh", "-c", "echo x >> fenced.txt", cwd=tree, env=environ)
+    assert wrote.code == 0, wrote
     assert (tree / "fenced.txt").read_text() == "x\n"
+    if handed_over:
+        wrong = lem(*call, "--", "touch", "wrong", cwd=other, env=environ)
+        assert wrong.code == 1
+        assert not (other / "wrong").exists()

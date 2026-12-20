@@ -2,9 +2,9 @@
 (`board_model.stop_due` on `main`). Entries of one second keep the acts before the work, so
 that work in the second of a wake or a stop counts as after it. For a task the guard watches
 (building, ready or landing, with no hold) whose session lives with an agent in its pane and
-runs no shell command, the newest sign of work is the newest of its work, its newest open, the
-turn of its newest `worked`, and the session's own sign when its signs read. Then: `worked`
-when the signs read and show a turn at or after a status wake the unread clock sent; `status`
+is idle, the newest sign of work is the newest of its work, its newest open, the
+turn of its newest `worked`, and the session's own progress. Then: `worked` when a turn
+answers a status wake the unread clock sent; `status`
 QUIET_SECONDS after that sign with no status wake of its clock since; `restart` ANSWER_SECONDS
 after that wake, with signs that read, once for a run of work; `stopped` ANSWER_SECONDS after
 it, once. No step is due while the session's newest turn is the plan limit: the wait for it
@@ -47,19 +47,20 @@ class Event(Frozen, frozen=True, kw_only=True):
 
 class Facts(Frozen, frozen=True, kw_only=True):
     """What the guard reads of the task now: whether it watches it, whether its session lives
-    with an agent in its pane, whether a shell command of it runs, whether its signs read, its
-    newest sign, and whether its newest turn ended on the plan limit."""
+    with an agent in its pane, whether a shell or a recent native turn keeps it busy, whether
+    its process reads, its newest proved work, an interrupted turn and the plan limit."""
 
     guarded: bool
     alive: bool
-    shell: bool = False
+    busy: bool = False
     read: bool = False
     sign: datetime | None = None
+    interrupted: datetime | None = None
     limit: bool = False
 
     def working(self) -> bool:
-        """Whether the guard reads the session: it lives with an agent and runs no shell."""
-        return self.guarded and self.alive and not self.shell
+        """Whether the session is live and idle enough for a step of the guard."""
+        return self.guarded and self.alive and not self.busy
 
 
 class Due(Frozen, frozen=True, kw_only=True):

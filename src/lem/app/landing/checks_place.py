@@ -41,7 +41,7 @@ class Logged(Frozen, frozen=True, kw_only=True):
     """One line of `places.log`: its moment, a take or a free, the place, the places of its kind
     held after it and the count of its kind in force, the kind of run, its task, its repository,
     its process (the place's holder), at a take the test runs of the repository that hold no
-    place, and whether it is a lend of the place or its return (`checks_lend.py`)."""
+    place (-1 for a denied count), and whether it is a lend or a return (`checks_lend.py`)."""
 
     at: Moment
     act: Literal["take", "free"]
@@ -161,6 +161,27 @@ def taken(home: Path, places: int, line: Logged) -> Held | None:
     raise Fault(f"no place of {folder} was free, though the look found one free")
 
 
+def ancestors() -> tuple[psutil.Process, ...]:
+    """The parents of this run, nearest first. A worker can read its own parent chain
+    where `Process.parents()` fails on the list of every process. Stop at a lost or
+    reused id, as `Process.parent()` does."""
+    chain: list[psutil.Process] = []
+    child = psutil.Process()
+    try:
+        while child.pid > SYSTEM:
+            pid = child.ppid()
+            if pid <= SYSTEM:
+                break
+            parent = psutil.Process(pid)
+            if parent.create_time() > child.create_time():
+                break
+            chain.append(parent)
+            child = parent
+    except psutil.NoSuchProcess:
+        return tuple(chain)
+    return tuple(chain)
+
+
 def inside(home: Path, lock: Path) -> bool:
     """Whether a process above this one holds a place of either count of this home, read under
     the hold of `lock`."""
@@ -168,5 +189,6 @@ def inside(home: Path, lock: Path) -> bool:
         return False
     with locks.held(lock):
         held = set(holders(home / FOLDER, home / FOLDER / TESTS))
-    above = {process.pid for process in psutil.Process().parents()}
-    return any(pid > SYSTEM for pid in held & above)
+    if not held:
+        return False
+    return any(process.pid in held for process in ancestors())

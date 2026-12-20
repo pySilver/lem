@@ -17,8 +17,7 @@ import os
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
-import psutil
-
+from lem.app.landing import checks_place
 from lem.app.landing.checks_gate import Gauges
 from lem.store import places
 
@@ -82,7 +81,7 @@ def of_entry(environ: Mapping[str, str], folder: Path) -> Lender | None:
         return None
     slug, run = landing
     workspace = places.workspace(folder)
-    above = tuple(process.pid for process in psutil.Process().parents())
+    above = tuple(process.pid for process in checks_place.ancestors())
     return Lender(
         pids=above, task=slug, repo=workspace.checkout, state=workspace.state, run=run
     )

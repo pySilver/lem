@@ -46,13 +46,16 @@ def refusal_of(found: RowFacts) -> Refused | None:
     return refused if refused and refused.tip == tip_of(found) else None
 
 
-def review_of(found: RowFacts) -> MergeRead | None:
-    """The Inbox asks only for a reviewed proposal that the owner can merge; the question of
-    what to repair carries no review."""
+def review_of(found: RowFacts, *, sent: bool = False) -> MergeRead | None:
+    """Wait for the pull request edit before asking. A question already sent keeps its
+    review through the edit. A conflict, refusal or unresolved merge needs its own note."""
     if repairs(found) or not tip_of(found):
         return None
     if found.row.conflict or refusal_of(found):
         return None
+    landing = found.look.record.landing
+    if sent and landing is not None and landing.intent is None:
+        return merge_calls.review(found.look)
     return merge_calls.calling(found.look)
 
 

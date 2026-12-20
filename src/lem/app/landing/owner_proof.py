@@ -5,8 +5,8 @@ over a kept intent is noted (`merge_word.heard`) and before any refusal keeps hi
 (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`); the answer under the task's
 step lock, before it files anything or keeps the answer that the grant of his approval reads
 (`stop_grant.granted`). The moment Lem put the act to him is read from that record: for a
-merge, the proposal, or a later refusal, merge call, or repair of his of the proposed tip on
-record, or that repair's end with no commit; for the answer, the stop's hold, or the stopped
+merge, the proposal or a later refusal, merge call, repair or end of a repair. A typed word
+also answers the latest settled review. For the answer, the stop's hold, or the stopped
 round where the hold is not on the task. The command line gives the check (`Hear`): the proof
 the call carries, read against the act (`app/owner/word.py`, `heard`), with his note for a
 Repair at the stop (`StopHear`). The merge agent's merge,
@@ -19,8 +19,16 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.owner import word
-from lem.model.landing import merge_standing, owner_repair, review_run, review_stop
+from lem.kernel.errors import Refusal
+from lem.model.landing import (
+    merge_standing,
+    mergeread,
+    owner_repair,
+    review_run,
+    review_stop,
+)
 from lem.records.landing.record import Landing
+from lem.records.owner_word import shown
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -68,14 +76,32 @@ def proven(record: Record, asked: Asked, hear: Hear) -> Asked:
     if not merge_standing.word(asked) or since is None or landing.proposed is None:
         return asked
     slug, tip = record.task.slug, landing.proposed.tip
-    act = word.Act(
-        task=slug,
-        kind="merge",
-        since=since,
-        what=f"the merge of {slug} at {tip}",
-        pick="Merge",
+    proof = hear(
+        word.Act(
+            task=slug,
+            kind="merge",
+            since=since,
+            what=f"the merge of {slug} at {tip}",
+            pick="Merge",
+        )
     )
-    return replace(asked, proof=hear(act))
+    if proof.source == "typed" and not proof.standing:
+        check_typed(landing, slug, proof)
+    return replace(asked, proof=proof)
+
+
+def check_typed(landing: Landing, slug: str, proof: OwnerWord) -> None:
+    """A sentence from the task's session must follow the latest settled review of this
+    tip. An Inbox reply instead binds the review its question showed (`owner_offer`)."""
+    read = mergeread.latest(landing)
+    if read is not None and proof.at <= read.at:
+        raise Refusal(
+            "owner-word-typed",
+            f"the owner typed his answer at {proof.when()}. It must come after "
+            f"the latest merge review of {slug} at {shown(read.at)}",
+            "give a sentence he typed after that review with --typed, or his reply "
+            "to its Inbox question with --reply",
+        )
 
 
 def stop_since(record: Record, number: int) -> Moment:

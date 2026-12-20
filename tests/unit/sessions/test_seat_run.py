@@ -172,7 +172,9 @@ def test_a_brief_symlink_cannot_send_another_tasks_words(tmp_path: Path) -> None
         seat_cli.prompt_of(call, task, task / "tree")
 
 
-def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> None:
+def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes(
+    lem_root: str,
+) -> None:
     """Criterion 4.2: no `--safe-mode`, which turns off CLAUDE.md, skills, plugins and hooks, no
     `--restricted`, which ignores the user's, the project's and the local settings, where the
     developer's plugins and hooks are on, and no `--tools`, whose list of built-in tools leaves out
@@ -194,6 +196,12 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
         seat_command.CLAUDE_SANDBOX,
         "--add-dir",
         REACH.task,
+        "--allowedTools",
+        f"Read(/{lem_root}/skills/**)",
+        f"Read(/{lem_root}/agents/**)",
+        f"Read(/{paths.root().resolve()}/skills/**)",
+        f"Read(/{paths.root().resolve()}/agents/**)",
+        "Read(//repo/.lem/lessons.md)",
         "--model",
         "opus",
         "--effort",

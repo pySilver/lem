@@ -29,14 +29,16 @@ if TYPE_CHECKING:
 # The job of the span of the builder of his repair, which the write of his repair with what to
 # repair starts.
 BUILDER = span_forms.OWNER_REPAIR_JOB
+# The whole reply that takes the owner back before a builder starts.
+BACK = "Back"
 # Why the merge agent may not merge, and why his approval does not stand, while his repair of the
 # proposed tip has not ended.
 HELD = (
     "the owner answered the merge call on this tip with Repair, and the repair has not ended: "
     "nothing merges this tip"
 )
-# Why the merge of a tip is his after the builder of his repair of it committed nothing.
-ENDED = "the builder of the owner's repair of this tip committed nothing, so its merge is his"
+# A return to the merge question and a builder with no commit both need a fresh answer.
+ENDED = "the owner's repair left this tip as it was, so its merge is his"
 # Why his approval from before his repair does not stand for the tip once the repair ended.
 BEFORE = "the owner answered the merge call on this tip with Repair after his approval"
 
@@ -58,8 +60,7 @@ def running(landing: Landing) -> OwnerRepair | None:
 
 
 def ended(landing: Landing) -> OwnerRepair | None:
-    """His newest repair of the proposed tip once its builder ended with no commit; None
-    otherwise."""
+    """His newest repair of the proposed tip if he went back or its builder made no commit."""
     found = of_tip(landing)
     return found if found is not None and found.ended is not None else None
 
