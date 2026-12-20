@@ -1,10 +1,10 @@
 """What a task waits for, in words (`board_model.waits_for` on `main`): each thing the owner
 does in it with where he answers, else what its landing waits for, else, for a queued task,
-the task it starts after, or, once its dependencies allow its session to open, the runs that
-wait on the Mac, since the board's server gives it its turn only when no
-checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); the cause
-when the server fails to give its turn; nothing once its session starts it. The header's fact
-"Waits for" and its key line say it."""
+the tasks that still hold it by the queue's rule (`model/task/behind.py`), or, once its
+dependencies allow its session to open, the runs that wait on the Mac, since the board's server
+gives it its turn only when no checks or test runs wait in the load line and it has no hold
+(`board/duties/queue.py`); the cause when the server fails to give its turn; nothing once its
+session starts it. The header's fact "Waits for" and its key line say it."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -17,6 +17,7 @@ from lem.board.views.panel.common import closed, pull_of
 from lem.board.views.panel.opening import after_ready
 from lem.board.views.where import recovery, where
 from lem.model.owner import verbs
+from lem.model.task import behind
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -64,8 +65,24 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
             if task.hold is None
             else None
         )
-    named = title_of(task.after[0])
-    return Waiting(text=words.capital(f"it starts after “{named}” ends"), yours=False)
+    return Waiting(text=words.capital(starts_after(world, seen)), yours=False)
+
+
+def starts_after(world: World, seen: Seen) -> str:
+    """The tasks that still hold the queued task of `seen`, by the queue's own rule, each by
+    its title in the order of `Task.after`."""
+    *head, last = (f"“{title}”" for title in holders(world, seen))
+    if not head:
+        return f"it starts after {last} ends"
+    listed = ", ".join(head)
+    return f"it starts after {listed} and {last} end"
+
+
+def holders(world: World, seen: Seen) -> list[str]:
+    """The title of each task that `behind.holding` says holds the queued task of `seen`."""
+    records = tuple(each.record for each in world.tasks)
+    holds = behind.holding(seen.record.task, records)
+    return [title_of(slug) for slug, _ in holds]
 
 
 def verbs_of(seen: Seen, rows: Rows) -> str:
