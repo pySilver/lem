@@ -61,6 +61,8 @@ OPEN = Door(running=True, url="http://127.0.0.1:19080")
 ASKED = "c-asked"
 LIVE = "c-live"
 ELSEWHERE = "c-other"
+# The Claude Code session that a clear of the task's live session starts in its pane.
+CLEARED = "c-cleared"
 # A live session of each task, as the Inbox's look gives it.
 LIVING = Session(live=True, since=MOMENT)
 
@@ -343,6 +345,57 @@ def reply_to_the_asking_session_wakes_nothing(tmp_path: Path) -> None:
     assert (reads, told) == ([], [])
 
 
+def one_reply(sent: httpx.Request) -> httpx.Response:
+    """The thread of the question `msg_1`: the question, and one reply of the owner's."""
+    call = json.loads(sent.content)["params"]
+    assert call["name"] == "read_thread"
+    messages = [
+        {"id": "msg_1", "author": {"kind": "agent"}},
+        {"id": "reply", "author": {"kind": "person"}},
+    ]
+    return answered({"thread": {"messages": messages}})
+
+
+def woke(into: list[str], current: str, task: str) -> bool:
+    """The server's wake of the task `task`, which reaches its live session `current`."""
+    into.append(f"{task} {current}")
+    return True
+
+
+def clear_and_resume_wakes_each_session_once(tmp_path: Path) -> None:
+    """C174, the server's own entry: one reply to a question of a session that is gone. The
+    look wakes the live session `LIVE`; a clear makes `CLEARED` live, which is woken once; a
+    resume back to `LIVE` before either acted wakes nobody again: a session is never woken
+    twice for one reply."""
+    state = tmp_path / "state"
+    guard.writable(state)
+    wait = Wait(
+        key=f"breaker:{EXPORT}",
+        task=EXPORT,
+        kind="breaker",
+        since=MOMENT,
+        asks=True,
+        session=ASKED,
+    )
+    entry = Entry(wait=wait, key="k", sent=Sent(message_id="msg_1", url="/thread/1"))
+    look = InboxLook(now=LATER, door=OPEN, waits=(wait,))
+    saved = Record(entries=(entry,))
+    woken: list[str] = []
+    with server_inbox(tmp_path, one_reply) as service:
+        for current in (LIVE, CLEARED, LIVE):
+            delivery = Delivery(
+                state=state,
+                now=LATER,
+                service=service,
+                wake=partial(woke, woken, current),
+                prepare=no_prepare,
+                saved=saved,
+            )
+            saved = delivery.run(look, {EXPORT: current})
+            assert saved.problem is None
+    assert woken == [f"{EXPORT} {LIVE}", f"{EXPORT} {CLEARED}"]
+
+
 def no_session(tmp_path: Path) -> tuple[Here, LookingTerminal, FakePlannotator, str]:
     """C175's task: an Inbox question of export-notes and the owner's reply to it, with no
     session of the task: its workspace, its terminal, the fake Inbox and the reply's id."""
@@ -386,6 +439,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("C174-ask", reply_wakes_the_asks_task),
     ("C174-entry", reply_wakes_the_entrys_task),
     ("C174-entry-asking-session", reply_to_the_asking_session_wakes_nothing),
+    ("C174-entry-clear-and-resume", clear_and_resume_wakes_each_session_once),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )

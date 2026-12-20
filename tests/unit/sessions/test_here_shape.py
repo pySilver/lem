@@ -15,11 +15,14 @@ import msgspec
 import pytest
 
 from fakes.records import MOMENT
-from lem.app.sessions import acts, limit_step, listing, log, waking
+from lem.addons.inbox.live import session_of
+from lem.app.sessions import acts, identity, limit_step, listing, log, waking
 from lem.board.acts import going
 from lem.hooks import here as here_hook
 from lem.model.owner import limit_record
+from lem.model.owner.looks import Look, Session
 from lem.ports.harness import Limit, Signs, Transcript
+from lem.store import tasks
 from unit.sessions.harness import SigningHarness
 from unit.sessions.here_world import (
     CLAUDE,
@@ -188,83 +191,170 @@ def test_a_hook_finds_the_here_task_by_the_token_of_the_shapes_pane(
 THREAD = "019b2c4d-7e10-7a3f-9c21-00000000beef"
 EARLIER = "019b2c4d-7e10-7a3f-9c21-00000000cafe"
 FORKED = "019b2c4d-7e10-7a3f-9c21-00000000f00d"
+# A reviewer that the review tool started under the task in the session's agterm session, the
+# Claude Code session a `clear` and a `resume` of the task's session start, and the agterm
+# session and Claude Code session of a fresh session after a hand-over.
+REVIEWER = "019b2c4d-7e10-7a3f-9c21-00000000d00d"
+CLEARED = "talk-2"
+RESUMED = "talk-0"
+NEXT = "S-NEXT"
+FRESH = "talk-3"
+
+
+def minutes(count: float) -> datetime:
+    """The moment `count` minutes after the first open."""
+    return MOMENT + timedelta(minutes=count)
 
 
 def session_line(
-    at: datetime, source: str, session: str, agent: str
+    at: datetime, source: str, session: str, agent: str, pane: str = CALLER.id
 ) -> dict[str, object]:
-    """A line of `sessions.jsonl` of the agterm session `S-MINE`, as the hook or the here open
-    writes it."""
+    """A line of `sessions.jsonl` of the agterm session `pane`, `S-MINE` unless named, as the
+    hook or the here open writes it."""
     return {
         "v": 1,
         "at": at,
         "source": source,
         "claude": session,
         "transcript": f"/{agent}/sessions/{session}.jsonl",
-        "pane": CALLER.id,
+        "pane": pane,
         "task": SLUG,
         "agent": agent,
     }
 
 
-@pytest.mark.parametrize(
-    ("why", "lines", "listed"),
-    [
-        (
-            "here",
-            [session_line(MOMENT, "startup", THREAD, "codex")],
-            ("codex", THREAD),
-        ),
-        (
-            "new",
-            [session_line(MOMENT, "startup", TALK, "claude")],
-            ("claude", TALK),
-        ),
-        (
-            "here",
-            [
-                session_line(
-                    MOMENT - timedelta(minutes=5), "startup", EARLIER, "codex"
-                ),
-                session_line(MOMENT, "startup", THREAD, "codex"),
-                session_line(WOKEN, "fork", FORKED, "codex"),
-            ],
-            ("codex", THREAD),
-        ),
-    ],
-    ids=[
-        "a-here-open-from-a-codex-thread",
-        "a-session-lem-launched-on-claude-code",
-        "an-older-line-and-a-newer-fork-of-the-same-pane",
-    ],
-)
-def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reaches(
-    tmp_path: Path,
-    why: str,
-    lines: list[dict[str, object]],
-    listed: tuple[str, str],
-) -> None:
-    """`docs/plans/2026-12-17-codex-shapes-here-and-brainstorms.md`, task 2; criterion 1,
-    step 3: `lem session list SLUG` names the agent of the session that carries the task
-    (`harness`) and its own id (`agent_session`), the Claude Code session's or the Codex
-    thread's, from the line that the Inbox's reply reaches: the newest line of the task that is
-    no fork and is not older than the open that carries the task."""
-    here = workspace(tmp_path, Panes(shape="left", other=SHELL))
-    made(here, SLUG, status="shaping")
-    folder = here.folder(SLUG)
-    for line in lines:
-        framed(folder / "sessions.jsonl", line)
-    opened = {
+def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
+    """An open of the agterm session `session` in `session-acts.jsonl`, as Lem writes it."""
+    return {
         "kind": "open",
-        "at": MOMENT,
-        "session": CALLER.id,
+        "at": at,
+        "session": session,
         "name": CALLER.name,
         "phase": "shape",
         "why": why,
         "workspace": CALLER.workspace,
         "pane": "left",
     }
-    framed(folder / "session-acts.jsonl", opened)
+
+
+@pytest.mark.parametrize(
+    ("opens", "lines", "listed"),
+    [
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here")],
+            [session_line(MOMENT, "startup", THREAD, "codex")],
+            ("codex", THREAD),
+            id="a-here-open-from-a-codex-thread",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [session_line(MOMENT, "startup", TALK, "claude")],
+            ("claude", TALK),
+            id="a-session-lem-launched-on-claude-code",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here")],
+            [
+                session_line(minutes(-5), "startup", EARLIER, "codex"),
+                session_line(MOMENT, "startup", THREAD, "codex"),
+                session_line(WOKEN, "fork", FORKED, "codex"),
+            ],
+            ("codex", THREAD),
+            id="an-older-line-and-a-newer-fork-of-the-same-pane",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", REVIEWER, "claude"),
+                session_line(minutes(2), "compact", REVIEWER, "claude"),
+            ],
+            ("claude", TALK),
+            id="a-claude-code-reviewer-starts-and-compacts-after-the-session",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", REVIEWER, "codex"),
+                session_line(minutes(2), "compact", REVIEWER, "codex"),
+            ],
+            ("claude", TALK),
+            id="a-codex-reviewer-starts-and-compacts-after-the-session",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", REVIEWER, "codex"),
+                session_line(minutes(2), "compact", TALK, "claude"),
+                session_line(minutes(3), "compact", REVIEWER, "codex"),
+            ],
+            ("claude", TALK),
+            id="the-sessions-own-compact-between-a-reviewers-lines",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "clear", CLEARED, "claude"),
+                session_line(minutes(2), "startup", REVIEWER, "codex"),
+            ],
+            ("claude", CLEARED),
+            id="a-clear-of-the-session-before-a-reviewer",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", REVIEWER, "codex"),
+                session_line(minutes(2), "resume", RESUMED, "claude"),
+                session_line(minutes(3), "compact", REVIEWER, "codex"),
+            ],
+            ("claude", RESUMED),
+            id="a-resume-of-the-session-between-a-reviewers-lines",
+        ),
+        pytest.param(
+            [
+                open_act(MOMENT, CALLER.id, "new"),
+                open_act(minutes(5), NEXT, "handoff"),
+            ],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(2), "startup", REVIEWER, "codex"),
+                session_line(minutes(3), "compact", TALK, "claude"),
+                session_line(minutes(5.5), "compact", TALK, "claude"),
+                session_line(minutes(6), "startup", FRESH, "claude", NEXT),
+                session_line(minutes(7), "compact", REVIEWER, "codex"),
+            ],
+            ("claude", FRESH),
+            id="a-fresh-session-after-a-hand-over-with-the-old-panes-lines",
+        ),
+    ],
+)
+def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reaches(
+    tmp_path: Path,
+    opens: list[dict[str, object]],
+    lines: list[dict[str, object]],
+    listed: tuple[str, str],
+) -> None:
+    """`lem session list SLUG` (`harness`, `agent_session`) and the recipient of the server's
+    questions (`live.session_of`) name the task's own session, which the owner's Inbox reply
+    reaches: the first line in the open's agterm session at or after it, then its own
+    compactions, clears and resumes; never a reviewer under the task, never a fork, never the
+    old session after a hand-over."""
+    here = workspace(tmp_path, Panes(shape="left", other=SHELL))
+    made(here, SLUG, status="shaping")
+    folder = here.folder(SLUG)
+    for line in lines:
+        framed(folder / "sessions.jsonl", line)
+    for opened in opens:
+        framed(folder / "session-acts.jsonl", opened)
     (entry,) = listing.task_session(here, SLUG, WOKEN)
     found = msgspec.to_builtins(entry)
     assert (found.get("harness"), found.get("agent_session")) == listed
+    look = Look(
+        record=tasks.read(here.where.state, SLUG),
+        session=Session(live=True, since=MOMENT),
+    )
+    assert session_of(here, look) == identity.named(*listed)
