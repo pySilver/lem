@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from fakes.plannotator import FakePlannotator
+from fakes.plannotator import WAITING, FakePlannotator
 from lem.app.asks import close, page, put, recorded, took_inbox, took_typed, woken
 from lem.app.asks.took_out import Typed
 from lem.kernel.errors import Refusal
@@ -158,38 +158,59 @@ def test_his_pick_on_the_card_is_his_answer_with_his_notes_in_the_same_reply(
 
 
 # "Change it" with no note, his words with no pick and a skip, sent on the card, answer nothing:
-# the take records nothing and says the version is put again, the card the Inbox closed at his
-# send; the reply is read once; and his pick on the new card is his answer.
+# the take records nothing, keeps the reply as read and withdraws the card the Inbox closed at his
+# send. A session that stops after the take (criterion 1), or after a `lem ask close` of the
+# release before (criterion 2), is followed by one whose `lem ask show` waits on no closed card and
+# names the version to put again; its put makes the one open card, where his pick is his answer.
+@pytest.mark.parametrize(
+    "closed",
+    [
+        pytest.param(False, id="stopped-after-the-take"),
+        pytest.param(True, id="stopped-after-the-close"),
+    ],
+)
 @pytest.mark.parametrize(
     ("answer", "why"),
     [
-        (ThreadAnswer(selected=(mockup_end.CHANGE,)), "no note"),
-        (ThreadAnswer(other="Why is it blue?"), "pick no option"),
-        (ThreadAnswer(skipped=True), "skipped"),
+        pytest.param(
+            ThreadAnswer(selected=(mockup_end.CHANGE,)), "no note", id="no-note"
+        ),
+        pytest.param(
+            ThreadAnswer(other="Why is it blue?"), "pick no option", id="no-pick"
+        ),
+        pytest.param(ThreadAnswer(skipped=True), "skipped", id="skipped"),
     ],
 )
 def test_a_sent_answer_that_answers_nothing_records_nothing_and_the_version_is_put_again(
-    tmp_path: Path, answer: ThreadAnswer, why: str
+    tmp_path: Path, answer: ThreadAnswer, why: str, *, closed: bool
 ) -> None:
     checkout, fake, version = started(tmp_path)
     reply = answers(fake, version, answer)
 
     told = took_inbox.took(checkout, world.SLUG, reply, fake)
     left = world.ask_of(checkout)
-    close.close(checkout, world.SLUG, (version.id, "no answer on the card"), fake)
-    again = version_put(checkout, fake)
-    right = answers(fake, again, ThreadAnswer(selected=(mockup_end.RIGHT,)))
-    took_inbox.took(checkout, world.SLUG, right, fake)
+    if closed:
+        close.close(checkout, world.SLUG, (version.id, "no answer on the card"), fake)
+    shown = world.show_asks(checkout, fake)
 
     assert told.recorded == ()
     assert len(told.unread) == 1
     assert why in told.unread[0]
-    assert f"lem ask close {world.SLUG} {version.id}" in told.unread[0]
     assert "--mockup mockup-1.html" in told.unread[0]
-    assert left.questions[0].state == "open"
     assert reply in left.questions[0].late
     assert reply in left.handled
+    # Criterion 1: the new session waits on no card the Inbox closed.
+    assert [one.open for one in shown.asks] == [()]
+    # Criteria 1 and 2: it is told to put the version again.
+    assert [one.again for one in shown.asks] == ["mockup-1.html"]
+
+    again = version_put(checkout, fake)
+    waiting = [name for name, state in fake.states.items() if state in WAITING]
+    right = answers(fake, again, ThreadAnswer(selected=(mockup_end.RIGHT,)))
+    took_inbox.took(checkout, world.SLUG, right, fake)
+
     assert again.mockup == "mockup-1.html"
+    assert waiting == [card_of(again)[1]]
     assert answered(checkout) == ((mockup_end.RIGHT,), None)
 
 
