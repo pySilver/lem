@@ -7,7 +7,9 @@ the writer) on a Codex lead, or on a Claude Code lead when a file of the setting
 at Lem's default a Claude Code lead starts the worker with its Agent tool, on the lead's own
 settings. A fallback on Claude Code that may take a seat starts the same way. A Claude expert of a
 Codex lead runs with a reader's flags. The planner and the reviewer talk in a pane, whose line
-the harness file holds, so no role here stands for them.
+the harness file holds: a Claude reviewer, or a Claude fallback in its seat, starts with the
+`--settings` of the guard Lem ships (`claude-code/second-opinion.md`), and the planner has no
+role here.
 """
 
 from typing import TYPE_CHECKING, get_args
@@ -19,6 +21,7 @@ from lem.adapters.seat_profile import Reach
 from lem.cli.doctor import seat_needs
 from lem.cli.doctor.row import RECOMMENDED, REQUIRED, Need
 from lem.cli.seat.run import Role, Shape, seat_role, shape_of
+from lem.kernel import paths
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -30,6 +33,9 @@ ROLES: tuple[Role, ...] = tuple(
     role for role in get_args(Role.__value__) if role not in IN_A_PANE
 )
 MERGER = "merger"
+REVIEWER = "reviewer"
+# The settings file the reviewer's pane starts Claude Code with, in Lem's files.
+GUARD = ("skills", "lem", "harness", "claude-code", "reviewer-guard.json")
 EXPERT = "expert"
 READER: Shape = "reader"
 
@@ -81,10 +87,22 @@ def own_uses(needs: seat_needs.Needs, folder: Path) -> Iterator[Use]:
             yield Use(role=said, need=RECOMMENDED, words=words)
 
 
+def pane_uses(needs: seat_needs.Needs) -> Iterator[Use]:
+    """The reviewer in its pane on Claude Code, whose guard file takes the place of a wrapper's
+    `--settings`: required unless a stand-in covers its seat, and a Claude fallback that may take
+    the seat, recommended."""
+    words = ("--settings", str(paths.root().joinpath(*GUARD)))
+    if needs.agents.get(REVIEWER) == seat_needs.CLAUDE:
+        need = RECOMMENDED if REVIEWER in needs.covered else REQUIRED
+        yield Use(role=REVIEWER, need=need, words=words)
+    elif needs.fallback == seat_needs.CLAUDE and REVIEWER in needs.stand_ins:
+        yield Use(role=f"fallback as the {REVIEWER}", need=RECOMMENDED, words=words)
+
+
 def uses(needs: seat_needs.Needs, folder: Path) -> tuple[Use, ...]:
-    """Each role this project's seats start on Claude Code with Lem's flags (`own_uses`), and
-    a Claude expert of a Codex lead, recommended."""
-    found = tuple(own_uses(needs, folder))
+    """Each role this project's seats start on Claude Code with Lem's flags (`own_uses`), the
+    reviewer's pane (`pane_uses`), and a Claude expert of a Codex lead, recommended."""
+    found = (*own_uses(needs, folder), *pane_uses(needs))
     on_codex = needs.session != seat_needs.CLAUDE
     if not on_codex or seat_needs.CLAUDE not in needs.experts:
         return found

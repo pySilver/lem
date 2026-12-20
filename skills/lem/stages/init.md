@@ -60,8 +60,10 @@ the page: the word of step 6 says it.
 
 **Claude's login in Lem's roles.** A required `Claude login of ...` row that is not found stops
 the onboarding as a required tool does, with the row's `without_it` as the fix: a role that Lem
-starts with its own flags has no login there. A `Claude login source of ...` row is one line of
-the page. Copy no value of the owner's settings anywhere to repair either.
+starts with its own flags, or the reviewer's pane with its guard, has no login there, or Claude
+Code is not signed in at all (`Claude login of Lem's roles` with `signed_in` false). A `Claude
+login source of ...` row is one line of the page. Copy no value of the owner's settings anywhere
+to repair either.
 
 On `install`, read each recipe at its link and follow its steps, one recipe after the other. A
 write that your agent refuses you (the harness file says which) ends that recipe: give the owner

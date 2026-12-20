@@ -7,9 +7,9 @@ says it is logged in, the check asks the status again, once for each distinct se
 flags in use, and keeps only its exit, `loggedIn` and `apiKeySource`, the last as one of the
 labels Claude Code prints. A lost login (exit 1, loggedIn false) fails a required role; a login
 from another source is a row apart; any other answer, or a `loggedIn` that is no bool, proves
-neither. A plain status that is not logged in asks nothing more, and one that does not read is
-one row that proves nothing. Lem copies no value of the owner's settings into a seat's: a helper
-is any command.
+neither. A plain status that is not logged in asks nothing more and is one row at the need of
+the roles, and one that does not read is one row that proves nothing. Lem copies no value of
+the owner's settings into a seat's: a helper is any command.
 """
 
 from typing import TYPE_CHECKING
@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.cli.doctor import claude_roles, seat_needs, tool_words
-from lem.cli.doctor.row import OPTIONAL, RECOMMENDED, Row
+from lem.cli.doctor.row import OPTIONAL, RECOMMENDED, REQUIRED, Row
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
@@ -223,10 +223,29 @@ def plain_unread(plain: Status) -> Row:
     return unread(row, "no flag", plain.code)
 
 
+def signed_out(uses: tuple[claude_roles.Use, ...]) -> Row:
+    """The one row of a plain status that is not logged in: every role in `uses` has no login,
+    so the row is required when one of them is, as a lost role's row is."""
+    need = REQUIRED if any(use.need == REQUIRED for use in uses) else RECOMMENDED
+    roles = ", ".join(dict.fromkeys(use.role for use in uses))
+    return Row(
+        name="Claude login of Lem's roles",
+        need=need,
+        found=False,
+        signed_in=False,
+        detail=f"Claude Code is not signed in (exit 1), and Lem starts the {roles} with it",
+        used_for=USED_FOR,
+        without_it=(
+            "each of these roles fails with no login: the owner runs `claude`, types `/login` "
+            "in it, and runs lem doctor again"
+        ),
+    )
+
+
 def role_rows(look: Look) -> tuple[Row, ...]:
     """The login of each role that starts Claude Code with Lem's flags, while the plain status
-    is logged in; no call past the plain one while it is not. Settings that do not read are their
-    own row (`active.failed_seats`), and Lem's own seats stand for them."""
+    is logged in; one row and no call past the plain one while it is not. Settings that do not
+    read are their own row (`active.failed_seats`), and Lem's own seats stand for them."""
     program = look.which(tool_words.CLAUDE.program)
     if program is None:
         return ()
@@ -237,5 +256,5 @@ def role_rows(look: Look) -> tuple[Row, ...]:
     if plain.logged_in is None:
         return (plain_unread(plain),)
     if not plain.logged_in:
-        return ()
+        return (signed_out(uses),)
     return reported(uses, asked(look, program, uses, plain))
