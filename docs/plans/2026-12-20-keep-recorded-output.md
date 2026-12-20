@@ -12,16 +12,22 @@ Size: full, because two defects of `lem criteria red` change two places: the wri
    3. While its tests run, a newer Lem writes the record of `gift-note` at a form the older Lem does not write.
    4. The older Lem's record write is refused with `record-form`.
    5. The base log that the record names still holds run A's words, byte for byte, and no file of the refused run is in `red/`.
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/landing/green/test_output_on_record.py::test_the_files_of_red_are_the_recorded_run_s[c1-a-newer-lem-raises-the-form-while-the-tests-run]'` in `tests/unit/landing/green/test_output_on_record.py`
 2. After a check that saves its result, the test output holds that run's words, and the saved result names that same run's output files: after run B, the base log and the branch log that the task names both hold run B's words.
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/landing/green/test_output_on_record.py::test_the_files_of_red_are_the_recorded_run_s[c2-a-second-run-while-the-first-is-at-its-prune]' 'tests/unit/landing/green/test_output_on_record.py::test_the_files_of_red_are_the_recorded_run_s[c2-an-error-of-the-sync-after-the-record-s-rename]' 'tests/unit/landing/green/test_output_on_record.py::test_the_files_of_red_are_the_recorded_run_s[c2-a-stop-in-the-sync-after-the-record-s-rename]' tests/unit/landing/green/test_printed.py::test_changed_output` in `tests/unit/landing/green/test_output_on_record.py` `tests/unit/landing/green/test_printed.py`
 3. While a test of the check runs, a decision logged for the task is saved at once, and the check saves its own result after it without removing that decision.
+   - no test: the base already holds it (its tests run outside the record lock, and `tasks.applied` writes over the record as it reads it under that lock), so a test of it passes on the base commit; the break it guards is task 1 holding the record lock over the tests or the files, or writing from the record read before the run, and that break fails the rows of `test_the_files_of_red_are_the_recorded_run_s`: their other writer writes only while `locks.tried` finds the record lock free, and the c2 rows assert that the decision it logged is on the saved record
 4. A stop of lem criteria red (Ctrl-C, SIGTERM or a hangup) during the removal of a dead run's worktrees names each worktree of the check that stays and says that the next run removes it, and says that its worktrees are removed only when none stays.
    1. A dead run of `lem criteria red gift-note` left `gift-note.red-tip` and `gift-note.red-base`.
    2. The developer runs `lem criteria red gift-note` again.
    3. A stop (SIGTERM) comes after `gift-note.red-base` is removed and before `gift-note.red-tip` is.
    4. The refusal says that the check was stopped, names `gift-note.red-tip` as a worktree that stays, and says that the next `lem criteria red gift-note` removes it.
    5. With no worktree of the check left, the refusal says that its worktrees are removed.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_probes.py::test_a_cleanup_keeps_his_worktrees_and_one_whose_disk_is_away` in `tests/contract/test_probes.py`
 5. The next run after such a stop removes only the check's two worktrees, by their exact names gift-note.red-tip and gift-note.red-base: gift-note.red-tip goes, and a developer's worktree gift-note.red-mine, every other worktree and every branch of the repository stay.
+   - no test: the base already holds it (`ready` removes the two exact names `SLUG.red-tip` and `SLUG.red-base` and no other), so a test of it passes on the base commit; task 2 changes no name; the three c4 rows of `test_a_cleanup_keeps_his_worktrees_and_one_whose_disk_is_away` in `tests/contract/test_probes.py` run the next check after the stop and assert that both worktrees of the check go, while `gift-note.red-mine`, the task's own worktree, his worktree on a disk that is away, and every branch stay
 6. The two backlog items of these defects leave `docs/backlog/`.
+   - no test: the removal of two backlog files, which keeps behavior and reaches no topic; `git diff --name-status` of the branch shows it
 
 ## How it works
 
