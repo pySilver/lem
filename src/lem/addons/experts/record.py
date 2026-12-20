@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.experts import folders
+from lem.addons.experts import brief, folders
 from lem.addons.experts.records import Answer, Record, Summary
 from lem.kernel import clock, files, locks
 from lem.kernel.errors import Refusal
@@ -44,21 +44,30 @@ def read(path: Path, options: tuple[str, ...]) -> Answer:
 
 
 def parsed(found: re.Match[str], options: tuple[str, ...]) -> Answer:
-    """Check the pick against the recorded options, word for word."""
+    """Check the pick against the recorded options and keep the option's own words."""
     words = found.groupdict()
     pick = words.get("pick")
-    if pick is not None and pick.strip() not in options:
-        raise Refusal(
-            "expert-pick",
-            f"{pick!r} is not an option of the brief",
-            "copy an option word for word",
-        )
     return Answer(
         why=" ".join(found["why"].split()),
         at=clock.now(),
-        pick=pick.strip() if pick else None,
+        pick=chosen(pick.strip(), options) if pick else None,
         answer=plain(words.get("answer")),
         none=bool(words.get("none")),
+    )
+
+
+def chosen(pick: str, options: tuple[str, ...]) -> str:
+    """An option word for word, else the brief's numbered line of one. A pick that equals a
+    trimmed option is never read as a numbered line: it may be that option, copied."""
+    if pick in options:
+        return pick
+    lines = brief.numbered(options)
+    if pick in lines and pick not in {option.strip() for option in options}:
+        return options[lines.index(pick)]
+    raise Refusal(
+        "expert-pick",
+        f"{pick!r} is not an option of the brief",
+        "copy an option word for word",
     )
 
 
