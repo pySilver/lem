@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.app.sessions.fences import FIX, fenced
-from lem.app.sessions.handoff_parts import Changed, lacking
+from lem.app.sessions.handoff_parts import Changed, bodies_of, lacking
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 
@@ -40,10 +40,40 @@ class Form(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     changed: tuple[Changed, ...] = ()
 
 
+class Constraints(Frozen, frozen=True, kw_only=True):
+    """Only the live limits a feature gives its parts, or why Lem cannot show them."""
+
+    text: str | None = None
+    unavailable: str | None = None
+
+
+def sections(text: str, slug: str) -> list[str]:
+    """The first line, then headings and their bodies outside comments and code blocks."""
+    return HEADING.split(fenced(text, slug, HANDOFF))
+
+
+def constraints(folder: Path, slug: str) -> Constraints:
+    """Read the section even before the feature writes a complete handoff.
+    Keep its next step, local choices and file list in its own session."""
+    path = folder / HANDOFF
+    try:
+        _, *parts = sections(path.read_text(encoding="utf-8"), slug)
+    except FileNotFoundError:
+        return Constraints(unavailable="the feature has no handoff.md")
+    except OSError, UnicodeError, Refusal:
+        return Constraints(unavailable="Lem could not read the feature's handoff.md")
+    limits = bodies_of(parts).get("constraints", "").strip()
+    if not limits:
+        return Constraints(
+            unavailable="the feature's handoff.md has no Constraints text"
+        )
+    return Constraints(text=limits)
+
+
 def form(text: str, slug: str) -> Form:
     """The handoff's own line, after a check of its whole form; refused with each part it
     lacks."""
-    head, *parts = HEADING.split(fenced(text, slug, HANDOFF))
+    head, *parts = sections(text, slug)
     lacks, changed = lacking(parts)
     first = first_of(head, slug)
     if first is None or lacks:

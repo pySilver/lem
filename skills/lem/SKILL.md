@@ -247,7 +247,8 @@ background and a wake-up from the board's server.
     a tool: put the choice and its reason in Settled. Keep both out of the decisions log,
     the report's decisions and the proposal notes. Give a logged decision by number in Settled.
   - A limit the next agent must keep, or a change to it: list only the limits still in
-    force in Constraints. Apply each where the work starts. Check the seat, model and effort
+    force in Constraints. Apply each where the work starts. For a part, read the feature's
+    limits again (`stages/feature.md`). Check the seat, model and effort
     before each start, a stand-in's too. If the seat breaks a limit, leave it closed
     and name both to the owner. On his word to retry a planner, reviewer, worker or merger,
     read `lem seat show SLUG ROLE` again. If its `source` is `stand-in` and the seat
