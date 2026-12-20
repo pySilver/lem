@@ -82,6 +82,10 @@ The approved criteria's chart says "The run's files are written, then the record
 - A worktree of the developer's at exactly `SLUG.red-tip` or `SLUG.red-base`: the check takes these two names as its own and removes them, as on `main`. This task changes no name.
 - A `git worktree list` that hangs past git's time limit (`TIMEOUT`, 300 s, `src/lem/adapters/git_cli_shell.py`) while a stop is read: the stop ends as a fault (exit 3) and not in the words of a stop. The removal before it runs git with the same limit and faults the same way on `main`.
 
+## The bar
+
+- tests/journeys/landing/test_checks.py: 1 test removed (`test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_command`), a rule that cannot break silently: a criterion with no test and no reason is refused with `criteria` whatever the order of the commands, and the unit row `c017-a-criterion-with-no-test-and-no-reason` of `test_proof` in `tests/unit/landing/green/test_proof.py` holds that refusal; it makes room in the budget of 1,181 functions for `test_the_files_of_red_are_the_recorded_run_s`.
+
 ## Plan talk
 
 Who argued the plan: the reviewer, Codex on the seat `codex/gpt-6.3-astra:high` (from `.lem/settings.local.toml`, this machine's choice; status line: GPT 6.3 Astra, high), one reviewer, no stand-in; the defender, Claude Code (status line: Opus 5.5, high). Not one family. Four turns; the say-back agreed with the criteria and the code, so there is no question 1.

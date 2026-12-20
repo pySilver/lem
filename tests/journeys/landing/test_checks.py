@@ -537,18 +537,6 @@ def test_the_serial_commands_stop_at_their_first_failure(
     assert [one["command"] for one in outcomes] == ["true", "false"]
 
 
-def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_command(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    marker = world.folder / "ran"
-    settings(world, f'["touch {marker}"]')
-    criteria_tests(world)
-    refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "criteria"
-    assert "names no test" in refused["why"]
-    assert not marker.exists()
-
-
 def test_a_stop_during_the_criteria_tests_keeps_the_run_stopped(
     world: World, capsys: pytest.CaptureFixture[str], child: Children
 ) -> None:
