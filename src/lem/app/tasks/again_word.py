@@ -1,7 +1,8 @@
 """The proof of the owner's word on a start again.
 
 The act's moment is the newest of the breaker's stop, while one waits, and the newest ask of
-the start again in `again.json`: his word counts only after it (`app/owner/word.py`). With a
+the start again in `again.json`, by the order its question went out in the task's thread
+(`again_order.py`): his word counts only after it (`app/owner/word.py`). With a
 breaker newest, his reply must pick Start again on Lem's question of the breaker, which the
 command reads from the board's record of the Inbox; with an ask of the start again newest, his
 reply must pick Start again on that ask's question, and an ask with no question (one a refusal
@@ -17,16 +18,17 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from lem.app.asks import inbox
 from lem.app.owner import word, word_reply
+from lem.app.tasks import again_order
 from lem.kernel.errors import Refusal
 from lem.model.owner.sentences import folded
 from lem.model.task import again_words
-from lem.ports.plannotator_messages import Put
 from lem.records.holds import BreakerHold
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.again import Again, Asked
+    from lem.ports.plannotator_messages import Put
+    from lem.records.again import Again
     from lem.records.base import Moment
     from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
@@ -46,14 +48,6 @@ class Asking(NamedTuple):
     own: bool
 
 
-def put_of(ask: Asked) -> Put | None:
-    """The question of an ask of the start again in the owner's Inbox; None for one with no
-    question."""
-    if ask.thread_id is None or ask.message_id is None:
-        return None
-    return Put(thread_id=ask.thread_id, message_id=ask.message_id, key=ask.key)
-
-
 def stopped(record: Record, breaker: Put | None) -> Asking | None:
     """The breaker's stop while one waits, with Lem's question of it `breaker`."""
     hold = record.task.hold
@@ -62,19 +56,22 @@ def stopped(record: Record, breaker: Put | None) -> Asking | None:
     return Asking(since=hold.since, put=breaker, own=False)
 
 
-def newest(found: Again) -> Asking | None:
-    """The newest ask of the start again, or None."""
+def newest(found: Again, places: again_order.Places) -> Asking | None:
+    """The newest ask of the start again by the order its questions went out in the thread
+    (`again_order.ordered`), or None."""
     if not found.asks:
         return None
-    ask = found.asks[-1]
-    return Asking(since=ask.at, put=put_of(ask), own=True)
+    ask = again_order.ordered(found, places)[-1]
+    return Asking(since=ask.at, put=again_order.put_of(ask), own=True)
 
 
-def asking_of(record: Record, found: Again, breaker: Put | None) -> Asking | None:
+def asking_of(
+    record: Record, found: Again, breaker: Put | None, places: again_order.Places
+) -> Asking | None:
     """The newest of the breaker's stop, while one waits (with `breaker`, Lem's question of it),
-    and the newest ask of the start again; None when there is neither."""
+    and the newest ask of the start again by `places`; None when there is neither."""
     stop = stopped(record, breaker)
-    own = newest(found)
+    own = newest(found, places)
     if stop is None or own is None:
         return stop or own
     return own if own.since >= stop.since else stop
@@ -134,7 +131,8 @@ def heard(
     """The owner's word that the call's proof gives for the start again of the task of
     `record` (`given`: the proof, and Lem's question of the breaker that waits)."""
     slug = record.task.slug
-    asking = asking_of(record, found, given[1])
+    places = again_order.places_in(again_order.threads_of(folder, found))
+    asking = asking_of(record, found, given[1], places)
     if asking is None:
         raise unasked(slug)
     said = spoken(folder, slug, asking, given[0])

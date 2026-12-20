@@ -68,7 +68,8 @@ other words after the hand-over are his own work, and this session does it as an
    comes with its line ("While the owner is needed"). A talk's page waits in his Inbox: show its
    thread again with `lem ask page`. Before anything else with a question, take his words
    there: the old notes first, as his answer to the wait each names, then each reply with `lem ask
-   took` (`ask-owner` says how). Ask nothing again that he answered there.
+   took` (`ask-owner` says how). Ask nothing again that he answered there. His pick of Start
+   again, listed under `again`, goes to its own line, `lem task again SLUG --reply ID`.
 6. The texts of what the record says comes next, below, and nothing else.
 
 `opened because:` says why the session opened: `new` (a new request), `here` (a new request whose
@@ -446,7 +447,9 @@ build. `inbox` says that his reply came to his Inbox in a thread whose session n
 task, or that the talk's open lines and criteria moved there while he was away from the Mac: run
 `lem ask show SLUG` and take each reply it lists with `lem ask took` before anything else, and say
 the line of a moved ask it lists, as "While the owner is needed" says; a reply to a message of the
-server, which it does not list, `inbox-reply` reads in the task's thread. `status` is Lem's guard
+server, which it does not list, `inbox-reply` reads in the task's thread. His pick of Start again
+that it lists under `again` is the proof of its own line, `lem task again SLUG --reply ID`
+(`SKILL_DIR/stages/again.md`), never of `lem ask took`. `status` is Lem's guard
 of a stopped session: in `building`, `ready` or `landing`, this session showed no sign of work for
 45 minutes (no event of the task, no turn, no subagent that writes, no shell command that runs;
 the owner's numbers, 2026-11-22), or, when Lem cannot read this session's signs, the task had no

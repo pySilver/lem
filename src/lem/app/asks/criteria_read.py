@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.asks import inbox_read, inbox_thread
-from lem.app.asks.replies import of_thread
+from lem.app.asks.replies import NO_AGAIN, Again, of_thread
 from lem.app.asks.took_out import Note, notes_of, words_of
 from lem.model.asks import feedback, page_end, page_read, unread
 from lem.ports.plannotator_pages import Approved, Dismissed
@@ -103,17 +103,19 @@ def on_question(
     return tuple(kept)
 
 
-def around(task: Task, ask: Ask, thread: Thread, proof: str) -> OtherNotes | None:
-    """The notes for the rewrite, apart from the reply that proved his No.
-    A sibling's answer can mark every reply handled on a moved ask while the
-    criteria still wait. Read those replies again for the criteria alone."""
+def around(
+    task: Task, ask: Ask, thread: Thread, proof: str, again: Again = NO_AGAIN
+) -> OtherNotes | None:
+    """The notes for the rewrite, apart from the reply that proved his No and his replies to a
+    question of the start again (`again`). A sibling's answer can mark every reply handled on a
+    moved ask while the criteria still wait. Read those replies again for the criteria alone."""
     receipt = ask.receipt
     if receipt is None:
         return None
     if ask.moved_from and len(ask.questions) > 1:
         ask = replace(ask, handled=())
     replies = on_question(
-        receipt.message_id, of_thread(thread, (ask,), task.heard), proof
+        receipt.message_id, of_thread(thread, (ask,), task.heard, again), proof
     )
     ids = [reply.id for reply in replies]
     if proof not in ids:

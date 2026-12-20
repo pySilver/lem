@@ -21,6 +21,7 @@ from lem.addons.inbox import (
     source,
     store,
 )
+from lem.addons.inbox.again_wakes import pending as again_pending
 from lem.addons.inbox.kept_moves import step as moved_step
 from lem.app.owner import looking
 from lem.app.sessions import here
@@ -70,8 +71,8 @@ def looked(
     """Look at a real workspace: first the move of the talks whose owner is away from the Mac
     (`moves.py`), whose problem is the record's beside the look's; then, with an independent
     client and a lock for the Inbox effects, the look. An idle Inbox (nothing waits for the
-    owner, no task's ask needs the server, and the record holds nothing) needs no complete look
-    and no call of the Inbox's status, a reconciliation does."""
+    owner, no task's ask or start again needs the server, and the record holds nothing) needs
+    no complete look and no call of the Inbox's status, a reconciliation does."""
     called = here.bound(workspace.checkout)
     seen = looking.current(called, now, PARSES.records(workspace.state))
     if seen.unknown is not None:
@@ -96,6 +97,7 @@ def watched(
         any(row.kind not in source.UNSENT for row in rows)
         or saved.entries
         or asks.pending(seen)
+        or again_pending(workspace.state, seen)
     ):
         return saved
     seen.require_complete()

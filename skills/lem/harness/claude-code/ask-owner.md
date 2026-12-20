@@ -494,6 +494,11 @@ session that sent the ask is gone, or the server sent it, the server wakes the t
 with `lem: SLUG inbox`, once for each reply: the same `lem ask show SLUG`. A session that started
 before the plugin was on hears no reply; its next `lem ask show` reads them.
 
+**His pick of Start again** on Lem's question of a start again comes the same way: into this
+session when the question went as it, else by the server's wake. `lem ask show SLUG` lists it under
+`again`, with its line `lem task again SLUG --reply ID`: run that line (`stages/again.md`), never
+`lem ask took`. A session that asked the start again for another task takes no step on it.
+
 **His reply in a review's thread** comes into the session of the scheduled retro or scan that
 sent the review and waits for it (`stages/learn.md`, retro step 9; `stages/scan.md`, step 8), as a
 new message that starts `Plannotator Inbox:`. The thread is the repository's review,

@@ -8,7 +8,8 @@ server keeps each session it woke for the replies it gave (`Entry.woke_sessions`
 `woke_to`): when that session stops before it acts, the next live session is woken once more,
 also after the question was replaced (`Delivery.carried`), and a session already woken for them
 is never woken again, also after a clear to another session and a resume back. A new reply
-starts the set again with the session it wakes, since no other session heard it.
+starts the set again with the session it wakes, since no other session heard it. His reply to a
+question of a start again wakes nobody here: its own wake carries it (`again_wakes.py`).
 """
 
 from functools import partial
@@ -17,12 +18,15 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.addons.inbox.effects import attempt, due
+from lem.app.asks.replies import NO_AGAIN, picks_on
 from lem.app.sessions.waking import wake as wake_task
+from lem.app.tasks import again_file
 
 if TYPE_CHECKING:
     from lem.addons.inbox.delivery import Delivery
     from lem.addons.inbox.messages import Message, Read
     from lem.addons.inbox.records import Entry
+    from lem.app.asks.replies import Again
     from lem.app.sessions.here import Here
     from lem.records.base import Moment
 
@@ -51,7 +55,8 @@ def reply(delivery: Delivery, current: str, entry: Entry) -> None:
     if entry.sent is None:
         return
     message = entry.sent.message_id
-    fresh = replies_after(delivery.service.read(message), message, entry.woke)
+    again = again_file.questions(delivery.state, entry.wait.task)
+    fresh = replies_after(delivery.service.read(message), message, entry.woke, again)
     if fresh:
         sessions: tuple[str, ...] = (current,)
     elif entry.woke and current not in reached(entry):
@@ -72,15 +77,22 @@ def reached(entry: Entry) -> tuple[str, ...]:
     return tuple(dict.fromkeys(one for one in named if one is not None))
 
 
-def replies_after(found: Read, message: str, woke: ReplyIds) -> ReplyIds:
-    """Read only the owner's messages after the question that was sent."""
+def replies_after(
+    found: Read, message: str, woke: ReplyIds, again: Again = NO_AGAIN
+) -> ReplyIds:
+    """Read only the owner's messages after the question that was sent, but his replies to a
+    question of the start again (`again`, their messages), whose own wake carries them."""
     messages = found.thread.messages
     ids = tuple(entry.id for entry in messages)
     if message not in ids:
         return ()
-    begin = ids.index(message) + 1
-    following = messages[begin:]
-    return tuple(entry.id for entry in following if is_new(entry, woke))
+    skipped = picks_on(messages, again)
+    following = messages[ids.index(message) + 1 :]
+    return tuple(
+        entry.id
+        for entry in following
+        if is_new(entry, woke) and entry.id not in skipped
+    )
 
 
 def is_new(entry: Message, woke: ReplyIds) -> bool:

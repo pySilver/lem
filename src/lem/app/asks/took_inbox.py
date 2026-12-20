@@ -28,7 +28,7 @@ from lem.app.asks import (
 )
 from lem.app.asks.took_out import Note, Took, notes_of
 from lem.app.owner import asked
-from lem.app.tasks import release
+from lem.app.tasks import again_file, release
 from lem.kernel import clock
 from lem.model.asks import (
     answering,
@@ -176,7 +176,9 @@ def took(
     `reply_id`, or every one with no reply named."""
     state = places.workspace(folder).state
     record = release.checked(state, slug)
-    read = inbox_thread.read(record, reply_id, plannotator)
+    read = inbox_thread.read(
+        record, reply_id, plannotator, again_file.questions(state, slug)
+    )
     now = Taking(
         where=criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator),
         unhandled=read.unhandled,

@@ -58,6 +58,15 @@ class Taken(Frozen, frozen=True, kw_only=True):
     message: str
 
 
+class Woke(Frozen, frozen=True, kw_only=True):
+    """A wake of a task's live session for his pick of Start again (`again_wakes.py`): the
+    task, his reply's id, and the session it woke, as `identity.named` names it."""
+
+    task: str
+    reply: str
+    session: str
+
+
 class Record(Frozen, frozen=True, kw_only=True):
     """The board's last state of the Inbox, with the keys of the effects the last look had no
     time for, which the next look makes first (`unreached`), and, for each task's thread, the
@@ -71,6 +80,9 @@ class Record(Frozen, frozen=True, kw_only=True):
     looked: Moment | None = None
     unreached: tuple[str, ...] = ()
     taken: tuple[Taken, ...] = ()
+    # Each wake for a pick of Start again, kept while its task's start again waits for one; a key
+    # beside the old ones, which the release before drops (the two-release rule).
+    again_woke: tuple[Woke, ...] = ()
 
 
 class Look(Frozen, frozen=True, kw_only=True):

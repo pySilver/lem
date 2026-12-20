@@ -30,7 +30,13 @@ def path_of(where: places.Workspace, slug: str) -> Path:
 
 def read(where: places.Workspace, slug: str) -> Again:
     """What the file holds; nothing when it is not there."""
-    path = path_of(where, slug)
+    return read_in(where.state, slug)
+
+
+def read_in(state: Path, slug: str) -> Again:
+    """What the file of the task `slug` in the state folder `state` holds; nothing when it
+    is not there."""
+    path = places.task_folder(state, slug) / NAME
     if not path.is_file():
         return Again()
     try:
@@ -42,6 +48,14 @@ def read(where: places.Workspace, slug: str) -> Again:
             "halfway, so nothing was done",
             f"put {path} right or remove it, then run lem task again {slug} again",
         ) from error
+
+
+def questions(state: Path, slug: str) -> frozenset[str]:
+    """The message of each question of the start again of the task `slug` in the state folder
+    `state`, which the readers of the task's thread for other questions skip the answers to;
+    none when the file is not there."""
+    found = read_in(state, slug)
+    return frozenset(ask.message_id for ask in found.asks if ask.message_id)
 
 
 def written(where: places.Workspace, slug: str, again: Again) -> Again:

@@ -51,7 +51,14 @@ READ_NOW: tuple[tuple[str, str, str], ...] = ()
 # that release loses it with no refusal, since `store/forms.py:NEEDS` does not name it. An entry
 # covers the paths under it; one whose path the snapshot holds, or whose reason is blank, covers
 # nothing.
-MAY_DROP: tuple[tuple[str, str], ...] = ()
+MAY_DROP: tuple[tuple[str, str], ...] = (
+    (
+        "task.again_heard",
+        "the board server's note not to wake a session for a pick of Start again it listed: "
+        "without it, the server wakes the live session once more for that pick, and no second "
+        "act follows, since the run of the pick writes the intent",
+    ),
+)
 # A key path of a JSON value: its keys and its indexes.
 type KeyPath = tuple[str | int, ...]
 
