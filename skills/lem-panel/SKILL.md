@@ -84,9 +84,10 @@ they are, what they want, what they notice, what they never see.
 ## Steps
 
 The panel's files live in one directory, `PANEL_DIR`: the folder `lem cast run-dir SLUG` makes and
-prints in `result.dir`, `panels/<YYYY-MM-DD>-<slug>/` in Lem's state folder (`.lem/state/` of the
-main checkout), which git never shows, and `<YYYY-MM-DD>-<slug>-2/` and on for a further panel of
-the task that day.
+prints in `result.dir`, in Lem's state folder (`.lem/state/` of the main checkout), which git never
+shows. For a task it is `tasks/<slug>/panels/<YYYY-MM-DD>/`, in the task's own folder, where the
+task's agents write with their edit tool; for a slug of no task it is
+`panels/<YYYY-MM-DD>-<slug>/`. A further panel that day takes `-2`, `-3` and on after the name.
 
 ### 1. Evidence first
 
