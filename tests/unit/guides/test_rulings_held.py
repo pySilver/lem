@@ -1,14 +1,12 @@
 """Three of the owner's rulings on what Lem is, each held by the place that says it: the package
-keeps the command `lem`, release, last-tag and another person's review stay off the core, on
-the backlog's list of add-ons, and each seat can run on its own agent while agterm and Claude
-Code stay the default."""
+keeps the command `lem`, release, last-tag and another person's review stay off the core,
+and each seat can run on its own agent while agterm and Claude Code stay the default."""
 
 import re
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-DOCS = ROOT / "docs"
 SKILLS = ROOT / "skills"
 
 
@@ -66,6 +64,10 @@ def bullet(path: str, head: str) -> str:
 def test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list() -> (
     None
 ):
-    assert (DOCS / "backlog/add-ons-after-the-core.md").is_file()
+    add_ons = {"release", "last-tag", "review-pr", "pr-review"}
     stages = {path.stem for path in (SKILLS / "lem/stages").glob("*.md")}
-    assert not stages & {"release", "last-tag", "review-pr"}
+    skills = {
+        path.name.removeprefix("lem-") for path in SKILLS.iterdir() if path.is_dir()
+    }
+    assert not stages & add_ons
+    assert not skills & add_ons
