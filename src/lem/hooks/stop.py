@@ -1,5 +1,5 @@
 """The async Stop hook restores the waiting mark while a page of `lem ask page` runs over the
-session."""
+session, or a line of its own waits in its terminal."""
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -7,7 +7,8 @@ if TYPE_CHECKING:
 
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
-    """Start no work outside an attended agterm session and read no stdin."""
+    """Start no work outside an attended agterm session; read the event on stdin only for a
+    pane with a line file or a session that may carry a task (`stop_line.owner_of`)."""
     session = environ.get("AGTERM_SESSION_ID")
     if (
         session
