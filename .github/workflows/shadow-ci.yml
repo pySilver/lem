@@ -1,13 +1,6 @@
-name: Shadow CI
+name: Full checks
 
-# The landing level of Lem's tests on each pull request, as a measure only: the owner's word of
-# 2026-12-01, "Shadow CI now, as a measure only". It blocks nothing. No rule of a branch requires
-# this check, and a red run is a number to read beside the Mac's run of the same change; the Mac's
-# run stays the check of a landing. It starts on a pull request, a push to an open pull request
-# too, or by hand (the Actions tab, or `gh workflow run "Shadow CI" --ref BRANCH`); no workflow of
-# this repository subscribes to GitHub's `push` event. The job summary gives what the comparison
-# needs: the head, the base of the diff, the level lines, the last line, and the seconds; the
-# artifact `landing-log` keeps the whole output.
+# GitHub supplies the tested merge commit for a pull_request event.
 on:
   pull_request:
   workflow_dispatch:
@@ -17,7 +10,7 @@ permissions:
 
 # A newer push to the same pull request cancels the run of the older one.
 concurrency:
-  group: shadow-ci-${{ github.event.pull_request.number || github.ref }}
+  group: full-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -26,27 +19,21 @@ defaults:
     shell: bash
 
 jobs:
-  landing:
+  full:
+    name: Lem / full
     # Lem's users are on macOS, and the run to compare with is the Mac's.
     runs-on: macos-latest
     env:
-      # The change: the pull request's own head, not GitHub's merge commit.
-      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      # Where the change is checked, as a task's worktree on the Mac: a linked worktree under
-      # .lem/worktrees/ of the main checkout.
-      WORKTREE: ${{ github.workspace }}/.lem/worktrees/shadow-ci
+      BASE_REV: ${{ github.event.pull_request.base.sha || github.sha }}
+      TEST_REV: ${{ github.sha }}
+      HEAD_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+      WORKTREE: ${{ github.workspace }}/.lem/worktrees/full
     steps:
-      - name: The job's start
-        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
-      # The main checkout is on the default branch, as the Mac's is: the landing level reads
-      # branch.base from the main checkout's .lem/settings.toml, never from the change's own
-      # (tests/levels.py, main_checkout and base_of). Every branch and the whole history: the level
-      # diffs HEAD against its fork from origin/BASE (diff_of), which a shallow clone does not
-      # hold, and the ledger's cases read an old commit of main.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
+          persist-credentials: false
       # the Python Lem is written for, and uv, which installs Lem and its tools from uv.lock into .venv
       - uses: actions/setup-python@v7
         with:
@@ -55,11 +42,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
-      # The head of a pull request from a fork is in no branch of this repository: fetch it.
-      - name: The change's worktree
+      - name: Verify the exact pull request and base
         run: |
-          git fetch --no-tags origin "$HEAD_SHA"
-          git worktree add --detach "$WORKTREE" "$HEAD_SHA"
+          test "$(git rev-parse HEAD)" = "$TEST_REV"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            test "$(git rev-parse HEAD^1)" = "$BASE_REV"
+            test "$(git rev-parse HEAD^2)" = "$HEAD_REV"
+          fi
+          git worktree add --detach "$WORKTREE" "$TEST_REV"
+          git checkout --detach "$BASE_REV"
+          git show -s --format='Verified commit %H tree %T parents %P' "$TEST_REV" >> "$GITHUB_STEP_SUMMARY"
       # The worktree's setup, the commands of checks.setup in .lem/settings.toml.
       - name: The app and its tools
         working-directory: ${{ env.WORKTREE }}
@@ -68,112 +60,38 @@ jobs:
       - name: The JavaScript's tools
         working-directory: ${{ env.WORKTREE }}
         run: npm ci
-      # The browser level starts Playwright's headless shell and no other browser
-      # (tests/browser/conftest.py); tests/browser/chromium.py finds it in the user's cache. A
-      # failed download does not stop the run: a diff that reaches no browser case needs no
-      # browser, and a browser case with no Chromium fails as a fault of the machine, with the
-      # line that says so.
-      - name: The browser
-        continue-on-error: true
+      - name: Browser
         working-directory: ${{ env.WORKTREE }}
         run: .venv/bin/playwright install --only-shell chromium
-      # Plannotator at the release the Plannotator port was tested with, from its own install
-      # script, so that the runner runs the journeys of the real Plannotator the Mac runs, when a
-      # landing runs their case file: such a case fails on every machine with no plannotator on
-      # its PATH
-      # (docs/plans/2026-12-03-plannotator-port.md, decision 5). --minimal installs the program
-      # alone into ~/.local/bin, and no skill, hook or setting of an agent. The script goes to a
-      # file first: piped into bash, it ends before bash reads the whole pipe, curl fails with 56
-      # ("Failure writing output to destination") and pipefail fails the step although the
-      # install worked, as on each run from 2026-12-04 (47629856554 among them).
+      - name: Codex sandbox
+        run: npm install --global @openai/codex@0.178.0
       - name: Plannotator
         run: |
           curl -fsSL -o "$RUNNER_TEMP/plannotator-install.sh" https://plannotator.ai/install.sh
           bash "$RUNNER_TEMP/plannotator-install.sh" --version v0.29.17 --minimal
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/plannotator" --version
-      # Use the pinned Claude Code version from the native installer for tests that need it.
-      # A landing only runs journey case files the task changes or adds. This step gives the
-      # program no login or secret. The script goes to a file first, as Plannotator's does.
-      # A failed install stops the job with the installer's error. The last line checks the
-      # installed version. If either fails, the summary says that the landing level did not start.
       - name: Claude Code
         run: |
           curl -fsSL -o "$RUNNER_TEMP/claude-install.sh" https://claude.ai/install.sh
           bash "$RUNNER_TEMP/claude-install.sh" 2.1.339
           "$HOME/.local/bin/claude" --version | tee "$RUNNER_TEMP/claude-version"
           grep -qx '2.1.339 (Claude Code)' "$RUNNER_TEMP/claude-version"
-      # The base as the test entry reads it: branch.base of the main checkout that the worktree
-      # belongs to (tests/levels.py, main_checkout and base_of).
-      - name: The base of the diff
-        working-directory: ${{ env.WORKTREE }}
-        run: |
-          base=$(.venv/bin/python -I -B -c 'import sys; from pathlib import Path; sys.path.insert(0, "tests"); import levels; print(levels.base_of(levels.main_checkout(Path.cwd())))')
-          {
-            echo "BASE_REF=origin/$base"
-            echo "BASE_SHA=$(git rev-parse "origin/$base")"
-            echo "FORK_SHA=$(git merge-base "origin/$base" HEAD)"
-          } >> "$GITHUB_ENV"
-      # The one command of a landing, checks.commands of .lem/settings.toml. CI and
-      # GITHUB_ACTIONS go, since the Mac has neither: inline-snapshot reads either as a CI run and
-      # prints a note after pytest's last line, which failed 18 cases of
-      # tests/unit/core/test_runner.py on both runners of CI's run 46324858500 (2026-11-29);
-      # Hypothesis takes its "ci" profile, and pytest shortens no assertion's detail. The log is
-      # written outside every checkout, so that no file of a pull request stands in for it.
-      - name: The landing level
+      - name: All levels on the combined revision
         timeout-minutes: 90
         working-directory: ${{ env.WORKTREE }}
         run: |
-          log="$RUNNER_TEMP/landing.log"
-          started=$(date +%s)
-          set +e
-          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level landing 2>&1 | tee "$log"
-          statuses=("${PIPESTATUS[@]}")
-          set -e
-          {
-            echo "LANDING_EXIT=${statuses[0]}"
-            echo "LANDING_SECONDS=$(( $(date +%s) - started ))"
-          } >> "$GITHUB_ENV"
-          if [ "${statuses[1]}" -ne 0 ]; then
-            echo "tee could not write $log, so the run has no log to read" >&2
-            exit 1
-          fi
-          exit "${statuses[0]}"
-      - name: The summary
+          set -o pipefail
+          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level full 2>&1 | tee "$RUNNER_TEMP/full.log"
+      - name: Check totals
         if: ${{ !cancelled() }}
         run: |
-          log="$RUNNER_TEMP/landing.log"
-          {
-            echo "## The landing level, as a measure"
-            echo
-            echo "This run blocks nothing. The Mac's run stays the check of a landing."
-            echo
-            echo "| | |"
-            echo "|---|---|"
-            echo "| head | \`$HEAD_SHA\` |"
-            echo "| base | \`${BASE_REF:-unread}\` at \`${BASE_SHA:-unread}\`, fork \`${FORK_SHA:-unread}\` |"
-            echo "| exit | ${LANDING_EXIT:-the level did not end} |"
-            echo "| the landing level | ${LANDING_SECONDS:-?} s |"
-            echo "| the job | $(( $(date +%s) - STARTED )) s, from its first step to this one |"
-            echo
-            if [ -f "$log" ]; then
-              echo "The level lines:"
-              echo
-              echo '```'
-              grep -E '^level ' "$log" || echo "no level line"
-              echo '```'
-              echo
-              echo "The last line:"
-              echo
-              echo '```'
-              tail -n 1 "$log"
-              echo '```'
-            else
-              echo "The landing level did not start."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          log="$RUNNER_TEMP/full.log"
+          if [[ -f "$log" ]]; then
+            grep -E '^(level |total:)' "$log" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
-          name: landing-log
-          path: ${{ runner.temp }}/landing.log
+          name: full-log
+          path: ${{ runner.temp }}/full.log
