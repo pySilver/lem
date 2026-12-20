@@ -168,3 +168,69 @@ flowchart TD
   check runs with a disposable home, a stand-in Tailscale and ports of its own.
 - A real Tailscale that stops while the server runs: the door's listener then stays bound, as
   today, and this task does not change it.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex `gpt-6.3-astra` at `high` (its pane's status line: "GPT
+6.3 Astra high"; the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`, another
+family than the defender's); the defender, Claude Code, Opus 5.5 at high (its status line:
+"Opus 5.5 high"). Four turns. The reviewer's say-back agreed with the criteria and the code, so
+there is no question 1.
+
+The list, as the reviewer gave it:
+
+2. The check named `LEM_HOME`, which `paths.home` does not read. Settled, repaired in b93b7c9e7:
+   `XDG_CONFIG_HOME`, as `env` of `tests/journeys/test_server.py` sets it. Settled by the two, not
+   checked by the review.
+3. A check run in the task directory or the worktree puts the real main checkout on the test
+   server's list (`ensure.managed`, `workspaces.noted`), whose duties could clean real landed
+   tasks. Settled, repaired in b93b7c9e7: every call runs in a folder outside any repository
+   (`places.mark_of` refuses there). Settled by the two, not checked by the review.
+4. A refusal of `tailscale serve` (`opening.published`) after a stop of a doorless server leaves
+   no board. Settled, repaired in b93b7c9e7 by scope: that refusal ends the start as today, and no
+   case ends worse than today. Settled by the two, not checked by the review.
+5. "Count the difference only when the door can open" would keep an old door after `lem serve
+   door off` or a port change. Settled, repaired in b93b7c9e7: only a missing door that the
+   settings want and that cannot open is no difference. Settled by the two, not checked by the
+   review.
+6. The short wait `NAME_WAIT` in `ensure` against `tailscale.WAIT` in `lem serve door on`.
+   Repaired in b93b7c9e7 (one check at `tailscale.WAIT`), then held on the repair's own text: in
+   `ensure.managed` and `ensure.rebound` the check sits between `client.looked` and `halted` on one
+   connection, which uvicorn closes after its keep-alive of 5 s (`uvicorn/config.py:234`; the
+   reviewer reproduced `stop-refused` with a status delayed 6 s on a socket pair); and a recorded
+   `::1` listener is checked twice (`addresses.alternate`, `held`, `rebound`; untested). A design
+   choice; the ladder's decision is under "Decisions after the talk".
+7. No `## Rules and their places` for a rule two tasks share. Settled, repaired in b93b7c9e7: the
+   part names two rules and their places, `door_setting.confirmed` among them. Settled by the
+   two, not checked by the review.
+8. Criterion 5's `no test` line says the suite holds the limits; the suite holds only login and
+   Funnel. Settled, repaired in b93b7c9e7: the builder's check runs the start's other limits.
+   Settled by the two, not checked by the review.
+9. The log line's address for `lem serve run --host ::1`. Settled, repaired in b93b7c9e7: the line
+   takes the host and the port of `server.run`. Settled by the two, not checked by the review.
+10. `skills/lem/stages/status.md` says the door stays open across restarts. Settled, repaired in
+    b93b7c9e7: task 3 changes that sentence too. Settled by the two, not checked by the review.
+11. "Three restarts" rests on three ensures whose first may have found no server. Repaired in
+    b93b7c9e7, then held: with no server at the first call, `ensure.managed` starts one with no
+    stop (`src/lem/board/ensure.py:165`), and the item leaves pid 4821's state unknown. A design
+    choice; the ladder's decision is under "Decisions after the talk".
+
+Mechanisms the repairs added, with the decision each sits on and the reviewer's word: the
+exception of `ensure.kept` (question 5) sits on the first decision ("A server with no door is
+kept"), closed at the cause; the one check of Tailscale shared by the start, `ensure` and `lem
+serve door on` (question 6) sits on the same decision, held at the cause and open as above; the
+check's disposable home and working folder (questions 2, 3) and its runs of criterion 5's limits
+(question 8) sit on the task's own ask, closed at the cause.
+
+Raised, not argued: criterion 5 reaches past the start. With a peer, the board's peer duty
+(`src/lem/addons/peers/registry.py`, `Registry.due`, then `address.py`, `Address.__call__`, then
+`local.py`, `executable`) runs the machine's own lookup in a trial home. It predates the plan; the
+review before the pull request checks it as a claim.
+
+Refused as unpriced: none.
+
+What changed, by task: task 1 took the shared check, the narrowed exception, the log line's
+address, the check's disposable home, working folder and limits; task 2 calls the shared check
+and reads the restore of `door_setting.confirmed`; task 3 also changes the status stage. The plan
+gained `## Rules and their places`, and its decisions name the wait, the scope of a refusal of
+`tailscale serve` and how the count of replacements was derived.
