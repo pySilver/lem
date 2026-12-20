@@ -20,7 +20,8 @@ if TYPE_CHECKING:
 
 ADDRESS = re.compile(r"https?://[^\s/#?]+")
 SLASHED = re.compile(r"https?://[^/]+/")
-# The rows whose thing the Inbox holds as a note no session can take a reply to.
+# The rows whose thing the Inbox holds as a note no session can take a reply to. An answered
+# task's choice is a question there, its session's ask (`inbox_sent.received`).
 GONE = frozenset(("session", "stopped", "after_dropped"))
 NOT_INSTALLED = "not installed"
 

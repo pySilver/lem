@@ -46,18 +46,26 @@ def behind(task: Task, every: tuple[Record, ...]) -> Refusal | None:
     first, then the dropped ones, which its session decides while the task is queued. Its read
     again takes it out of the queue, and a dropped part a feature keeps in `after` holds it no
     more."""
-    waits = waited(task, every)
+    waits = holding(task, every)
     if not waits:
         return None
     if not any(status == DROPPED for _, status in waits):
         return still_queued(task, waits)
     if not way.autonomous(task):
         return after_dropped(task, waits)
-    running = tuple(pair for pair in waits if pair[1] != DROPPED)
-    if running:
-        return still_queued(task, running)
     which = ", and ".join(map(described, waits))
     return decide_dropped.decided(task, which)
+
+
+def holding(task: Task, every: tuple[Record, ...]) -> Waits:
+    """The tasks that hold the queued task now, with their status, in the order of
+    `Task.after`: each one `waited` gives, but in a task that runs without the owner only
+    those that still run while any does, since its session decides a dropped one after them."""
+    waits = waited(task, every)
+    if not way.autonomous(task):
+        return waits
+    running = tuple(pair for pair in waits if pair[1] != DROPPED)
+    return running or waits
 
 
 def session_refusal(task: Task, every: tuple[Record, ...]) -> Refusal | None:

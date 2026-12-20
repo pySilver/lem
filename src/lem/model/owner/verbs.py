@@ -27,6 +27,8 @@ REVIEW_STOP = (
 # The verb of the question of what to repair, after the owner's Repair with no note on the merge
 # question.
 REPAIR = "Say what your repair of the pull request should change"
+# The verb of an answered task's choice that waits in the owner's Inbox.
+CHOICE = "Pick an option in your Inbox"
 # The verbs that follow from the kind alone.
 PLAIN = MappingProxyType(
     {
@@ -34,6 +36,7 @@ PLAIN = MappingProxyType(
         "plan": "Read the plan",
         "review": "Read the merge review",
         "blocked": "Its session stopped: tell it what to do",
+        "choice": CHOICE,
     }
 )
 # The verb of an ended task whose cleanup lacks its session.

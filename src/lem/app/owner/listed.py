@@ -43,6 +43,7 @@ class Waiting(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     held: tuple[Entry, ...]
     after_dropped: tuple[Entry, ...]
     blocked: tuple[Entry, ...]
+    choices: tuple[Entry, ...]
     plans: tuple[Entry, ...]
     reviews: tuple[Entry, ...]
     pull_requests: tuple[Entry, ...]
