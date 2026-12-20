@@ -16,7 +16,7 @@ PRIVATE = re.compile(
     r"/(?:Users|home)/[a-zA-Z0-9._-]+/(?:Projects|Desktop|Documents|Downloads|Library|\.ssh)/"
     r"|(?:\.claude/projects/|\.codex/sessions/)[\w.-]+/"
     r"|-----BEGIN (?:OPENSSH |RSA |EC |DSA |ENCRYPTED )?PRIVATE KEY-----"
-    r"|(?:gh[pousr]_|github_pat_|sk-(?:ant-|proj-)?)[\w-]{30,}"
+    r"|\b(?:gh[pousr]_|github_pat_|sk-(?:ant-|proj-)?)[\w-]{30,}"
     r"|https?://[^/\s:]+:[^/\s@]+@"
 )
 
