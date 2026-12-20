@@ -95,3 +95,37 @@ The task's own session is the session that its newest open started. Its line in 
 ## What it will not verify
 
 - Whether the review tool ever resumes a reviewer (`codex exec resume`) in the task's pane: such a line would count as the task's. The record of task `keep-reasons-through-compaction` (2026-12-16 to 17) shows reviewers write only `startup` and `compact`.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, `gpt-6.3-astra` at `high` (its pane's status line: "GPT 6.3 Astra high"), the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`. Not a stand-in. Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high").
+
+Six turns, ten questions (2 to 11; the say-back agreed with the criteria and the code, so there is no question 1). Turns, word for word for the first: `talk-turns.md` in the task directory.
+
+The list, as the reviewer gave it, and how each ended:
+
+2. **The "once" mark in `again.json` races its whole-file writers.** Settled: the mark moved to the server's own record, which only the look writes under `store.LOCK` (`addons/inbox/workspace.py:watched`); `again.json` gets only `Asked.to`, written by the existing `again_file.asked`. Reviewer: closed, at the cause. Repair 520225fe8, a changed decision. Settled by the two, not checked by the review.
+3. **An unfinished intent skips the refusal of a stale pick** (`app/tasks/again.py:started` takes the intent before `proven`). Settled: the check runs in `again.started` before the intent is read; a call with no proof still finishes the intent. Reviewer: closed, layer over the recovery from an unfinished intent (existing code, `again.started`; `stages/again.md`, "Its refusals"). Repair 520225fe8. Settled by the two, not checked by the review.
+4. **Send order is not receipt order.** Design choice. The plan: the newest ask is the one with the latest `at` (repair 520225fe8), and a run that reads the file before a newer ask lands acts on the newest question at his pick (criterion 5). The reviewer: with A's status call stalled, B posts first and A after; the latest `at` takes B, which the thread shows as the older question (a fake clock run of `again_ask.asked`); asks overlap when the task's session asks again after a refusal (`stages/again.md`, "Changes in the worktree"). Taken up by `stages/plan.md`, step 5; the decision it logs is below.
+5. **No one place hears an older pick.** Design choice on part (a); parts (b) and (c) closed. The plan: `lem ask show` is the one place a session hears a pick, and it lists the newest ask's pick only (`app/asks/show.py:show`). The reviewer: after a hand-over, the owner's pick on an older ask never reaches `again.started`, so criterion 5's refusal line is never said. Taken up by `stages/plan.md`, step 5.
+6. **The places that skip a start again's pick are wrong.** Design choice on the rule's places. The plan: the thread readers skip a message whose `reply_to` is an ask of `again.json`, named as `addons/inbox/replies.py:replies_after` and `app/asks/replies.py:owners_after`. The reviewer: `addons/inbox/messages.py:Message` keeps only `id` and `author`, and is not in task 2; `lem ask show`'s list and `inbox_thread.unhandled_of` go through `app/asks/replies.py:of_thread`, which never calls `owners_after`. Taken up by `stages/plan.md`, step 5.
+7. **A, clear to B, resume A wakes A twice for one reply** (`addons/inbox/replies.py:reply`, `Entry.woke_to`). Design choice. The plan: the base's `Entry.woke_to` stays; the case needs a return to A before the act, and costs one wake and one `lem ask show`, with no second act. The reviewer: criterion 2 counts wakes, and A gets two. Taken up by `stages/plan.md`, step 5.
+8. **A session can hear the same pick twice before the intent** (its start's `lem ask show`, then the server's wake). Design choice. The plan: the run's intent is what counts as heard, the same "once" as `app/asks/woken.py:fresh` gives every ask today (one wake for each session and reply, one act). The reviewer: criterion 4 names receipt and the act apart, and the same session gets the same command twice. Taken up by `stages/plan.md`, step 5.
+9. **No case checks the fresh session after a hand-over, and `reached` takes only a moment.** Settled: `reached` takes the open that carries the task and matches a line's `pane` to the open's `session`; the writers it reads are listed; task 1 has a hand-over row and task 3 a live case. Reviewer: closed, at the cause. Repair 520225fe8. Settled by the two, not checked by the review.
+10. **The items could go before the live check ran.** Settled: tasks 1 and 2 remove no item; task 3 removes both only when its five cases ran as the criteria say. Reviewer: closed, at the cause. Repair 520225fe8. Settled by the two, not checked by the review.
+11. **No two-release test for `again.json`, and task 1's rows repeat a table.** Settled: task 2 has one table test of the release before's `again.json` and server record; task 1 adds rows only for the new break to the existing table. Reviewer: closed, at the cause. Repair 520225fe8. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added, each with the decision it sits on and the reviewer's word:
+
+- The server's wake mark in its own record (question 2): it sits on the decision "The server's mark of its wake is in the server's own record", which the repair changed. Closed, at the cause.
+- The stale-pick check before the intent (question 3): a layer over the recovery from an unfinished intent, cited to existing code (`again.started`) and `stages/again.md`, "Its refusals". Closed, layer.
+- `lem ask show`'s listing of a pick, the server's wake for it, `Asked.to`, and the skip of its reply in the other readers (questions 5, 6 and 8): each sits on the decision "The start again's ask stays in `again.json`, outside `Task.asks`", cited to existing code (`again_ask.py`'s docstring: "never into the task's record"). Each ended as a design choice; three questions named that one decision.
+
+Raised after the first turn, not argued: none.
+
+Refused as unpriced: a set of woken sessions in the server's record (question 7): its input, a clear then a resume back to the woken conversation before the act, is not realistic here, and without it one turn is the cost.
+
+What changed in the plan, by question and by task: `## Rules and their places` (questions 2 to 6, 8 and 9); task 1 (question 9: `reached` takes the open; question 11: new rows only); task 2 (questions 2 to 6 and 8: the send, the one place, the server's wake, the skip, what counts as heard, the newest by `at`, the check before the intent, two releases; question 11: the two-release test); task 3 (questions 9 and 10: five live cases, then the items); `## Decisions` (questions 2, 5 and 7: three new decisions).
