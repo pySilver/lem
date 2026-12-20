@@ -125,6 +125,10 @@ stops the start too. Then it asks GitHub for the pull requests of the branch
 still open stops the start, with `gh pr close` as the fix. One that GitHub merged is a release
 that a red after its merge left with no tag: the script takes it up at the proof of step 4 and
 goes on from there, with no new pull request, also when a docs merge came to `main` after it.
+Before the tag it reads the two jobs of step 3 once on the pull request's head: a job that ended
+in another way than `success` is red, and one not reported yet or still running is red with `run
+the script again after the checks of #N pass`. Both tag nothing, keep the merge and move nothing
+back.
 When every commit since `vPREVIOUS` is a release commit, whose whole subject is
 `chore(release): Lem NUMBER` with NUMBER of three numbers, or there is none, it prints
 `no release: no new commit since vPREVIOUS`, runs no step and exits 0; any other commit counts, a
@@ -166,12 +170,12 @@ one:
    whose body names the start in a line `tested-base: START`. Then the script waits, for at most 30
    minutes (`--checks-limit SECONDS`), a guess at a run on GitHub's macOS runner, and reads again
    every 30 seconds (`--every SECONDS`; a value that is not a finite number of 0 or more is refused
-   at the start). It merges only when the jobs `portable` and `full` passed on `COMMIT` and GitHub's
-   `mergeStateStatus` of the pull request is `CLEAN`, `UNSTABLE` or `HAS_HOOKS`; this holds while
-   `main` is unprotected too. The jobs are read with `gh api
-   repos/pySilver/lem/commits/COMMIT/check-runs?check_name=NAME`, by the job's own name (GitHub
-   shows them as `Lem / portable` and `Lem / full`), and only a run of GitHub Actions on `COMMIT`
-   counts, its newest one. A job that is not reported yet, queued or running waits; any conclusion
+   at the start). It merges only when the jobs `Lem / portable` and `Lem / full` passed on `COMMIT`
+   and GitHub's `mergeStateStatus` of the pull request is `CLEAN`, `UNSTABLE` or `HAS_HOOKS`; this
+   holds while `main` is unprotected too. The jobs are read with `gh api
+   repos/pySilver/lem/commits/COMMIT/check-runs?check_name=NAME`, `NAME` URL-encoded: the name of a
+   check run is the `name:` value of its job in the workflow, which here holds the slash. Only a run
+   of GitHub Actions on `COMMIT` counts, its newest one. A job that is not reported yet, queued or running waits; any conclusion
    but `success`, `skipped` and `neutral` too, is red at once. A read that fails waits, and its
    error shows at the limit. `UNKNOWN` and `BLOCKED` wait, `BEHIND` and `DIRTY` are red at `main
    moved during the release`, and `DRAFT` and the end of the wait are red. Before the merge,
