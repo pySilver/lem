@@ -1,6 +1,5 @@
 """The viewer of a page, from the route, listener and cookie of its request."""
 
-from datetime import UTC
 from typing import TYPE_CHECKING, get_args
 
 from lem.board import prefs
@@ -62,10 +61,10 @@ def asking(
 ) -> ask.Ask:
     """The place and viewer of a workspace at this request."""
     checkout = space.checkout
-    now = clock.now().astimezone()
+    here = clock.zone()
     return ask.Ask(
         viewer=viewer_of(request),
-        clock=world.Clock(now=now, zone=now.tzinfo or UTC),
+        clock=world.Clock(now=clock.now().astimezone(here), zone=here),
         version=version,
         place=world.Place(
             repo=checkout.name, base=base or "the base branch", path=str(checkout)
