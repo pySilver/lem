@@ -114,7 +114,7 @@ def refused(error: Exception, fix: str, code: str) -> Refused:
     return Refused(code=code, why=str(error), fix=fix)
 
 
-def seen(error: Exception) -> str:
+def codex_fix(error: Exception) -> str:
     """The fix of a list of Codex's that does not read: run the command of the list that
     failed, else of the list of Lem's plugin."""
     if isinstance(error, codex_lists.Unread):
@@ -136,7 +136,7 @@ def codex_part(environ: Environ, home: Path) -> tuple[Codex | None, Refused | No
     try:
         return codex_facts.codex_of(environ, home, lems_source.lems(COMMAND)), None
     except (codex_lists.Unread, Refusal) as error:
-        return None, refused(error, seen(error), UNREAD_CODEX)
+        return None, refused(error, codex_fix(error), UNREAD_CODEX)
 
 
 def gathered(environ: Environ, package: Path = paths.PACKAGE) -> Gathered:
