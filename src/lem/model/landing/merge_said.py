@@ -73,6 +73,8 @@ def problem_of(reply: str | None, *, moved: bool) -> str | None:
     answer, no verdict on its first line, or no call on a moved base."""
     if reply is None:
         return "it ended with no answer"
+    if not reply:
+        return "the answer lacks a complete list of results with their locations"
     if verdict_of(reply) is None:
         return "its first line gave no verdict"
     if moved and base_call_of(reply) is None:
@@ -88,6 +90,8 @@ def unread_why(reply: str | None) -> str:
             "the merge agent twice gave no answer with a verdict on its first line; "
             "its last try ended with no answer"
         )
+    if not reply:
+        return "the second answer lacks a complete list of results with their locations"
     lower = next(
         (
             found.group(1).lower()

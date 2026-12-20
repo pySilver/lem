@@ -1,6 +1,6 @@
 # Give the rules the last word
 
-Status: in progress on `feat/checked-landings`. Start at db76db120. The owner approved
+Status: implemented locally on `feat/checked-landings`, from db76db120. The owner approved
 the direction on December 20. [The article](https://claude.dev/blog/rethinking-claude-code-best-practices/)
 is the default. A reproducible failure is enough to start. A timed comparison is optional.
 
@@ -34,3 +34,25 @@ Keep the owner's word, a full review for a careful change and the stop on the th
 The Mac mini can run isolated work without a copy of the owner's personal configuration.
 The release command, the protection of main and the check of the published site are separate
 from the local proofs. A passing local case never counts as a GitHub refusal.
+
+## What we built
+
+- 101a1d18c through 7b179402f and 93552e134 check logins by role and keep explicit choices.
+  The trial on a second Mac found a reviewer with no login and a merger that lost its login.
+- 081a4aaf3, c1c73bf35 and c9936d823 keep replies with their questions, protect earlier tests
+  and give a refused test command back to the session. The session takes a place in the queue.
+  On macOS the test can run in its own sandbox even when the developer has no Codex.
+- 9462daba2, 896cc710f and cdabbbdce put the portable checks in the remote Stop hook and
+  on every PR. The full job tests the proposed merge on macOS. A local turn skips the hook.
+- ac666183b checks outgoing history. 1359806d9 keeps the agreed files and test commands,
+  opens the fast draft and lets one complete read cover that same change. A repair that
+  changes what the reader checked requires another read.
+- d1d7615ce narrows the exception for autonomous work to one case correction in a link.
+  The base must already permit it. Lem's own project leaves that switch off.
+- 11f9136d4 updates the site and guides. 5a4078ba5 brings in the version PR. The proof in
+  8ffae346f checks both the head's parent and the merge on main. A later docs merge can
+  follow an untagged release. A merge to another branch cannot supply the tag.
+
+Keep the live task on the Mac that owns its record and receives its replies. A fresh clone
+can run independent work. Ask for the first acceptance tests on an owner-led setup task.
+An unattended task cannot supply that answer. Its criteria and approval keep their source.

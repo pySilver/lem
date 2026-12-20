@@ -14,6 +14,8 @@ needs his recorded decision. Check that the proof covers the claimed behavior, i
 the other side of a transition. A check that only shows Monday still waits says nothing
 about whether Tuesday can take over. Call out a risk to data or an owner decision.
 A careful topic alone asks for a full review. Check that it took place.
+For each claim of a fix in this change, read the named commit. Check the disposition
+of each finding against the project's rule and the owner's decision, if he gave one.
 
 ## Reply
 
@@ -43,4 +45,8 @@ a new line. Give each problem its own lines.
 - `Check:` what only the owner can verify
 - `Recommended: Repair. REASON` when every fix fits the approved scope and no check needs him
 
-Return only those lines. The task keeps your answer with the proposal.
+After a `Check:` or `Fix:` for the owner, you can end with `## Check your read`.
+Use one to three pairs of lines, `Q: QUESTION` and `A: ANSWER`. Ask about an effect
+the title leaves out. Answer in terms of what a person sees, without code or paths.
+Omit that section when there is nothing to ask. Lem puts it on the owner's page.
+Return only the requested lines.
