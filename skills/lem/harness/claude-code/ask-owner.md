@@ -202,9 +202,10 @@ the thread's link:
 - his reply with words and no pick while the card waits ("looks good", "why is it blue?"): he
   answers on the card;
 - "Change it" with no note, his words under Other with no pick, or his skip, sent on the card,
-  which the Inbox closed at his send: close the ask with the `lem ask close` line it gives, put
-  the version again with `lem ask put SLUG --file FILE --mockup mockup-N.html`, and tell him to
-  answer on the new card;
+  which the Inbox closed at his send: the take withdrew the card already, so close nothing, put
+  the version again with `lem ask put SLUG --file FILE --mockup mockup-N.html`, its ask file
+  with the line that "Change it" needs a note (`stages/mockup.md`, step 3), and tell him to
+  answer on the new card. Until that put, `lem ask show` names the version in `again`;
 - his words typed here: `lem ask took --typed` refuses them (`mockup-card`), since the one
   exception of his typed words does not hold for a version.
 

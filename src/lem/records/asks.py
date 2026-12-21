@@ -104,7 +104,7 @@ class Ask(Frozen, frozen=True, kw_only=True):
     """An ask binds the file and its digest to its questions, place and receipt. The receipt puts
     `held_withdrawal` due and keeps `after_yes` past the prune. `moved_from` ties each moved
     question to its original in order (`model/asks/moved.py`). A talk's `at_mac` page still goes
-    to the Inbox.
+    to the Inbox. `put_again` marks a version whose card the take withdrew at a void answer.
     """
 
     id: str
@@ -133,3 +133,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     moved_from: tuple[str, ...] = ()
     at_mac: bool = False
     mockup: str | None = None
+    put_again: bool = False
