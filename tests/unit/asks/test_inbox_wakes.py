@@ -424,16 +424,21 @@ def again_picked(tmp_path: Path, to: str | None) -> tuple[Here, FakePlannotator,
 
 
 def again_looks(
-    here: Here, fake: FakePlannotator, sessions: tuple[str, ...]
+    here: Here,
+    fake: FakePlannotator,
+    sessions: tuple[str, ...],
+    since: datetime = MOMENT,
 ) -> list[str]:
-    """One look of the server for each live session of `sessions` in turn, the server's own
-    record kept from one look to the next: each wake, as `SLUG SESSION`."""
+    """One look of the server at LATER for each live session of `sessions` in turn, each
+    opened at `since`, the server's own record kept from one look to the next: each wake, as
+    `SLUG SESSION`."""
     from lem.addons.inbox import again_wakes
 
     state = here.where.state
     woken: list[str] = []
     for current in sessions:
-        looks = (Look(record=tasks.read(state, EXPORT), session=LIVING),)
+        session = Session(live=True, since=since)
+        looks = (Look(record=tasks.read(state, EXPORT), session=session),)
         live = {EXPORT: current}
         with server_inbox(here.where.checkout, no_read) as service:
             delivery = Delivery(
@@ -486,6 +491,18 @@ def again_pick_listed_at_start_wakes_nobody(tmp_path: Path) -> None:
     assert again_looks(here, fake, (LIVE,)) == []
 
 
+def again_pick_waits_for_a_young_session(tmp_path: Path) -> None:
+    """Criterion 4: a session opened 10 s before the look lists his pick itself, so that look
+    wakes it not; once it is `SETTLING` old, a look wakes it once and the next one not."""
+    here, fake, _ = again_picked(tmp_path, None)
+    young = again_looks(here, fake, (LIVE,), LATER - timedelta(seconds=10))
+    assert young == []
+    from lem.addons.inbox.again_wakes import SETTLING
+
+    settled = again_looks(here, fake, (LIVE, LIVE), LATER - SETTLING)
+    assert settled == [f"{EXPORT} {LIVE}"]
+
+
 def no_session(tmp_path: Path) -> tuple[Here, LookingTerminal, FakePlannotator, str]:
     """C175's task: an Inbox question of export-notes and the owner's reply to it, with no
     session of the task: its workspace, its terminal, the fake Inbox and the reply's id."""
@@ -536,6 +553,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
         again_pick_to_the_live_session_wakes_only_the_next,
     ),
     ("again-pick-listed-at-start", again_pick_listed_at_start_wakes_nobody),
+    ("again-pick-young-session", again_pick_waits_for_a_young_session),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )
