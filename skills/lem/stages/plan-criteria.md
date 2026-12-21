@@ -73,7 +73,8 @@ criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 
   number and its original sentence, whole and word for word:
   `--what 'criterion N, which read "ORIGINAL", now reads' --chose 'NEW'` for a sentence that
   changed, `--what 'criterion N, which read "ORIGINAL"' --chose 'kept as written'` for one that
-  stays, with `--option` as you wrote it and `--option` as the persona expected it. Single
+  stays, with the options `--option 'kept as written'` and `--option` the persona's sentence,
+  so that the board finds the pick among them. Single
   quotes keep a code mark and let Lem's hook read the line; an apostrophe inside is `'\''`. Your
   take is `--by lead --why 'PATH, HEADING: When the personas flag a criterion and give a rewrite
   that keeps its rule, the rewrite is taken.'`, PATH being `paths.rulings` of `lem settings show`
