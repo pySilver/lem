@@ -4,7 +4,7 @@ shares on the legend, and the axis from the task's first moment."""
 
 from typing import TYPE_CHECKING
 
-from lem.board.inputs.clock import length
+from lem.board.inputs.clock import length, stamp_second
 from lem.board.inputs.task.timeline import Band, Time
 from lem.board.views.activity import axis, ticks
 from lem.board.views.timeline import drawn, shapes, shares, stages, tracks
@@ -23,14 +23,15 @@ def time_card(record: Record, look: Look, frame: Frame, clock: Clock) -> Time:
     """The card of the task's time."""
     found = drawn.drawn(record, frame)
     scale = axis.axis_of(frame.start, frame.end)
+    chart = tracks.Chart(scale, clock)
     shown = ticks.ticks(scale, clock.zone)
     whole = length(shares.whole_of(frame))
     return Time(
         look=look,
         whole=f"{whole} in all",
         over=over_of(found, frame),
-        bands=bands(record, frame, scale),
-        tracks=tracks.tracks(found, scale, frame),
+        bands=bands(record, frame, chart),
+        tracks=tracks.tracks(found, chart, frame),
         day=ticks.day(frame.start, clock.now, clock.zone),
         ticks=shown,
         hours=scale.whole / HOUR,
@@ -47,18 +48,20 @@ def over_of(found: list[drawn.Drawn], frame: Frame) -> str | None:
     return None if added is None else OVER.format(over=added)
 
 
-def bands(record: Record, frame: Frame, scale: axis.Axis) -> tuple[Band, ...]:
+def bands(record: Record, frame: Frame, chart: tracks.Chart) -> tuple[Band, ...]:
     """The task's stages, each with its id."""
     slug = record.task.slug
     found = enumerate(stages.stages(record, frame))
     return tuple(
-        band(f"tb-{slug}-{number}", number, stage, scale) for number, stage in found
+        band(f"tb-{slug}-{number}", number, stage, chart) for number, stage in found
     )
 
 
-def band(ident: str, number: int, stage: shapes.Stage, scale: axis.Axis) -> Band:
-    """A stage behind every lane, every other one shaded."""
+def band(ident: str, number: int, stage: shapes.Stage, chart: tracks.Chart) -> Band:
+    """A stage behind every lane, every other one shaded, with its tip's clock times."""
+    scale, zone = chart.scale, chart.clock.zone
     left = scale.place(stage.start)
+    ended = None if stage.live else stamp_second(stage.end, stage.start, zone)
     return Band(
         id=ident,
         left=left,
@@ -70,4 +73,6 @@ def band(ident: str, number: int, stage: shapes.Stage, scale: axis.Axis) -> Band
         sub=stage.sub or None,
         start=stage.start,
         end=None if stage.live else stage.end,
+        start_shown=stamp_second(stage.start, chart.clock.now, zone),
+        end_shown=ended,
     )

@@ -3,10 +3,11 @@ who acts, its look, who works on it, the words of its state, its icon, whether i
 since when.
 
 A task stands in "Waits for you" while a row of what waits for the owner is his step on it (a
-breaker, his wait, a plan, a merge review, a merge, his block, a task after a dropped one); a
-session it lacks is a row of his, and the task still stands where its work is. An ended task is
-done, a parked one stands apart, a landing and an open pull request whose merge is not his are in
-the checks and the review, and every other task builds.
+breaker, his wait, a plan, a merge review, a merge, his block, a task after a dropped one, an
+answered task's choice in his Inbox); a session it lacks is a row of his, and the task still
+stands where its work is. An ended task is done, a parked one stands apart, a landing and an open
+pull request whose merge is not his are in the checks and the review, and every other task
+builds.
 """
 
 from types import MappingProxyType
@@ -52,6 +53,7 @@ YOURS = frozenset(
         "merge",
         "blocked",
         "after_dropped",
+        "choice",
     )
 )
 CHECKS = frozenset(("ready", "landing", "open"))

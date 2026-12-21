@@ -101,21 +101,19 @@ def after(log: Path, offset: int) -> list[str]:
         return []
 
 
-def first_of(log: Path, offset: int) -> str | None:
-    """The attempt id of the first line `attempt: ID` in the log after `offset`, if any."""
-    named = map(record.named, after(log, offset))
-    return next(filter(None, named), None)
-
-
-def ended(
+def first_of(
     child: subprocess.Popen[bytes], log: Path, offset: int, late: float | None
-) -> None:
-    """Refuse a start whose update ended with no first line, or, `late` past the wait of that
-    many seconds, said none in time."""
+) -> str | None:
+    """Read the attempt after the poll. A quick update can write its id and exit between
+    a read and a poll. Use the same read for the id and for the last words on failure."""
     code = child.poll()
+    lines = after(log, offset)
+    named = map(record.named, lines)
+    found = next(filter(None, named), None)
+    if found is not None:
+        return found
     if code is not None:
-        last = after(log, offset)[-TAIL:]
-        said = " ".join(last) or "nothing"
+        said = " ".join(lines[-TAIL:]) or "nothing"
         raise NotStarted(
             f"the update ended with status {code} before it named its attempt: {said}"
         )
@@ -124,6 +122,7 @@ def ended(
             f"the update named no attempt in {late:g} s; the server's log, {log}, holds "
             "what it said"
         )
+    return None
 
 
 def started(
@@ -139,8 +138,9 @@ def started(
     log = home / start.LOG
     deadline = time.monotonic() + wait
     while True:
-        found = first_of(log, offset)
+        found = first_of(
+            child, log, offset, wait if time.monotonic() >= deadline else None
+        )
         if found is not None:
             return found
-        ended(child, log, offset, wait if time.monotonic() >= deadline else None)
         time.sleep(POLL)

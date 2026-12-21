@@ -3,8 +3,9 @@ lanes over the task's time, its stretches (the build's tasks, the checks, the pu
 bands, and the task's events: an overview over the chart (its verdict and its steps), the events
 that explain the chart under it, and every other event in one closed fold with its count.
 
-A view gives each place as a percent of the chart's width, and each tip the moments it spans:
-the browser's tip prints them.
+A view gives each place as a percent of the chart's width, and each tip the moments it spans
+with their clock times in the board's zone, at each moment's own date: the browser's tip prints
+those times as they are and counts the length from the moments.
 """
 
 from lem.board.inputs.activity import Happened, Tick
@@ -18,7 +19,8 @@ from lem.records.base import Moment
 class Band(Input, frozen=True, kw_only=True):
     """A stretch of the task over every lane (`Task 2`, `Checks`): its id, where it starts and
     how wide it is, whether it is an odd one (its shade) or the one now, its short words (`T2`),
-    the head and line of its tip, and the moments it spans (to now when it runs)."""
+    the head and line of its tip, and the moments it spans (to now when it runs) with their
+    clock times."""
 
     id: Plain
     left: float
@@ -30,12 +32,15 @@ class Band(Input, frozen=True, kw_only=True):
     sub: Plain | None = None
     start: Moment
     end: Moment | None = None
+    start_shown: Plain
+    end_shown: Plain | None = None
 
 
 class Spell(Input, frozen=True, kw_only=True):
     """A stretch a lane held the work: its id, where it starts and how wide it is, its band among
     the stretches it overlaps on the lane and their count of bands (each drawn in its share of
-    the lane's height), whether it runs, the head and line of its tip, and the moments it spans."""
+    the lane's height), whether it runs, the head and line of its tip, and the moments it spans
+    with their clock times."""
 
     id: Plain
     left: float
@@ -47,16 +52,20 @@ class Spell(Input, frozen=True, kw_only=True):
     sub: Plain | None = None
     start: Moment
     end: Moment | None = None
+    start_shown: Plain
+    end_shown: Plain | None = None
 
 
 class Mark(Input, frozen=True, kw_only=True):
-    """A moment on a lane (an answer, a move): its id, where it is, and its tip."""
+    """A moment on a lane (an answer, a move): its id, where it is, and its tip with the
+    moment's clock time."""
 
     id: Plain
     left: float
     head: Plain
     sub: Plain | None = None
     at: Moment
+    at_shown: Plain
 
 
 class Track(Input, frozen=True, kw_only=True):

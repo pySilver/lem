@@ -103,8 +103,8 @@ met his order: go on.
      there. Mark each code task
      "tests first" for an acceptance case. Reserve "tests after" for checks outside the
      agreed set that need the code's shape. Give the reason in one line. The tester starts by these
-     marks, at most twice whatever the count of tasks, and once more for the repair run of a test
-     the check of the criteria refuses (`stages/build-repair.md`);
+     marks, at most twice whatever the count of tasks, and once more for a repair of the
+     proof on the base before the test is protected (`stages/build-repair.md`);
    - the documentation task, last, when the change makes a document false: a guide, the README,
      the agent document, the rules in `.claude/rules`, a page of help. Write it like any other
      task, with the documents it corrects by path and what in each one the change makes false; it

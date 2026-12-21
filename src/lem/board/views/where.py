@@ -1,7 +1,7 @@
 """Where the owner answers a row of what waits for him (`board_model.wait_say` on `main`, its
 `where`): a session the task lacks or one that stopped, a merge review, the question of what
-the owner's repair at the merge call should change, a refused or conflicting merge; every other
-row is answered where the task says (`answer`).
+the owner's repair at the merge call should change, an answered task's choice in his Inbox, a
+refused or conflicting merge; every other row is answered where the task says (`answer`).
 
 Waits for you, the sidebar's hover, a task's header and its large card say the same words.
 """
@@ -19,7 +19,7 @@ from lem.records.landing.merge import MergeIntent
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen
-    from lem.model.owner.looks import Row
+    from lem.model.owner.looks import Row, Rows
     from lem.records.landing.merge import Refused
     from lem.records.record import Record
 
@@ -52,22 +52,51 @@ CONFLICT = (
 # Where he answers the question of what his repair at the merge call should change, which his
 # Repair with no note left (`merges.repair_row`): its one place, the task's thread in his Inbox.
 REPAIRING = "Answer the question of what to repair in the task’s thread in your Inbox."
+# Where he answers an answered task's choice: its one place, the task's thread in his Inbox.
+CHOICE = (
+    "Pick an option, or write your answer, in the task’s thread in your Inbox. "
+    "The task’s session takes your answer."
+)
+# Where he answers a row whose words follow from its kind alone.
+FIXED = MappingProxyType({"choice": CHOICE})
+# The kinds of a session the task lacks or one that stopped.
+SESSIONS = frozenset(("session", "stopped"))
 
 
 def where(seen: Seen, row: Row) -> str:
     """Where the owner answers `row` of the task of `seen`. A landed task's cleanup that waits
     gives the record's own way on: the worktree, Lem's next try, and the command."""
     task = seen.record.task
-    if row.kind in {"session", "stopped"}:
+    if row.kind in SESSIONS:
         return lacking(task.status, row)
-    if row.key == repair_key(task.slug):
-        return REPAIRING
+    fixed = fixed_where(row)
+    if fixed is not None:
+        return fixed
     if row.kind in {"review", "merge"}:
         return merge(seen, row)
     landing = seen.record.landing
     if row.kind == "blocked" and landing is not None and landing.unclean is not None:
         return landing.unclean.fix
     return answer_of(task, row.after)
+
+
+def fixed_where(row: Row) -> str | None:
+    """Where he answers a row whose one place is the task's thread in his Inbox: the question
+    of what his repair should change, or an answered task's choice; None for another row."""
+    if row.key == repair_key(row.task):
+        return REPAIRING
+    return FIXED.get(row.kind)
+
+
+def fixed_of(rows: Rows) -> str | None:
+    """Where he answers `rows` but a session's when each is of a kind whose words follow from
+    it alone (an answered task's choice): those words; None when another row is among them,
+    which the task's own words then answer."""
+    others = [row.kind for row in rows if row.kind not in SESSIONS]
+    found = [FIXED[kind] for kind in others if kind in FIXED]
+    if not others or len(found) < len(others):
+        return None
+    return " ".join(dict.fromkeys(found))
 
 
 def lacking(status: str, row: Row) -> str:

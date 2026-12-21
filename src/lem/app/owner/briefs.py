@@ -1,8 +1,9 @@
 """Each row of what waits as an entry of `lem waiting`, with the facts of its kind
 (`project.cmd_waiting` on `main`): a task with no session says what it lacks, a stopped one the
-command that opens a fresh session, a task queued after a dropped one the owner's two words, a
-block its line and fix, a merge review its why, a pull request its address, green or each reason
-it is not, the forge's conflict, the merge agent's read and a refusal of its merge."""
+command that opens a fresh session, a task queued after a dropped one the owner's two words, an
+answered task's choice since the Inbox took it, a block its line and fix, a merge review its
+why, a pull request its address, green or each reason it is not, the forge's conflict, the merge
+agent's read and a refusal of its merge."""
 
 from typing import TYPE_CHECKING
 
@@ -76,7 +77,8 @@ def stopped_entry(row: Row, record: Record, found: Entry) -> Entry:
 
 
 def kept_entry(row: Row, look: Look, found: Entry) -> Entry:
-    """The entry of a queue with its dropped tasks, a block, or a merge."""
+    """The entry of a queue with its dropped tasks, an answered task's choice in the owner's
+    Inbox, a block, or a merge."""
     record = look.record
     slug = record.task.slug
     if row.kind == "after_dropped":
@@ -85,6 +87,8 @@ def kept_entry(row: Row, look: Look, found: Entry) -> Entry:
         return replace(
             found, since=row.since, after=row.after, start=start, drop=drop, verb=verb
         )
+    if row.kind == "choice":
+        return replace(found, since=row.since, verb=verbs.CHOICE)
     if row.kind == "blocked":
         return blocked_entry(record, found)
     if row.kind == "merge":

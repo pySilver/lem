@@ -16,7 +16,8 @@ must do in one line. Wait for his word.
 
 A builder writes the code of one code task and nothing else. The tests of the code tasks are the
 tester's (`lem-tester`), in at most two runs for a task whatever the count of its tasks, plus one
-repair run when the check of the criteria refuses a test of its own (`stages/build-repair.md`).
+repair run for its own tests that fail on the base for the wrong reason, do not start there
+or pass there too (`stages/build-repair.md`).
 The documentation task is the writer's (`lem-writer`), in one run. `spawn-builder` starts each with
 the agent named, holding its own standing rules, as the harness file says. The plan marks each
 code task "tests first" or "tests after" (`stages/plan.md`, step 1); a code task with no mark, as
@@ -57,11 +58,15 @@ into Settled alone. A draft marked `Unfinished` is no result: take the missing r
    `reports/tests-first.md`. As it starts, run `lem --repo WORKTREE task span SLUG builder start
    --job "the tests"`, and when it replies, the same with `end`. Its commits come before any code
    commit, and its report names each file red by design with the task whose code makes it pass.
-   Copy the test lines to the plan and commit them. On the first owner-led setup task,
-   show the owner the cases, the baseline output and the failure each detects. Take the
-   owner's review through `ask-owner` before the build. Keep the answer separate from the
+   Before you protect the tests, read each baseline failure in the report against its
+   criterion as in "The report" below. A wrong failure goes back to the tester and uses
+   the task's one repair run (`stages/build-repair.md`). Copy the test lines to the plan
+   and commit them.
+   On the first owner-led setup task, show the owner the cases, the baseline output and
+   the failure each detects. Take the owner's review through `ask-owner` before the build.
+   Keep the answer separate from the
    approval of the criteria. On a task that runs without the owner, name the source of the
-   cases in the report and go on. Before any product edit, run
+   cases in the report and go on. When there are test files, before any product edit run
    `lem --repo WORKTREE criteria record SLUG --protect` for the agreed files.
 2. **One builder per code task of the plan**, through `spawn-builder`, in the task's worktree, one
    after the other unless two tasks touch no common file. Two that run at one moment share the
@@ -164,8 +169,8 @@ into Settled alone. A draft marked `Unfinished` is no result: take the missing r
    same test again, that is a decision in doubt: `stages/ladder.md`, with the builder's and the
    tester's positions as its facts. A pick that keeps the test goes to one more fresh builder,
    with the pick and its why in its brief. A pick that the test is wrong is no pick to build:
-   no agent of the build edits a test after the tester's last run, and the repair run takes only
-   a test that the check of the criteria refuses. Trip the breaker with the cause `criteria`
+   the repair run is for a failure of the proof on the base, never a failure on the branch.
+   Trip the breaker with the cause `criteria`
    (`stages/breaker.md`), its document holding the test, the criterion, both positions and each
    level's answer. The owner's help says who edits the test.
 6. **A builder that stops**, or the tester or the writer, reports why in its file. Where it goes
@@ -243,11 +248,10 @@ relative to the repository's root, never a path inside the worktree.
   always `- no test: REASON`. For a fix's test, log `lem decisions log SLUG --by lead --what "the
   fix's test" --chose "a silent break of TOPIC" --why "WHAT SHOWED NO ERROR"` (or of the
   compatibility rule), from the tester's report, which the pull request lists. Commit that, and
-  run `lem criteria record SLUG --protect` if any line lists a test. Otherwise run
-  `lem criteria record SLUG`. Keep the selected tests through all repairs. A dispute goes
-  to the owner before a new approval can replace them. Then run `lem criteria red SLUG`. It may first wait for a place of the test runs, as `lem fence`
-  does, so run it with `run-in-background`. It runs each criterion's tests in a worktree of its
-  own, on the branch and on the base commit with the files of every test line laid over it; the
+  run `lem criteria record SLUG`, then `lem criteria red SLUG`. It may first wait for a place
+  of the test runs, as `lem fence` does, so run it with `run-in-background`. It runs each
+  criterion's tests in a worktree of its own, on the branch and on the base commit with
+  the files of every test line laid over it; the
   task's worktree has to be clean and is not touched. A test that fails there on the branch, that
   passes on the base commit too, or that does not start on the base commit does not hold its
   criterion. A test line names the files of the test only, one by one, never a file that carries
@@ -255,15 +259,30 @@ relative to the repository's root, never a path inside the worktree.
   the base too; the refusal names each file of the lines that the branch changed. The
   `run_without` of `lem criteria red` lists the files of the branch that the base run lacked: a
   file of the test in that list belongs on its line, or the test fails on the base without it.
+  For each test that passed on the branch and failed on the base, read the file named by
+  `base_output` of that test in `task.criteria.red.tests`, relative to the task directory.
+  Quote the line that shows what failed beside the criterion and command. Judge each criterion
+  separately, even for one command. Use the review's rule (`prompts/review.md`, step 7):
+  - `proof: yes` for the criterion's own assertion, or an import or compile error for a
+    unit the change adds. Take it as it stands.
+  - `proof: no` for a missing helper, a fixture or setup failure unrelated to the
+    criterion, or only a different row that failed. The exit code alone proves nothing.
+  - `proof: unsure` when the output is missing or does not tell. Say why and leave it to the
+    review. Start no extra run for it.
+
   Repair what the check names before the task is `ready`, and give its last line here. A refusal
   whose why says that a git of the run failed is no builder's and not yours: only the owner puts
   the repository right, and the check put the hold of his step on the task, with its status kept.
   Mark this session as waiting for him (`mark-waiting`), say the refusal's why and fix in one
   line, and on his "go on" run the `lem task move SLUG STATUS --line "go on"` that its fix
   names, with the status the task has, which clears the hold; then run `lem criteria red SLUG`
-  again. A test line that names a file of the change, or lacks a file of `run_without`, is yours
-  to correct. A test of the tester's that the check refuses because it passes on the base commit
-  too or does not start there takes `stages/build-repair.md`, read only then. A project whose
+  again. Keep the tests agreed before the code. A dispute that needs a change to their files
+  or commands takes the breaker with the cause `criteria` and the failure. Only a new
+  approval by the owner can replace them. For the other tests, correct a line that carries
+  the change or lacks a test helper and repeat the check. For `proof: no`, a pass on the
+  base too or a test that does not start there, take `stages/build-repair.md`. Read the new
+  output after each correction. When the check holds, protect any test files still outside
+  the agreed set before the landing: `lem criteria record SLUG --protect`. A project whose
   tests need more than a fresh worktree has says what in the settings' `checks.setup`, which
   `lem task worktree` runs in each worktree it makes and Lem runs again after each rebase, merge
   or sync that brings commits of the base in; when that is missing, it is an outside defect for

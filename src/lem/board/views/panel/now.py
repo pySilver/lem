@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs.task.now import Now
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
-from lem.board.views.where import recovery
+from lem.board.views.where import fixed_of, recovery
 from lem.model.landing import review_owed
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 
@@ -23,23 +23,23 @@ BREAKER = "Its document is the first card above: read it, then help, start again
 def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
     """The large card of the task of `seen`, with its rows of what waits for the owner."""
     task = seen.record.task
-    after = dropped_before(rows)
     breaker = isinstance(task.hold, BreakerHold)
     line = None if breaker else shown.shown(seen.record) or None
+    offered = () if breaker else ways_of(world, seen, rows, standing)
     return Now(
         look=standing.look,
         icon=standing.icon,
         live=standing.live,
         opening=shown.opening(seen.record),
         who=now_parts.who_acts(standing, parked=isinstance(task.hold, Parked)),
-        head=heads.now_head(seen, after),
+        head=heads.now_head(seen, dropped_before(rows)),
         shown=line,
         more=more_of(seen),
         found=now_parts.found(task.investigation),
         report=report_of(seen),
-        where=where_of(seen, standing, line, after),
+        where=where_of(seen, standing, line, rows, offered),
         breaker=BREAKER if breaker and not working(seen) else None,
-        ways=() if breaker else ways_of(world, seen, rows, standing),
+        ways=offered,
         foot=now_parts.foot(world, seen, standing),
     )
 
@@ -62,15 +62,29 @@ def report_of(seen: Seen) -> str | None:
 
 
 def where_of(
-    seen: Seen, standing: Standing, line: str | None, after: tuple[str, ...]
+    seen: Seen,
+    standing: Standing,
+    line: str | None,
+    rows: Rows,
+    offered: tuple[Way, ...],
 ) -> str | None:
-    """Where the owner answers, while the task is his and the line above does not say it
-    already."""
+    """Where the owner answers, while the task is his and neither the line above nor, for
+    rows whose kind gives their place (an answered task's choice), the Inbox's way with its
+    link says it already."""
     task = seen.record.task
     if standing.column != "you" or isinstance(task.hold, BreakerHold):
         return None
-    said = recovery(seen.record) or answer(task, after)
+    fixed = fixed_of(rows)
+    if fixed is not None and linked(offered):
+        return None
+    said = recovery(seen.record) or fixed or answer(task, dropped_before(rows))
     return None if said == line else said
+
+
+def linked(offered: tuple[Way, ...]) -> bool:
+    """Whether a way of `offered` is the Inbox's, with its link to the task's thread."""
+    inbox = (way for way in offered if way.kind == ways.INBOX)
+    return any(way.link is not None for way in inbox)
 
 
 def working(seen: Seen) -> bool:

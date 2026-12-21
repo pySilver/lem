@@ -34,8 +34,14 @@ if TYPE_CHECKING:
 type Environ = Mapping[str, str]
 
 COMMAND = "update"
-# The fix of a list that does not read.
-SEE = "the owner runs `{line}` to see why, and the update again"
+# The fix of a list of Codex's that does not read, and of a file of Claude Code's. Each ends
+# with the step again in both places that read the installs: the board's Update and the command.
+AGAIN = "then clicks Update on the board again, or runs lem update again"
+SEE = f"the owner runs `{{line}}` to see why, {AGAIN}"
+REPAIR = (
+    "the owner opens the file it names and repairs what keeps it from reading (its JSON or "
+    f"its permissions), {AGAIN}"
+)
 UNREAD_CLAUDE = "update-claude-unreadable"
 UNREAD_CODEX = "update-codex-unreadable"
 # The longest `gathered` may wait, in seconds: Codex's two lists, one after the other, each up to
@@ -100,12 +106,20 @@ def any_python(inside: Path) -> str:
     )
 
 
-def refused(error: Exception, line: str, code: str) -> Refused:
-    """The refusal of a list that does not read, whose command is `line`."""
+def refused(error: Exception, fix: str, code: str) -> Refused:
+    """The refusal of a list that does not read, with the owner's next step `fix`; a
+    `Refusal` keeps its own words."""
     if isinstance(error, Refusal):
         return Refused(code=error.code, why=error.why, fix=error.fix)
-    fix = SEE.format(line=line)
     return Refused(code=code, why=str(error), fix=fix)
+
+
+def codex_fix(error: Exception) -> str:
+    """The fix of a list of Codex's that does not read: run the command of the list that
+    failed, else of the list of Lem's plugin."""
+    if isinstance(error, codex_lists.Unread):
+        return SEE.format(line=error.line)
+    return SEE.format(line=shlex.join((codex_lists.PROGRAM, *codex_lists.PLUGINS)))
 
 
 def claude_part(environ: Environ) -> tuple[tuple[Claude, ...], Refused | None]:
@@ -113,16 +127,16 @@ def claude_part(environ: Environ) -> tuple[tuple[Claude, ...], Refused | None]:
     try:
         return claude_facts.claude_of(environ, lems_source.lems(COMMAND)), None
     except (claude_facts.Unread, Refusal) as error:
-        return (), refused(error, "claude plugin list --json", UNREAD_CLAUDE)
+        return (), refused(error, REPAIR, UNREAD_CLAUDE)
 
 
 def codex_part(environ: Environ, home: Path) -> tuple[Codex | None, Refused | None]:
-    """Lem in Codex, or the refusal of a list that does not read."""
+    """Lem in Codex, or the refusal of a list that does not read, whose fix names the
+    command of that list."""
     try:
         return codex_facts.codex_of(environ, home, lems_source.lems(COMMAND)), None
     except (codex_lists.Unread, Refusal) as error:
-        line = shlex.join((codex_lists.PROGRAM, *codex_lists.PLUGINS))
-        return None, refused(error, line, UNREAD_CODEX)
+        return None, refused(error, codex_fix(error), UNREAD_CODEX)
 
 
 def gathered(environ: Environ, package: Path = paths.PACKAGE) -> Gathered:

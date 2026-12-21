@@ -1,10 +1,11 @@
 // The hover of the time card of a task: what a band, a span or a mark is, how long it took and its two
 // clock times, from the attributes the server put on it (data-head, data-sub, data-from, data-to as ms
-// or `now`, data-fill). A tap shows it too, where there is no pointer to hover. The name of a stage
-// stands in its band only where it fits with its 8 px before it and 4 px after it; the server cannot
-// know the width the card gets.
+// or `now`, data-fill, and data-from-shown and data-to-shown, the clock times in the zone of the Mac
+// that runs the board at each moment's own date, which the browser prints as they are). A tap shows
+// it too, where there is no pointer to hover. The name of a stage stands in its band only where it
+// fits with its 8 px before it and 4 px after it; the server cannot know the width the card gets.
 import { Controller } from '@hotwired/stimulus'
-import { hms, span } from './time.js'
+import { span } from './time.js'
 
 export default class extends Controller {
   static targets = ['box']
@@ -31,11 +32,12 @@ export default class extends Controller {
     if (!node || !this.element.contains(node)) return this.hide()
     const box = this.boxTarget
     const from = Number(node.dataset.from); const now = node.dataset.to === 'now'; const to = now ? Date.now() : Number(node.dataset.to)
+    const { fromShown, toShown } = node.dataset
     const line = (cls, text) => { const div = document.createElement('div'); div.className = cls; div.textContent = text; return div }
     const head = line('tt', node.dataset.head)
     if (node.dataset.fill) { const dot = document.createElement('i'); dot.style.background = node.dataset.fill; head.prepend(dot) }
     box.replaceChildren(head, ...(node.dataset.sub ? [line('ts', node.dataset.sub)] : []),
-      line('td', from === to ? `at ${hms(from)}` : `${span(to - from)} · ${hms(from)} → ${now ? 'now' : hms(to, from)}`))
+      line('td', from === to ? `at ${fromShown}` : `${span(to - from)} · ${fromShown} → ${now ? 'now' : toShown}`))
     box.hidden = false
     const area = this.element.getBoundingClientRect()
     const target = node.getBoundingClientRect()

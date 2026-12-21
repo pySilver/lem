@@ -25,10 +25,32 @@ FIX = (
 )
 
 
-def selection(cases: tuple[Criterion, ...]) -> str:
-    """Bind the commands, files and criterion numbers together."""
-    tests = [(case.number, case.tests) for case in cases if case.tests]
+def selection(
+    cases: tuple[Criterion, ...], *, within: frozenset[str] | None = None
+) -> str:
+    """Bind each command and its files to its criterion. To check the original agreement
+    during a build, take only the tests whose files it already held."""
+    tests = []
+    for case in cases:
+        chosen = case.tests
+        if within is not None:
+            chosen = tuple(test for test in chosen if within.issuperset(test.files))
+        if chosen:
+            tests.append((case.number, chosen))
     return files.digest(msgspec.json.encode(tests))
+
+
+def kept(criteria: Criteria) -> None:
+    """Allow more tests in separate files while the tester finishes the build. Removing
+    a test or moving it outside the agreed files drops it from the comparison and fails."""
+    saved = criteria.protected
+    if saved is None:
+        return
+    original = selection(criteria.criteria, within=frozenset(saved.paths))
+    if original != saved.selection:
+        raise Refusal(
+            "test-selection", "the agreed test commands or files changed", FIX
+        )
 
 
 def named(cases: tuple[Criterion, ...]) -> tuple[str, ...]:
@@ -43,7 +65,8 @@ def missing(git: Git, where: Path, tip: str, paths: tuple[str, ...]) -> bool:
 
 
 def taken(here: Here, criteria: Criteria) -> Protected:
-    """Capture the committed files once. Repeating the command cannot bless a later edit."""
+    """Anyone can add tests after a check of the agreed commands and committed files.
+    Only a newer approval by the owner can replace the agreed set."""
     paths = named(criteria.criteria)
     if not paths or not criteria.approvals:
         raise Refusal(
@@ -56,8 +79,10 @@ def taken(here: Here, criteria: Criteria) -> Protected:
         raise Refusal("missing-tests", "the commit lacks a selected test file", FIX)
     prior = criteria.protected
     if prior and (approval.number <= prior.approval or approval.by != "owner"):
-        checked(git, here.worktree, criteria, tip)
-        return prior
+        kept(criteria)
+        unchanged(git, here.worktree, prior, tip)
+        if paths == prior.paths:
+            return prior
     return Protected(
         tip=tip,
         approval=approval.number,
@@ -72,9 +97,17 @@ def checked(git: Git, where: Path, criteria: Criteria, tip: str | None) -> None:
     if saved is None:
         return
     if selection(criteria.criteria) != saved.selection:
+        kept(criteria)
         raise Refusal(
-            "test-selection", "the agreed test commands or files changed", FIX
+            "test-selection",
+            "the task has more tests than its protected set",
+            "run lem criteria record SLUG --protect after checking the additional tests",
         )
+    unchanged(git, where, saved, tip)
+
+
+def unchanged(git: Git, where: Path, saved: Protected, tip: str | None) -> None:
+    """Check all previously agreed files before extending the set or publishing it."""
     if not tip or git.tip(where, saved.tip) != saved.tip:
         raise Refusal("missing-tests", "the agreed test revision is unavailable", FIX)
     changed = git.changed_paths(where, saved.tip, tip)

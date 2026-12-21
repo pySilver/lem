@@ -4,17 +4,20 @@ rows grouped by task.
 
 A stop the guard logged, or a session the task lacks, comes first; then a breaker, his wait in
 his turn, a task queued after a dropped one, his block (or a landed task's cleanup that the board
-server took and that refused); a plan to read; a merge review that calls him; and last a pull
-request whose merge waits for him. A landed task has only its session's row and the row of its
-cleanup that refused. Only a task with no other row may have the row of a due step that its
-session did not start (`stalled.py`): his own rows win. Rows of one kind keep the order of the
-moments they show (`looks.waited`). A task counts once, however many of its things wait.
+server took and that refused), an answered task's choice that waits in his Inbox; a plan to read;
+a merge review that calls him; and last a pull request whose merge waits for him. An ended task
+has only its session's row, the row of its cleanup that refused, and the row of its choice. The
+choice's own message in his Inbox is its one message (`addons/inbox/source.py`). Only a task
+with no other row may have the row of a due step that its session did not start (`stalled.py`):
+his own rows win. Rows of one kind keep the order of the moments they show (`looks.waited`). A
+task counts once, however many of its things wait.
 """
 
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.model.asks import made
 from lem.model.owner import held, merges, need, stalled
 from lem.model.owner.looks import Row, waited
 from lem.records.holds import Parked
@@ -37,6 +40,7 @@ ORDER = MappingProxyType(
         "held": 1,
         "after_dropped": 1,
         "blocked": 1,
+        "choice": 1,
         "plan": 2,
         "review": 3,
         "merge": 4,
@@ -65,7 +69,7 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
     hold = task.hold
     first = need.session_rows(look, tasks, now)
     if task.status in ENDED:
-        found = first + unclean_rows(look)
+        found = first + unclean_rows(look) + choice_rows(look)
     elif isinstance(hold, Parked):
         found = first
     else:
@@ -94,6 +98,25 @@ def unclean_rows(look: Look) -> Rows:
             kind="blocked", key=f"blocked:{slug}", task=slug, since=unclean.at, why=why
         ),
     )
+
+
+def choice_rows(look: Look) -> Rows:
+    """The row of an answered task whose session put a choice in the owner's Inbox, while a
+    question of it is still open there: the Inbox took the ask (its receipt), and his answer or
+    Lem's withdrawal is not on the record yet. It waits since the Inbox took the first such ask."""
+    task = look.record.task
+    if task.status != "answered":
+        return ()
+    taken = (
+        ask.receipt.at
+        for ask in task.asks
+        if ask.place == "inbox" and ask.receipt is not None and made.waiting(ask)
+    )
+    since = min(taken, default=None)
+    if since is None:
+        return ()
+    slug = task.slug
+    return (Row(kind="choice", key=f"choice:{slug}", task=slug, since=since),)
 
 
 def stacks(found: Rows) -> tuple[Rows, ...]:
