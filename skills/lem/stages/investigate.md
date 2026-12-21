@@ -132,7 +132,13 @@ task.
    on his typed word: a change of code opens a new task from the report with his pick as its ask (step 5), and this
    task changes no code; run the command of an option that says Lem runs it, and none that he
    runs; a pick of nothing more is its record. The session closes last, after his pick when one is
-   due (`prompts/session.md`, "The end").
+   due (`prompts/session.md`, "The end"). When the session ends before it takes his pick (its
+   pane is gone, or no agent runs in it), the board's server takes it: his answer goes on the task,
+   which stays answered, and one note in the thread, which asks nothing, repeats it, says that
+   nothing acts on it since the session ended, and gives `/lem new` with the report's path and his
+   answer to start the work. His words that name no option stay in the Inbox, and the row still
+   asks for his pick. A session the terminal lists but does not draw has not ended, and the server
+   takes nothing for it.
 5. **A task from the report.** He can start one with `/lem new` and the report's path: the new
    task's ask is his words, and the report its written context. `lem prune` deletes the answered
    task whole, its report and its record with it, once nothing of the task happened for
