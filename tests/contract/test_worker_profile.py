@@ -120,22 +120,24 @@ def test_a_codex_worker_commits_in_its_worktree_and_writes_nothing_of_the_checko
 FNM = ".local/share/fnm/node-versions"
 NODE = ".local/share/mise/installs/node"
 PYTHONS = ".pyenv/versions"
-# Where a manager reads the version of a folder, and what the fake file says.
+# Where a manager reads the version of a folder, and what the fake file says for each version.
 VERSION_FILES = {
-    "mise": (".mise.toml", '[tools]\nnode = "22"\n'),
-    "pyenv": (".python-version", "3.12.8\n"),
+    "mise": (".mise.toml", ('[tools]\nnode = "22"\n', '[tools]\nnode = "20"\n')),
+    "pyenv": (".python-version", ("3.12.8\n", "3.11.9\n")),
 }
 
 
 class Tool(NamedTuple):
     """A developer's tool for a worker's test: how the PATH reaches it (fnm's link, or the
     shims of mise or pyenv), the word the test runs, the version folders (the one named,
-    then a sibling; none when the manager names none) and a file of the manager's own."""
+    then a sibling; none when the manager names none), a file of the manager's own, and the
+    version that each of the folders `a` and `b` names, for one line that runs in both."""
 
     kind: str
     word: str
     versions: tuple[str, str] | None
     own: str
+    folders: tuple[int, int] | None = None
 
 
 @pytest.mark.parametrize(
@@ -182,6 +184,30 @@ class Tool(NamedTuple):
             True,
             Tool("mise", "npm", None, ".config/mise/config.toml"),
             id="mise-names-none",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (0, 1),
+            ),
+            id="two-versions",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (0, 0),
+            ),
+            id="same-version",
         ),
     ],
 )
@@ -231,16 +257,24 @@ def fake(path: Path, body: str) -> None:
     path.chmod(0o755)
 
 
-def manager(path: Path, word: str, answer: Path, version_file: str) -> None:
-    """A fake manager whose `which WORD` prints `answer` only in a folder that holds its
-    version file, and fails as mise does ("is not a mise bin") for any other word or folder."""
+def manager(
+    path: Path, word: str, answers: list[tuple[str, Path]], version_file: str
+) -> None:
+    """A fake manager whose `which WORD` prints the answer of the text that the version file
+    of its folder holds, and fails as mise does ("is not a mise bin") for any other word,
+    text or folder."""
+    arms = (
+        f"    {shlex.quote(text.rstrip())}) printf '%s\\n' {shlex.quote(str(answer))}; exit 0 ;;"
+        for text, answer in answers
+    )
     fake(
         path,
         "\n".join(
             (
-                f'if [ "$1" = which ] && [ "$2" = {word} ] && [ -f {version_file} ]; then',
-                f"  printf '%s\\n' {shlex.quote(str(answer))}",
-                "  exit 0",
+                f'if [ "$1" = which ] && [ "$2" = {word} ]; then',
+                f'  case "$(cat {version_file} 2>/dev/null)" in',
+                *arms,
+                "  esac",
                 "fi",
                 f'echo "{path.name}: $2 is not a {path.name} bin" >&2',
                 "exit 1",
@@ -272,11 +306,12 @@ def tools_home(
     shims = home / {"mise": ".local/share/mise/shims", "pyenv": ".pyenv/shims"}[kind]
     fake(shims / (word if versions else "pnpm"), "echo shim")
     tools = (tmp_path / "tools").resolve()
-    version_file, text = VERSION_FILES[kind]
-    first = home / (versions[0] if versions else f"{NODE}/22.12.0")
-    manager(tools / kind, word, first / "bin" / word, version_file)
+    version_file, texts = VERSION_FILES[kind]
+    named = zip(texts, versions, strict=True) if versions else ()
+    answers = [(text, home / version / "bin" / word) for text, version in named]
+    manager(tools / kind, word, answers, version_file)
     if versions:
-        (tree / version_file).write_text(text)
+        (tree / version_file).write_text(texts[0])
     return home, f"{shims}:{tools}:/usr/bin:/bin"
 
 
@@ -288,12 +323,15 @@ def runs_only_the_named_version(tmp_path: Path, gate: str, tool: Tool) -> None:
     if sys.platform != "darwin":
         pytest.skip("this case uses the macOS sandbox")
     _, tree, _, _ = repository(tmp_path)
-    kind, word, versions, own = tool
+    kind, word, versions, own, folders = tool
     home, search = tools_home(tmp_path, tree, kind, word, versions)
     (home / own).parent.mkdir(parents=True, exist_ok=True)
     (home / own).write_text("the manager's own\n")
     environ = {**scratch(tmp_path), "LEM_TASK": "one", "PATH": search}
     call = ("--repo", str(tree), gate, "--for-worker", "one", "--")
+    if versions and folders:
+        runs_each_folder_on_its_version(tree, home, tool, (call, environ))
+        return
     if versions is None:
         refused = lem(
             *call, "sh", "-c", f"touch ran.txt && {word} test", cwd=tree, env=environ
@@ -319,3 +357,33 @@ def runs_only_the_named_version(tmp_path: Path, gate: str, tool: Tool) -> None:
     for path in (*reads, *writes):
         assert f"{path}: Operation not permitted" in denied.stderr, denied
     assert not any(path.exists() for path in writes)
+
+
+def runs_each_folder_on_its_version(
+    tree: Path,
+    home: Path,
+    tool: Tool,
+    run: tuple[tuple[str, ...], dict[str, str]],
+) -> None:
+    """One line that runs the word in the folder `a`, then in `b`: when the two name the
+    same version it runs that version twice; when they name two, the PATH can give the line
+    only one of them, so it is refused with `worker-tool` and runs nothing."""
+    call, environ = run
+    kind, word, versions, _, folders = tool
+    assert versions and folders
+    version_file, texts = VERSION_FILES[kind]
+    for name, index in zip(("a", "b"), folders, strict=True):
+        (tree / name).mkdir()
+        (tree / name / version_file).write_text(texts[index])
+    line = f"touch ran.txt && cd a && {word} test && cd ../b && {word} test"
+    ran = lem(*call, "sh", "-c", line, cwd=tree, env=environ)
+    first, second = (str(home / versions[index] / "bin") for index in folders)
+    if first == second:
+        assert (ran.code, ran.stdout.split()) == (0, [first, second]), ran
+        return
+    assert ran.code == 1, ran
+    refusal = ran.envelope().get("refusal")
+    assert isinstance(refusal, dict), ran
+    assert refusal["code"] == "worker-tool", refusal
+    assert word in f"{refusal['why']} {refusal['fix']}", refusal
+    assert not (tree / "ran.txt").exists()
