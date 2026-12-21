@@ -9,7 +9,8 @@ answer to the question) are carried too, with no line to run: the session reads 
 ask's question counts while `again.json` holds no intent, and an older ask's too: its run says
 that a newer question replaced it (`again_order.py`). Once the intent is written, no reply is
 read again. `lem ask show` lists each, a pick with the command that runs it, and Lem's board
-server wakes the task's live session for one that went to no session or to another.
+server wakes the task's live session for one that went to no session or to another. A pick is
+heard once by each session, his other words once for the task, as the task's record notes it.
 """
 
 from typing import TYPE_CHECKING
@@ -28,7 +29,7 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator_messages import Put, Replies
     from lem.ports.plannotator_threads import Thread, ThreadMessage, ThreadQuestion
-    from lem.records.again import Again, Asked
+    from lem.records.again import Again, Asked, HeardPick
 
 
 class Pick(Frozen, frozen=True, kw_only=True):
@@ -124,6 +125,16 @@ def skipped_in(
     again = frozenset(ask.message_id for ask in asks if ask.message_id)
     found = (replies.picks_on(thread.messages, again) for thread in threads.values())
     return frozenset().union(*found)
+
+
+def heard(pick: Pick, notes: tuple[HeardPick, ...], session: str | None) -> bool:
+    """Whether the task's notes `notes` say that `session` heard `pick`: a pick of Start again
+    once for each session, until its run writes the intent; his other words once for the task,
+    by any session, since no run ends them."""
+    readers = {note.session for note in notes if note.reply == pick.reply}
+    if pick.run is None:
+        return bool(readers)
+    return session in readers
 
 
 def kept(known: Pick | None, pick: Pick) -> Pick:

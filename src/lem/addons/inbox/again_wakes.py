@@ -7,8 +7,8 @@ A start again's question goes as the task's own session, or as nobody when none 
 that file holds a question and no intent, the look reads the question's thread for his picks
 (`app/tasks/again_picks.py`) and wakes the live session once with `lem: SLUG inbox` for each pick
 whose question went to no session or to another one, never for a pick the Inbox brings to that
-session itself, and never for a pick that session listed already (`Task.again_heard`). Each wake
-is kept in the server's own record (`Record.again_woke`), which only the look writes, under its
+session, and never for one the task's record notes as heard (`again_picks.heard`). Each wake is
+kept in the server's own record (`Record.again_woke`), which only the look writes, under its
 lock, so that no session is woken twice for one pick and `again.json` gets no second writer.
 A session opened less than `SETTLING` ago is not woken yet: its first steps list his picks.
 Once the intent is written, the next complete look drops the task's marks.
@@ -24,7 +24,6 @@ from lem.addons.inbox.records import Woke
 from lem.app.tasks import again_file, again_picks
 from lem.kernel.errors import Refusal
 from lem.model.owner.need import ENDED
-from lem.records.again import HeardPick
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -98,17 +97,16 @@ def fresh(
     delivery: Delivery, look: Look, picks: tuple[again_picks.Pick, ...], current: str
 ) -> tuple[str, ...]:
     """The replies of `picks` that the live session `current` has not heard: whose question
-    went to no session or to another one, for which no wake reached it, and which it did not
-    list itself."""
+    went to no session or to another one, for which no wake reached it, and which the task's
+    record does not note as heard (`again_picks.heard`)."""
     task = look.record.task
     woke = frozenset(delivery.saved.again_woke)
-    heard = frozenset(task.again_heard)
     return tuple(
         pick.reply
         for pick in picks
         if pick.to != current
         and Woke(task=task.slug, reply=pick.reply, session=current) not in woke
-        and HeardPick(reply=pick.reply, session=current) not in heard
+        and not again_picks.heard(pick, task.again_heard, current)
     )
 
 

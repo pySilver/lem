@@ -511,6 +511,20 @@ def again_words_wake_and_are_listed(tmp_path: Path) -> None:
     assert listed == [(reply, words, None), (later, "Leave it", None)]
 
 
+def again_words_are_listed_once(tmp_path: Path) -> None:
+    """Review 2, must-fix 1: his own words on a start again's question, which no run ends, are
+    heard once for the task: `LIVE` lists them, a look then wakes neither `LIVE` nor `CLEARED`,
+    the session after a clear, and no later `lem ask show` of either lists them again."""
+    words = "No, keep it, I fixed the test"
+    here, fake, reply = again_picked(tmp_path, None, ThreadAnswer(other=words), words)
+    checkout = here.where.checkout
+    first = show.show(checkout, EXPORT, fake, LIVE).again
+    assert [(one.reply, one.run) for one in first] == [(reply, None)]
+    assert again_looks(here, fake, (LIVE, CLEARED)) == []
+    later = [show.show(checkout, EXPORT, fake, one).again for one in (LIVE, CLEARED)]
+    assert later == [(), ()]
+
+
 def again_pick_waits_for_a_young_session(tmp_path: Path) -> None:
     """Criterion 4: a session opened 10 s before the look lists his pick itself, so that look
     wakes it not; once it is `SETTLING` old, a look wakes it once and the next one not."""
@@ -575,6 +589,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("again-pick-listed-at-start", again_pick_listed_at_start_wakes_nobody),
     ("again-pick-young-session", again_pick_waits_for_a_young_session),
     ("again-words-wake-and-are-listed", again_words_wake_and_are_listed),
+    ("again-words-listed-once", again_words_are_listed_once),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )

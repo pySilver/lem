@@ -499,8 +499,9 @@ session when the question went as it, else by the server's wake. `lem ask show S
 `again`, with its line `lem task again SLUG --reply ID`: run that line (`stages/again.md`), never
 `lem ask took`. His other replies to that question (his own words, a skip, a message that answers
 it) come the same way, listed under `again` with no `run` and his words in `body`: read them and
-answer him in the thread, with neither `lem ask took` nor `lem task again`. A session that asked
-the start again for another task takes no step on it.
+answer him in the thread at once, with neither `lem ask took` nor `lem task again`: Lem lists
+them to one session of the task only. A session that asked the start again for another task
+takes no step on it.
 
 **His reply in a review's thread** comes into the session of the scheduled retro or scan that
 sent the review and waits for it (`stages/learn.md`, retro step 9; `stages/scan.md`, step 8), as a

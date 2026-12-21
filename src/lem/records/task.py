@@ -96,7 +96,8 @@ class Task(Frozen, frozen=True, kw_only=True):
     # Written up to Lem 0.4.27 only, read by the reply search; 0.4.29 or later may drop it.
     heard: tuple[str, ...] = ()
     # Each reply to a start again's question that `lem ask show` listed, with its session, which
-    # the board server wakes no more for it; the release before drops it.
+    # the board server wakes no more for it; his other words no session hears again. The release
+    # before drops it.
     again_heard: tuple[HeardPick, ...] = ()
 
     @property

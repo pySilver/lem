@@ -11,8 +11,8 @@ that the server withdraws it (`old_listed.py`): the session takes his words ther
 answer to the wait the note names, and asks nothing again that he answered there. It is the one
 place a session hears his replies to a question of the start again while it holds no intent
 (`again_picks.py`), a pick of Start again with the line `lem task again SLUG --reply ID`, never a
-reply for `lem ask took`; it notes each it listed, with the session, in the task's record, so that
-the server wakes that session no more for it.
+reply for `lem ask took`, and his other words once for the task; it notes each it listed, with the
+session, in the task's record, so that the server wakes that session no more for it.
 """
 
 from functools import partial
@@ -208,13 +208,18 @@ def noted(record: Record, picks: tuple[HeardPick, ...]) -> Record:
 def picked_now(
     state: Path, slug: str, inbox: Plannotator, claude: str | None
 ) -> tuple[again_picks.Pick, ...]:
-    """His replies to the start again's questions that wait for the task's session, each noted
-    in the task's record as heard by the session `claude`, so that Lem's board server wakes it
-    no more for them; none to read once the start again holds an intent."""
+    """His replies to the start again's questions: each pick of Start again, and his other words
+    that no session of the task heard (`again_picks.heard`); each noted as heard by the session
+    `claude` in the task's record. None once the start again holds an intent."""
     if not again_picks.asking(again_file.read_in(state, slug)):
         return ()
     inboxes.running(inbox)
-    picks = again_picks.read(state, slug, inbox)
+    notes = tasks.read(state, slug).task.again_heard
+    picks = tuple(
+        pick
+        for pick in again_picks.read(state, slug, inbox)
+        if pick.run is not None or not again_picks.heard(pick, notes, claude)
+    )
     if picks and claude:
         heard = tuple(HeardPick(reply=pick.reply, session=claude) for pick in picks)
         updated(state, slug, partial(noted, picks=heard))
