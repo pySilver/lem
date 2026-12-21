@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from lem.app.landing import pr_votes
 from lem.model.decisions import answered, experts
 from lem.model.landing import forge_reason, same_answer
-from lem.model.landing.green_words import taken_by
+from lem.model.landing.green_words import TAKEN_BY, taken_by
 from lem.model.owner import picked
 from lem.records.decisions import Breaker, Taken
 
@@ -51,12 +51,13 @@ def breaker_line(task: Task, breaker: Breaker) -> str:
 
 
 def who(decision: Taken) -> str:
-    """Who took a decision, in its row of the pull request: one expert by the answers on
-    record, so a seat that gave none does not count. A reason keeps `green_words.taken_by`,
-    whose words a standing merge's digest holds."""
-    if answered.count(decision) == 1:
-        return "one expert"
-    return taken_by(decision)
+    """Count the experts who answered, since the seats available at the log can differ.
+    Older decisions without answers and the reasons in a standing merge's digest keep
+    the words of `green_words.taken_by`."""
+    count = answered.count(decision)
+    if count is None:
+        return taken_by(decision)
+    return "one expert" if count == 1 else TAKEN_BY[decision.by]
 
 
 def after(decision: Taken, one_lab: experts.OneLab, shown: str | None = None) -> str:
