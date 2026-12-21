@@ -439,6 +439,21 @@ def right_pane_ended_in_another_window(tmp_path: Path) -> None:
     took_his_pick(task.fake, task.checkout, reply)
 
 
+def token_lost_in_another_window(tmp_path: Path) -> None:
+    """The owner's session in another window is listed, and none of its panes holds the token
+    of the here open that carries the task: the read cannot place the agent, so the session is
+    neither live nor gone, and the look takes and sends nothing. Once that window closes the
+    session, the next look takes his pick."""
+    task = started(tmp_path)
+    session = shaped_elsewhere(task, (), AGENT)
+    del task.terminal.slots[SHAPE_PANE]
+    reply = picked(task.fake, task.ask)
+    unchanged(task)
+    del task.terminal.elsewhere[session]
+    assert looked(task.here, task.fake) == []
+    took_his_pick(task.fake, task.checkout, reply)
+
+
 def thread_unread(tmp_path: Path) -> None:
     """The look cannot read the thread: a problem line, the record as it was, and the row
     still there; a later look that reads it takes his pick and sends one note."""
@@ -531,6 +546,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("answered-in-another-window", in_another_window),
     ("answered-right-pane-in-another-window", right_pane_in_another_window),
     ("answered-right-pane-ended-in-another-window", right_pane_ended_in_another_window),
+    ("answered-token-lost-in-another-window", token_lost_in_another_window),
     ("answered-thread-unread", thread_unread),
     ("answered-note-before-pick", his_note_before_his_pick),
     ("answered-lost-receipt", lost_receipt_of_the_note),

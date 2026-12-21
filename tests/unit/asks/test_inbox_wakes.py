@@ -30,18 +30,19 @@ from fakes.records import MOMENT
 from lem.addons.inbox import asks as server_asks
 from lem.addons.inbox import client, replies, rules, store
 from lem.addons.inbox.delivery import Delivery
-from lem.addons.inbox.live import session_of
+from lem.addons.inbox.live import live_of, session_of
 from lem.addons.inbox.messages import Door, Payload, Sent
 from lem.addons.inbox.records import Entry, Record, Wait
 from lem.addons.inbox.records import Look as InboxLook
 from lem.app.asks import put, recorded, show
+from lem.app.owner import looking, merge_bases
 from lem.app.sessions import opening, waking
 from lem.kernel.errors import Refusal
 from lem.model.owner.looks import Look, Session
 from lem.ports.plannotator_inbox import Message as InboxMessage
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.sessions import SessionLine
-from lem.store import guard, tasks
+from lem.store import guard, survey, tasks
 from unit.asks import answered_take, world
 from unit.sessions.terminal import LookingTerminal, with_caller
 from unit.sessions.world import here_of, made
@@ -58,6 +59,9 @@ if TYPE_CHECKING:
 EXPORT = world.SLUG
 OTHER = "gift-note"
 LATER = MOMENT + timedelta(minutes=5)
+# The look's moment, by which a wake sent at MOMENT that no turn followed is unanswered
+# (`unheard.UNANSWERED_AFTER`).
+UNHEARD = MOMENT + timedelta(minutes=15)
 OPEN = Door(running=True, url="http://127.0.0.1:19080")
 # The Claude Code ids of the session that asked the server's question, of the task's newest
 # live session, and of the other task's session.
@@ -402,6 +406,35 @@ def clear_and_resume_wakes_each_session_once(tmp_path: Path) -> None:
     assert woken == [f"{EXPORT} {LIVE}", f"{EXPORT} {CLEARED}"]
 
 
+def unanswered_session_gets_no_second_wake(tmp_path: Path) -> None:
+    """C174, the task's ask: the task's live session has not answered Lem's last wake, whose
+    line still waits in its mailbox, when the owner replies in the Inbox. Two looks of the
+    server, each with the live sessions as the board's look gives them, tell it no more line."""
+    terminal = with_caller()
+    here = here_of(tmp_path / "shop", terminal)
+    checkout = here.where.checkout
+    fake = answered_take.TakingInbox(session=world.SESSION)
+    world.inbox_task(checkout, EXPORT)
+    line_put(checkout, EXPORT, fake)
+    session = opening.open_session(here, EXPORT, "new", None, MOMENT).session
+    started(here, EXPORT, LIVE, session, MOMENT)
+    assert waking.wake(here, EXPORT, "owner", None, MOMENT).woke
+    receipt = world.ask_of(checkout, EXPORT).receipt
+    assert receipt is not None
+    fake.owner_reply(receipt.thread_id, "B")
+    wake = partial(replies.wake, here, UNHEARD)
+    for _ in range(2):
+        shown = looking.looked_with(
+            here, UNHEARD, survey.records(here.where.state), merge_bases.Bases()
+        )
+        (found,) = shown.looks
+        assert found.session is not None
+        assert found.session.live
+        live = live_of(here, shown)
+        answered_take.looked(here, fake, at=UNHEARD, wake=wake, live=live)
+    assert terminal.told == [(session, f"lem: {EXPORT} owner")]
+
+
 def again_task(tmp_path: Path) -> tuple[Here, FakePlannotator]:
     """A building task with no start again yet: its workspace and the fake Inbox."""
     here = here_of(tmp_path / "shop", with_caller())
@@ -634,6 +667,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("C174-entry", reply_wakes_the_entrys_task),
     ("C174-entry-asking-session", reply_to_the_asking_session_wakes_nothing),
     ("C174-entry-clear-and-resume", clear_and_resume_wakes_each_session_once),
+    ("C174-unanswered-wake", unanswered_session_gets_no_second_wake),
     ("again-pick-each-session-once", again_pick_wakes_each_session_once),
     (
         "again-pick-to-the-live-session",
