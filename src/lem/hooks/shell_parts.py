@@ -12,6 +12,7 @@ word stays in the outer command and the inner command gets a line of its own.
 
 import re
 import shlex
+from itertools import pairwise
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -42,10 +43,19 @@ TOKEN = re.compile(
 WORDS = frozenset(("word", "hash", "here"))
 # The start of a here-document whose body keeps its leading tabs out of its end line.
 DASHED = "<<-"
-# Shell code inside a double-quoted word, which this scanner does not follow.
-QUOTED_CODE = re.compile(r'^".*(?:\$\(|`)', re.DOTALL)
+# Shell code inside a double-quoted word, which this scanner does not follow: a `$(` or a
+# backtick with no odd run of backslashes right before it, as Bash reads it.
+QUOTED_CODE = re.compile(r'^"(?:[^\\$`]|\\.|\$(?!\())*(?:\$\(|`)', re.DOTALL)
+# Inside a double-quoted word, a backslash with the character it escapes, or a live mark of code.
+MARKS = re.compile(r"\\.|(?P<mark>\$\(|`)", re.DOTALL)
 # The start of a command's output inside a word.
 OPENED = "$("
+# A piece of a word: a single-quoted text, a double-quoted text, a backslash with its
+# character, or other text.
+PIECES = re.compile(r'\'[^\']*\'?|"(?:[^"\\]|\\.)*"?|\\.?|[^\'"\\]+', re.DOTALL)
+# Inside a double-quoted text, a backslash with the character it escapes: the first group keeps
+# both, and the second is a `$` or a backquote, whose backslash Bash takes away and `shlex` keeps.
+ESCAPED = re.compile(r"(\\[^$`])|\\([$`])", re.DOTALL)
 
 
 def parts(line: str) -> list[Part]:
@@ -84,13 +94,39 @@ def kept(found: list[Coded]) -> list[Coded]:
 
 
 def code_of(word: str) -> str:
-    """The shell code inside the double-quoted word `word`: from its first `$(` to its last
-    `)`, or each text between two backquotes, a line each."""
+    """The shell code of the live marks of the double-quoted word `word`, a line each: from its
+    first live `$(` to its last `)`, and each text between two live backquotes outside that
+    text. A backquote inside the `$(...)` text is read when that text is read as a line."""
     inner = word[1:].removesuffix('"')
-    start = inner.find(OPENED)
-    if start < 0:
-        return "\n".join(inner.split("`")[1::2])
-    return closed(inner[start + len(OPENED) :])
+    ticks = live(inner, "`")
+    opened = live(inner, OPENED)
+    if not opened:
+        return "\n".join(spans(inner, ticks))
+    return "\n".join(around(inner, ticks, opened[0]))
+
+
+def live(inner: str, mark: str) -> list[int]:
+    """Where `mark` starts in `inner` with no odd run of backslashes right before it."""
+    marks = MARKS.finditer(inner)
+    return [found.start() for found in marks if found["mark"] == mark]
+
+
+def around(inner: str, ticks: list[int], start: int) -> list[str]:
+    """The code of `inner` whose `$(` is at `start`: the text of each pair of `ticks` outside
+    it, then the text of the `$(...)` itself."""
+    body = start + len(OPENED)
+    code = closed(inner[body:])
+    end = body + len(code)
+    outside = [at for at in ticks if not start < at < end]
+    return [*spans(inner, outside), code]
+
+
+def spans(inner: str, ticks: list[int]) -> list[str]:
+    """The texts of `inner` between the backquotes at `ticks`, the first and the second, the
+    third and the fourth; a last one with no end runs to the end of `inner`."""
+    edges = pairwise((-1, *ticks, len(inner)))
+    texts = [inner[after + 1 : before] for after, before in edges]
+    return texts[1::2]
 
 
 def closed(code: str) -> str:
@@ -150,5 +186,15 @@ def unquoted(part: Part) -> Part:
 
 
 def value_of(raw: str) -> str:
-    """The word `raw` as the shell gives it to the command."""
-    return "".join(shlex.split(raw))
+    """The word `raw` as the shell gives it to the command: `shlex` unquotes it once a `$` or a
+    backquote inside double quotes has lost the backslash before it, as in Bash."""
+    bared = "".join(map(bare, PIECES.findall(raw)))
+    return "".join(shlex.split(bared))
+
+
+def bare(piece: str) -> str:
+    """The piece `piece` of a word, with no backslash before a `$` or a backquote when it is a
+    double-quoted text."""
+    if piece.startswith('"'):
+        return ESCAPED.sub(r"\1\2", piece)
+    return piece
