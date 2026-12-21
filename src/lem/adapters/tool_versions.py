@@ -5,11 +5,11 @@ version to the shim, which reads the manager's own folder and settings; the sand
 grants neither (`test_sandbox`). So the session asks the manager, outside the sandbox, with the
 developer's environment and in the folder where the part runs, which file it runs for each
 command word of the test, and puts that file's folder first on the test's PATH, whose versions
-the sandbox grants. `part_folders` gives the words and their folders. A word that only a shim
-folder could give and that no manager names refuses the test before it waits, so nothing
-runs; so does a line whose one PATH gives a word the file of another version than its
-folder's manager named (`cd a && npm test && cd ../b && npm test` with two Node versions),
-since the shell runs that file in every part.
+the sandbox grants. `part_folders` gives the words and their folders, and refuses a line whose
+`cd` it cannot place. A word that only a shim folder could give and that no manager names
+refuses the test before it waits, so nothing runs; so does a line whose one PATH gives a word
+the file of another version than its folder's manager named (`cd a && npm test && cd ../b &&
+npm test` with two Node versions), since the shell runs that file in every part.
 """
 
 import os
@@ -46,8 +46,8 @@ def search_path(
 ) -> str:
     """The test's PATH: the folder of each version a manager names for a word of `command`
     run from `start` in the tree `root`, then the PATH of `environ`; Refusal `worker-tool`
-    when a word reaches only shims whose managers name no installed version, or when the
-    PATH would give a part of `command` another version than the one named for it."""
+    when a word reaches only shims whose managers name no installed version, when the PATH
+    would give a part another version than the one named for it, or for an unplaced `cd`."""
     search = environ.get("PATH", "")
     shims = shims_of(search)
     if not shims:

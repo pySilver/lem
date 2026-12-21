@@ -3,77 +3,144 @@
 The words are those of each part of the line and of a literal shell wrapper's text
 (`test_runs.runs`). A part after a literal `cd DIR` inside the tree runs in DIR, but only in the
 shell that ran the `cd`: a subshell `( ... )`, `$( ... )` or between backquotes gives back the
-folder it started in at its end, and a `cd` beside a pipe, or before a `&`, runs in a subshell of
-its own and moves nothing. A wrapper's text starts in the wrapper's folder and moves no part
-after it. A `cd` that only a branch of the line runs (after `then`, `else` or `do`) leaves the
-folder of every later part unknown, so the line is refused.
+folder it started in at its end, and a wrapper's text starts in the wrapper's folder and moves no
+part after it. A `cd` that this reading cannot place for certain refuses the line: one beside a
+pipe or after `||`, one in a line with a compound command (`if`, `{`, `case`, a loop) or a `&`,
+and one after `&&` that a part follows once its list ended, since only the commands before it tell
+whether the shell ran it.
 """
 
 import itertools
 import shlex
+from pathlib import Path
 from typing import TYPE_CHECKING
+
+import msgspec
 
 from lem.hooks import shell_parts, test_runs
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
-    from pathlib import Path
 
 type Asked = tuple[str, Path]
 # Where the test starts and the tree under test, which a `cd` may not leave.
 type Tree = tuple[Path, Path]
-# The cut that opened a subshell (none for the line's own shell), and the folder it is in.
-type Opened = tuple[str, Path]
 # Where a cut of a line starts (`&&`, `|`, `(` and the rest of `shell_parts.TOKEN`), and its text.
 type Cut = tuple[int, str]
 # Where the part before a part starts, and where that part starts.
 type Bound = tuple[int, int]
-# A part of a line, the cuts between it and the part before it, and whether a `cd` in it runs
-# in the line's own shell.
-type Placed = tuple[shell_parts.Part, list[str], bool]
+# A part of a line, the cuts between it and the part before it, and the first cut after its start.
+type Placed = tuple[shell_parts.Part, list[str], str | None]
 
 CD = "cd"
 CUT = "cut"
 # The cuts that open a subshell, and each with the cut that closes it.
 OPENS = frozenset(("(", "$(", "`"))
 CLOSES = frozenset((("(", ")"), ("$(", ")"), ("`", "`")))
+AND = "&&"
+# The cuts that end the and-or list of a `cd` after `&&`, past which the shell may not have run it.
+ENDS = frozenset((";", "\n", "||"))
 PIPE = "|"
-# The cuts after a command that run it in a subshell of its own.
-OWN_SHELL = frozenset((PIPE, "&"))
-# The words before a `cd` that run it in the line's shell each time the shell gets there, and
-# those after which only a branch of the line runs it.
-GROUPS = frozenset(("{", "!", "if", "while", "until"))
-BRANCHES = frozenset(("then", "elif", "else", "do"))
-LEADS = GROUPS | BRANCHES
+# The cuts before a `cd` that leave open whether, or in which shell, it runs.
+LOOSE = frozenset((PIPE, "||"))
+BACKGROUND = "&"
+# The words that open or close a compound command at the head of a part.
+COMPOUNDS = frozenset(
+    (
+        "{",
+        "}",
+        "!",
+        "if",
+        "then",
+        "elif",
+        "else",
+        "fi",
+        "while",
+        "until",
+        "for",
+        "select",
+        "do",
+        "done",
+        "case",
+        "esac",
+        "function",
+    )
+)
 # What makes the folder of a `cd` unknown before the shell runs it.
 UNKNOWN = frozenset("$`")
 
 
-class Shell:
-    """The folder of the line's shell and of each subshell open at a point of the line."""
+class Opened(msgspec.Struct):
+    """A shell open at a point of the line: the cut that opened it (none for the line's own),
+    its folder, and a `cd` after `&&` in it, with whether the list of that `cd` has ended."""
 
-    def __init__(self, here: Path, tree: Tree) -> None:
-        self.opened: list[Opened] = [("", here)]
+    opener: str
+    here: Path
+    maybe: str = ""
+    ended: bool = False
+
+
+class Shell:
+    """The folder of the line's shell and of each subshell open at a point of the line; with
+    `loose`, the line holds a compound command or a `&`, and no `cd` in it can be placed."""
+
+    def __init__(self, line: str, here: Path, tree: Tree, *, loose: bool) -> None:
+        self.line = line
+        self.start = here
+        self.opened = [Opened("", here)]
         self.tree = tree
+        self.loose = loose
 
     @property
     def here(self) -> Path:
         """The folder of the shell that runs the next part."""
-        return self.opened[-1][1]
+        return self.opened[-1].here
 
-    def cuts(self, cuts: list[str]) -> None:
-        """Open a subshell in the folder of its shell, or close the last one, at each of `cuts`."""
-        for cut in cuts:
-            if (self.opened[-1][0], cut) in CLOSES:
-                self.opened.pop()
-            elif cut in OPENS:
-                self.opened.append((cut, self.here))
+    def place(self, row: Placed) -> Path | None:
+        """The folder the part of `row` runs in; None for a `cd`, which moves the folder of
+        its shell; Refusal `worker-tool` where this reading cannot place it."""
+        part, before, after = row
+        for cut in before:
+            self.cut(cut)
+        if self.opened[-1].ended:
+            raise self.unplaced(self.opened[-1].maybe)
+        args = cd_args(test_runs.program(test_runs.words_of(part)))
+        if args is None:
+            return self.here
+        self.cd(args, before[-1:], after)
+        return None
 
-    def cd(self, args: list[str]) -> None:
-        """Move the folder of the shell that runs `cd ARGS`."""
-        opener, here = self.opened.pop()
-        self.opened.append((opener, moved(args, here, self.tree)))
+    def cut(self, cut: str) -> None:
+        """Open a subshell, close the last one, or end the list of a `cd` after `&&`."""
+        top = self.opened[-1]
+        if (top.opener, cut) in CLOSES:
+            self.opened.pop()
+        elif cut in OPENS:
+            self.opened.append(Opened(cut, top.here))
+        elif cut in ENDS:
+            top.ended = bool(top.maybe)
+
+    def cd(self, args: list[str], before: list[str], after: str | None) -> None:
+        """Move the folder of the shell that runs `cd ARGS` between the cut `before`, none at
+        a line's start, and `after`; Refusal `worker-tool` where this reading cannot place it."""
+        said = shlex.join((CD, *args))
+        if self.loose or LOOSE.intersection(before) or after == PIPE:
+            raise self.unplaced(said)
+        top = self.opened[-1]
+        if before == [AND]:
+            top.maybe = said
+        top.here = moved(args, top.here, self.tree)
+
+    def unplaced(self, cd: str) -> Refusal:
+        """The refusal of a line whose `cd` moves the parts after it into a folder that only the
+        shell can tell as it runs the line."""
+        return Refusal(
+            "worker-tool",
+            f"`{cd}` in `{self.line}`, run in {self.start}, moves the parts after it into a "
+            "folder that only the shell can tell as it runs the line",
+            "run the part in each folder as its own command",
+        )
 
 
 def asked(command: Sequence[str], start: Path, root: Path) -> Iterator[Asked]:
@@ -101,20 +168,19 @@ def walked(line: str, here: Path, tree: Tree, *, outer: bool) -> list[Asked]:
 def folders(
     line: str, here: Path, tree: Tree
 ) -> Iterator[tuple[shell_parts.Part, Path]]:
-    """Each part of `line` that is no `cd`, with the folder the shell runs it in from `here`."""
-    shell = Shell(here, tree)
-    for part, before, alone in placed(line):
-        shell.cuts(before)
-        args = cd_args(test_runs.program(test_runs.words_of(part)), shell.here)
-        if args is None:
-            yield part, shell.here
-        elif alone:
-            shell.cd(args)
+    """Each part of `line` that is no `cd`, with the folder the shell runs it in from `here`;
+    Refusal `worker-tool` for a `cd` that this reading cannot place."""
+    rows = placed(line)
+    shell = Shell(line, here, tree, loose=compound(line, rows))
+    for row in rows:
+        folder = shell.place(row)
+        if folder is not None:
+            yield row[0], folder
 
 
 def placed(line: str) -> list[Placed]:
-    """Each part of `line` with the cuts before it, and whether a `cd` there runs in the line's
-    shell; none when a quote does not close."""
+    """Each part of `line` with the cuts before it and the first cut after its start; none when
+    a quote does not close."""
     try:
         found = shell_parts.parts(line)
     except ValueError:
@@ -139,10 +205,11 @@ def cuts_of(line: str) -> list[Cut]:
 
 
 def around(cuts: list[Cut], part: shell_parts.Part, bound: Bound) -> Placed:
-    """`part`, which starts at the end of `bound`, with the cuts of `bound` before it."""
+    """`part`, which starts at the end of `bound`, with the cuts of `bound` before it and the
+    first cut after its start; None at the end of the line."""
     low, high = bound
     before = [cut for at, cut in cuts if low < at < high]
-    return part, before, alone(before, next_cut(cuts, high))
+    return part, before, next_cut(cuts, high)
 
 
 def next_cut(cuts: list[Cut], high: int) -> str | None:
@@ -150,28 +217,20 @@ def next_cut(cuts: list[Cut], high: int) -> str | None:
     return next((cut for at, cut in cuts if at > high), None)
 
 
-def alone(before: list[str], after: str | None) -> bool:
-    """Whether a `cd` between the cuts `before` and `after` runs in the line's own shell: no
-    pipe on either side, and no `&` after it."""
-    piped = before[-1:] == [PIPE]
-    return not piped and after not in OWN_SHELL
+def compound(line: str, rows: list[Placed]) -> bool:
+    """Whether `line` holds a compound command or a list that `&` runs in a subshell of its
+    own, in which the shell alone can tell the folder a `cd` moves."""
+    words = (test_runs.words_of(part) for part, _, _ in rows)
+    heads = {run[0] for run in map(test_runs.program, words) if run}
+    cuts = {cut for _, cut in cuts_of(line)}
+    return BACKGROUND in cuts or not COMPOUNDS.isdisjoint(heads)
 
 
-def cd_args(run: list[str], here: Path) -> list[str] | None:
-    """The words after `cd` when `run` is a `cd`, past `{`, `!`, `if` and the like; None for
-    another command; Refusal `worker-tool` for a `cd` that only a branch of the line runs."""
-    lead = list(itertools.takewhile(LEADS.__contains__, run))
-    rest = run[len(lead) :]
-    if rest[:1] != [CD]:
-        return None
-    if BRANCHES.intersection(lead):
-        raise Refusal(
-            "worker-tool",
-            f"the parts after `{shlex.join(rest)}` in {here} run in a folder that only the "
-            "branch the shell takes can tell",
-            "run the part in each folder as its own command",
-        )
-    return rest[1:]
+def cd_args(run: list[str]) -> list[str] | None:
+    """The words after `cd` when `run` is a `cd`, past `{`, `if`, `then` and the other words of
+    a compound command; None for another command."""
+    rest = list(itertools.dropwhile(COMPOUNDS.__contains__, run))
+    return rest[1:] if rest[:1] == [CD] else None
 
 
 def wrapped(line: str, part: shell_parts.Part) -> str | None:
