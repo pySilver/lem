@@ -285,8 +285,8 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         assert decision(shown) == "deny", (command, cwd, shown)
     # A git change in shell code inside double quotes, as Bash reads it: beside a backtick that a
     # backslash makes plain text (`docs/plans/2026-12-21-read-escaped-code-marks.md`, criteria 3
-    # and 4), or in a backtick span beside a `$(`: refused as a git change in the main checkout,
-    # not as a line Lem cannot read.
+    # and 4), or in a backtick span beside a `$(`, whose `cd` moves no other span: refused as a
+    # git change in the main checkout, not as a line Lem cannot read.
     # Each row's answer is read before the one assert, so a failure names every row that failed.
     hidden = (
         r'echo "names \`x\` and `git commit -m x`"',
@@ -295,6 +295,9 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         r'bash -c "echo \`git commit -m x\`"',
         r'eval "echo \`git commit -m x\`"',
         'echo "`echo $(date)` done (ok) `git commit -m x`"',
+        f'echo "$(git commit -m x) `cd {tree}`"',
+        f'echo "`cd {tree}` $(git commit -m x)"',
+        f'echo "`cd {tree}` `git commit -m x`"',
     )
     answers = [
         (command, answered(monkeypatch, made, bash(command, main_checkout, BUILDER)))

@@ -79,7 +79,7 @@ def read(line: str) -> list[Coded]:
     for match in tokens(line):
         kind = match.lastgroup
         if kind == "word" and QUOTED_CODE.match(match.group()):
-            found[-1][1].append(code_of(match.group()))
+            found[-1][1].extend(code_of(match.group()))
         if kind == "cut":
             found.append(([], []))
         elif kind in WORDS:
@@ -94,19 +94,19 @@ def kept(found: list[Coded]) -> list[Coded]:
     return [(unquoted(part), codes) for part, codes in found if part]
 
 
-def code_of(word: str) -> str:
-    """The shell code of the live marks of the double-quoted word `word`, a line each: from its
-    first live `$(` outside every backquote span to its last `)`, and each text between two
-    live backquotes outside that text. A mark inside a span or inside the `$(...)` text is read
-    when that text is read as a line."""
+def code_of(word: str) -> list[str]:
+    """The shell code of the live marks of the double-quoted word `word`, each a line of its own,
+    since Bash runs each in a subshell of its own: from its first live `$(` outside every
+    backquote span to its last `)`, and each text between two live backquotes outside that
+    text. A mark inside a span or inside the `$(...)` text is read when that text is read."""
     inner = word[1:].removesuffix('"')
     ticks = live(inner, "`")
     # A `$(` with an odd number of live backquotes before it is inside a span.
     starts = live(inner, OPENED)
     opened = [at for at in starts if not bisect(ticks, at) % 2]
     if not opened:
-        return "\n".join(spans(inner, ticks))
-    return "\n".join(around(inner, ticks, opened[0]))
+        return spans(inner, ticks)
+    return around(inner, ticks, opened[0])
 
 
 def live(inner: str, mark: str) -> list[int]:
