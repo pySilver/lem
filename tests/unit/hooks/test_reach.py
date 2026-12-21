@@ -295,10 +295,12 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
             main_checkout,
         ),
         # The same with a backslash and a new line inside the `$'`, the `case` or the `${`, which
-        # the shell takes away before it reads the word (review 4, must-fix 1).
+        # the shell takes away before it reads the word, and with a double quote inside the
+        # `$(...)`, which ends the word for Lem (review 4, must-fix 1 and r4.1).
         ("echo \"$(echo $\\\n'\\')' ; git commit -m x)\"", main_checkout),
         ('echo "$(ca\\\nse a in a) true;; esac; git commit -m x)"', main_checkout),
         ('echo "$(echo $\\\n{x%)} && git commit -m x)"', main_checkout),
+        (f'echo "$(cd "{main_checkout}" && git commit -m x)"', tree),
     )
     for command, cwd in refused:
         shown = answered(monkeypatch, made, bash(command, cwd, BUILDER))

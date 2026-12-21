@@ -134,7 +134,7 @@ def live_after(inner: str, at: int, marks: tuple[str, ...]) -> Matches:
 
 def ended(inner: str, mark: re.Match[str]) -> int:
     """Where the code that the live mark `mark` of `inner` starts ends: at the `)` that closes
-    its `$(`, or at the next live backquote; at the end of `inner` with none."""
+    its `$(`, as `closing` finds it, or at the next live backquote, else at the end of `inner`."""
     body = mark.end()
     if mark["mark"] == OPENED:
         return body + closing(inner[body:])
@@ -144,13 +144,18 @@ def ended(inner: str, mark: re.Match[str]) -> int:
 
 def closing(code: str) -> int:
     """Where the `)` that closes the `$(` before `code` stands in it, as Bash finds it: past
-    quotes, comments, here-document bodies, backquote spans and inner brackets; the end of
-    `code` with none, all read as code; ValueError as `followed` says."""
+    quotes, comments, here-document bodies, backquote spans and inner brackets. With none, a
+    double quote inside the `$(...)` ended the word: the end of `code` when it opens a
+    here-document, whose body (a commit message) may hold that quote, else ValueError."""
     opened: list[str] = []
+    bodies = False
     for match in tokens(code):
         if match.lastgroup == CUT and match.group() == ")" and not opened:
             return match.start()
+        bodies = bodies or match.lastgroup == "here"
         followed(opened, match)
+    if not bodies:
+        raise ValueError(UNENDED)
     return len(code)
 
 
