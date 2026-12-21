@@ -8,9 +8,9 @@ export default class extends Controller {
   column (ev) {
     const key = ev.params.key
     if (!key) return
-    // a click inside an open column is the card's or the link's: only a folded strip, or the column's own button, folds
     const strip = ev.currentTarget.closest('.col')
-    if (ev.currentTarget === strip && !strip.classList.contains('folded')) return
+    // On a phone even a folded column shows its body. Only a strip or the fold button takes the tap.
+    if (ev.currentTarget === strip && strip.querySelector('.col-body').getClientRects().length) return
     ev.preventDefault()
     ev.stopPropagation()
     const folded = new Set(read().folded ?? [])

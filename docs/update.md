@@ -113,6 +113,7 @@ Update Lem and try again. If the latest release cannot save your task, run `lem 
 ### The update
 
 - **Update in progress**. A second attempt starts nothing. Watch the steps on the board.
+- **No reply after you confirm**. The update can still run. Check the sidebar notice before you try again.
 - **`failed`**. Read the command and its output. Later steps say `not run`.
   The wrong version also counts as a failure.
   If you still have the older app, run `brew update`.
