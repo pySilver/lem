@@ -110,12 +110,15 @@ def read(
     threads = inbox_words.threads_of(record, plannotator)
     if reply_id is not None:
         named(threads, reply_id, record.task.slug)
-    return of_threads(record, threads)
+    return of_threads(record, threads, again)
 
 
-def of_threads(record: Record, threads: Threads) -> ThreadsRead:
-    """The sent asks of `record` with their messages, and every reply of the owner after them,
-    from the task's threads `threads`, already read."""
+def of_threads(
+    record: Record, threads: Threads, again: replies.Again = replies.NO_AGAIN
+) -> ThreadsRead:
+    """The sent asks of `record` with their messages, and every reply of the owner after them
+    but his replies to the start again's questions alone (`again`), from the task's threads
+    `threads`, already read."""
     sent = tuple(ask for ask in record.task.asks if ask.receipt)
     unhandled = unhandled_of(threads, sent, record.task.heard, again)
     notes = tuple(note for reply in unhandled for note in reply_notes(reply))
