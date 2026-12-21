@@ -41,7 +41,7 @@ from lem.addons.inbox.records import Entry, Wait
 from lem.addons.inbox.records import Record as Asked
 from lem.app import wiring
 from lem.app.tasks import again as again_run
-from lem.app.tasks import where
+from lem.app.tasks import again_order, where
 from lem.cli import lazy
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -498,7 +498,7 @@ def an_older_question_written_last(
     capsys: pytest.CaptureFixture[str], made: Shop
 ) -> tuple[str, str]:
     """The same pick, when a slow send wrote the first question's ask last in `again.json`, with
-    the later moment: the thread's order still makes it the older one."""
+    the later moment: the Inbox's order still makes it the older one."""
     first, second = two_asks(capsys, made)
     held = json.loads(again_path(made).read_bytes())
     held["asks"] = [{**second, "at": first["at"]}, {**first, "at": second["at"]}]
@@ -517,6 +517,22 @@ def a_question_a_talk_replaced(
         asked_at(capsys, made, 4)
     first, line = json.loads(again_path(made).read_bytes())["asks"]
     assert line.get("message_id") is None, line
+    return picked_on(made, first), OLDER_ASK
+
+
+def a_question_in_a_thread_he_archived(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """His pick of Start again on a question at place 1 of the task's thread, after he archived
+    that thread and the next question opened a new one at place 0: the Inbox's times make it
+    the older question, and his pick on the newest is not refused as older."""
+    asked_at(capsys, made, 2)
+    first = json.loads(again_path(made).read_bytes())["asks"][0]
+    made.inbox.archived.add(first["thread_id"])
+    asked_at(capsys, made, 4)
+    newest = json.loads(again_path(made).read_bytes())["asks"][1]
+    assert newest["thread_id"] != first["thread_id"], newest
+    again_order.replaced(made.checkout, OLD, picked_on(made, newest))
     return picked_on(made, first), OLDER_ASK
 
 
@@ -542,6 +558,10 @@ def a_question_a_talk_replaced(
         pytest.param(
             a_question_a_talk_replaced,
             id="a-pick-on-a-question-a-talk-s-line-replaced",
+        ),
+        pytest.param(
+            a_question_in_a_thread_he_archived,
+            id="a-pick-on-a-question-of-a-thread-he-archived",
         ),
     ],
 )

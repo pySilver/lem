@@ -1,7 +1,7 @@
 """The proof of the owner's word on a start again.
 
 The act's moment is the newest of the breaker's stop, while one waits, and the newest ask of
-the start again in `again.json`, by the order its question went out in the task's thread
+the start again in `again.json`, by the order its question went out in his Inbox
 (`again_order.py`): his word counts only after it (`app/owner/word.py`). With a
 breaker newest, his reply must pick Start again on Lem's question of the breaker, which the
 command reads from the board's record of the Inbox; with an ask of the start again newest, his
@@ -57,7 +57,7 @@ def stopped(record: Record, breaker: Put | None) -> Asking | None:
 
 
 def newest(found: Again, places: again_order.Places) -> Asking | None:
-    """The newest ask of the start again by the order its questions went out in the thread
+    """The newest ask of the start again by the order its questions went out in his Inbox
     (`again_order.ordered`), or None."""
     if not found.asks:
         return None

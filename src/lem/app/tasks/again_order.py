@@ -2,9 +2,11 @@
 one that a newer ask replaced.
 
 Lem writes an ask into `again.json` after its send, so a slow send can put two asks there in
-another order than their questions in the task's thread; the thread's order is the order the
-owner saw them in. An ask with a question takes its place by its message in the thread, and an
-ask with none (a talk's line, a word a refusal spent) keeps its place by its moment among them.
+another order than their questions in his Inbox; the Inbox's order is the order the owner saw
+them in. An ask with a question takes its place by the moment the Inbox took its message, which
+compares across threads, as when he archived the task's thread and the next question opened a
+new one; the place in a thread only breaks a tie. An ask with none (a talk's line, a word a
+refusal spent) keeps its place by its moment among them.
 With fewer than two asks with a question, the order needs no read of the Inbox. The ask that
 replaced a question is the next that holds another message (`newer_of`), as `again_newer.py`
 reads it too: two asks of one message are one question, as when a send's receipt was written
@@ -30,8 +32,9 @@ if TYPE_CHECKING:
     from lem.records.again import Again, Asked
     from lem.records.base import Moment
 
-# The place of each message of a thread, in the order the Inbox took them, by the message's id.
-type Places = dict[str, int]
+# The moment the Inbox took each message of the threads, and its place in its thread for a tie,
+# by the message's id.
+type Places = dict[str, tuple[Moment, int]]
 # The fewest asks with a question whose order the thread has to give.
 ORDERED = 2
 # The refusal of his answer to a question of the start again that a newer one replaced.
@@ -66,9 +69,9 @@ def threads_of(folder: Path, found: Again) -> tuple[Thread, ...]:
 
 
 def places_in(threads: tuple[Thread, ...]) -> Places:
-    """The place of each message of `threads`, in the order the Inbox took them."""
+    """The moment the Inbox took each message of `threads`, with its place in its thread."""
     return {
-        message.id: index
+        message.id: (message.created_at, index)
         for thread in threads
         for index, message in enumerate(thread.messages)
     }
@@ -76,18 +79,19 @@ def places_in(threads: tuple[Thread, ...]) -> Places:
 
 def ordered(found: Again, places: Places) -> tuple[Asked, ...]:
     """The asks of `found` in the order they went out: each ask with no question in its place
-    by its `at`, and the asks with a question in the places theirs take, by the order of their
-    messages in the thread (`places`), one the thread does not hold first, by its `at`."""
+    by its `at`, and the asks with a question in the places theirs take, by when the Inbox took
+    their messages (`places`), one no thread holds first, by its `at`."""
     by_at = sorted(found.asks, key=lambda ask: ask.at)
     asked = [ask for ask in by_at if put_of(ask) is not None]
-    by_thread = iter(sorted(asked, key=partial(place_of, places=places)))
-    return tuple(next(by_thread) if put_of(ask) else ask for ask in by_at)
+    by_inbox = iter(sorted(asked, key=partial(place_of, places=places)))
+    return tuple(next(by_inbox) if put_of(ask) else ask for ask in by_at)
 
 
-def place_of(ask: Asked, places: Places) -> tuple[int, Moment]:
-    """Where the question of `ask` is in the thread (`places`; first when it is not there),
-    then its moment."""
-    return places.get(ask.message_id or "", -1), ask.at
+def place_of(ask: Asked, places: Places) -> tuple[bool, tuple[Moment, int], Moment]:
+    """When the Inbox took the question of `ask`, with its place in its thread (`places`;
+    first, by its `at`, when no thread holds it), then its moment."""
+    held = places.get(ask.message_id or "")
+    return held is not None, held or (ask.at, -1), ask.at
 
 
 def newer_of(asks: tuple[Asked, ...], index: int) -> Asked | None:

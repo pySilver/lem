@@ -83,6 +83,7 @@ class FakePlannotator:
     revisions: dict[str, int] = field(default_factory=dict)
     clock: datetime = FIRST
     lists: list[int] = field(default_factory=list)
+    archived: set[str] = field(default_factory=set)
 
     def version(self) -> Version:
         return Version(text="0.29.17", parts=(0, 29, 17))
@@ -229,12 +230,13 @@ class FakePlannotator:
 
     def thread_of(self, message: Message) -> str | None:
         """The thread `message` lands in: that of the message it replies to, else the one of
-        its name; None for a message that starts a thread."""
+        its name that the owner did not archive (`archived`); None for a message that starts
+        a thread."""
         replied = (thread for thread, one in self.posts if one.id == message.reply_to)
         named = (
             sent.thread_id
             for sent, one in self.messages
-            if one.thread == message.thread
+            if one.thread == message.thread and sent.thread_id not in self.archived
         )
         return next(replied, None) or next(named, None)
 
