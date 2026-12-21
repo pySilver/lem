@@ -375,7 +375,7 @@ def test_a_session_line_says_whether_its_start_saw_the_mark_and_the_release_befo
     if launch and "CLAUDE_ENV_FILE" in marks:
         hidden = Path(environ["CLAUDE_ENV_FILE"]).read_text().splitlines()
         assert HIDE in hidden
-    assert (wire["v"], wire.get("seat")) == (1, seat)
+    assert (wire["v"], wire.get("seat"), "seat" in wire) == (1, seat, seat is not None)
     assert OLD_KEYS | ({"seat"} if seat else set()) <= set(wire)
     agent = marks.get("LEM_AGENT", "claude")
     (line,) = sessions.read(folder)
@@ -385,14 +385,15 @@ def test_a_session_line_says_whether_its_start_saw_the_mark_and_the_release_befo
         "pane-1",
         seat,
     )
-    (old,) = read_by_tag(tag, folder, TASK)["lines"]
-    assert (old["agent"], old["claude"], old["pane"], old["seat"]) == (
+    (old,) = read_by_tag(tag, folder)["lines"]
+    assert (old["agent"], old["claude"], old["pane"], old["seat"], old["task"]) == (
         agent,
         "thread",
         "pane-1",
         seat,
+        TASK,
     )
     keyless = {key: value for key, value in wire.items() if key != "agent"}
     before = sessions.decoded(json.dumps(keyless).encode())
     assert before is not None
-    assert before.agent == "claude"
+    assert (before.agent, before.session_id) == ("claude", "thread")

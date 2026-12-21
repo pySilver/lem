@@ -7,9 +7,9 @@ open's agterm session, as the hook hides the mark from a probe, an expert, a rev
 while no line there has the key, an older hook wrote them, and the release before's rule holds.
 A here open (false): its first line in the owner's pane, then a line of the same id, a `clear`
 there, or a `resume` there of an id that was the line earlier in the open. An open of the release
-before (None): a line that release wrote (no `child` key) by its rule, the newest; a later line
-when it is of the open's pane and no child. A fork starts a thread the reply does not wake. The
-hook writes a line's moment in whole seconds, so the open's moment is cut to them.
+before (None): its first line in its pane, then a line of the same id, or there a `clear`, a
+`resume` or a `startup` of no child (`restarted`). A fork starts a thread the reply does not wake.
+The hook writes a line's moment in whole seconds, so the open's moment is cut to them.
 
 The Inbox (`addons/inbox/live.py:session_of`) sends a reply to this line's session, and `lem
 session list` names its agent and its id (`listing.entry`), so that the two name one session.
@@ -25,6 +25,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.sessions import SessionLine
+
+# The sources of a line that restart the agent in its own pane with a session of another id.
+RESTARTS = ("clear", "resume")
 
 
 def reached(
@@ -77,16 +80,39 @@ def here_line(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
 
 
 def before(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
-    """The line of an open of the release before: the newest of `lines` that the release before
-    wrote (no `child` key), or that a later hook wrote in the agterm session `pane` for no
-    child."""
-    own = None
-    for line in lines:
-        if line.source == "fork":
-            continue
-        if line.child is None or (not line.child and opens(line, pane)):
+    """The line of an open of the release before, or of a marked one that an older hook wrote:
+    its first line of `lines` in the agterm session `pane`, then the newest after it that
+    `restarted` takes (`restarts_of`)."""
+    for at, line in enumerate(lines):
+        if opens(line, pane):
+            return restarts_of(line, lines[at + 1 :])
+    return None
+
+
+def restarts_of(start: SessionLine, later: list[SessionLine]) -> SessionLine:
+    """The newest line of `later`, the lines after the open's first line `start`, that follows
+    it by `restarted` in the agterm session of `start`; `start` when none does."""
+    own = start
+    for line in later:
+        if restarted(own, line, start.pane):
             own = line
     return own
+
+
+def restarted(own: SessionLine, line: SessionLine, pane: str | None) -> bool:
+    """Whether `line` follows `own` in an open of the release before: the same id, or in `pane` a
+    `clear`, a `resume` or a `startup` of no child (`child` false); never a child or a fork. A
+    `startup` of no `child` key, an older hook's, counts only by its id: its fields cannot tell
+    agterm's re-run of the launch line from a reviewer or a probe, so the line stays."""
+    if line.source == "fork" or line.child:
+        return False
+    if line.session_id == own.session_id:
+        return True
+    if not log.same(line.pane, pane):
+        return False
+    if line.source in RESTARTS:
+        return True
+    return line.source == "startup" and line.child is False
 
 
 def own_of(first: SessionLine, later: list[SessionLine]) -> SessionLine:

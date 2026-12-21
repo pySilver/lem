@@ -307,14 +307,6 @@ def open_act(at: datetime, session: str, why: str, **marks: bool) -> dict[str, o
     }
 
 
-def keyless(opens: list[dict[str, object]], lines: list[dict[str, object]]) -> bool:
-    """Whether the acts `opens` and the lines `lines` are all as Lem 0.4.37 writes them: no
-    `launch` on an open, and neither `child` nor `launch` on a line."""
-    return not any("launch" in one for one in opens) and not any(
-        "child" in one or "launch" in one for one in lines
-    )
-
-
 @pytest.fixture(scope="module")
 def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """The `src` of the tag of Lem 0.4.37, extracted once for the module."""
@@ -352,7 +344,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(MOMENT, "startup", TALK, "claude"),
                 session_line(minutes(1), "startup", PROBES[0], "claude"),
             ],
-            ("claude", PROBES[0]),
+            ("claude", TALK),
             id="release-before-a-probe-after-the-session",
         ),
         pytest.param(
@@ -362,7 +354,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(minutes(1), "startup", REVIEWER, "claude"),
                 session_line(minutes(2), "compact", REVIEWER, "claude"),
             ],
-            ("claude", REVIEWER),
+            ("claude", TALK),
             id="release-before-a-claude-code-reviewer-starts-and-compacts-after-the-session",
         ),
         pytest.param(
@@ -372,7 +364,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(minutes(1), "startup", REVIEWER, "codex"),
                 session_line(minutes(2), "compact", REVIEWER, "codex"),
             ],
-            ("codex", REVIEWER),
+            ("claude", TALK),
             id="release-before-a-codex-reviewer-starts-and-compacts-after-the-session",
         ),
         pytest.param(
@@ -383,7 +375,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(minutes(2), "compact", TALK, "claude"),
                 session_line(minutes(3), "compact", REVIEWER, "codex"),
             ],
-            ("codex", REVIEWER),
+            ("claude", TALK),
             id="release-before-the-sessions-own-compact-between-a-reviewers-lines",
         ),
         pytest.param(
@@ -393,7 +385,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(minutes(1), "clear", CLEARED, "claude"),
                 session_line(minutes(2), "startup", REVIEWER, "codex"),
             ],
-            ("codex", REVIEWER),
+            ("claude", CLEARED),
             id="release-before-a-clear-of-the-session-before-a-reviewer",
         ),
         pytest.param(
@@ -404,7 +396,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(minutes(2), "resume", RESUMED, "claude"),
                 session_line(minutes(3), "compact", REVIEWER, "codex"),
             ],
-            ("codex", REVIEWER),
+            ("claude", RESUMED),
             id="release-before-a-resume-of-the-session-between-a-reviewers-lines",
         ),
         pytest.param(
@@ -420,7 +412,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                 session_line(minutes(6), "startup", FRESH, "claude", NEXT),
                 session_line(minutes(7), "compact", REVIEWER, "codex"),
             ],
-            ("codex", REVIEWER),
+            ("claude", FRESH),
             id="release-before-a-fresh-session-after-a-hand-over-with-the-old-panes-lines",
         ),
         pytest.param(
@@ -452,6 +444,16 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
             ],
             ("claude", RERUN),
             id="release-before-agterms-re-run-of-the-launch-line-between-a-reviewer-and-a-worker",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", REVIEWER, "codex"),
+                session_line(minutes(2), "startup", PROBES[0], "claude"),
+            ],
+            ("claude", TALK),
+            id="a-marked-open-whose-lines-an-older-hook-wrote-then-a-codex-reviewer-and-a-probe",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new", launch=True)],
@@ -608,15 +610,14 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
 )
 def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reaches(
     tmp_path: Path,
-    tag: Path,
     opens: list[dict[str, object]],
     lines: list[dict[str, object]],
     listed: tuple[str, str],
 ) -> None:
     """`lem session list SLUG` (`harness`, `agent_session`) and `live.session_of` name one session,
     the task's own: in an open of its launch, the newest line with the mark in its pane; in a here
-    open, its own id, the owner's clear or his resume of an earlier one; in an open of 0.4.37, on
-    lines of that release what its `reached` names, and on later lines one of no child in the pane.
+    open, its own id, the owner's clear or his resume of an earlier one; in an open of 0.4.37, or
+    on an older hook's lines, its first line, its id, and a clear, a resume or a non-child startup.
     Never a probe, an expert, a reviewer or a worker, a fork, or the old pane after a hand-over."""
     here = workspace(tmp_path, Panes(shape="left", other=SHELL))
     made(here, SLUG, status="shaping")
@@ -633,11 +634,6 @@ def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reac
         session=Session(live=True, since=MOMENT),
     )
     assert session_of(here, look) == identity.named(*listed)
-    if keyless(opens, lines):
-        carrier = log.carrier(log.read(folder))
-        assert carrier is not None
-        read = read_by_tag(tag, folder, SLUG, carrier.at)
-        assert tuple(read["reached"]) == listed
 
 
 # The keys of a session line and of an open that Lem 0.4.37 reads, each with no default there.
@@ -691,7 +687,7 @@ def test_the_here_line_and_each_open_keep_every_key_the_release_before_reads(
         (True, False),
         (True, True),
     ]
-    read = read_by_tag(tag, folder, SLUG)
+    read = read_by_tag(tag, folder)
     assert [(one["agent"], one["claude"], one["pane"]) for one in read["lines"]] == [
         ("claude", TALK, CALLER.id)
     ]
