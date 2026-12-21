@@ -64,6 +64,7 @@ def test_a_codex_session_seat_opens_codex_off_the_daemon_on_its_model_and_effort
         "LEM_AGENT=codex",
         f"LEM_TASK={SLUG}",
         f"LEM_SEAT={SOL}",
+        "LEM_LAUNCH=1",
         "codex",
         "--no-daemon",
         "--cd",
@@ -72,6 +73,8 @@ def test_a_codex_session_seat_opens_codex_off_the_daemon_on_its_model_and_effort
         "gpt-6.2-sol",
         "-c",
         "model_reasoning_effort=high",
+        "-c",
+        'shell_environment_policy.set.LEM_LAUNCH=""',
         f"Read {brief} and follow it.",
     ]
 
@@ -115,6 +118,7 @@ def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
         "LEM_PLUGIN_ROOT=",
         "CLAUDE_PLUGIN_ROOT=",
         f"LEM_TASK={SLUG}",
+        "LEM_LAUNCH=1",
         "claude",
         "--model",
         "opus",

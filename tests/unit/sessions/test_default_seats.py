@@ -67,6 +67,7 @@ def test_the_session_of_a_project_that_sets_no_seat_has_the_launch_line_of_main(
         "LEM_PLUGIN_ROOT=",
         "CLAUDE_PLUGIN_ROOT=",
         "LEM_TASK=gift-note",
+        "LEM_LAUNCH=1",
         "claude",
         "--model",
         "opus",

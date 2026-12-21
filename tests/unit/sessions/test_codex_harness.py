@@ -236,6 +236,7 @@ def test_task_launch_keeps_model_effort_task_and_checkout_as_literal_words(
         "LEM_AGENT=codex",
         "LEM_TASK=fix-it",
         "LEM_SEAT=codex/chosen-model:high",
+        "LEM_LAUNCH=1",
         "codex",
         "--no-daemon",
         "--cd",
@@ -244,6 +245,8 @@ def test_task_launch_keeps_model_effort_task_and_checkout_as_literal_words(
         "chosen-model",
         "-c",
         "model_reasoning_effort=high",
+        "-c",
+        'shell_environment_policy.set.LEM_LAUNCH=""',
         f"Read {brief} and follow it.",
     ]
 

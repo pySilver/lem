@@ -19,7 +19,15 @@ from fakes.records import MOMENT
 from lem.adapters import seat_process
 from lem.adapters.seat_command import Access
 from lem.addons.inbox.live import session_of
-from lem.app.sessions import acts, identity, limit_step, listing, log, waking
+from lem.app.sessions import (
+    acts,
+    identity,
+    limit_step,
+    listing,
+    log,
+    opening_here,
+    waking,
+)
 from lem.board.acts import going
 from lem.hooks import here as here_hook
 from lem.hooks import session as session_hook
@@ -41,6 +49,7 @@ from unit.sessions.here_world import (
     shaped,
     workspace,
 )
+from unit.sessions.tag_reads import read_by_tag, tag_src
 from unit.sessions.terminal import CALLER, LookingTerminal
 from unit.sessions.world import made
 
@@ -86,7 +95,7 @@ def test_a_here_shape_takes_wakes_and_hooks_in_its_own_pane_and_a_closed_one_reo
     assert len(terminal.openings) == 1
     newest = log.newest_open(log.read(here.folder(SLUG)))
     assert newest is not None
-    assert (newest.why, newest.phase) == ("dead", "shape")
+    assert (newest.why, newest.phase, newest.launch) == ("dead", "shape", True)
     assert not log.same(newest.session, CALLER.id)
 
 
@@ -208,6 +217,12 @@ FRESH = "talk-3"
 # worker that a seat started under the task there.
 RERUN = "talk-4"
 WORKER = "019b2c4d-7e10-7a3f-9c21-00000000b0b0"
+# The seven `claude -p` probes a builder ran in the pane of `lem-subagents-keep-cache-an-hour`, a
+# `codex exec` expert that the lead starts there, and a helper whose hook is of a release that
+# writes neither `child` nor `launch`.
+PROBES = tuple(f"probe-{number}" for number in range(1, 8))
+EXPERT = "019b2c4d-7e10-7a3f-9c21-00000000e0e0"
+KEYLESS = "talk-9"
 
 
 def minutes(count: float) -> datetime:
@@ -232,10 +247,16 @@ def hooked(
 
 
 def session_line(
-    at: datetime, source: str, session: str, agent: str, pane: str = CALLER.id
+    at: datetime,
+    source: str,
+    session: str,
+    agent: str,
+    pane: str = CALLER.id,
+    **marks: bool,
 ) -> dict[str, object]:
     """A line of `sessions.jsonl` of the agterm session `pane`, `S-MINE` unless named, as the
-    hook or the here open writes it."""
+    hook or the here open writes it, with the keys `marks` (`child`, `launch`) of a newer hook;
+    with none, a line of Lem 0.4.37."""
     return {
         "v": 1,
         "at": at,
@@ -245,11 +266,34 @@ def session_line(
         "pane": pane,
         "task": SLUG,
         "agent": agent,
+        **marks,
     }
 
 
-def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
-    """An open of the agterm session `session` in `session-acts.jsonl`, as Lem writes it."""
+def lead(
+    at: datetime, source: str, session: str, pane: str = CALLER.id
+) -> dict[str, object]:
+    """A line of the task's own Claude Code session, which its launch started: it saw the mark
+    and hid it from its commands (`launch`), and is no child."""
+    return session_line(at, source, session, "claude", pane, child=False, launch=True)
+
+
+def helper(
+    at: datetime,
+    session: str,
+    agent: str = "claude",
+    pane: str = CALLER.id,
+    *,
+    child: bool = False,
+) -> dict[str, object]:
+    """The `startup` line of a helper that a command of the task's session started in its
+    pane under the hidden mark: a probe or an expert, or with `child` a reviewer or a worker."""
+    return session_line(at, "startup", session, agent, pane, child=child, launch=False)
+
+
+def open_act(at: datetime, session: str, why: str, **marks: bool) -> dict[str, object]:
+    """An open of the agterm session `session` in `session-acts.jsonl`, as Lem writes it, with
+    the key `launch` of this release in `marks`; with none, an open of Lem 0.4.37."""
     return {
         "kind": "open",
         "at": at,
@@ -259,7 +303,22 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
         "why": why,
         "workspace": CALLER.workspace,
         "pane": "left",
+        **marks,
     }
+
+
+def keyless(opens: list[dict[str, object]], lines: list[dict[str, object]]) -> bool:
+    """Whether the acts `opens` and the lines `lines` are all as Lem 0.4.37 writes them: no
+    `launch` on an open, and neither `child` nor `launch` on a line."""
+    return not any("launch" in one for one in opens) and not any(
+        "child" in one or "launch" in one for one in lines
+    )
+
+
+@pytest.fixture(scope="module")
+def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The `src` of the tag of Lem 0.4.37, extracted once for the module."""
+    return tag_src(tmp_path_factory.mktemp("tag"))
 
 
 @pytest.mark.parametrize(
@@ -269,13 +328,13 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
             [open_act(MOMENT, CALLER.id, "here")],
             [session_line(MOMENT, "startup", THREAD, "codex")],
             ("codex", THREAD),
-            id="a-here-open-from-a-codex-thread",
+            id="release-before-a-here-open-from-a-codex-thread",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
             [session_line(MOMENT, "startup", TALK, "claude")],
             ("claude", TALK),
-            id="a-session-lem-launched-on-claude-code",
+            id="release-before-a-session-lem-launched-on-claude-code",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "here")],
@@ -285,7 +344,16 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(WOKEN, "fork", FORKED, "codex"),
             ],
             ("codex", THREAD),
-            id="an-older-line-and-a-newer-fork-of-the-same-pane",
+            id="release-before-an-older-line-and-a-newer-fork-of-the-same-pane",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", PROBES[0], "claude"),
+            ],
+            ("claude", PROBES[0]),
+            id="release-before-a-probe-after-the-session",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
@@ -294,8 +362,8 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(minutes(1), "startup", REVIEWER, "claude"),
                 session_line(minutes(2), "compact", REVIEWER, "claude"),
             ],
-            ("claude", TALK),
-            id="a-claude-code-reviewer-starts-and-compacts-after-the-session",
+            ("claude", REVIEWER),
+            id="release-before-a-claude-code-reviewer-starts-and-compacts-after-the-session",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
@@ -304,8 +372,8 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(minutes(1), "startup", REVIEWER, "codex"),
                 session_line(minutes(2), "compact", REVIEWER, "codex"),
             ],
-            ("claude", TALK),
-            id="a-codex-reviewer-starts-and-compacts-after-the-session",
+            ("codex", REVIEWER),
+            id="release-before-a-codex-reviewer-starts-and-compacts-after-the-session",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
@@ -315,8 +383,8 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(minutes(2), "compact", TALK, "claude"),
                 session_line(minutes(3), "compact", REVIEWER, "codex"),
             ],
-            ("claude", TALK),
-            id="the-sessions-own-compact-between-a-reviewers-lines",
+            ("codex", REVIEWER),
+            id="release-before-the-sessions-own-compact-between-a-reviewers-lines",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
@@ -325,8 +393,8 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(minutes(1), "clear", CLEARED, "claude"),
                 session_line(minutes(2), "startup", REVIEWER, "codex"),
             ],
-            ("claude", CLEARED),
-            id="a-clear-of-the-session-before-a-reviewer",
+            ("codex", REVIEWER),
+            id="release-before-a-clear-of-the-session-before-a-reviewer",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
@@ -336,8 +404,8 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(minutes(2), "resume", RESUMED, "claude"),
                 session_line(minutes(3), "compact", REVIEWER, "codex"),
             ],
-            ("claude", RESUMED),
-            id="a-resume-of-the-session-between-a-reviewers-lines",
+            ("codex", REVIEWER),
+            id="release-before-a-resume-of-the-session-between-a-reviewers-lines",
         ),
         pytest.param(
             [
@@ -352,8 +420,20 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 session_line(minutes(6), "startup", FRESH, "claude", NEXT),
                 session_line(minutes(7), "compact", REVIEWER, "codex"),
             ],
-            ("claude", FRESH),
-            id="a-fresh-session-after-a-hand-over-with-the-old-panes-lines",
+            ("codex", REVIEWER),
+            id="release-before-a-fresh-session-after-a-hand-over-with-the-old-panes-lines",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                session_line(MOMENT, "startup", TALK, "claude"),
+                session_line(minutes(1), "startup", REVIEWER, "codex"),
+                session_line(
+                    minutes(2), "compact", TALK, "claude", child=False, launch=False
+                ),
+            ],
+            ("claude", TALK),
+            id="release-before-a-lead-and-a-reviewer-then-the-leads-compact-after-the-update",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
@@ -370,21 +450,164 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
                 ),
             ],
             ("claude", RERUN),
-            id="agterms-re-run-of-the-launch-line-between-a-reviewer-and-a-worker",
+            id="release-before-agterms-re-run-of-the-launch-line-between-a-reviewer-and-a-worker",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                lead(MOMENT, "startup", TALK),
+                *[
+                    helper(minutes(number), probe)
+                    for number, probe in enumerate(PROBES, start=1)
+                ],
+                lead(minutes(28), "compact", TALK),
+            ],
+            ("claude", TALK),
+            id="seven-probes-in-the-leads-pane-then-the-leads-compact",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                lead(MOMENT, "startup", TALK),
+                helper(minutes(1), REVIEWER, "codex", child=True),
+                helper(minutes(2), WORKER, "codex", child=True),
+                helper(minutes(3), EXPERT, "codex"),
+                session_line(minutes(4), "startup", KEYLESS, "claude"),
+                session_line(
+                    minutes(5), "compact", REVIEWER, "codex", child=True, launch=False
+                ),
+            ],
+            ("claude", TALK),
+            id="a-reviewer-a-worker-an-expert-and-a-keyless-helper-in-the-leads-pane",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                lead(MOMENT, "startup", TALK),
+                helper(minutes(1), PROBES[0]),
+                lead(minutes(2), "startup", RERUN),
+                helper(minutes(3), PROBES[1]),
+            ],
+            ("claude", RERUN),
+            id="agterms-re-run-of-the-launch-line-between-probes",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                lead(MOMENT, "startup", TALK),
+                helper(minutes(1), PROBES[0]),
+                lead(minutes(2), "clear", CLEARED),
+                helper(minutes(3), PROBES[1]),
+            ],
+            ("claude", CLEARED),
+            id="a-clear-of-the-lead-between-probes",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                lead(MOMENT, "startup", TALK),
+                helper(minutes(1), PROBES[0]),
+                lead(minutes(2), "resume", RESUMED),
+                helper(minutes(3), PROBES[1]),
+            ],
+            ("claude", RESUMED),
+            id="a-resume-of-the-lead-between-probes",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                helper(MOMENT, PROBES[0]),
+                lead(minutes(2), "compact", TALK),
+            ],
+            ("claude", TALK),
+            id="the-leads-first-line-lost-and-a-probe-before-its-compact",
+        ),
+        pytest.param(
+            [
+                open_act(MOMENT, CALLER.id, "new", launch=True),
+                open_act(minutes(5), NEXT, "handoff", launch=True),
+            ],
+            [
+                lead(MOMENT, "startup", TALK),
+                helper(minutes(2), PROBES[0]),
+                lead(minutes(5.5), "compact", TALK),
+                lead(minutes(6), "startup", FRESH, NEXT),
+                helper(minutes(7), PROBES[1], pane=NEXT),
+                helper(minutes(8), REVIEWER, "codex", NEXT, child=True),
+            ],
+            ("claude", FRESH),
+            id="a-hand-over-to-a-fresh-lead-with-the-old-panes-compact-and-probes",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here", launch=False)],
+            [
+                session_line(MOMENT, "startup", TALK, "claude", launch=False),
+                session_line(
+                    minutes(1), "clear", CLEARED, "claude", child=False, launch=False
+                ),
+            ],
+            ("claude", CLEARED),
+            id="a-here-open-and-the-owners-clear-in-his-pane",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here", launch=False)],
+            [
+                session_line(MOMENT, "startup", TALK, "claude", launch=False),
+                session_line(
+                    minutes(1), "clear", CLEARED, "claude", child=False, launch=False
+                ),
+                session_line(
+                    minutes(2), "resume", TALK, "claude", child=False, launch=False
+                ),
+            ],
+            ("claude", TALK),
+            id="a-here-open-and-the-owners-resume-of-the-shapes-own-conversation",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here", launch=False)],
+            [
+                session_line(MOMENT, "startup", TALK, "claude", launch=False),
+                helper(minutes(1), PROBES[0]),
+            ],
+            ("claude", TALK),
+            id="a-here-open-and-a-probes-startup-in-his-pane",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here", launch=False)],
+            [
+                session_line(MOMENT, "startup", TALK, "claude", launch=False),
+                session_line(
+                    minutes(1), "resume", PROBES[0], "claude", child=False, launch=False
+                ),
+            ],
+            ("claude", TALK),
+            id="a-here-open-and-a-probes-resume-of-its-own-conversation",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "here", launch=False)],
+            [
+                session_line(MOMENT, "startup", TALK, "claude", launch=False),
+                session_line(
+                    minutes(1), "resume", WORKER, "codex", child=True, launch=False
+                ),
+            ],
+            ("claude", TALK),
+            id="a-here-open-and-a-seat-workers-resume",
         ),
     ],
 )
 def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reaches(
     tmp_path: Path,
+    tag: Path,
     opens: list[dict[str, object]],
     lines: list[dict[str, object]],
     listed: tuple[str, str],
 ) -> None:
-    """`lem session list SLUG` (`harness`, `agent_session`) and the recipient of the server's
-    questions (`live.session_of`) name the task's own session, which the owner's Inbox reply
-    reaches: the first line in the open's agterm session at or after it, then its own
-    compactions, clears and resumes; never a reviewer under the task, never a fork, never the
-    old session after a hand-over."""
+    """`lem session list SLUG` (`harness`, `agent_session`) and `live.session_of` name one session,
+    the task's own: in an open of its launch, the newest line with the mark in its pane; in a here
+    open, its own id, the owner's clear or his resume of an earlier one; in an open of 0.4.37, on
+    lines of that release what its `reached` names, and on later lines one of no child in the pane.
+    Never a probe, an expert, a reviewer or a worker, a fork, or the old pane after a hand-over."""
     here = workspace(tmp_path, Panes(shape="left", other=SHELL))
     made(here, SLUG, status="shaping")
     folder = here.folder(SLUG)
@@ -400,3 +623,68 @@ def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reac
         session=Session(live=True, since=MOMENT),
     )
     assert session_of(here, look) == identity.named(*listed)
+    if keyless(opens, lines):
+        carrier = log.carrier(log.read(folder))
+        assert carrier is not None
+        read = read_by_tag(tag, folder, SLUG, carrier.at)
+        assert tuple(read["reached"]) == listed
+
+
+# The keys of a session line and of an open that Lem 0.4.37 reads, each with no default there.
+LINE_KEYS = {"v", "at", "source", "claude", "transcript", "pane", "task", "agent"}
+OPEN_KEYS = {"kind", "at", "session", "name", "phase", "why"}
+
+
+def test_the_here_line_and_each_open_keep_every_key_the_release_before_reads(
+    tmp_path: Path, tag: Path
+) -> None:
+    """The line and the open of a here open (`opening_here.put_on_record`), which says `launch`
+    false, and the open of a launch, which says it true, keep every key Lem 0.4.37 reads, and its
+    readers read them as written: an open with no `launch` stays the release before's."""
+    here = workspace(tmp_path, Panes(shape="left", other=SHELL))
+    made(here, SLUG, status="shaping")
+    assert here.home is not None
+    caller = opening_here.Caller(
+        session=CALLER.id,
+        name=CALLER.name,
+        workspace=CALLER.workspace,
+        pane="left",
+        pane_id=SHAPE_PANE,
+        agent="claude",
+        claude=TALK,
+        transcript=TRANSCRIPT,
+    )
+    opening_here.put_on_record(here, here.home, SLUG, caller, MOMENT)
+    folder = here.folder(SLUG)
+    handed = acts.Open(
+        at=minutes(5),
+        session=NEXT,
+        name=SLUG,
+        phase="build",
+        why="handoff",
+        workspace=CALLER.workspace,
+        launch=True,
+    )
+    log.append(folder, handed)
+    (line,) = (
+        json.loads(one)
+        for one in (folder / "sessions.jsonl").read_text().splitlines()
+        if one
+    )
+    opens = [
+        json.loads(one)
+        for one in (folder / "session-acts.jsonl").read_text().splitlines()
+        if one
+    ]
+    assert (set(line) >= LINE_KEYS, line["v"]) == (True, 1)
+    assert [(set(one) >= OPEN_KEYS, one.get("launch")) for one in opens] == [
+        (True, False),
+        (True, True),
+    ]
+    read = read_by_tag(tag, folder, SLUG)
+    assert [(one["agent"], one["claude"], one["pane"]) for one in read["lines"]] == [
+        ("claude", TALK, CALLER.id)
+    ]
+    assert [
+        (one["kind"], one["session"], one["why"], one["phase"]) for one in read["acts"]
+    ] == [("open", CALLER.id, "here", "shape"), ("open", NEXT, "handoff", "build")]
