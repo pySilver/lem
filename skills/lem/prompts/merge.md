@@ -48,11 +48,13 @@ When `moved` is present, follow the criteria immediately with `Base: safe. REASO
 behavior. In doubt, request another round.
 
 Only for a question for the owner, add the applicable lines below. Each label starts
-a new line. Once one is there, Lem shows the owner these lines and no criterion line, so
-give each problem its own lines, an Owner or Unknown one too. Lem joins the sentences of
-one label on one line with "; ". So open each `Failure:`, `Risk:`, `Fix:` and `Check:`
-sentence with its criterion, or with "Outside the criteria" for an issue no criterion
-covers, never a verified one. End them with no full stop.
+a new line. Once one is there, Lem shows the owner no criterion line, and it shows these
+lines only when a `Fix:` or `Check:` is among them, so give each problem its own lines.
+An Owner or Unknown issue with no defect beside it takes a `Check:`, what the owner must
+decide or verify, or no line at all, so that its criterion line stays the reason.
+Lem joins the sentences of one label on one line with "; ". So open each `Failure:`,
+`Risk:`, `Fix:` and `Check:` sentence with its criterion, or with "Outside the criteria"
+for an issue no criterion covers, never a verified one. End them with no full stop.
 
 - `Failure:` what failed and how to see it: the case and who ran it, as in a Defect line
 - `Risk:` what the owner could lose
