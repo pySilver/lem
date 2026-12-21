@@ -66,7 +66,7 @@ flowchart TD
    none. A Codex lead starts every worker with `lem seat run` (`skills/lem/harness/codex.md`,
    "spawn-builder", which says it starts the seat `lem seat show` prints); a Claude Code lead
    starts a default worker with the Agent tool, which reads the file itself. So `worker_seat`
-   reads the agent of the task's session (the newest line of the task's sessions, as
+   reads the agent of the task's session (the newest line of the task's sessions that a lead wrote, as
    `lem cast run-dir` reads its `family`, `src/lem/addons/cast/setup.py`): on Codex it gives the
    seat of the one function `lem seat run` also calls, so the two cannot part again; on Claude
    Code it keeps today's `named` values. Beside `source`, `seat` and `definition`, which stay as they are (a Claude Code lead reads `source` to choose its Agent tool, `skills/lem/harness/claude-code.md`, "A seat from the settings"), the output gets one more part that says where the model and the effort come from: the file, Lem's default seat, or Claude Code, which chooses the effort itself when the file names none (decisions 9 and 10). The function moves out of the command line layer into
@@ -149,7 +149,8 @@ found none); the skill texts the change makes false are in the tasks that change
 
 - **A Codex lead's `lem seat show` gives the seat `lem seat run` starts, and a Claude Code lead's
   keeps the file's own values.** It assumes that the reader of `lem seat show` is the task's lead,
-  whose agent is the agent of the task's newest session line. It rests on the two harness files:
+  whose agent is the agent of the task's newest session line that a lead wrote (a Codex reviewer
+  of a round writes one of its own in the lead's pane, review 1). It rests on the two harness files:
   Codex starts every worker through `lem seat run`, and Claude Code starts a default worker
   through its Agent tool, which reads the file. Dropping the default effort from `lem seat run`
   instead would start a Codex lead's worker below the seat's effort, against the ruling that every
