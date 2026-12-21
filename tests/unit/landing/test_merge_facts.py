@@ -12,14 +12,18 @@ reads the facts as the brief writes them, as JSON."""
 from typing import TYPE_CHECKING, Any
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
 from fakes.ports import fake_ports
 from fakes.records import MOMENT
 from lem.app.landing import frame, merge_facts, review_files
 from lem.app.landing.world import gather
+from lem.app.tasks import where
 from lem.kernel import paths
+from lem.model.landing import alike, filing_place, propose_jev
 from lem.model.landing.explainer import FOLDER, PAGE
+from lem.records.landing.review import Filed, Finding, JevRead
 from lem.store import places, tasks
 from unit.landing.export_notes import SLUG
 from unit.landing.proposals import picked
@@ -28,8 +32,6 @@ from unit.landing.worlds import REVIEWED
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from lem.records.record import Record
 
@@ -43,6 +45,58 @@ OWN_BAR = ".claude/agents/lem-builder.md"
 # `docs/plans/2026-12-14-clickable-mockup-before-the-yes.md`).
 DIRECTIONS = "directions.md"
 APPROVED = '- The approved mockup: `mockup-2.html` (his "it is right")\n'
+# Round 1 calls r1.1 and r1.2 too small to file; Jev raises r1.1 to a `worth: later` item.
+RAISED = Finding(
+    id="r1.1",
+    level="should",
+    where="notes.py",
+    title="The export keeps an empty note",
+    what="An empty note is written as a blank line.",
+    against="under",
+    why="small",
+)
+OTHER = replace(
+    RAISED, id="r1.2", where="export.py", title="A long name", what="It is long."
+)
+ITEM = "docs/backlog/the-export-keeps-an-empty-note.md"
+SIMILAR = "docs/backlog/a-kept-finding-comes-back.md"
+ITEM_TEXT = (
+    "---\nworth: later\n---\n\n# The export keeps an empty note\n\nIt is seen.\n"
+)
+
+
+def key(finding: Finding) -> str:
+    """The key Jev's reads of `finding` are kept by."""
+    return alike.key_of(filing_place.defect_of(finding))
+
+
+def raised_on(shop: Shop, reads: tuple[JevRead, ...]) -> None:
+    """Export-notes whose tip adds the item of r1.1, which a place of the record files as
+    `worth: later`, with round 1's two findings under the bar and Jev's reads `reads`."""
+    worktree = where.worktree(shop.space, SLUG)
+    (worktree / ITEM).parent.mkdir(parents=True)
+    (worktree / ITEM).write_text(ITEM_TEXT, encoding="utf-8")
+    tip = shop.git.commit(worktree, "docs(backlog): an empty note", (ITEM,))
+    assert isinstance(tip, str)
+    record = shop.record
+    landing = record.landing
+    assert landing is not None and landing.proposed is not None
+    reviewed = replace(REVIEWED, tip=tip, findings=(RAISED, OTHER), to_file=())
+    filed = Filed(finding=RAISED.id, disposition="item", path=ITEM, worth="later")
+    made = replace(
+        landing,
+        reviews=(reviewed,),
+        filed=(filed,),
+        jev=reads,
+        pushed=tip,
+        proposed=replace(landing.proposed, tip=tip),
+    )
+    tasks.update(
+        shop.space.state,
+        SLUG,
+        lambda _: replace(record, landing=made),
+        record.revision,
+    )
 
 
 def laid_out(shop: Shop) -> Record:
@@ -125,3 +179,42 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
     own.parent.mkdir(parents=True)
     own.write_text("6. A defect outside your task is listed.\n", encoding="utf-8")
     assert brief_facts(shop).get("bar_file") == str(own)
+
+
+@pytest.mark.parametrize(
+    "reads",
+    [
+        pytest.param(
+            (JevRead(key=key(RAISED), score=0.89, at=MOMENT),),
+            id="raised-over-the-bar",
+        ),
+        pytest.param(
+            (
+                JevRead(key=key(OTHER), score=0.95, at=MOMENT),
+                JevRead(key=key(RAISED), path=SIMILAR, score=0.93, at=MOMENT),
+                JevRead(key=key(RAISED), score=0.89, at=MOMENT),
+            ),
+            id="its-own-read-against-the-bar",
+        ),
+    ],
+)
+def test_the_merge_brief_explains_an_item_jev_raised_with_its_finding_and_score(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reads: tuple[JevRead, ...]
+) -> None:
+    shop = shop_of(tmp_path, monkeypatch, SETTINGS, None)
+    raised_on(shop, reads)
+    facts = brief_facts(shop)
+
+    assert ITEM in facts["filed"]
+    entries = facts.get("jev_raised") or []
+    said = {
+        "finding": RAISED.id,
+        "where": RAISED.where,
+        "title": RAISED.title,
+        "score": 0.89,
+    }
+    # The rule's words carry its one value, the bar of `propose_jev.OVER_AT`.
+    assert [
+        (one["path"], one["findings"], str(propose_jev.OVER_AT) in one["rule"])
+        for one in entries
+    ] == [(ITEM, [said], True)]

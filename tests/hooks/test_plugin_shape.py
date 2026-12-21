@@ -1,14 +1,10 @@
 """Both hosts discover the same named Lem skills. Claude also loads the shipped agents."""
 
 import json
-from typing import TYPE_CHECKING
 
 import frontmatter
 
-from hooks.claude_code import ROOT, files_of, hooked, stand_in, started
-
-if TYPE_CHECKING:
-    from pathlib import Path
+from hooks.claude_code import ROOT
 
 
 def test_the_skill_and_agent_names_are_local_to_lem() -> None:
@@ -78,24 +74,3 @@ def test_the_codex_plugin_brings_lems_skills_and_hooks_and_no_server() -> None:
         "lem",
         {"source": "local", "path": "./"},
     )
-
-
-def test_outside_a_lem_repo_the_start_only_exports_the_loaded_root(
-    tmp_path: Path,
-) -> None:
-    repo = tmp_path / "repo"
-    (repo / ".git").mkdir(parents=True)
-    env_file = tmp_path / "env"
-    hook, calls = stand_in(tmp_path / "test")
-    env = {
-        "LEM_HOOK_BIN": str(hook),
-        "CLAUDE_ENV_FILE": str(env_file),
-        "CLAUDE_PROJECT_DIR": str(repo),
-        "PATH": f"{hook.parent}:/usr/bin:/bin",
-    }
-    for selector in ("session-start", "serve"):
-        result = hooked(selector, started(repo), **env)
-        assert (result.returncode, result.stdout, result.stderr) == (0, b"", b"")
-    assert env_file.read_text().splitlines() == [f"export LEM_PLUGIN_ROOT='{ROOT}'"]
-    assert files_of(repo) == {}
-    assert not calls.exists()

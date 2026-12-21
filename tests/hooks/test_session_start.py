@@ -1,12 +1,14 @@
-"""A session in a repository without Lem: `session-start`, through the manifest's line, only
-keeps the plugin's folder for the session's commands (`export LEM_PLUGIN_ROOT=...`), says
-nothing, writes nothing into the repository and starts no `lem`; and `serve`, called in this
-process, starts no server there.
+"""A session in a repository without Lem, with no task or with a task's `LEM_TASK` set:
+`session-start`, and `serve` too, through the manifest's lines, only keep the plugin's folder
+for the session's commands (`export LEM_PLUGIN_ROOT=...`), say nothing, write nothing into the
+repository and start no `lem`; and `serve`, called in this process, starts no server there.
 
 The serve half runs in this process with `serve.start` stood in, so that no detached child can
 write after the assert."""
 
 from typing import TYPE_CHECKING
+
+import pytest
 
 from hooks.claude_code import ROOT, files_of, hooked, stand_in, started
 from lem.hooks import raw, serve
@@ -14,26 +16,31 @@ from lem.hooks import raw, serve
 if TYPE_CHECKING:
     from pathlib import Path
 
-    import pytest
 
-
+@pytest.mark.parametrize(
+    ("task", "selectors"),
+    [
+        pytest.param({"LEM_TASK": ""}, ("session-start",), id="no-task"),
+        pytest.param({}, ("session-start", "serve"), id="a-task-set-start-and-serve"),
+    ],
+)
 def test_outside_a_lem_repo_the_start_only_exports_the_loaded_root(
-    tmp_path: Path,
+    tmp_path: Path, task: dict[str, str], selectors: tuple[str, ...]
 ) -> None:
     repo = tmp_path / "repo"
     (repo / ".git").mkdir(parents=True)
     env_file = tmp_path / "env"
     hook, calls = stand_in(tmp_path / "test")
-    ran = hooked(
-        "session-start",
-        started(repo),
-        LEM_HOOK_BIN=str(hook),
-        LEM_TASK="",
-        CLAUDE_ENV_FILE=str(env_file),
-        CLAUDE_PROJECT_DIR=str(repo),
-        PATH=f"{hook.parent}:/usr/bin:/bin",
-    )
-    assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
+    env = {
+        "LEM_HOOK_BIN": str(hook),
+        "CLAUDE_ENV_FILE": str(env_file),
+        "CLAUDE_PROJECT_DIR": str(repo),
+        "PATH": f"{hook.parent}:/usr/bin:/bin",
+        **task,
+    }
+    for selector in selectors:
+        ran = hooked(selector, started(repo), **env)
+        assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
     kept = env_file.read_text().splitlines() if env_file.exists() else []
     assert kept == [f"export LEM_PLUGIN_ROOT='{ROOT}'"]
     assert files_of(repo) == {}
