@@ -246,97 +246,212 @@ def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
         assert decision(shown) != "deny", (text, shown)
 
 
-def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    made = session(tmp_path, monkeypatch)
-    tree, main_checkout, other = made.worktree, made.main, made.other
-    (main_checkout / ".git" / "refs" / "heads" / "personal-work").write_text("1" * 40)
-    remote = main_checkout / ".git" / "refs" / "remotes" / "origin"
-    remote.mkdir(parents=True)
-    (remote / "personal-work").write_text("1" * 40)
-    (main_checkout / ".git" / "packed-refs").write_text(
-        f"{'1' * 40} refs/remotes/origin/main\n"
-    )
-    message = "git commit -m \"$(cat <<'EOF'\nfix: the gift note\nEOF\n)\""
-    refused = (
-        ("git commit -m x", main_checkout),
-        (message, main_checkout),
-        ("if git commit -m x; then echo done; fi", main_checkout),
-        (f'cd {main_checkout} && echo "$(git commit -m x)"', tree),
-        (f"git -C {tree} switch personal-work", main_checkout),
-        (f"git -C {tree} checkout personal-work", main_checkout),
-        (f"git -C {tree} checkout --track origin/personal-work", main_checkout),
-        (f"git -C {tree} checkout -t origin/personal-work", main_checkout),
-        (f"git -C {tree} checkout main", main_checkout),
-        (f"git -C {other} checkout main", tree),
-        (f"git -C {tree} branch -D my-feature", main_checkout),
-        (f"git -C {tree} branch -f main HEAD", main_checkout),
-        (f"git -C {tree} tag -d v1.2", main_checkout),
-        (f"git -C {tree} worktree remove {other}", main_checkout),
-        (f"git -C {tree} rebase --update-refs origin/main", main_checkout),
-        (f"git -C {tree} -c rebase.updateRefs=true rebase origin/main", main_checkout),
-        ("git stash", tree),
-        (f"git -C {tree} stash pop", main_checkout),
-        (f"git -C {tree} stash list", main_checkout),
+# The answers a row of `test_criterion_13` expects of the hook: a deny, a deny whose reason names
+# the task's worktree, the git change being one in the main checkout and not a line Lem cannot read,
+# or no answer, the call going through.
+DENY = "deny"
+NAMED = "deny naming the worktree"
+THROUGH = "through"
+
+
+@pytest.mark.parametrize(
+    ("command", "cwd", "expected"),
+    [
+        pytest.param("git commit -m x", "main", DENY, id="commit-in-main"),
+        pytest.param(
+            "git commit -m \"$(cat <<'EOF'\nfix: the gift note\nEOF\n)\"",
+            "main",
+            DENY,
+            id="here-document-message-in-main",
+        ),
+        pytest.param(
+            "if git commit -m x; then echo done; fi", "main", DENY, id="commit-in-an-if"
+        ),
+        pytest.param(
+            'cd {main} && echo "$(git commit -m x)"',
+            "worktree",
+            DENY,
+            id="cd-main-then-quoted-substitution",
+        ),
+        pytest.param(
+            "git -C {tree} switch personal-work", "main", DENY, id="switch-to-a-branch"
+        ),
+        pytest.param(
+            "git -C {tree} checkout personal-work", "main", DENY, id="checkout-a-branch"
+        ),
+        pytest.param(
+            "git -C {tree} checkout --track origin/personal-work",
+            "main",
+            DENY,
+            id="checkout-track",
+        ),
+        pytest.param(
+            "git -C {tree} checkout -t origin/personal-work",
+            "main",
+            DENY,
+            id="checkout-t",
+        ),
+        pytest.param(
+            "git -C {tree} checkout main", "main", DENY, id="checkout-main-branch"
+        ),
+        pytest.param(
+            "git -C {other} checkout main",
+            "worktree",
+            DENY,
+            id="checkout-in-another-worktree",
+        ),
+        pytest.param(
+            "git -C {tree} branch -D my-feature", "main", DENY, id="branch-delete"
+        ),
+        pytest.param(
+            "git -C {tree} branch -f main HEAD", "main", DENY, id="branch-force"
+        ),
+        pytest.param("git -C {tree} tag -d v1.2", "main", DENY, id="tag-delete"),
+        pytest.param(
+            "git -C {tree} worktree remove {other}", "main", DENY, id="worktree-remove"
+        ),
+        pytest.param(
+            "git -C {tree} rebase --update-refs origin/main",
+            "main",
+            DENY,
+            id="rebase-update-refs",
+        ),
+        pytest.param(
+            "git -C {tree} -c rebase.updateRefs=true rebase origin/main",
+            "main",
+            DENY,
+            id="rebase-update-refs-setting",
+        ),
+        pytest.param("git stash", "worktree", DENY, id="stash"),
+        pytest.param("git -C {tree} stash pop", "main", DENY, id="stash-pop"),
+        pytest.param("git -C {tree} stash list", "main", DENY, id="stash-list"),
         # A line with a live mark beside an escaped one is read with every mark taken as code,
         # and refused where that read cannot split it (review 7 of
         # `docs/plans/2026-12-21-read-escaped-code-marks.md`, must-fix 1).
-        (r"""echo "$(echo "a"; echo '\$(x)'; git commit -m x)" """, main_checkout),
-    )
-    for command, cwd in refused:
-        shown = answered(monkeypatch, made, bash(command, cwd, BUILDER))
-        assert decision(shown) == "deny", (command, cwd, shown)
-    # A git change in shell code that a backslash hides from the outer read only: the second
-    # shell of `bash -c` and `eval` gets the backtick with no backslash and runs it
-    # (`docs/plans/2026-12-21-read-escaped-code-marks.md`, criterion 3); and an escaped backtick
-    # beside a live `$(`, read with every mark taken as code (review 7, must-fix 1). Each is
-    # refused as a git change in the main checkout, not as a line Lem cannot read.
-    # Each row's answer is read before the one assert, so a failure names every row that failed.
-    hidden = (
-        r'bash -c "echo \`git commit -m x\`"',
-        r'eval "echo \`git commit -m x\`"',
-        r'echo "$(echo "a"; \`x; git commit -m x)"',
-    )
-    answers = [
-        (command, answered(monkeypatch, made, bash(command, main_checkout, BUILDER)))
-        for command in hidden
-    ]
-    missed = [
-        f"{decision(shown)}: {command}"
-        for command, shown in answers
-        if decision(shown) != "deny" or str(tree) not in reason(shown)
-    ]
-    assert not missed, "\n".join(missed)
-    unknown = answered(
-        monkeypatch, made, bash('git -C "$WT" commit -m x', main_checkout, BUILDER)
-    )
-    assert decision(unknown) == "deny", unknown
-    assert str(tree) in reason(unknown), unknown
-    passed = (
-        (f"git -C {tree} commit -m x", main_checkout),
-        (f"cd {tree} && git commit -m x", main_checkout),
-        ("git commit -m x", tree),
-        (f"git -C {main_checkout} status", tree),
-        (f"git -C {tree} fetch origin", main_checkout),
-        (f"git -C {tree} add -- src/export.py", main_checkout),
-        (f"git -C {tree} checkout -- src/export.py", main_checkout),
-        (f"git -C {tree} checkout src/export.py", main_checkout),
-        (f"git -C {tree} checkout main src/export.py", main_checkout),
-        (f"git -C {tree} checkout origin/main", main_checkout),
-        (f"git -C {tree} switch fix/gift-note", main_checkout),
-        (f"git -C {tree} switch --detach HEAD", main_checkout),
+        pytest.param(
+            r"""echo "$(echo "a"; echo '\$(x)'; git commit -m x)" """,
+            "main",
+            DENY,
+            id="live-mark-beside-escaped-unsplit",
+        ),
+        # A git change that a backslash hides from the outer read only: the second shell of
+        # `bash -c` and `eval` gets the value of the quoted word, the backtick with no backslash
+        # (`value_of`, the second rule of "Rules and their places" in
+        # `docs/plans/2026-12-21-read-escaped-code-marks.md`), and runs it.
+        pytest.param(
+            r'bash -c "echo \`git commit -m x\`"',
+            "main",
+            NAMED,
+            id="second-shell-of-bash-c",
+        ),
+        pytest.param(
+            r'eval "echo \`git commit -m x\`"', "main", NAMED, id="second-shell-of-eval"
+        ),
+        # An escaped backtick beside a live `$(`, read with every mark taken as code (review 7,
+        # must-fix 1).
+        pytest.param(
+            r'echo "$(echo "a"; \`x; git commit -m x)"',
+            "main",
+            NAMED,
+            id="live-mark-beside-escaped",
+        ),
+        pytest.param(
+            'git -C "$WT" commit -m x', "main", NAMED, id="worktree-it-cannot-tell"
+        ),
+        pytest.param(
+            "git -C {tree} commit -m x", "main", THROUGH, id="commit-in-the-worktree"
+        ),
+        pytest.param(
+            "cd {tree} && git commit -m x",
+            "main",
+            THROUGH,
+            id="cd-worktree-then-commit",
+        ),
+        pytest.param(
+            "git commit -m x", "worktree", THROUGH, id="commit-from-the-worktree"
+        ),
+        pytest.param(
+            "git -C {main} status",
+            "worktree",
+            THROUGH,
+            id="status-of-the-main-checkout",
+        ),
+        pytest.param("git -C {tree} fetch origin", "main", THROUGH, id="fetch"),
+        pytest.param(
+            "git -C {tree} add -- src/export.py", "main", THROUGH, id="add-a-file"
+        ),
+        pytest.param(
+            "git -C {tree} checkout -- src/export.py",
+            "main",
+            THROUGH,
+            id="checkout-a-file-after-dashes",
+        ),
+        pytest.param(
+            "git -C {tree} checkout src/export.py",
+            "main",
+            THROUGH,
+            id="checkout-a-file",
+        ),
+        pytest.param(
+            "git -C {tree} checkout main src/export.py",
+            "main",
+            THROUGH,
+            id="checkout-a-file-of-main",
+        ),
+        pytest.param(
+            "git -C {tree} checkout origin/main",
+            "main",
+            THROUGH,
+            id="checkout-detached",
+        ),
+        pytest.param(
+            "git -C {tree} switch fix/gift-note",
+            "main",
+            THROUGH,
+            id="switch-to-the-tasks-branch",
+        ),
+        pytest.param(
+            "git -C {tree} switch --detach HEAD", "main", THROUGH, id="switch-detach"
+        ),
         # A line whose backticks an odd run of backslashes all makes plain text holds no code
         # (criterion 4).
-        (r'echo "\\\`git commit -m x\`"', main_checkout),
+        pytest.param(
+            r'echo "\\\`git commit -m x\`"',
+            "main",
+            THROUGH,
+            id="odd-run-of-backslashes",
+        ),
+    ],
+)
+def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    command: str,
+    cwd: str,
+    expected: str,
+) -> None:
+    made = session(tmp_path, monkeypatch)
+    (made.main / ".git" / "refs" / "heads" / "personal-work").write_text("1" * 40)
+    remote = made.main / ".git" / "refs" / "remotes" / "origin"
+    remote.mkdir(parents=True)
+    (remote / "personal-work").write_text("1" * 40)
+    (made.main / ".git" / "packed-refs").write_text(
+        f"{'1' * 40} refs/remotes/origin/main\n"
     )
-    event = tmp_path / "call.json"
-    for command, cwd in passed:
-        event.write_text(json.dumps(bash(command, cwd, BUILDER)))
+    line = command.format(tree=made.worktree, main=made.main, other=made.other)
+    folder = {"main": made.main, "worktree": made.worktree}[cwd]
+    found = bash(line, folder, BUILDER)
+    if expected == THROUGH:
+        event = tmp_path / "call.json"
+        event.write_text(json.dumps(found))
         with event.open() as stdin:
             monkeypatch.setattr(sys, "stdin", stdin)
-            shown = main.run(pre_tool_use(), made.environ())
-        assert shown == "{}", (command, cwd, shown)
+            said = main.run(pre_tool_use(), made.environ())
+        assert said == "{}", (line, folder, said)
+    else:
+        shown = answered(monkeypatch, made, found)
+        assert decision(shown) == "deny", (line, folder, shown)
+        assert expected == DENY or str(made.worktree) in reason(shown), (line, shown)
 
 
 def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
