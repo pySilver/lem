@@ -3,8 +3,9 @@ record names.
 
 It keeps four things. Each ask of the start again (`Asked`): the moment Lem put the start again
 to the owner, and for one in his Inbox the question his reply answers and the session it went to
-(`to`, a key the release before drops); a refusal after his word held writes one too, with no
-question, so that only a word of his after that refusal proves the next run. And the intent
+(`to`, a key the release before drops); a refusal of the start again's checks after his word
+held writes one too, with no question, so that only a word of his after that refusal proves the
+next run (a busy step lock and `again-base` write none). And the intent
 (`Intent`), written once his word held and the refusals passed: the new task's slug, its branch
 and the commit it starts from, the fetch's line, and his word, which a run again reads in place
 of his Inbox or his session. And whether the run wrote `learned.md`, so that a run again after
