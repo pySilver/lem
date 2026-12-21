@@ -9,9 +9,11 @@ added: 2026-12-21
 `LEM_SEAT_WORKER` is set, and `followed` takes any `startup` line with `child: false` in the
 open's pane as the task's own session. A process that an agent of the task starts in its pane,
 with `LEM_TASK` and `AGTERM_SESSION_ID` inherited, writes such a line. The record shows one kind:
-a `claude -p` probe that a builder runs, six such lines in the task
-`lem-subagents-keep-cache-an-hour`, the one task of 367 task records that has any (review 5 of
-reach-the-task-session, should 8, 2026-12-21). A Codex lead's `claude --print --restricted ...`
+a `claude -p` probe that a builder runs, seven such lines in the task
+`lem-subagents-keep-cache-an-hour`; three more tasks hold a `startup` from another folder in the
+lead's own pane (`codex-seats-must-fix-left-open`, `a-tester-writes-the-tests`,
+`board-update-button-does-nothing`) (review 6 of reach-the-task-session, should 16, 2026-12-21,
+from their `sessions.jsonl`). A Codex lead's `claude --print --restricted ...`
 expert of `skills/lem/harness/codex.md`, which does not unset `AGTERM_SESSION_ID` as
 `start-nap.md` does, and an expert's `codex exec` from a Claude Code session's shell may do the
 same; no record shows either, and neither was tried.
