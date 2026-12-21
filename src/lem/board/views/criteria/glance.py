@@ -24,6 +24,7 @@ from lem.board.views.criteria.flags import change_flags, flags_of, waiting, whom
 from lem.board.views.criteria.terms import BY_WHOM, criteria_count
 from lem.model.asks import change_answer
 from lem.model.decisions.changes import changes_of
+from lem.model.landing import green
 from lem.records.decisions import Breaker, CriterionChanged
 
 if TYPE_CHECKING:
@@ -176,7 +177,15 @@ def approved_of(seen: Seen) -> tuple[Look, Icon, str]:
     if not changes:
         return DONE, CHECK, said
     count, whos = changed(changes)
-    return YOU, WARN, f"{said}; {count} changed after, {whos}"
+    return (*change_mark(seen), f"{said}; {count} changed after, {whos}")
+
+
+def change_mark(seen: Seen) -> tuple[Look, Icon]:
+    """Warn only for a change that keeps the pull request from green. A question after the
+    owner's No has its own warning in `waits_of`."""
+    if green.counted(seen.record):
+        return YOU, WARN
+    return DONE, CHECK
 
 
 def approved_words(approval: Approval) -> str:
@@ -236,7 +245,8 @@ def changes_step(seen: Seen) -> Step | None:
     if not changes:
         return UNCHANGED
     count, whos = changed(changes)
-    return Step(label=f"{count} changed after", sub=whos, look=YOU, icon=WARN)
+    look, icon = change_mark(seen)
+    return Step(label=f"{count} changed after", sub=whos, look=look, icon=icon)
 
 
 def decisions_step(seen: Seen) -> Step:
