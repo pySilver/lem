@@ -16,6 +16,7 @@ from lem.model.asks import owed
 if TYPE_CHECKING:
     from lem.model.asks.answering import Applied, Came, Taken
     from lem.records.ask_steps import Due
+    from lem.records.asks import Ask
 
 # Where an answer came from, as the withdrawal's message says it.
 PLACES = MappingProxyType(
@@ -30,7 +31,7 @@ def withdrawal_of(done: Applied, came: Came) -> Due | None:
         return None
     numbers = tuple(one.number for one in done.recorded)
     lines = tuple(one.line() for one in done.recorded)
-    words = (told(source, lines), "answered")
+    words = (told(source, lines, done.ask), "answered")
     return owed.withdrawal(done.ask, numbers, words, now)
 
 
@@ -75,9 +76,29 @@ def met(before: tuple[Taken, ...]) -> str:
     )
 
 
-def told(source: str, lines: tuple[str, ...]) -> str:
-    """The words of a withdrawal of answered questions: where the answers came from, then one
-    line for each."""
+def told(source: str, lines: tuple[str, ...], ask: Ask) -> str:
+    """The words of a withdrawal of answered questions: where the answers came from, one line for
+    each, then what of the message `ask`, after them, still waits (`left`)."""
     listed = "\n".join(f"- {line}" for line in lines)
     place = PLACES.get(source, source)
-    return f"Taken from {place}:\n\n{listed}"
+    return f"Taken from {place}:\n\n{listed}\n\n{left(ask)}"
+
+
+def left(ask: Ask) -> str:
+    """Each question of `ask` that still waits in its message; once none waits, where the owner
+    gives the task another instruction: its session, since a reply to a closed message may reach
+    another question of the task's thread or nothing (`app/asks/replies.py`)."""
+    waiting = [
+        one.prompt or f"Question {one.number}"
+        for one in ask.questions
+        if one.state == "open"
+    ]
+    if waiting:
+        listed = "\n".join(f"- {prompt}" for prompt in waiting)
+        return f"Still waiting in this message:\n\n{listed}"
+    slug = ask.thread
+    return (
+        "No question of this message waits now. Type another instruction for "
+        f"{slug} in the session of {slug}, which agterm shows under that name; a reply "
+        "to this message may not reach the task."
+    )

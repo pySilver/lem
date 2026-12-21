@@ -35,9 +35,13 @@ def answered_ask(
     ask: Ask, words: tuple[str, str], now: Moment, keep: Keep = owed.KEEP_NONE
 ) -> Ask:
     """`ask` with its question answered by the wait's answer, and what that owes; `words` are
-    where the answer came from and the answer; the questions `keep` stay as they are."""
+    where the answer came from and the answer; the questions `keep` stay as they are, and those
+    still open wait in the message after it."""
     came, said = words
-    told = answer_owes.told(came, (f"{ask.title}: {said}",))
+    left = tuple(one for one in ask.questions if one.number in keep)
+    told = answer_owes.told(
+        came, (f"{ask.title}: {said}",), replace(ask, questions=left)
+    )
     return owed.settled(ask, "answered", (told, "answered"), now, keep)
 
 

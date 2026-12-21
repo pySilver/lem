@@ -103,7 +103,7 @@ def taken_owed(ask: Ask, taken: Taken, now: Moment) -> Due | None:
     lines = tuple(answering.taken(ask, one).line() for one in questions)
     numbers = tuple(one.number for one in questions)
     return owed.withdrawal(
-        ask, numbers, (answer_owes.told(source, lines), ANSWERED), now
+        ask, numbers, (answer_owes.told(source, lines, ask), ANSWERED), now
     )
 
 
