@@ -8,7 +8,9 @@ command word of the test, and puts that file's folder first on the test's PATH, 
 the sandbox grants. The words are those of each part of the line and of a literal shell
 wrapper's text (`test_runs.runs`); a part after a literal `cd DIR` inside the tree is asked in
 DIR. A word that only a shim folder could give and that no manager names refuses the test
-before it waits, so nothing runs.
+before it waits, so nothing runs; so does a line whose one PATH gives a word the file of
+another version than its folder's manager named (`cd a && npm test && cd ../b && npm test`
+with two Node versions), since the shell runs that file in every part.
 """
 
 import os
@@ -52,7 +54,8 @@ def search_path(
 ) -> str:
     """The test's PATH: the folder of each version a manager names for a word of `command`
     run from `start` in the tree `root`, then the PATH of `environ`; Refusal `worker-tool`
-    when a word reaches only shims whose managers name no installed version."""
+    when a word reaches only shims whose managers name no installed version, or when the
+    PATH would give a part of `command` another version than the one named for it."""
     search = environ.get("PATH", "")
     shims = shims_of(search)
     if not shims:
@@ -64,9 +67,34 @@ def search_path(
 def named(
     words: Iterator[Asked], shims: list[Shim], environ: Mapping[str, str]
 ) -> dict[str, None]:
-    """The folder of each version that a manager names for `words`, once each, in order."""
-    found = (version_of(word, folder, shims, environ) for word, folder in words)
-    return dict.fromkeys(each for each in found if each)
+    """The folder of each version that a manager names for `words`, once each, in order;
+    Refusal `worker-tool` when one PATH cannot give each word the version named for it."""
+    found = [(*each, version_of(*each, shims, environ)) for each in words]
+    first: dict[str, Asked] = {}
+    for word, folder, version in found:
+        if version:
+            first.setdefault(version, (word, folder))
+    for word, folder, version in found:
+        if version:
+            one_version((word, folder), version, first)
+    return dict.fromkeys(first)
+
+
+def one_version(asked_for: Asked, version: str, first: dict[str, Asked]) -> None:
+    """Refusal `worker-tool` when the folder that the PATH of `first` gives the word of
+    `asked_for` first is not `version`, the one its manager named: the shell runs one file for
+    a word in the whole line, so a part that needs another version would run the wrong one."""
+    word, folder = asked_for
+    taken = shutil.which(word, path=os.pathsep.join(first))
+    if taken is None or str(Path(taken).parent) == version:
+        return
+    other, there = first[str(Path(taken).parent)]
+    raise Refusal(
+        "worker-tool",
+        f"{word} in {folder} needs {version}, and the one PATH of the command gives "
+        f"{taken} first, which was named for {other} in {there}",
+        f"run the part in {there} and the part in {folder} each as its own command",
+    )
 
 
 def shims_of(search: str) -> list[Shim]:
