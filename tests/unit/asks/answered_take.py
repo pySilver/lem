@@ -285,7 +285,8 @@ def took_his_pick(
 
 def one_note(fake: TakingInbox, ask: Ask, slug: str = SLUG) -> str:
     """The one message Lem sent in the thread of `ask` after it, under a key of the ask: it
-    asks nothing, and carries his pick and the path of the task's report. Its body."""
+    asks nothing, and carries his pick as its answer, that the session ended, and `/lem new`
+    with the path of the task's report. Its body."""
     receipt = ask.receipt
     assert receipt is not None
     notes = [
@@ -297,8 +298,10 @@ def one_note(fake: TakingInbox, ask: Ask, slug: str = SLUG) -> str:
     (note,) = notes
     assert ask.id in (note.idempotency_key or "")
     assert ":::question" not in note.body
-    assert FIX in note.body
-    assert f"{slug}/investigation.md" in note.body
+    assert f": {FIX}." in note.body
+    assert f"The session of {slug} ended" in note.body
+    report = f".lem/state/tasks/{slug}/investigation.md"
+    assert f"`/lem new` at your Mac with `{report}`" in note.body
     return note.body
 
 
