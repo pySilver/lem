@@ -38,9 +38,9 @@ ask, in any case. A sentence with a `?` among the marks at its end, a "no", and 
 Typed in another session, with the task named, that session runs only the ask. With a breaker that
 waits, say in one line that he answers Start again on the breaker's question, in his Inbox or
 typed in the task's session; with none, run `lem task again SLUG --ask` there and say its `say`.
-Its question goes as the task's own session while an agent runs in it, else as no session, never
-as the session that asks. The task's session takes his answer, and the session that asked takes no
-step on it.
+Outside a talk he is in, its question goes as the task's own session while an agent runs in it,
+else as no session, never as the session that asks. The task's session takes his answer, and the
+session that asked takes no step on it. In a talk, the question is a line here.
 
 Before the run with his proof, no agent of this session works in the task's worktree: wait for
 each builder, tester or writer that runs to stop (its reply wakes you). The command stops the
