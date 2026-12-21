@@ -1,6 +1,7 @@
 """The lanes of the time card as the page prints them (`time_card` on `main`): "You" always, and
 each other lane that holds a stretch or a moment; each stretch and moment at its place, with the
-moments its tip spans; and on the legend how long the lane held the work and its share.
+moments its tip spans and their clock times in the board's zone; and on the legend how long the
+lane held the work and its share.
 
 Each id names its lane and the moment it begins (`ts-builders-1764061740000-1`), counted when
 two begin at one moment, so that a refresh keeps it.
@@ -12,8 +13,9 @@ free at its start.
 """
 
 from collections import Counter
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
+from lem.board.inputs.clock import stamp_second
 from lem.board.inputs.task.timeline import Mark, Spell, Track
 from lem.board.views.timeline import shapes, shares
 
@@ -22,6 +24,7 @@ if TYPE_CHECKING:
 
     from lem.board.views.activity.axis import Axis
     from lem.board.views.timeline.frame import Drawn, Frame
+    from lem.board.views.world import Clock
 
 MILLI = 1000
 # A stretch's band among those it overlaps on its lane, and the count of bands of its group.
@@ -30,22 +33,30 @@ type Placed = tuple[int, int]
 type Spot = tuple[int, shapes.Held]
 
 
-def tracks(found: list[Drawn], scale: Axis, frame: Frame) -> tuple[Track, ...]:
+class Chart(NamedTuple):
+    """The card's axis, which places each stretch and moment, and the board's clock, whose zone
+    gives each tip's clock times at each moment's own date."""
+
+    scale: Axis
+    clock: Clock
+
+
+def tracks(found: list[Drawn], chart: Chart, frame: Frame) -> tuple[Track, ...]:
     """The card's lanes."""
     used = {each.lane for each in found}
     lanes = (
         lane for lane in shapes.LANES if lane.key == shapes.YOU or lane.key in used
     )
-    return tuple(track(lane, found, scale, frame) for lane in lanes)
+    return tuple(track(lane, found, chart, frame) for lane in lanes)
 
 
-def track(lane: shapes.Lane, found: list[Drawn], scale: Axis, frame: Frame) -> Track:
+def track(lane: shapes.Lane, found: list[Drawn], chart: Chart, frame: Frame) -> Track:
     """One lane: its stretches and moments, and its share on the legend."""
     ids: Counter[str] = Counter()
     mine = [each for each in found if each.lane == lane.key]
-    spells = spells_of(lane, mine, scale, ids)
+    spells = spells_of(lane, mine, chart, ids)
     shown = tuple(
-        mark(lane, each, scale, ids) for each in mine if isinstance(each, shapes.Moment)
+        mark(lane, each, chart, ids) for each in mine if isinstance(each, shapes.Moment)
     )
     legend = shares.legend(lane, found, frame)
     return Track(
@@ -61,13 +72,13 @@ def track(lane: shapes.Lane, found: list[Drawn], scale: Axis, frame: Frame) -> T
 
 
 def spells_of(
-    lane: shapes.Lane, mine: list[Drawn], scale: Axis, ids: Counter[str]
+    lane: shapes.Lane, mine: list[Drawn], chart: Chart, ids: Counter[str]
 ) -> tuple[Spell, ...]:
     """The stretches the lane held, each in its band."""
     held = [each for each in mine if isinstance(each, shapes.Held)]
     placed = banded(held)
     return tuple(
-        spell(lane, each, scale, ids, band)
+        spell(lane, each, chart, ids, band)
         for each, band in zip(held, placed, strict=True)
     )
 
@@ -75,18 +86,19 @@ def spells_of(
 def spell(
     lane: shapes.Lane,
     each: shapes.Held,
-    scale: Axis,
+    chart: Chart,
     ids: Counter[str],
     placed: Placed,
 ) -> Spell:
     """A stretch the lane held, in its band of those it overlaps, with the moments its tip spans
-    (to now while it runs)."""
-    left = scale.place(each.start)
+    (to now while it runs) and their clock times."""
+    left = chart.scale.place(each.start)
     band, bands = placed
+    zone = chart.clock.zone
     return Spell(
         id=counted(ids, f"ts-{lane.key}-{milli(each.start)}"),
         left=left,
-        width=round(scale.place(each.end) - left, 3),
+        width=round(chart.scale.place(each.end) - left, 3),
         band=band,
         bands=bands,
         live=each.live,
@@ -94,6 +106,8 @@ def spell(
         sub=each.sub or None,
         start=each.start,
         end=None if each.live else each.end,
+        start_shown=stamp_second(each.start, chart.clock.now, zone),
+        end_shown=None if each.live else stamp_second(each.end, each.start, zone),
     )
 
 
@@ -154,15 +168,16 @@ def free_band(ends: list[datetime], start: datetime) -> int:
 
 
 def mark(
-    lane: shapes.Lane, each: shapes.Moment, scale: Axis, ids: Counter[str]
+    lane: shapes.Lane, each: shapes.Moment, chart: Chart, ids: Counter[str]
 ) -> Mark:
     """A moment on the lane."""
     return Mark(
         id=counted(ids, f"tm-{lane.key}-{milli(each.at)}"),
-        left=scale.place(each.at),
+        left=chart.scale.place(each.at),
         head=f"{lane.label} · {each.head}",
         sub=each.sub or None,
         at=each.at,
+        at_shown=stamp_second(each.at, chart.clock.now, chart.clock.zone),
     )
 
 

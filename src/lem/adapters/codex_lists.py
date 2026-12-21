@@ -72,7 +72,12 @@ class Markets(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Unread(Exception):
-    """A list of Codex's that did not come or does not read; its words say which and why."""
+    """A list of Codex's that did not come or does not read; its words say which and why, and
+    `line` is the list's command, as the owner types it."""
+
+    def __init__(self, line: str, said: str) -> None:
+        super().__init__(f"`{line}` {said}")
+        self.line = line
 
 
 def printed(program: Path, words: Words, env: Env) -> bytes:
@@ -87,11 +92,13 @@ def printed(program: Path, words: Words, env: Env) -> bytes:
             env=env,
             stdin=subprocess.DEVNULL,
         )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise Unread(f"`{line}` did not answer: {error}") from error
+    except subprocess.TimeoutExpired as error:
+        raise Unread(line, f"did not answer within {WAIT} s") from error
+    except OSError as error:
+        raise Unread(line, f"did not answer: {error}") from error
     if ran.returncode:
         said = (ran.stderr or ran.stdout).decode(errors="replace").strip()
-        raise Unread(f"`{line}` exited {ran.returncode}: {said}")
+        raise Unread(line, f"exited {ran.returncode}: {said}")
     return ran.stdout
 
 
@@ -102,7 +109,7 @@ def decoded[Form](program: Path, words: Words, env: Env, form: type[Form]) -> Fo
         return msgspec.json.decode(body, type=form)
     except msgspec.DecodeError as error:
         line = shlex.join((PROGRAM, *words))
-        raise Unread(f"`{line}` printed no list Lem reads: {error}") from error
+        raise Unread(line, f"printed no list Lem reads: {error}") from error
 
 
 def plugins(program: Path, environ: Mapping[str, str]) -> Plugins:

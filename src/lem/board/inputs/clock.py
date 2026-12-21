@@ -1,6 +1,7 @@
 """A moment of a record as the board prints it: a length (`45s`, `3m 07s`, `25m`, `2h 05m`,
-`3d 4h`), a time since (`just now`, `32m ago`), and a clock time with its date when it is not
-the day of the page (`15:40`, `Nov 24 23:50`), in the zone the board shows.
+`3d 4h`), a time since (`just now`, `32m ago`), and a clock time, to the minute or the second,
+with its date when it is not the day of the page (`15:40`, `Nov 24 23:50`), in the zone the
+board shows.
 
 The rule is `main`'s `board_model.span`, `ago` and `stamp`; the moment of the page and the zone
 come in as arguments, so the same records print the same words in a test.
@@ -58,6 +59,13 @@ def stamp(moment: datetime, now: datetime, zone: tzinfo) -> str:
         return clock
     month = here.strftime("%b")
     return f"{month} {here.day} {clock}"
+
+
+def stamp_second(moment: datetime, now: datetime, zone: tzinfo) -> str:
+    """The clock time of `moment` in `zone` to the second, with its date as `stamp` gives it
+    (`07:19:00`, `Dec 6 07:19:00`)."""
+    seconds = moment.astimezone(zone).strftime(":%S")
+    return f"{stamp(moment, now, zone)}{seconds}"
 
 
 def _elapsed(moment: datetime, now: datetime) -> float:

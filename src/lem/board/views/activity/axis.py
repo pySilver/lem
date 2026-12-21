@@ -4,11 +4,7 @@ chart's width."""
 
 import math
 from dataclasses import dataclass
-from datetime import timedelta
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from datetime import datetime
+from datetime import UTC, datetime
 
 MINUTE = 60
 DAY = 24 * 60 * MINUTE
@@ -73,7 +69,8 @@ def nice(seconds: float) -> float:
 
 
 def coarse(now: datetime) -> datetime:
-    """`now`, moved on to the next step of STEP seconds."""
-    since = now.timestamp()
-    stepped = math.ceil(since / STEP) * STEP
-    return now + timedelta(seconds=stepped - since)
+    """`now`, moved on to the next step of STEP seconds, in its own zone. The step is taken in
+    UTC: a `timedelta` added in a zone keeps the wall time, so in the hour autumn repeats it
+    would land one hour early."""
+    stepped = math.ceil(now.timestamp() / STEP) * STEP
+    return datetime.fromtimestamp(stepped, UTC).astimezone(now.tzinfo)
