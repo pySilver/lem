@@ -12,6 +12,7 @@ word stays in the outer command and the inner command gets a line of its own.
 
 import re
 import shlex
+from bisect import bisect
 from itertools import pairwise
 
 TYPE_CHECKING = False
@@ -95,11 +96,14 @@ def kept(found: list[Coded]) -> list[Coded]:
 
 def code_of(word: str) -> str:
     """The shell code of the live marks of the double-quoted word `word`, a line each: from its
-    first live `$(` to its last `)`, and each text between two live backquotes outside that
-    text. A backquote inside the `$(...)` text is read when that text is read as a line."""
+    first live `$(` outside every backquote span to its last `)`, and each text between two
+    live backquotes outside that text. A mark inside a span or inside the `$(...)` text is read
+    when that text is read as a line."""
     inner = word[1:].removesuffix('"')
     ticks = live(inner, "`")
-    opened = live(inner, OPENED)
+    # A `$(` with an odd number of live backquotes before it is inside a span.
+    starts = live(inner, OPENED)
+    opened = [at for at in starts if not bisect(ticks, at) % 2]
     if not opened:
         return "\n".join(spans(inner, ticks))
     return "\n".join(around(inner, ticks, opened[0]))
