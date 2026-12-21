@@ -1,8 +1,9 @@
 """The words before a command that only wrap it, which the load fence reads past: `timeout N`
 (with its options), `time` (with `-p`) and `env` with `-u NAME` and `NAME=VALUE`, so that
 `timeout 900 TEST` is a test run as `TEST` is. A wrapper of any other form, and any other syntax
-of the shell, stays a word of its part (`shell_parts.py`). `unread` names the wrapper word whose
-change of the command's environment the lookup of a tool's version does not follow.
+of the shell, stays a word of its part (`shell_parts.py`). `unread` names the wrapper word, or
+the variable that `export`, `unset` and their kin name, whose change of the environment the lookup
+of a tool's version does not follow.
 """
 
 import itertools
@@ -20,6 +21,10 @@ UNSET = "-u"
 # The variables whose change the lookup does not follow: the PATH, and those that set the version
 # that pyenv, rbenv or mise names (mise 2026.9.11 names another pnpm under `MISE_PNPM_VERSION`).
 UNFOLLOWED = re.compile(r"PATH|PYENV_VERSION|RBENV_VERSION|MISE_\w+_VERSION")
+# The shell's words that set or unset each variable they name, for the parts after them too, and
+# the name in each of their words: alone, or before `=VALUE` or `+=VALUE`.
+SETTERS = frozenset(("export", "declare", "typeset", "readonly", "local", "unset"))
+NAMED = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?=\+?=|$)")
 
 
 def past(words: list[str], at: int) -> int:
@@ -62,14 +67,26 @@ def past_timeout(words: list[str], at: int) -> int:
 
 
 def unread(words: list[str]) -> str | None:
-    """The first word before the command of `words` that changes its environment in a way the
-    lookup of its version does not follow: the PATH or a version variable that `NAME=value` sets
-    or `-u` unsets, or an option that no wrapper reads past (`env -i`); None when none does."""
+    """The first word of `words` that changes an environment in a way the lookup of a version
+    does not follow: the PATH or a version variable that `NAME=value` sets, `-u` unsets or a
+    command of `SETTERS` names, or an option that no wrapper reads past (`env -i`); None when
+    none does."""
     lead = itertools.takewhile(ASSIGNMENT.match, words)
     at = past(words, len(list(lead)))
-    option = "".join(words[at : at + 1])
-    names = filter(UNFOLLOWED.fullmatch, changed(words[:at]))
-    return next(names, option if option.startswith(OPTION) else None)
+    head = "".join(words[at : at + 1])
+    names = filter(UNFOLLOWED.fullmatch, changes(words, at))
+    return next(names, head if head.startswith(OPTION) else None)
+
+
+def changes(words: list[str], at: int) -> list[str]:
+    """The name of each variable that the wrappers before the command at `at` of `words` set or
+    unset, then of each that the command names when it is one of `SETTERS`."""
+    names = changed(words[:at])
+    command = words[at:]
+    if "".join(command[:1]) in SETTERS:
+        found = map(NAMED.match, command[1:])
+        names.extend(match.group() for match in found if match)
+    return names
 
 
 def changed(words: list[str]) -> list[str]:

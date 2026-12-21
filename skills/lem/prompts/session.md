@@ -131,10 +131,12 @@ request name the check and its result with paths inside the repository.
 
 On `test-queue`, `workspaces-write` or `worker-sandbox` before a test, check the worker's
 call against the project's own instructions, `checks.tests` and `checks.serial`. A test is a
-command whose words begin with an entry of `checks.tests` (a listed `make test` too), also inside
-one literal `bash -c`, `sh -c` or `zsh -c`; a script of the worker's own stays its own, and you do
-not read it. Verify the files, the working folder and the repository. Build the command yourself.
-Run only that test from that folder, with the same repository and gate:
+command that the load fence calls a test run: its words, past the `NAME=value` words and the
+wrapper words that the fence reads past, begin with an entry of `checks.tests` (a listed `make
+test` too), also inside one literal `bash -c`, `sh -c` or `zsh -c`; a script of the worker's own
+stays its own, and you do not read it. Verify the files, the working folder and the repository.
+Build the command yourself. Run only that test from that folder, with the same repository and
+gate:
 
 ```bash
 lem --repo WORKTREE fence --for-worker SLUG -- COMMAND

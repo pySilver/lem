@@ -9,7 +9,7 @@ that `command`, `builtin`, `eval` or `exec` runs, one beside a pipe or after `||
 with a compound command or a `&`, one after `&&` that a part follows once its list ended, and a
 part that sets CDPATH (`export CDPATH=x`), which a later `cd` searches. So
 does a part that changes the PATH (`source`, `.`, a word `PATH=`, also behind those four words,
-`env -u PATH`) or a variable that sets a manager's version (`PYENV_VERSION=x`), or that gives
+`env -u PATH`, `unset PATH`) or a manager's version variable (`export PYENV_VERSION=x`), or gives
 `env` another option than `-u NAME` (`env -i`), since the shell alone can tell which file a word
 then runs. A newline right after `&&`, `||` or `|` goes on with the list.
 """
@@ -85,6 +85,26 @@ PATH = "PATH"
 SETS_CDPATH = re.compile(r"CDPATH\+?=")
 # The shell's words that run the words after them as a command, in the same shell or in place of it.
 RUNNERS = frozenset(("command", "builtin", "eval", "exec"))
+# The refusal's why and fix for an option before the command that no wrapper reads past, and for
+# a change of a variable that picks a tool's version: each with the word, the line and its folder.
+OPTION_SAID = (
+    (
+        "`{word}` in `{line}`, run in {start}, is an option before the command that Lem does "
+        "not read, so only the shell can tell which file the command runs"
+    ),
+    "unset a variable with `env -u NAME` and give no other option before the command",
+)
+VERSION_SAID = (
+    (
+        "`{line}`, run in {start}, changes `{word}`, a variable that picks a tool's version, "
+        "and Lem asks for that version with the session's environment as it is, so only the "
+        "shell can tell which file the command runs"
+    ),
+    (
+        "run the command with no change of `{word}`, and set the tool's version in the "
+        "project's version file, such as `.python-version`"
+    ),
+)
 
 
 class Opened(msgspec.Struct):
@@ -196,17 +216,13 @@ def changing(
     a word that `wrapper_words.unread` names in `plain`, its words past a compound command's,
     and `source`, `.` or a word that sets the PATH among `words` or the words `named`."""
     unread = wrapper_words.unread(plain)
-    if unread not in {None, PATH}:
-        raise Refusal(
-            "worker-tool",
-            f"`{unread}` in `{shell.line}`, run in {shell.start}, is an option before the "
-            "command or a variable that picks its version, and Lem asks for that version "
-            "with the session's environment as it is, so only the shell can tell which file "
-            "the command runs",
-            "unset a variable with `env -u NAME`, give no other option before the command, "
-            "and set a tool's version in the project's version file, such as "
-            "`.python-version`, not in the line",
+    if unread is not None and unread != PATH:
+        said = OPTION_SAID if unread.startswith(wrapper_words.OPTION) else VERSION_SAID
+        why, fix = (
+            text.format(word=unread, line=shell.line, start=shell.start)
+            for text in said
         )
+        raise Refusal("worker-tool", why, fix)
     sets_path = any(map(SETS_PATH.match, (*words, *named)))
     if unread is None and SOURCES.isdisjoint(named) and not sets_path:
         return
