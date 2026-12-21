@@ -36,10 +36,11 @@ Use Defect for a single clear correction within the approved scope. Use Owner fo
 decision or risk. Use Unknown for missing proof or a dependency you cannot check.
 A single Defect becomes a gap when nothing but `Base:` follows the criteria: Lem gives
 it to a builder or, when the merge is his or a gap round was used, to the owner as it
-stands. Two defects, or a defect beside Owner or Unknown, ask the owner: give each defect
-its `Failure:` and `Fix:` lines below, and each Owner or Unknown issue its `Failure:` or
-`Risk:`, with its `Check:` where only he can judge. A word from the owner covers only the
-reasons he saw.
+stands. Any other issue, alone or beside others, asks the owner, with the lines below:
+each defect takes its `Failure:` and `Fix:`; each Owner or Unknown issue its `Check:`,
+what the owner must decide or verify, with a `Risk:` where he could lose something; each
+issue outside the criteria its `Failure:` or `Risk:`, and a `Fix:`, or a `Check:` where
+only he can judge it. A word from the owner covers only the reasons he saw.
 Keep any unrelated issue open. If the brief contains a gap round, report any remaining
 gap to the owner.
 
@@ -48,12 +49,7 @@ When `moved` is present, follow the criteria immediately with `Base: safe. REASO
 behavior. In doubt, request another round.
 
 Only for a question for the owner, add the applicable lines below. Each label starts
-a new line. Once one is there, Lem shows the owner no criterion line, and it shows these
-lines only when a `Fix:` or `Check:` is among them, so give each problem its own lines.
-With no defect, give either no Owner or Unknown issue a line, so that the criterion
-lines stay the reason, or each one its own `Check:`, what the owner must decide or
-verify; once any issue has a line, each other one takes its own. An issue outside the
-criteria has no criterion line, so it always takes a `Fix:` or `Check:`.
+a new line. Give each problem its own lines.
 Lem joins the sentences of one label on one line with "; ". So open each `Failure:`,
 `Risk:`, `Fix:` and `Check:` sentence with its criterion, or with "Outside the criteria"
 for an issue no criterion covers, never a verified one. End them with no full stop.
