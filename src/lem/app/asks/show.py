@@ -9,10 +9,10 @@ lists each note of the release before that Lem's board server keeps in the task'
 the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so
 that the server withdraws it (`old_listed.py`): the session takes his words there first, as his
 answer to the wait the note names, and asks nothing again that he answered there. It is the one
-place a session hears his pick of Start again on any question of the start again while it holds
-no intent (`again_picks.py`), with the line `lem task again SLUG --reply ID`, never a reply for
-`lem ask took`; it notes each pick it listed, with the session, in the task's record, so that the
-server wakes that session no more for it.
+place a session hears his replies to a question of the start again while it holds no intent
+(`again_picks.py`), a pick of Start again with the line `lem task again SLUG --reply ID`, never a
+reply for `lem ask took`; it notes each it listed, with the session, in the task's record, so that
+the server wakes that session no more for it.
 """
 
 from functools import partial
@@ -65,8 +65,8 @@ class Listed(Frozen, frozen=True, kw_only=True):
 class Shown(Frozen, frozen=True, kw_only=True):
     """The task's asks, those this command sent, the owner's replies no `took` handled, the
     waits no ask carries, each effect an answer owes that did not run and stays due, the notes
-    of the release before that the server keeps, with his replies to each, and his picks of
-    Start again, each with the line `lem task again SLUG --reply ID` that takes it."""
+    of the release before that the server keeps, with his replies to each, and his replies to
+    the start again's questions, a pick with the line `lem task again SLUG --reply ID`."""
 
     asks: tuple[Listed, ...]
     sent: tuple[str, ...]
@@ -208,9 +208,9 @@ def noted(record: Record, picks: tuple[HeardPick, ...]) -> Record:
 def picked_now(
     state: Path, slug: str, inbox: Plannotator, claude: str | None
 ) -> tuple[again_picks.Pick, ...]:
-    """His picks of Start again that wait for the task's session, each noted in the task's
-    record as heard by the session `claude`, so that Lem's board server wakes it no more for
-    them; none to read once the start again holds an intent."""
+    """His replies to the start again's questions that wait for the task's session, each noted
+    in the task's record as heard by the session `claude`, so that Lem's board server wakes it
+    no more for them; none to read once the start again holds an intent."""
     if not again_picks.asking(again_file.read_in(state, slug)):
         return ()
     inboxes.running(inbox)

@@ -59,7 +59,7 @@ class Taken(Frozen, frozen=True, kw_only=True):
 
 
 class Woke(Frozen, frozen=True, kw_only=True):
-    """A wake of a task's live session for his pick of Start again (`again_wakes.py`): the
+    """A wake of a task's live session for his reply to a start again's question: the
     task, his reply's id, and the session it woke, as `identity.named` names it."""
 
     task: str
@@ -80,7 +80,7 @@ class Record(Frozen, frozen=True, kw_only=True):
     looked: Moment | None = None
     unreached: tuple[str, ...] = ()
     taken: tuple[Taken, ...] = ()
-    # Each wake for a pick of Start again, kept while its task's start again waits for one; a key
+    # Each wake for a reply to a start again's question, kept while the start again waits; a key
     # beside the old ones, which the release before drops (the two-release rule).
     again_woke: tuple[Woke, ...] = ()
 

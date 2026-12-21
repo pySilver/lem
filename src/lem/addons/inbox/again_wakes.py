@@ -1,5 +1,6 @@
-"""The server's wake of a task's live session for the owner's pick of Start again, at each look
-of the Inbox, beside the tasks' asks (`asks.py`).
+"""The server's wake of a task's live session for the owner's replies to a start again's
+question, his pick of Start again or his other words, at each look of the Inbox, beside the
+tasks' asks (`asks.py`). Below, a pick is any of them.
 
 A start again's question goes as the task's own session, or as nobody when none lived
 (`app/tasks/again_ask.py`), and its receipt is in `again.json`, outside the task's record. While
@@ -60,13 +61,13 @@ def pending(state: Path, seen: Looked) -> bool:
 
 
 def stepped(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> None:
-    """The tasks' asks (`asks.acted`), then the wakes for his picks of Start again."""
+    """The tasks' asks (`asks.acted`), then the wakes for his picks."""
     asks.acted(delivery, port=port, looks=looks, live=live)
     woken(delivery, port=port, looks=looks, live=live)
 
 
 def woken(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> None:
-    """Wake each task's live session for his picks of Start again, while the look has time;
+    """Wake each task's live session for his picks, while the look has time;
     one problem line for each refusal. The marks of a task that waits no more go."""
     held = tuple(look for look in looks if waiting(delivery.state, look))
     kept = {look.record.task.slug for look in held}

@@ -1,17 +1,21 @@
-"""The owner's picks of Start again on the questions of a task's start again, read in the task's
-thread of his Inbox: the one path that carries such a pick to the task's own session.
+"""The owner's replies to the questions of a task's start again, read in the task's thread of
+his Inbox: the one path that carries them to the task's own session, since the other readers of
+the thread skip them (`app/asks/replies.py:picks_on`).
 
 A pick is the reply that sent his answer on the question block of an ask of `again.json`, with
 Start again among the labels he picked; his own words beside the options pick nothing, as the
-proof reads them (`again_word.py`). Each ask's question counts while `again.json` holds no
-intent, and an older ask's too: its run says that a newer question replaced it
-(`again_order.py`). Once the intent is written, no pick is read again. `lem ask show` lists each
-pick with the command that runs it, and Lem's board server wakes the task's live session for one
-that went to no session or to another.
+proof reads them (`again_word.py`). His other replies there (his own words, a skip, a message in
+answer to the question) are carried too, with no line to run: the session reads his words. Each
+ask's question counts while `again.json` holds no intent, and an older ask's too: its run says
+that a newer question replaced it (`again_order.py`). Once the intent is written, no reply is
+read again. `lem ask show` lists each, a pick with the command that runs it, and Lem's board
+server wakes the task's live session for one that went to no session or to another.
 """
 
 from typing import TYPE_CHECKING
 
+from lem.app.asks import replies
+from lem.app.asks.inbox_heard import PERSON
 from lem.app.tasks import again_file
 from lem.app.tasks.again_order import put_of
 from lem.app.tasks.again_word import PICK
@@ -28,12 +32,14 @@ if TYPE_CHECKING:
 
 
 class Pick(Frozen, frozen=True, kw_only=True):
-    """One pick of Start again: his reply's id, the session the ask's question went to (`to`;
-    None for nobody), and the line that runs it."""
+    """One reply of his to a question of the start again: its id, the session the question went
+    to (`to`; None for nobody), his words, and the line that runs a pick of Start again (None
+    for his other replies, which the session reads and answers in the thread)."""
 
     reply: str
     to: str | None = None
-    run: str
+    body: str = ""
+    run: str | None = None
 
 
 def asking(found: Again) -> tuple[Asked, ...]:
@@ -62,33 +68,89 @@ def picks(block: ThreadQuestion, put: Put) -> str | None:
     return block.sent_reply_id if folded(PICK) in labels else None
 
 
-def on_ask(ask: Asked, messages: Mapping[str, ThreadMessage]) -> tuple[str, ...]:
-    """The replies that sent his pick of Start again on the question of `ask`, by the
-    messages of its thread."""
+def replies_to(
+    message: ThreadMessage, messages: Mapping[str, ThreadMessage]
+) -> tuple[str, ...]:
+    """His replies to `message` among `messages`: each that sent an answer on a block of it,
+    then each of his whose `reply_to` is it, each once."""
+    sent = [block.sent_reply_id for block in message.questions]
+    said = [
+        one.id
+        for one in messages.values()
+        if one.author.kind == PERSON and one.reply_to == message.id
+    ]
+    return tuple(dict.fromkeys(filter(None, (*sent, *said))))
+
+
+def pick_of(slug: str, ask: Asked, reply: str, said: str, *, picked: bool) -> Pick:
+    """His reply `reply` to the question of `ask`, his words `said`, with the line `lem task
+    again SLUG --reply ID` when it picks Start again."""
+    run = f"lem task again {slug} --reply {reply}" if picked else None
+    return Pick(reply=reply, to=ask.to, body=said, run=run)
+
+
+def on_ask(
+    slug: str,
+    ask: Asked,
+    messages: Mapping[str, ThreadMessage],
+    skipped: frozenset[str],
+) -> tuple[Pick, ...]:
+    """His replies to the question of `ask` by the messages of its thread: each pick of Start
+    again, and each other reply that the other readers skip (`skipped`)."""
     put = put_of(ask)
     message = messages.get(ask.message_id or "")
     if put is None or message is None:
         return ()
     found = (picks(block, put) for block in message.questions)
-    return tuple(reply for reply in found if reply is not None)
+    picked = frozenset(filter(None, found))
+    return tuple(
+        pick_of(slug, ask, reply, body_of(messages, reply), picked=reply in picked)
+        for reply in replies_to(message, messages)
+        if reply in picked or reply in skipped
+    )
+
+
+def body_of(messages: Mapping[str, ThreadMessage], reply: str) -> str:
+    """The words of the reply `reply` among `messages`; none when the thread does not hold it."""
+    said = messages.get(reply)
+    return said.body if said else ""
+
+
+def skipped_in(
+    asks: tuple[Asked, ...], threads: Mapping[str, Thread]
+) -> frozenset[str]:
+    """The replies in `threads` that the other readers of a thread skip as replies to the
+    questions of `asks` alone (`replies.picks_on`)."""
+    again = frozenset(ask.message_id for ask in asks if ask.message_id)
+    found = (replies.picks_on(thread.messages, again) for thread in threads.values())
+    return frozenset().union(*found)
+
+
+def kept(known: Pick | None, pick: Pick) -> Pick:
+    """The entry of a reply that two asks carry: the first, but a pick of Start again over his
+    other words."""
+    if known is None or (known.run is None and pick.run is not None):
+        return pick
+    return known
 
 
 def picks_in(
     slug: str, found: Again, threads: Mapping[str, Thread]
 ) -> tuple[Pick, ...]:
-    """Each pick of Start again on a question of `found` in `threads`, once, in the order of
-    the asks, with the line `lem task again SLUG --reply ID`."""
+    """Each reply of his to a question of `found` in `threads` that this path carries, once, in
+    the order of the asks: a pick with the line `lem task again SLUG --reply ID`, and his other
+    replies with none."""
     messages = {one.id: one for thread in threads.values() for one in thread.messages}
-    found_picks: dict[str, Pick] = {}
+    skipped = skipped_in(asking(found), threads)
+    carried: dict[str, Pick] = {}
     for ask in asking(found):
-        for reply in on_ask(ask, messages):
-            run = f"lem task again {slug} --reply {reply}"
-            found_picks.setdefault(reply, Pick(reply=reply, to=ask.to, run=run))
-    return tuple(found_picks.values())
+        for pick in on_ask(slug, ask, messages, skipped):
+            carried[pick.reply] = kept(carried.get(pick.reply), pick)
+    return tuple(carried.values())
 
 
 def read(state: Path, slug: str, port: Replies) -> tuple[Pick, ...]:
-    """Each pick of Start again on a question of the start again of the task `slug` in the
-    state folder `state`, its threads read through `port`."""
+    """Each reply of his to a question of the start again of the task `slug` in the state
+    folder `state` that this path carries, its threads read through `port`."""
     found = again_file.read_in(state, slug)
     return picks_in(slug, found, threads_of(port, found))

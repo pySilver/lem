@@ -52,8 +52,9 @@ class Again(Frozen, frozen=True, kw_only=True):
 
 
 class HeardPick(Frozen, frozen=True, kw_only=True):
-    """A pick of Start again by the owner that `lem ask show` listed to a session of the task:
-    his reply's id, and that session, as `identity.named` names it."""
+    """A reply of the owner's to a start again's question, a pick or his other words, that `lem
+    ask show` listed to a session of the task: its id, and that session, as `identity.named`
+    names it."""
 
     reply: str
     session: str

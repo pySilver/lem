@@ -497,7 +497,10 @@ before the plugin was on hears no reply; its next `lem ask show` reads them.
 **His pick of Start again** on Lem's question of a start again comes the same way: into this
 session when the question went as it, else by the server's wake. `lem ask show SLUG` lists it under
 `again`, with its line `lem task again SLUG --reply ID`: run that line (`stages/again.md`), never
-`lem ask took`. A session that asked the start again for another task takes no step on it.
+`lem ask took`. His other replies to that question (his own words, a skip, a message that answers
+it) come the same way, listed under `again` with no `run` and his words in `body`: read them and
+answer him in the thread, with neither `lem ask took` nor `lem task again`. A session that asked
+the start again for another task takes no step on it.
 
 **His reply in a review's thread** comes into the session of the scheduled retro or scan that
 sent the review and waits for it (`stages/learn.md`, retro step 9; `stages/scan.md`, step 8), as a

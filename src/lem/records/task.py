@@ -95,7 +95,7 @@ class Task(Frozen, frozen=True, kw_only=True):
     asks: tuple[Ask, ...] = ()
     # Written up to Lem 0.4.27 only, read by the reply search; 0.4.29 or later may drop it.
     heard: tuple[str, ...] = ()
-    # Each pick of Start again that `lem ask show` listed, with the session it listed it to, which
+    # Each reply to a start again's question that `lem ask show` listed, with its session, which
     # the board server wakes no more for it; the release before drops it.
     again_heard: tuple[HeardPick, ...] = ()
 

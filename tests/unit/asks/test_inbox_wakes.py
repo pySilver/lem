@@ -67,6 +67,9 @@ ELSEWHERE = "c-other"
 CLEARED = "c-cleared"
 # A live session of each task, as the Inbox's look gives it.
 LIVING = Session(live=True, since=MOMENT)
+# His pick of Start again on a start again's question, and the words of his reply that sends it.
+PICK = "Start again"
+PICKED = ThreadAnswer(selected=(PICK,))
 
 type Handler = Callable[[httpx.Request], httpx.Response]
 type Row = Callable[[Path], None]
@@ -398,11 +401,13 @@ def clear_and_resume_wakes_each_session_once(tmp_path: Path) -> None:
     assert woken == [f"{EXPORT} {LIVE}", f"{EXPORT} {CLEARED}"]
 
 
-def again_picked(tmp_path: Path, to: str | None) -> tuple[Here, FakePlannotator, str]:
+def again_picked(
+    tmp_path: Path, to: str | None, answer: ThreadAnswer = PICKED, said: str = PICK
+) -> tuple[Here, FakePlannotator, str]:
     """A building task whose start again was asked in its Inbox thread as the session `to`
-    (None: as nobody), with no intent, and the owner's pick of Start again on it: its
-    workspace, the fake Inbox and the pick's reply id. `again.json` is written as its JSON,
-    which the code before the change reads too."""
+    (None: as nobody), with no intent, and the owner's reply `said` that sends `answer` on it,
+    his pick of Start again unless named: its workspace, the fake Inbox and the reply's id.
+    `again.json` is written as its JSON, which the code before the change reads too."""
     here = here_of(tmp_path / "shop", with_caller())
     made(here, EXPORT, status="building", lead="builder")
     fake = FakePlannotator(session=world.SESSION)
@@ -418,8 +423,9 @@ def again_picked(tmp_path: Path, to: str | None) -> tuple[Here, FakePlannotator,
     }
     path = here.folder(EXPORT) / "again.json"
     path.write_text(json.dumps({"asks": [ask]}), encoding="utf-8")
-    pick = {f"{sent.message_id}/{key}": ThreadAnswer(selected=("Start again",))}
-    reply = fake.owner_answers(sent.thread_id, pick, "Start again")
+    reply = fake.owner_answers(
+        sent.thread_id, {f"{sent.message_id}/{key}": answer}, said
+    )
     return here, fake, reply
 
 
@@ -491,6 +497,20 @@ def again_pick_listed_at_start_wakes_nobody(tmp_path: Path) -> None:
     assert again_looks(here, fake, (LIVE,)) == []
 
 
+def again_words_wake_and_are_listed(tmp_path: Path) -> None:
+    """Review 1, must-fix 2: his own words on a start again's question that went as nobody, and
+    a message of his in answer to it, wake the task's live session once, and its `lem ask show`
+    lists both under `again` with his words and no line to run."""
+    words = "No, keep it, I fixed the test"
+    here, fake, reply = again_picked(tmp_path, None, ThreadAnswer(other=words), words)
+    asked = json.loads((here.folder(EXPORT) / "again.json").read_text())["asks"][0]
+    later = fake.owner_reply(asked["thread_id"], "Leave it", asked["message_id"])
+    assert again_looks(here, fake, (LIVE, LIVE)) == [f"{EXPORT} {LIVE}"]
+    shown = show.show(here.where.checkout, EXPORT, fake, CLEARED)
+    listed = [(one.reply, one.body, one.run) for one in shown.again]
+    assert listed == [(reply, words, None), (later, "Leave it", None)]
+
+
 def again_pick_waits_for_a_young_session(tmp_path: Path) -> None:
     """Criterion 4: a session opened 10 s before the look lists his pick itself, so that look
     wakes it not; once it is `SETTLING` old, a look wakes it once and the next one not."""
@@ -554,6 +574,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ),
     ("again-pick-listed-at-start", again_pick_listed_at_start_wakes_nobody),
     ("again-pick-young-session", again_pick_waits_for_a_young_session),
+    ("again-words-wake-and-are-listed", again_words_wake_and_are_listed),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )
