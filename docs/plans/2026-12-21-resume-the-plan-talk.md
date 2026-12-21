@@ -11,19 +11,26 @@ Size: full, because the change adds a command that holds a task and reads a pane
    2. Codex shows its prompt "Hooks need review: 4 hooks are new or changed".
    3. "Waits for you" shows one row for keep-the-experts-answers: the reviewer waits at its agent's prompt "Hooks need review" in the right pane of "keep-the-experts-answers · plan talk", and the owner answers it there himself. With the Inbox on, the same row is a note in his Inbox.
    4. The lead writes no line about it, and Lem sends no status wake to the lead while the row stands.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_reviewer_prompt.py` in `tests/unit/sessions/test_reviewer_prompt.py`
 2. After the owner answers the prompt and the reviewer is ready, the same talk goes on by itself, with no word from the owner to the defender or to the lead.
    1. At 08:21 the owner picks an option of the prompt in that right pane.
    2. The prompt's words leave the pane's screen.
    3. The row leaves "Waits for you", and the defender sends the reviewer its first message with the plan.
    4. The lead's wait goes on, and ends only when the talk ends.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_reviewer_prompt.py` in `tests/unit/sessions/test_reviewer_prompt.py`
 3. While the reviewer's prompt waits for the owner, Lem does not answer it, hide it or replace the reviewer, and it changes no trust setting and no agent settings file, wherever that file is, the repository's own included.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_reviewer_prompt.py` in `tests/unit/sessions/test_reviewer_prompt.py`
 4. A reviewer that is still working gets no row and the talk waits for it; a reviewer whose program closed loses its row and Lem starts it again in the same pane; and a prompt that still waits for the owner keeps its row for as long as it waits.
    1. A reviewer that works slowly and shows no prompt gets no row and no error, and the talk waits for it.
    2. A reviewer whose agent stopped loses its row, and the defender opens the same seat once more, as for any reviewer whose agent ended.
    3. A prompt that still waits keeps its row, however long it waits.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_reviewer_prompt.py` in `tests/unit/sessions/test_reviewer_prompt.py`
 5. A task that has no plan review runs no new step, so nothing reads a terminal's screen or holds the task to wait for a reviewer's question.
+   - no test: the one caller of lem seat prompt is the defender's step 5 of a plan talk, a stage text whose test is a real task (AGENTS.md, "Checks"); a task with no plan review runs no new step
 6. When the night run waits on a task and that task stops to wait for the owner's answer, including a reviewer's question in its plan review, the night leaves that task and its branch as they are and moves to its next item.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_reviewer_prompt.py` in `tests/unit/sessions/test_reviewer_prompt.py`
 7. The backlog report the-plan-talk-s-codex-reviewer-waits-for-hours-at-codex-s-prompt-on-new-or-changed-hooks.md is gone from the base after the merge.
+   - no test: loud: the file is in the diff
 
 ## How it works
 
@@ -142,6 +149,13 @@ What changed in the plan, by question and by task: Task 1 took the stable token 
 - **The prompt hold is a form of the step hold, told apart by its `why`.** Every reader of a step hold (the row, the Inbox's `kept`, the guard, `due`, an older release) takes it with no new key in the record; only the three surfaces that tell the owner where to answer read `prompt_of`, so that they name the pane and no "say go on".
 - **An answer that closes the reviewer brings it back once.** When the owner's pick ends Codex (show-the-original-criterion, 07:27Z), `lem seat prompt` ends `gone`, and the defender opens the same seat once more, as `second-opinion` says for any agent that ended; when the prompt shows again (he declined the trust), the row comes back for his answer, and after a second end the defender marks its session waiting and says it in one line, as today. The personas asked whether they would see the same question twice (decision 11): at most twice, and only when his own answer closed the reviewer.
 
+## The bar
+
+- tests/unit/sessions/test_wait_step_hold.py: 1 test removed, its three rows moved as rows of the one table of tests/unit/sessions/test_reviewer_prompt.py, which imports the new command in its own rows only, so each wait row still fails on the base on its assertion
+- tests/hooks/test_host_versions.py: 1 test removed, test_the_handoff_after_an_update_has_a_part_for_constraints: its refusal checks (not None, code plugin-gone) repeat assert_refused of test_each_command_answers_whatever_the_two_versions_until_the_plugin_folder_goes on the same command (waiting), and its one assertion of its own checks the words "## Constraints" in a text for agents (rules 2 and 5 of a test)
+
 ## What it will not verify
 
 A real Codex prompt: the checks use stand-ins only, with no change to real settings, sessions or trust. What Codex does after the option that refuses the hooks: the plan reads only whether the prompt's words left the screen and whether the agent still runs, and each of those ends is handled. A defender on Codex stays "not run yet".
+
+Status: built in 9c9fba271 (tests first), 0fca5e776 (task 1), a879f3d36 and d4149562c (the adoption on entry, after a maintainer's check of 0fca5e776; the plan took it in cd5f9bdfc), b4475e4d6 (task 2), ff7d22fe5 and a0827aa5f (the fold and the bar).
