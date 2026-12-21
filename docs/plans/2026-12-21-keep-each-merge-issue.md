@@ -11,13 +11,17 @@ Size: full, because the change decides what the owner reads before a merge and w
    2. It adds a check for the owner: `Check: The owner picks the note format.`
    3. The merge question names issue 1 with `notes.py:12` and its words, issue 2 with `export.py:40` and its words, and the check.
    4. When the main branch moved after the checks, and the merge agent judges the move safe and says why, the question names the same two issues and the check.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_authority.py::test_merge_authority_with_no_reason_the_merge_agent_merges[owner-unknown-check] tests/unit/landing/test_merge_authority.py::test_merge_authority_with_no_reason_the_merge_agent_merges[owner-unknown-check-moved]` in `tests/unit/landing/test_merge_authority.py`
 2. When the merge agent suggests a fix and names no check for the owner while any issue waits for the owner's decision or for a proof, the merge question names each waiting issue as the check for the owner, so that a plain Repair from him starts no builder until he says what to repair.
    1. The merge agent answers `Defect: 1. notes.py:12 The note is cut at 40 characters.` and `Unknown: 2. export.py:40 No run shows the CSV.`
    2. It adds `Fix: Keep the whole note in notes.py.` and no check.
    3. The merge question names both issues, and its check names issue 2 with `export.py:40` and its words.
    4. The question offers no Repair choice that sends the suggested fix: a plain Repair asks him what to repair, and no builder starts.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_authority.py::test_merge_authority_with_no_reason_the_merge_agent_merges[defect-unknown-fix] tests/unit/landing/test_merge_authority.py::test_merge_authority_with_no_reason_the_merge_agent_merges[defect-unknown-fix-moved]` in `tests/unit/landing/test_merge_authority.py`
 3. A check for the owner that the merge agent wrote stays word for word, and no check is added where no issue waits for the owner's decision or for a proof: with only `Defect: 1. notes.py:12 The note is cut.` and `Fix: Keep the whole note.`, the question offers the suggested fix, and a plain Repair sends it.
+   - no test: loud and toward the owner, no topic: a check where no issue waits shows on his merge question, and his bare Repair asks him what to repair; no fix starts and nothing lands without him
 4. The answers that work today give the same result: every criterion verified is a read that says merge, one defect with no other line under the criteria goes to one builder as today, a moved main branch keeps the merge agent's judgment of the move, and a question with no suggested fix and no check shows no suggestion.
+   - no test: the change keeps behavior; the suite holds it
 
 ## How it works
 
