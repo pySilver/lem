@@ -66,6 +66,9 @@ DOUBTED = re.compile(
     r"|\$(?:\\\n)*(?:'|\{(?![^{}()'\"`\\$\s]*\}))"
 )
 UNENDED = "a $(...) inside double quotes whose end Lem cannot tell"
+# By its first match from a place after a `$(`: the text up to the last `)`, or to the end with
+# none.
+SPANNED = re.compile(r".*(?=\))|.*", re.DOTALL)
 CUT = "cut"
 # A piece of a word: a single-quoted text, a double-quoted text, a backslash with its
 # character, or other text.
@@ -92,10 +95,11 @@ def read(line: str) -> list[Coded]:
     its code by the same rule, in the folder its command runs in; ValueError as `parts` says."""
     found: list[Coded] = [([], [])]
     joined = False
+    opened = False
     for match in tokens(line):
         kind = match.lastgroup
         if kind == "word" and QUOTED_CODE.match(match.group()):
-            found[-1][1].extend(code_of(match.group()))
+            opened = code_of(match, found[-1][1], opened=opened)
         if kind == CUT:
             found.append(([], []))
         elif kind in WORDS:
@@ -110,18 +114,20 @@ def kept(found: list[Coded]) -> list[Coded]:
     return [(unquoted(part), codes) for part, codes in found if part]
 
 
-def code_of(word: str) -> list[str]:
-    """The shell code of the live marks of the double-quoted word `word`, in their order, each a
-    line of its own, since Bash runs each in a subshell of its own: each `$(...)` up to the `)`
-    that closes it, and each text between two live backquotes. A mark inside one of them is read
-    with its text, and the text between them is no code."""
-    inner = word[1:].removesuffix('"')
-    codes: list[str] = []
+def code_of(word: re.Match[str], codes: list[str], *, opened: bool) -> bool:
+    """Add to `codes` the code of each live mark of the double-quoted token `word`, a line each:
+    a `$(...)` to the `)` that closes it, a backquote span to its end. Once a mark of the line ran
+    to its token's end (`opened`), an inner double quote may have cut it, so the text from the
+    first live `$(` to the last `)` is a line too. Whether `opened`, or a mark ran to the end."""
+    inner = word.group()[1:].removesuffix('"')
+    mark = next(live_after(inner, 0, (OPENED,)), None)
+    if opened and mark:
+        codes.extend(SPANNED.findall(inner, mark.end())[:1])
     at = 0
     while True:
         mark = next(live_after(inner, at, (OPENED, TICK)), None)
         if mark is None:
-            return codes
+            return opened or at > len(inner)
         end = ended(inner, mark)
         codes.append(inner[mark.end() : end])
         at = end + 1

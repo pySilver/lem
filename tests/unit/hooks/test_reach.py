@@ -327,6 +327,10 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         f'echo "$(cd {tree}) $(git commit -m x)"',
         rf'echo "$(true) \$(cd {tree}) $(git commit -m x)"',
         'echo "$(true) #$(git commit -m x)"',
+        # A double quote inside a `$(...)` cuts the word for Lem's tokens: a later double-quoted
+        # text of the line is read from its first `$(` to its last `)` too (review 6, must-fix 1).
+        'echo "$(echo "a"; $(true); git commit -m x)"',
+        f'cd {tree} && echo "$(echo "a"; $(true); cd {main_checkout}; $(git commit -m x))"',
     )
     answers = [
         (command, answered(monkeypatch, made, bash(command, main_checkout, BUILDER)))
