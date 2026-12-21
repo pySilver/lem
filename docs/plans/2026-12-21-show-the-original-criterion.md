@@ -66,7 +66,9 @@ flowchart TD
      line of criterion 2 word for word. A changed one: `--what 'criterion N, which read "ORIGINAL SENTENCE", now
      reads'` and `--chose` the new sentence, which the pull request prints as `- criterion N,
      which read "ORIGINAL", now reads: "NEW", by ...`. A kept one: `--what 'criterion N, which read
-     "ORIGINAL SENTENCE"'` and `--chose "kept as written"`. The two `--option` lines stay as today.
+     "ORIGINAL SENTENCE"'` and `--chose "kept as written"`. The two `--option` lines are `kept as written` and the persona's
+     sentence, so that the board's story of the decision finds the pick among them (should 2 of
+     review 1).
      The sentences go in whole, word for word. Lem's command hook refused a `lem decisions log`
      whose double-quoted text held an escaped backtick ("a quote that does not close"), seen in
      this task's own read on 2026-12-21. Find a form of the command line that keeps the code
