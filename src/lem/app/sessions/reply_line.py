@@ -82,8 +82,8 @@ def here_line(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
 def before(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
     """The line of an open of the release before, or of a marked one that an older hook wrote:
     its first line of `lines` in the agterm session `pane` that is no child, so that a reviewer or
-    a worker is never the first when the lead's first line is lost, then the newest after it that
-    `restarted` takes (`restarts_of`)."""
+    a worker with `child: true` is never the first when the lead's first line is lost (a keyless
+    one still is, as on main), then the newest after it that `restarted` takes (`restarts_of`)."""
     for at, line in enumerate(lines):
         if opens(line, pane) and not line.child:
             return restarts_of(line, lines[at + 1 :])
@@ -102,9 +102,9 @@ def restarts_of(start: SessionLine, later: list[SessionLine]) -> SessionLine:
 
 def restarted(own: SessionLine, line: SessionLine, pane: str | None) -> bool:
     """Whether `line` follows `own` in an open of the release before: the same id, or in `pane` a
-    `clear`, a `resume` or a `startup` of no child (`child` false); never a child or a fork. A
-    `startup` of no `child` key, an older hook's, counts only by its id: its fields cannot tell
-    agterm's re-run of the launch line from a reviewer or a probe, so the line stays."""
+    `clear`, a `resume` (of any id, a probe's own too, as on main) or a `startup` of no child
+    (`child` false); never a child or a fork. A `startup` of no `child` key, an older hook's,
+    counts only by its id: its fields cannot tell agterm's re-run from a reviewer or a probe."""
     if line.source == "fork" or line.child:
         return False
     if line.session_id == own.session_id:
