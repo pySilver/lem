@@ -6,9 +6,9 @@ revision is refused, so that of two writers that read the same record the second
 first instead of writing over it. `applied` holds the lock over the read, the change and the
 write, for a writer whose change reads the record it is given: a write of another process since
 that writer's last read is kept beside its own; `applied_if` writes nothing when its change finds
-nothing to write. A change that gives an ended task another status
-is refused here too, whichever command made it: an ended task stays ended, also for a command
-that never asked the table of statuses (`model/task/table.py`).
+nothing to write. A change that gives an ended task another status is refused here too,
+whichever command made it: an ended task stays ended, also for a command that never asked the
+table of statuses (`model/task/table.py`).
 """
 
 from collections.abc import Callable
