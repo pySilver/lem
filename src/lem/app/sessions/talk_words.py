@@ -4,17 +4,62 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from lem.adapters.claude_talk import Turn
 
 # How many words of a turn name it.
 FIRST_WORDS = 8
 # A moment's text to its minute.
 MINUTE = 16
+# The quotation marks a loose lookup leaves out: straight double and single quotes and backticks,
+# which a shell takes away or reads as a command, and curly quotes and guillemets beside them.
+QUOTES = str.maketrans("", "", "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u2039\u203a")
 
 
 def flat(text: str) -> str:
     """The words of `text` with one space between each."""
     return " ".join(text.split())
+
+
+def loose(text: str) -> str:
+    """The words of `text` with its quotation marks left out."""
+    return flat(text.translate(QUOTES))
+
+
+def typed(turns: tuple[Turn, ...], words: str) -> str | None:
+    """The newest owner turn's first words, as it has them, that `words` start once quotation
+    marks are left out of both; None when no turn's do. The run is a prefix of the turn, so
+    `starts` takes it exactly."""
+    wanted = loose(words)
+    if not wanted:
+        return None
+    match = partial(begins, wanted=wanted)
+    found = next(filter(match, owner_said(turns)), None)
+    return shortest(found, wanted) if found else None
+
+
+def owner_said(turns: tuple[Turn, ...]) -> Iterator[str]:
+    """The text and the slash command's arguments of each owner turn, the newest first."""
+    for turn in reversed(turns):
+        if turn.who == "owner":
+            yield flat(turn.text)
+            yield flat(turn.args or "")
+
+
+def begins(said: str, wanted: str) -> bool:
+    """Whether `wanted` starts `said` once its quotation marks are left out."""
+    return loose(said).startswith(wanted)
+
+
+def shortest(said: str, wanted: str) -> str:
+    """The fewest first words of `said` that `wanted` starts once quotation marks are left
+    out."""
+    words = said.split(" ")
+    counts = range(1, len(words) + 1)
+    runs = (" ".join(words[:count]) for count in counts)
+    match = partial(begins, wanted=wanted)
+    return next(filter(match, runs), said)
 
 
 def starts(turn: Turn, words: str) -> bool:
