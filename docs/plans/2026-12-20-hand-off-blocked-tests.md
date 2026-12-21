@@ -10,39 +10,51 @@ Size: full, because three defects of today's Lem change three places: the fence'
    1. The writer of task `gift-note` changes `docs/settings.md` and runs the project's build of the docs, which ends with exit 0.
    2. The writer runs where no browser can start.
    3. Its report says `Built: docs/settings.md (zensical build --clean, exit 0)` and `Not looked at: docs/settings.md, no browser could start where the writer runs`.
+   - no test: a text for agents (agents/lem-writer.md, rule 3 and its report); its test is a real task: the writer of this task wrote both lines (reports/04-docs.md)
 2. When the agent that changed a page on the built site (the writer, the polish pass or a builder) could not look at it, the task's session looks at that page before the landing, in a real browser (Chrome or Chromium) that opens no window, with the mock keychain and with a profile and a home folder that it makes for that look and deletes after it, at the widths 375, 390 and 430, a tablet's width and a desktop's; it keeps one picture for each width in the task's folder, which git never holds, and the report names each width it looked at, with the developer's own browser profile and crash settings left as they were.
    1. The writer's report says `Not looked at: docs/settings.md`.
    2. The session opens the built `docs/settings.md` page in Chrome with no window at 375, 390, 430, 820 and 1440 pixels wide, with the mock keychain, so that no keychain prompt shows, and with a profile and a home folder that it makes for that look and deletes after it.
    3. It keeps one picture for each width in the task's folder `media/`, outside the repository's files.
    4. The report says `Looked at by the session: docs/settings.md at 375, 390, 430, 820 and 1440`, and the developer's own Chrome profile and crash settings are as they were.
+   - no test: a text for agents (prompts/session.md, prompts/writing.md, take-screenshot.md); its test is a real task: the session took the look by the branch's texts, its pictures in media/
 3. When a builder changes what a person sees and could not take its pictures, the task's session takes the before picture on the base and the after picture on the branch, at the same window size and with the same sample content, and the report says that the session took them.
    1. On a throwaway product, a page `hello.html` says "Hello" on the base and "Hello, Ania" on the branch.
    2. The builder's report says `No picture: no browser could start where the builder runs`.
    3. The session takes `media/hello-before.png` from the base and `media/hello-after.png` from the branch, both 1440 by 900, of the same page.
    4. The report shows the pair, with the line `Pictures taken by the session`.
+   - no test: a text for agents (prompts/session.md, stages/fast.md, stages/build.md); its test is a real task: the session took the hello.html pair by the branch's texts, in media/
 4. When an agent of the task cannot run a check (a test, a picture or a look at a built page), it reports to the task's session the check, the exact call with its repository and its working folder, and why it could not run it, as it does today for a blocked test; the session checks that report and runs the check itself when it can, or reports the block when it cannot, with no new command, no new file and no question to the owner.
+   - no test: a text for agents (prompts/session.md, agents/lem-builder.md rule 2); its test is a real task
 5. When an agent in a task's session runs a test command that begins with an entry of `[checks] tests` inside `bash -c`, `sh -c` or `zsh -c` with one literal command text, it waits in Lem's queue of test runs on this Mac as it would without the wrapper: with `pytest` listed, `bash -c 'pytest tests/unit -q'` comes back as `lem fence -- bash -c 'pytest tests/unit -q'`; a command the developer types in his own terminal is never held this way.
+   - no test: reaches no topic: a run inside bash -c that the fence misses takes no place and runs beside the others, and a wrong offer is loud: the hook's deny shows the agent its line
 6. A test command such as `make test` that `[checks] tests` lists waits in Lem's queue of test runs when an agent in a task's session runs it, as written and inside `bash -c`; a command that begins with no listed entry runs at once: with `[checks] tests = ["make test"]`, both `make test` and `bash -c 'make test'` go through `lem fence`, and with only `pytest` listed, `make test` runs at once.
+   - no test: reaches no topic, as criterion 5; a listed make test needs no new code, since the base matches it already
 7. A command whose inside Lem cannot read, such as `./run-tests.sh`, `bash run-tests.sh` or `bash -c "$TESTS"`, runs at once with no wait, beside other test runs, unless that command itself is listed in `[checks] tests`; Lem never opens the script's file.
+   - no test: holds on the base (with only pytest listed, ./run-tests.sh, bash run-tests.sh and bash -c "$TESTS" are offered nothing); a miss takes no place and reaches no topic
 8. When the task's session runs a test that one of its agents could not start, the test uses the version of each tool that the PATH names (for nvm, pyenv, rbenv, rustup, mise and uv, the version's folder on the PATH, and for fnm, the version folder that its link on the PATH points to), and of the developer's versions of those tools it can read only the ones the PATH names, besides the Python that Lem itself runs on and the one the project's `.venv` links to.
    1. The PATH holds the fnm link `~/.local/state/fnm_multishells/4821_1734700000/bin`, which points to `~/.local/share/fnm/node-versions/v22.12.0/installation/bin`.
    2. The session runs the agent's `npm test`.
    3. The test runs with Node v22.12.0, and it may read `~/.local/share/fnm/node-versions/v22.12.0/installation` and no other folder of `~/.local/share/fnm`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_worker_profile.py` in `tests/contract/test_worker_profile.py`
 9. When the PATH gives only a version manager's shims or proxies (mise's or pyenv's shims, rbenv's shims, Volta's `~/.volta/bin`, rustup's `~/.cargo/bin`), the session asks that manager, in the task's worktree, which version it uses there for the command before the test runs, gives the test that version's folder first on its PATH, and, when the manager names no installed version there, runs nothing and says the manager, the command, the folder and the fix.
    1. The PATH holds `~/.local/share/mise/shims` and no folder of a Node version.
    2. The task's worktree has a `.mise.toml` with `node = "22"`.
    3. The session asks mise in the worktree for `npm`, and mise names `~/.local/share/mise/installs/node/22.12.0/bin/npm`.
    4. The test runs with that folder first on its PATH and may read only `~/.local/share/mise/installs/node/22.12.0`.
    5. In a worktree where mise names no installed version for `npm`, the test is refused with `mise names no installed version for npm in WORKTREE: set the tool that gives npm in the project's or your own mise settings, then run mise install there`, and nothing runs.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_worker_profile.py` in `tests/contract/test_worker_profile.py`
 10. The sandbox of a worker's test grants no read or write that it does not grant today, besides the version folders of the tools that the PATH or their managers name: in the developer's home it reads no tool manager's own folder or settings (such as `~/.pyenv` as a whole, `~/.config/mise` or `~/.local/share/mise` as a whole) and no version of a tool that the PATH or its manager does not name, besides the Python that Lem itself runs on and the one the project's `.venv` links to, and it writes only the tree under test (the task's worktree, a probe of it or the tester's copy) and its own temporary folder.
    1. The session runs a worker's test whose PATH holds pyenv's shims, and pyenv names the version 3.12.8 in the worktree.
    2. A read of `~/.pyenv/version` or of `~/.pyenv/versions/3.11.9` inside the test is refused.
    3. A write to `~/.pyenv`, or to a folder of the developer's home outside the tree under test, is refused.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_worker_profile.py` in `tests/contract/test_worker_profile.py`
 11. A small task that changes no page and runs its tests as `lem fence -- COMMAND` takes no new step, no new agent and no new question, read in a real small task after this change.
    1. A small task changes one line of code and no page, and its builder runs `lem fence -- pytest tests/unit/test_x.py -q`.
    2. The task's events show the `small` span, the checks and the review, no span of another agent and no question to the owner.
    3. Its report shows that fenced test run among its checks and no line `Looked at by the session` or `Pictures taken by the session`.
+   - no test: a cost on a small task, read in the first real small task after the merge; prompts/small.md gets no new step
 12. The two tracked backlog items of these defects leave `docs/backlog/` in the branch, and the night's proposal `docs/backlog/proposal-night-2026-12-18-13.md`, which git does not track, leaves at the cleanup after the merge.
+   - no test: loud in the diff: the branch deletes both tracked items, and the untracked proposal leaves at the cleanup after the merge
 
 ## How it works
 
