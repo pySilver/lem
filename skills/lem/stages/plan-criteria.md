@@ -63,12 +63,11 @@ criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 
   An autonomous task (`autonomous` is true in `lem --repo WORKTREE task show SLUG`: the key
   `--auto` or the night opened it) waits for nothing of this, a request somebody else wrote
   among it: each flagged criterion is a decision in doubt whose personas split, and it climbs
-  `stages/ladder.md` from the dialectic, level 3. Write it as the level that settled it picked,
-  log it with that level (`--option` as you wrote it, `--option` as the persona expected
-  it). In a task off the night's path (the key opened it), when a pick changed the text of a
-  criterion, run the read again on the changed text and write its record before the freeze:
-  `--alone` approves only the criteria whose digest the newest read recorded. A criterion that
-  this read flags and that the ladder has not settled yet takes the ladder too; one it settled
-  keeps its pick. Then freeze the criteria with
+  `stages/ladder.md` from the dialectic, level 3. Write and log it as the level that settled it
+  picked, by "A flagged criterion without him" there. In a task off the night's path (the key
+  opened it), when a pick changed the text of a criterion, run the read again on the changed
+  text and write its record before the freeze: `--alone` approves only the criteria whose digest
+  the newest read recorded. A criterion that this read flags and that the ladder has not settled
+  yet takes the ladder too; one it settled keeps its pick. Then freeze the criteria with
   `lem --repo WORKTREE criteria approve SLUG --file PLAN --alone`, and build. The pull request
   is not green for it.
