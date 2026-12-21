@@ -28,6 +28,10 @@ class SessionLine(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     # The seat a Codex lead's launch line names (`LEM_SEAT`); None on a line of Claude Code's,
     # and on a line of the release before, which writes no `seat`.
     seat: str | None = None
+    # Whether the session that the task's session started under it wrote the line, a review
+    # round's agent or a seat's worker (`hooks/session.py:child_of`); None on a line of the
+    # release before, and on a here open's line, which write none.
+    child: bool | None = None
 
     @property
     def session_id(self) -> str:

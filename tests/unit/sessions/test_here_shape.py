@@ -8,6 +8,7 @@ that pane too, and never his session once the shape let it go. The here open is 
 raw lines `lem session open SLUG --why here` writes (`here_world.shaped`).
 """
 
+import json
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -15,10 +16,13 @@ import msgspec
 import pytest
 
 from fakes.records import MOMENT
+from lem.adapters import seat_process
+from lem.adapters.seat_command import Access
 from lem.addons.inbox.live import session_of
 from lem.app.sessions import acts, identity, limit_step, listing, log, waking
 from lem.board.acts import going
 from lem.hooks import here as here_hook
+from lem.hooks import session as session_hook
 from lem.model.owner import limit_record
 from lem.model.owner.looks import Look, Session
 from lem.ports.harness import Limit, Signs, Transcript
@@ -41,6 +45,7 @@ from unit.sessions.terminal import CALLER, LookingTerminal
 from unit.sessions.world import made
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
     from pathlib import Path
 
@@ -199,11 +204,31 @@ CLEARED = "talk-2"
 RESUMED = "talk-0"
 NEXT = "S-NEXT"
 FRESH = "talk-3"
+# The Claude Code session of agterm's re-run of the task's launch line in its pane, and a Codex
+# worker that a seat started under the task there.
+RERUN = "talk-4"
+WORKER = "019b2c4d-7e10-7a3f-9c21-00000000b0b0"
 
 
 def minutes(count: float) -> datetime:
     """The moment `count` minutes after the first open."""
     return MOMENT + timedelta(minutes=count)
+
+
+def hooked(
+    at: datetime, source: str, session: str, environ: Mapping[str, str]
+) -> dict[str, object]:
+    """The line of `sessions.jsonl` that the `session-start` hook writes at `at` in the agterm
+    session `S-MINE` for an agent whose environment is `environ`."""
+    found: dict[str, object] = {
+        "session_id": session,
+        "transcript_path": f"/t/{session}",
+        "source": source,
+    }
+    agent = {**environ, "AGTERM_SESSION_ID": CALLER.id}
+    encoded = session_hook.framed(found, f"/s/tasks/{SLUG}", agent)
+    assert encoded is not None
+    return {**json.loads(encoded), "at": at}
 
 
 def session_line(
@@ -329,6 +354,23 @@ def open_act(at: datetime, session: str, why: str) -> dict[str, object]:
             ],
             ("claude", FRESH),
             id="a-fresh-session-after-a-hand-over-with-the-old-panes-lines",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
+                hooked(MOMENT, "startup", TALK, {}),
+                hooked(minutes(1), "startup", REVIEWER, {"LEM_REVIEW": "1"}),
+                hooked(minutes(2), "compact", REVIEWER, {"LEM_REVIEW": "1"}),
+                hooked(minutes(3), "startup", RERUN, {}),
+                hooked(
+                    minutes(4),
+                    "startup",
+                    WORKER,
+                    seat_process.environment("codex", SLUG, Access()),
+                ),
+            ],
+            ("claude", RERUN),
+            id="agterms-re-run-of-the-launch-line-between-a-reviewer-and-a-worker",
         ),
     ],
 )

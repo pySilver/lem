@@ -37,6 +37,8 @@ VERSION = 1
 SOURCES = ("startup", "resume", "clear", "compact", "fork")
 SESSIONS = "sessions.jsonl"
 SOURCE = "source"
+# The mark of a seat's worker in its environment (`adapters/seat_process.py:environment`).
+WORKER = "LEM_SEAT_WORKER"
 # What `started` gives: the event it read (an empty one when it read none) and the task's context.
 type Started = tuple[raw.Event, str]
 
@@ -156,11 +158,18 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
     import json
 
     pane = environ.get("AGTERM_SESSION_ID", "").strip() or None
-    kept = {**line, "pane": pane}
+    kept = {**line, "pane": pane, "child": child_of(environ)}
     seat = environ.get("LEM_SEAT", "").strip()
     if seat:
         kept["seat"] = seat
     return frame(json.dumps(kept, ensure_ascii=False).encode())
+
+
+def child_of(environ: Mapping[str, str]) -> bool:
+    """Whether the agent that starts is one that a task's session started under it: a review
+    round's (`LEM_REVIEW`) or a seat's worker (`WORKER`). The task's own session is none, also
+    when agterm runs its launch line again in its pane."""
+    return precompact.in_review(environ) or environ.get(WORKER) == "1"
 
 
 def frame(encoded: bytes) -> bytes:

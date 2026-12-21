@@ -44,7 +44,7 @@ flowchart TD
   F -->|"no"| H["Lem refuses it, and nothing changes"]
 ```
 
-The task's own session is the session that its newest open started. Its line in the task's `sessions.jsonl` is the first line at or after that open in the open's agterm pane. Later lines are its own when they carry the same agent session id (a compaction), or when they are a `clear` or a `resume` in that pane (a restart of the agent in the same pane). Every other line, a reviewer of the review tool or a Codex worker of a seat, which start with `startup` and an id of their own, is not the task's session, also when it is newer and also when it is in the history from before this fix. The read is at the reader, so no line of the record changes form.
+The task's own session is the session that its newest open started. Its line in the task's `sessions.jsonl` is the first line at or after that open in the open's agterm pane. Later lines are its own when they carry the same agent session id (a compaction), or when they are a `clear`, a `resume` or a `startup` that the hook marks as no child in that pane (a restart of the agent in the same pane, as agterm's re-run of the task's launch line). The hook marks each line with `child`: true for a reviewer of the review tool (`LEM_REVIEW=1`) or a Codex worker of a seat (`LEM_SEAT_WORKER=1`), false for any other agent. Every other line, a child's or a `startup` with no mark from before this fix, is not the task's session, also when it is newer. `child` is a new key beside the old ones, which the release before reads past.
 
 ## Rules and their places
 
@@ -94,7 +94,7 @@ The task's own session is the session that its newest open started. Its line in 
 
 ## Decisions
 
-- **Task 1 reads, and writes nothing new.** A key on a reviewer's line would be a change of the record's form (two releases) and would not fix the lines already in the history, which criterion 2 and the ask name. The rule of "How it works" uses keys every line already has.
+- **A line of the hook says whether a child wrote it.** Review 1, must-fix 1: agterm's re-run of the launch line starts the task's session again with `startup` and a new id in the same pane, which no key of a line told from a reviewer's `startup`. The new key `child` tells them apart; a `startup` with no mark, from the history, counts only by its id, so the reviewers already in the history stay out, as criterion 1 asks.
 - **The start again's ask stays in `again.json`, outside `Task.asks`.** The existing code keeps it there (`again_ask.py`'s docstring: "never into the task's record"), so its pick gets a path of its own, and the readers of `Task.asks` and of the server's questions skip it.
 - **The server's mark of its wake is in the server's own record, not in `again.json`.** Every writer of `again.json` reads it and writes it whole with no lock (`again_file.asked`, `spent`, `intended`, `learned`, `ended`); a mark written by the look beside them could put back an older copy over a newer ask or an intent. The server's record has one writer, the look, under its lock.
 - **"Once" is once for each session of the task, until the run writes the intent.** After a hand-over before the run, the fresh session hears the same pick once more, as the server's wake of its own questions does today: else a session that stopped before it acted loses his answer. The server keeps every session it woke, so none is woken twice (decision 12), and wakes no session that noted the pick when it listed it at its start (decision 13). After the intent, nobody hears it again.

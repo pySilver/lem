@@ -1,12 +1,14 @@
 """The line of a task's `sessions.jsonl` that the owner's Inbox reply reaches: the task's own
 session. Its first line is the first line of the task at or after the open that carries the task,
 in that open's agterm session, that names an agent's session and is no `fork`. A later line is
-its own when it carries the same agent session id (a compaction), or when it is a `clear` or a
-`resume` in that agterm session (a restart of the agent in its pane); the newest of them is the
-line. A reviewer or a Codex worker that starts under the task in the same pane starts with a
-`startup` and an id of its own, so it is never the line, also when it is newer. A fork starts a
-thread that the reply does not wake, and a line before the open is a session that the open did
-not take. The hook writes a line's moment in whole seconds, so the open's moment is cut to them.
+its own when it carries the same agent session id (a compaction), or when it is a `clear`, a
+`resume` or a `startup` of no child in that agterm session (a restart of the agent in its pane,
+as agterm's re-run of the launch line); the newest of them is the line. A reviewer or a seat's
+worker that starts under the task in its pane is a child (`SessionLine.child`), and a `startup`
+with no mark, of the release before, counts only by its id, so neither is the line when newer.
+A fork starts a thread that the reply does not wake, and a line before the open is a session
+that the open did not take. The hook writes a line's moment in whole seconds, so the open's
+moment is cut to them.
 
 The Inbox (`addons/inbox/live.py:session_of`) sends a reply to this line's session, and `lem
 session list` names its agent and its id (`listing.entry`), so that the two name one session.
@@ -70,9 +72,14 @@ def opens(line: SessionLine, pane: str | None) -> bool:
 
 def followed(own: SessionLine, line: SessionLine, pane: str | None) -> bool:
     """Whether `line` is the task's session after its line `own`: the same agent session, or a
-    `clear` or a `resume` in its agterm session `pane`."""
-    if line.source == "fork":
+    `clear`, a `resume` or a `startup` of no child (`SessionLine.child`) in its agterm session
+    `pane`; never a line of a child or a fork."""
+    if line.source == "fork" or line.child:
         return False
     if line.session_id == own.session_id:
         return True
-    return line.source in RESTARTS and log.same(line.pane, pane)
+    if not log.same(line.pane, pane):
+        return False
+    if line.source in RESTARTS:
+        return True
+    return line.source == "startup" and line.child is False
