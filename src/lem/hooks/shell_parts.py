@@ -12,8 +12,7 @@ word stays in the outer command and the inner command gets a line of its own.
 
 import re
 import shlex
-from bisect import bisect
-from itertools import pairwise
+from types import MappingProxyType
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -24,6 +23,7 @@ type Word = tuple[int, str]
 type Part = list[Word]
 # A simple command, with the shell code inside each of its double-quoted words that holds some.
 type Coded = tuple[Part, list[str]]
+type Matches = Iterator[re.Match[str]]
 
 # One token of the line, by the first group that matches at its place: a backslash before a new
 # line, the start of a here-document with its word (`end`), the text of a word, a cut, a comment,
@@ -51,6 +51,18 @@ QUOTED_CODE = re.compile(r'^"(?:[^\\$`]|\\.|\$(?!\())*(?:\$\(|`)', re.DOTALL)
 MARKS = re.compile(r"\\.|(?P<mark>\$\(|`)", re.DOTALL)
 # The start of a command's output inside a word.
 OPENED = "$("
+TICK = "`"
+BRACKET = "("
+CASE = "case"
+ESAC = "esac"
+# What the code after a `$(` opens and ends, by the token that does it: a bracket, a backquote
+# span, and a `case`, whose `esac` ends it. Both words count only where a command starts.
+OPENS = MappingProxyType({OPENED: BRACKET, BRACKET: BRACKET, TICK: TICK, CASE: CASE})
+ENDS = MappingProxyType({")": BRACKET, TICK: TICK, ESAC: CASE})
+KEYWORDS = frozenset((CASE, ESAC))
+# The shell's own words after which a command starts, as after a cut.
+LEADS = frozenset(("if", "then", "else", "elif", "while", "until", "do", "!", "{"))
+CUT = "cut"
 # A piece of a word: a single-quoted text, a double-quoted text, a backslash with its
 # character, or other text.
 PIECES = re.compile(r'\'[^\']*\'?|"(?:[^"\\]|\\.)*"?|\\.?|[^\'"\\]+', re.DOTALL)
@@ -80,7 +92,7 @@ def read(line: str) -> list[Coded]:
         kind = match.lastgroup
         if kind == "word" and QUOTED_CODE.match(match.group()):
             found[-1][1].extend(code_of(match.group()))
-        if kind == "cut":
+        if kind == CUT:
             found.append(([], []))
         elif kind in WORDS:
             grown(found[-1][0], match, joined=joined)
@@ -95,48 +107,63 @@ def kept(found: list[Coded]) -> list[Coded]:
 
 
 def code_of(word: str) -> list[str]:
-    """The shell code of the live marks of the double-quoted word `word`, each a line of its own,
-    since Bash runs each in a subshell of its own: from its first live `$(` outside every
-    backquote span to its last `)`, and each text between two live backquotes outside that
-    text. A mark inside a span or inside the `$(...)` text is read when that text is read."""
+    """The shell code of the live marks of the double-quoted word `word`, in their order, each a
+    line of its own, since Bash runs each in a subshell of its own: each `$(...)` up to the `)`
+    that closes it, and each text between two live backquotes. A mark inside one of them is read
+    with its text, and the text between them is no code."""
     inner = word[1:].removesuffix('"')
-    ticks = live(inner, "`")
-    # A `$(` with an odd number of live backquotes before it is inside a span.
-    starts = live(inner, OPENED)
-    opened = [at for at in starts if not bisect(ticks, at) % 2]
-    if not opened:
-        return spans(inner, ticks)
-    return around(inner, ticks, opened[0])
+    codes: list[str] = []
+    at = 0
+    while True:
+        mark = next(live_after(inner, at, (OPENED, TICK)), None)
+        if mark is None:
+            return codes
+        end = ended(inner, mark)
+        codes.append(inner[mark.end() : end])
+        at = end + 1
 
 
-def live(inner: str, mark: str) -> list[int]:
-    """Where `mark` starts in `inner` with no odd run of backslashes right before it."""
-    marks = MARKS.finditer(inner)
-    return [found.start() for found in marks if found["mark"] == mark]
+def live_after(inner: str, at: int, marks: tuple[str, ...]) -> Matches:
+    """Each of `marks` in `inner` from `at` on with no odd run of backslashes right before it."""
+    return (found for found in MARKS.finditer(inner, at) if found["mark"] in marks)
 
 
-def around(inner: str, ticks: list[int], start: int) -> list[str]:
-    """The code of `inner` whose `$(` is at `start`: the text of each pair of `ticks` outside
-    it, then the text of the `$(...)` itself."""
-    body = start + len(OPENED)
-    code = closed(inner[body:])
-    end = body + len(code)
-    outside = [at for at in ticks if not start < at < end]
-    return [*spans(inner, outside), code]
+def ended(inner: str, mark: re.Match[str]) -> int:
+    """Where the code that the live mark `mark` of `inner` starts ends: at the `)` that closes
+    its `$(`, or at the next live backquote; at the end of `inner` with none."""
+    body = mark.end()
+    if mark["mark"] == OPENED:
+        return body + closing(inner[body:])
+    tick = next(live_after(inner, body, (TICK,)), None)
+    return tick.start() if tick else len(inner)
 
 
-def spans(inner: str, ticks: list[int]) -> list[str]:
-    """The texts of `inner` between the backquotes at `ticks`, the first and the second, the
-    third and the fourth; a last one with no end runs to the end of `inner`."""
-    edges = pairwise((-1, *ticks, len(inner)))
-    texts = [inner[after + 1 : before] for after, before in edges]
-    return texts[1::2]
+def closing(code: str) -> int:
+    """Where the `)` that closes the `$(` before `code` stands in it, as Bash finds it: past
+    quotes, comments, here-document bodies, backquote spans, inner brackets and the patterns of
+    a `case`; the end of `code` with none, so that a text Lem cannot end is all read as code."""
+    opened: list[str] = []
+    leads = True
+    for match in tokens(code):
+        kind = match.lastgroup
+        if kind == CUT and match.group() == ")" and not opened:
+            return match.start()
+        if kind == CUT or kind in WORDS:
+            followed(opened, match.group(), keyword=leads)
+            leads = kind == CUT or match.group() in LEADS
+    return len(code)
 
 
-def closed(code: str) -> str:
-    """`code` up to its last `)`, which closes the `$(` before it; all of it with none."""
-    head, end, _ = code.rpartition(")")
-    return head if end else code
+def followed(opened: list[str], text: str, *, keyword: bool) -> None:
+    """Follow the token `text` of the code after a `$(` in `opened`, what is open at it, the
+    last opened last. Inside a backquote span only its end counts, and a `)` inside a `case`
+    ends a pattern; `keyword` says that `text` stands where a command starts."""
+    top = opened[-1] if opened else ""
+    if keyword or text not in KEYWORDS:
+        if ENDS.get(text) == top:
+            opened.pop()
+        elif top != TICK and text in OPENS:
+            opened.append(OPENS[text])
 
 
 def tokens(line: str) -> Iterator[re.Match[str]]:

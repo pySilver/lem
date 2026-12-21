@@ -298,6 +298,15 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         f'echo "$(git commit -m x) `cd {tree}`"',
         f'echo "`cd {tree}` $(git commit -m x)"',
         f'echo "`cd {tree}` `git commit -m x`"',
+        # A `)` inside a later span, and a `cd` between two `$(...)`: each `$(...)` ends at its
+        # own `)` (review 2 of the same plan, must-fixes 1 and 2).
+        'echo "$(true) `echo $(date)` `git commit -m x`"',
+        'echo "$(date) `echo $((1))` `git commit -m x`"',
+        'echo "$(true) `case a in a) true;; esac` `git commit -m x`"',
+        f'echo "$(true) `cd {tree}` $(git commit -m x)"',
+        f'echo "$(cd {tree}) $(git commit -m x)"',
+        rf'echo "$(true) \$(cd {tree}) $(git commit -m x)"',
+        'echo "$(true) #$(git commit -m x)"',
     )
     answers = [
         (command, answered(monkeypatch, made, bash(command, main_checkout, BUILDER)))
@@ -327,6 +336,10 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         (f"git -C {tree} checkout origin/main", main_checkout),
         (f"git -C {tree} switch fix/gift-note", main_checkout),
         (f"git -C {tree} switch --detach HEAD", main_checkout),
+        (
+            'echo "$(printf A) `printf $(printf B)` and user\'s build `git status`"',
+            main_checkout,
+        ),
     )
     event = tmp_path / "call.json"
     for command, cwd in passed:
