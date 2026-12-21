@@ -2,7 +2,8 @@
 
 import os
 import subprocess
-from tempfile import TemporaryDirectory
+from pathlib import Path
+from tempfile import TemporaryDirectory, gettempdir
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -14,7 +15,6 @@ from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
     from lem.ports.harness import Seat
 
@@ -24,6 +24,12 @@ type Environment = dict[str, str]
 type Reader = Callable[[bytes], seat_reply.Reply]
 # The tag around the prompt of a Claude child (`lems`).
 TAG = "lem-brief"
+# Claude Code gives sandboxed Bash a shared folder again for a long CLAUDE_CODE_TMPDIR
+# (code.claude.com/docs/en/env-vars). On 2.1.353, 2026-12-21, a path of 33 bytes worked;
+# 41 and 74 did not. Count the path as passed, before a link such as /tmp is resolved.
+SHORT = 33
+# The slash, lem- and the eight characters TemporaryDirectory adds on Python 3.14.
+SUFFIX = 13
 
 
 class Server(Frozen, frozen=True, kw_only=True):
@@ -137,12 +143,38 @@ def own_words(read: Reader, exited: Exited) -> Refusal:
     return exited
 
 
+def short_parent() -> Path:
+    """A Claude lead's sandbox can write its short temporary folder, but not /tmp itself.
+    A terminal on a Mac usually gives a long folder, and can write /tmp."""
+    parent = Path(gettempdir())
+    if len(os.fsencode(parent)) + SUFFIX > SHORT:
+        return Path(os.sep, "tmp")
+    return parent
+
+
+def scratch_of(*, claude_worker: bool) -> TemporaryDirectory[str]:
+    """Keep the worker out of Claude Code's shared folder even on a long system path."""
+    if not claude_worker:
+        return TemporaryDirectory(prefix="lem-seat-")
+    try:
+        return TemporaryDirectory(prefix="lem-", dir=short_parent())
+    except OSError as error:
+        raise Refusal(
+            "seat-scratch",
+            f"cannot make a private folder for the Claude Code worker: {error}",
+            "set TMPDIR to a short writable folder before the owner repeats the step",
+        ) from error
+
+
 def run(
     seat: Seat, cwd: Path, prompt: str, *, access: Access, slug: str = ""
 ) -> seat_reply.Reply:
     """Run the requested harness and return its own conversation id and final answer."""
-    with TemporaryDirectory(prefix="lem-seat-") as scratch:
+    claude_worker = seat.agent == "claude" and access.write
+    with scratch_of(claude_worker=claude_worker) as scratch:
         environ = {**environment(seat.agent, slug, access), "TMPDIR": scratch}
+        if claude_worker:
+            environ["CLAUDE_CODE_TMPDIR"] = scratch
         return execute(seat, cwd, prompt, access, environ)
 
 
