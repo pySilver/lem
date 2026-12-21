@@ -62,11 +62,12 @@ MISE = "mise"
 # for the version they are set to that is not installed; then rbenv exits 1 and pyenv 127, the
 # exit both give for a word that no version of theirs gives, with "command not found" alone
 # (pyenv-which at b132edb3c, lines 96-98 and 131-151; rbenv 1.3.2's `rbenv-which`, lines 58-73,
-# read on this Mac 2026-12-21). Both exit 1 for any other fault too, under `set -e`. So their
-# answer is that line on an exit of 1 or 127, and a plain 127 drops the manager out. mise exits
-# 1 for its answer and for a fault alike (an untrusted `.mise.toml`, mise 2026.9.11,
-# 2026-12-21), so its answer is read by its words, the same for a configured version that is
-# not installed and for a word that no tool of it gives.
+# read on this Mac 2026-12-21). Under `set -e` a fault of theirs exits with the status of the
+# command that failed, often 1. So their answer is that line on an exit of 1 or 127, and a plain
+# 127, a fault that ends in 127 too, drops the manager out. mise exits 1 for its answer and for a
+# fault alike (an untrusted `.mise.toml`, mise 2026.9.11, 2026-12-21), so its answer is read by
+# its words, the same for a configured version that is not installed and for a word that no tool
+# of it gives.
 ABSENT = 127
 MISSING = 1
 NONE = "is not a mise bin"

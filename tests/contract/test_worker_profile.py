@@ -151,7 +151,8 @@ RBENV = "home/.rbenv/shims"
 # What pyenv and rbenv answer for a word that no version of theirs gives (`rbenv-which`).
 NOT_FOUND = 'echo "$0: $2: command not found" >&2; exit 127'
 # What pyenv answers when the version it is set to is not installed: both lines, then exit 127
-# (pyenv-which at b132edb3c, lines 131-151); and a fault of its, which exits 1 under `set -e`.
+# (pyenv-which at b132edb3c, lines 131-151); and a fault of its that ends in exit 1, the status
+# of a failed command under `set -e`.
 PYENV_MISSING = (
     'echo "pyenv: version 3.12.8 is not installed (set by .python-version)" >&2; '
     'echo "pyenv: $2: command not found" >&2; exit 127'
