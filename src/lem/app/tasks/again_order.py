@@ -113,8 +113,8 @@ def earlier(found: Again, places: Places) -> tuple[Put, ...]:
 
 def older(slug: str, reply: str, newest: Put | None) -> Refusal:
     """The refusal of his reply `reply` on a question of the start again of `slug` that a newer
-    ask replaced: a newer question in his Inbox, `newest`, named by its message; with None, an
-    ask in the session (a talk's line, or a word a refusal spent), which he answers there."""
+    ask replaced. Name the newest question when it went to his Inbox. A talk's line or a
+    refusal that spent his word has no Inbox question."""
     asked = f"the owner's reply {reply} answers an older question of Lem's on the start again"
     kept = (
         "Nothing was started: the task, its branch and its worktree stay as they were"
@@ -122,18 +122,18 @@ def older(slug: str, reply: str, newest: Put | None) -> Refusal:
     if newest is None:
         return Refusal(
             OLDER,
-            f"{asked} of {slug}, and a later ask in the session replaced it, a question there "
-            f"or a refusal that spent his word. {kept}",
-            f"tell the owner in the Inbox thread of {slug} that his pick no longer counts, and "
-            "that he answers the newer question in the task's session or says the start again "
-            "there once more",
+            f"{asked} of {slug}. A later question outside the Inbox or a refusal of the "
+            f"start again ended that pick. {kept}",
+            f"tell the owner in the Inbox thread of {slug} that the old pick no longer counts. "
+            'To start again, the owner can type "Start it again" in the task\'s session',
         )
     return Refusal(
         OLDER,
         f"{asked} of {slug}, and a newer question replaced it: the question is now message "
         f"{newest.message_id}. {kept}",
-        f"tell the owner in the Inbox thread of {slug} that a newer question replaced the one "
-        "he answered, and wait for his answer to the newest one",
+        f"tell the owner in the Inbox thread of {slug} that the newest question counts. "
+        "If it is open, the owner can answer it there. If it is closed, the owner can "
+        'type "Start it again" in the task\'s session',
     )
 
 
