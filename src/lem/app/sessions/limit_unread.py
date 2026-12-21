@@ -52,12 +52,12 @@ def unread(
 
 def waiting(here: Here, shown: Seen, opened: Open, line: str) -> bool:
     """Whether `line` waits in the mailbox of the pane of `opened` its agent runs in now
-    (`Seen.side`), with the session as `shown` lists it; False for a pane `shown` cannot place.
-    A session in no window raises the terminal's fault."""
+    (`Seen.side`), with the session as `shown` lists it; False for a pane `shown` cannot place
+    and for a session `shown` does not list, with no read of the tree again."""
     side = shown.side(opened)
-    if side is None:
-        return False
     pane = shown.pane(opened.session)
+    if side is None or pane is None:
+        return False
     return here.ports.terminal.waiting(opened.session, line, side, seen=pane)
 
 
