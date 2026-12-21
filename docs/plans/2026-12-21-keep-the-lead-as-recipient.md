@@ -102,6 +102,10 @@ The tests follow: a row that tests the `child` key in a marked or a here open go
 
 The fix's bug was silent (the reply waits, and nothing is red) and reaches the owner's decision, a topic: criteria 1 to 5 take tests by the tester's rule 2, and the new key of a line and of an act takes the two-release case of task 1. Criterion 6: no test, the change adds no step. Criteria 7 and 8: no test, their evidence is a file of the task directory.
 
+## The bar
+
+- tests/unit/sessions/test_hook_rules.py: 1 test removed, `test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it` and `test_a_codex_leads_line_keeps_its_seat_and_a_claude_line_names_none` are one table now, `test_a_session_line_says_whether_its_start_saw_the_mark_and_the_release_before_reads_it`, with each check kept (the agent, the pane, a Codex lead's seat, none on a Claude line, a line of no `agent` read as Claude Code's), and Lem 0.4.37's own reader in place of a copy of 0.4.27's, so that the two-release case of task 1 fits the suite's budget.
+
 ## Plan talk
 
 Who argued the plan:
