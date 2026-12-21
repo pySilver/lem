@@ -279,6 +279,21 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         ("git stash", tree),
         (f"git -C {tree} stash pop", main_checkout),
         (f"git -C {tree} stash list", main_checkout),
+        # A `$(...)` inside double quotes whose `)` hides in a `${...}`, a `$'...'` or a
+        # `case`: Lem cannot tell its end, so it refuses the line as one it cannot read
+        # (review 3 of `docs/plans/2026-12-21-read-escaped-code-marks.md`, must-fixes 1 and 2).
+        ('echo "$(echo ${x:-)}; git commit -m x)"', main_checkout),
+        (r"""echo "$(echo $'\')' ; git commit -m x)" """, main_checkout),
+        (
+            f'cd {tree} && echo "$(echo ${{x:-)}}; cd {main_checkout}; $(git commit -m x))"',
+            tree,
+        ),
+        ('echo "$(time case a in a) true;; esac; git commit -m x)"', main_checkout),
+        ('echo "$(coproc case a in a) true;; esac; git commit -m x)"', main_checkout),
+        (
+            "echo \"$(case esacx in a) ;; esac'x') git commit -m x;; esac)\"",
+            main_checkout,
+        ),
     )
     for command, cwd in refused:
         shown = answered(monkeypatch, made, bash(command, cwd, BUILDER))

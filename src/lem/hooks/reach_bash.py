@@ -5,8 +5,9 @@ wrappers of `wrapper_words` and the shell's own words before a command (`if`, `t
 The folder is the event's `cwd`, moved by each `cd` before the command on the line. A double-quoted
 word that holds shell code is one word of its command, and its code is read as a line of its own
 (`shell_parts.read`) from the folder its command starts in, as is the code of `sh -c`, `bash -c`,
-`zsh -c` and `eval`. A line the reading cannot split (a quote that does not close) that names
-`git`, `gh` or `lem` is refused as not known.
+`zsh -c` and `eval`. A line the reading cannot split (a quote that does not close, or a `$(...)`
+inside double quotes whose end it cannot tell) that names `git`, `gh` or `lem` is refused as not
+known.
 """
 
 import re
@@ -33,9 +34,9 @@ RESERVED = frozenset(("if", "then", "else", "elif", "while", "until", "do", "!",
 HOME = "~"
 NAMED = re.compile(r"\b(?:git|gh|lem)\b")
 UNREAD = (
-    "Lem refused this command: Lem cannot read the line (a quote that does not close), and it "
-    "names git, gh or lem. Write the command in plain words, and put a long text in a file "
-    "(`git commit -F FILE`)."
+    "Lem refused this command: Lem cannot read the line (a quote that does not close, or a $(...) "
+    "inside double quotes whose end it cannot tell), and it names git, gh or lem. Write the "
+    "command in plain words, and put a long text in a file (`git commit -F FILE`)."
 )
 
 
