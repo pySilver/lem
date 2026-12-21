@@ -100,13 +100,15 @@ for the seat that failed. The report says "same family" when it is.
      reviewer at its prompt. Run `lem seat prompt` with the words in that line's first quotes and
      the token, whatever the pane shows, and take its end by `prompts/defender.md`, step 5;
    - then its screen, `agtermctl session text --pane-id TOKEN --target "$AGTERM_SESSION_ID"
-     --socket "$AGTERM_SOCKET"`, and its program, the session's `splitForeground` in `agtermctl
-     tree --json`. A prompt of the agent that only the owner answers is `lem seat prompt`, never
-     an open, a type or a restart. An agent that runs with no prompt while `receiver` says `none`
-     is a slow start: wait for it. An agent that `receiver` names is ready for step 3. A pane
-     gone, or a shell after an agent ran there, is an agent that ended: the same seat once more
-     at step 2, or `lem seat failed` when its screen shows one of the errors above. Only no split,
-     or a shell where no agent ran yet, is opened at step 2.
+     --socket "$AGTERM_SOCKET"`, and its program in `agtermctl tree --json`: of the session's
+     `surfaces`, the one whose `paneID` is TOKEN gives its side by its `kind`, and its program is
+     the session's `foreground` for `left` and its `splitForeground` for `right`. A prompt of the
+     agent that only the owner answers is `lem seat prompt`, never an open, a type or a restart.
+     An agent that runs with no prompt while `receiver` says `none` is a slow start: wait for it.
+     An agent that `receiver` names is ready for step 3. A pane gone, or a shell after an agent
+     ran there, is an agent that ended: the same seat once more at step 2, or `lem seat failed`
+     when its screen shows one of the errors above. Only no split, or a shell where no agent ran
+     yet, is opened at step 2.
 2. **Open the seat** when step 1 says so. Before each start, a
    stand-in's too, read `talk-brief.md` again. Check the seat, model and effort that
    `lem seat show SLUG reviewer` now prints against the current `Limits:` there.
@@ -168,10 +170,11 @@ for the seat that failed. The report says "same family" when it is.
      report, never the ones you asked for. When the status line shows no model or no effort (a
      status line of the owner's own may hide them), the report says `unread` for each, never the
      seat's value.
-   - read `agtermctl tree --json` and confirm the session's `splitForeground` is that agent, then
-     `mailbox-chat.py status` again, and keep its `peerPane` as the token. A pane whose agent is
-     gone, or whose screen shows one of the errors above, is a seat that failed: run `lem seat
-     failed` as above.
+   - read `agtermctl tree --json` and confirm that the reviewer pane's program is that agent: the
+     session's `splitForeground` after a first open, the program of the token's side (step 1)
+     after the same seat once more; then `mailbox-chat.py status` again, and keep its `peerPane`
+     as the token. A pane whose agent is gone, or whose screen shows one of the errors above, is
+     a seat that failed: run `lem seat failed` as above.
    - Codex asks "Trust this folder?" the first time it starts in a repository, and "Hooks need
      review: N hooks are new or changed" when a hook it runs is new or changed, Lem's own after an
      update of Lem too (`hooks/codex.json`). Each prompt that only the owner answers, of Codex or
