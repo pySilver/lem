@@ -47,9 +47,23 @@ flowchart TD
    which the task removes with `git rm`.
    - In `plan-criteria.md`, the paragraph of an autonomous task: a persona's rewrite that keeps the
      rule of a flagged criterion is taken in the plan by the lead, under the ruling, with no ladder and no `lem
-     criteria rewrite`, which reads only the `criteria.md` that waits for his yes. Each other
+     criteria rewrite`, which reads only the `criteria.md` that waits for his yes. The lead writes
+     the new sentence wherever the paragraph before it put the criteria: the plan's section, and,
+     for criteria in groups, `criteria.md` in the task directory too, so that "The split" of
+     `stages/feature.md`, which `stages/plan.md`, step 1, runs with that file after the freeze,
+     reads the sentence the freeze approved (`model/task/part_criteria.py`, `unlike`, refuses
+     `split-differs` otherwise; question 4 of the plan talk). Each other
      flagged criterion climbs from the dialectic as the paragraph says today. Each flagged criterion
-     gets one decision. A changed one: `--what 'criterion N, which read "ORIGINAL SENTENCE", now
+     gets one decision, and one only: the paragraph's sentence on the read of the changed text
+     says that a criterion this read flags again keeps the decision it has, whether the lead took a
+     rewrite or a level of the ladder settled it, and that a criterion it flags for the first time
+     takes the same two paths, a rewrite that keeps its rule first (question 3 of the plan talk).
+     The `--why` of the lead's take gives the rule in its own words, "When the personas flag a
+     criterion and give a rewrite that keeps its rule, the rewrite is taken.", after the path and
+     the heading of the project's rulings file (`places.rulings` of `lem settings show`) when that
+     file holds the rule, and after `stages/interview.md, step 6` when it does not: the stage names
+     no project's file (question 5 of the plan talk). In this repository the first form gives the
+     line of criterion 2 word for word. A changed one: `--what 'criterion N, which read "ORIGINAL SENTENCE", now
      reads'` and `--chose` the new sentence, which the pull request prints as `- criterion N,
      which read "ORIGINAL", now reads: "NEW", by ...`. A kept one: `--what 'criterion N, which read
      "ORIGINAL SENTENCE"'` and `--chose "kept as written"`. The two `--option` lines stay as today.
@@ -73,14 +87,25 @@ flowchart TD
      open, never this checkout's state), log a decision as the new text says, and print its line
      with `lem.app.landing.pr_decisions.taken_lines`, the code that writes "Decided without a
      person" of the pull request. Quote the line in the report.
-   - The proof of criterion 4: in the same throwaway repository, a `criteria.md` and `lem criteria
-     rewrite SLUG --number 1 --was TEXT --now TEXT --by PERSONA`, then the criteria page or the code
-     that draws the mark (`src/lem/app/criteria/rewrite.py` and its reader); quote what shows the
-     mark.
+   - The proof of criterion 4, whose code this task does not change: the diff shows that the wait
+     path's sentences (the doubt paragraph of `plan-criteria.md`, step 6 of `stages/interview.md`
+     and the `lem-panel` sentence while the criteria wait for the first approval) still name `lem
+     criteria rewrite` and its mark. Then the lines that draw the mark, in memory and with no
+     `.lem` state: a `Task` whose criteria hold the `Rewrite` record that
+     `model/criteria/rewrite_taken.py`, `taken`, writes, given to
+     `model/asks/rewrite_marks.py`, `marks_of`, with the rewritten criteria; quote the mark it
+     returns, `changed` with `Original: OLD SENTENCE` under it. A real `lem criteria rewrite` needs
+     the hold of the wait and a finished read of the text (`rewrite_taken.unread`), which only an
+     interview's path makes, so the proof does not run the command (question 7 of the plan talk).
    - Remove the two backlog files. `in-a-worker-s-seat-...-workspaces-write.md` is fixed on main
      by a84ea6d7d, which the ask's author checked; confirm that the commit is an ancestor of the
      branch. The commit that removes each file says in its message why it goes (this change, or
-     a84ea6d7d), so that the pull request's text can say it.
+     a84ea6d7d). A commit message reaches no pull request's text (`app/landing/pr_text.py` takes
+     the record's decisions and the notes), so after the builder's report the lead logs one
+     decision for each removed item, which the pull request prints under "Decided without a
+     person": `lem decisions log SLUG --what "the backlog item PATH" --chose "removed" --why
+     "WHY" --by lead`, the why "this change fixes it" for the first and "main fixed it in
+     a84ea6d7d" for the second (question 6 of the plan talk).
 
 ## Decisions
 
@@ -95,7 +120,9 @@ flowchart TD
   each pair of sentences readable.
 - The lead takes a rewrite that keeps the rule with `--by lead`, its `--why` the ruling "When the
   personas flag a criterion and give a rewrite that keeps its rule, the rewrite is taken."
-  (`docs/rulings/rulings.md`, The interview, the criteria and the personas). The ruling answers it,
+  (in this repository `docs/rulings/rulings.md`, The interview, the criteria and the personas; the
+  stage names the project's rulings file only through `places.rulings`, else
+  `stages/interview.md, step 6`, as task 1 says). The ruling answers it,
   so no level of the ladder runs, and the gate's judge, one more agent for each criterion, is not
   started: the ask allows no new step. The lead of resume-codex-after-update logged the same take
   `--by gate`.
