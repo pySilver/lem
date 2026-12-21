@@ -1,18 +1,20 @@
-"""`lem seat prompt SLUG reviewer --pane-id TOKEN --said WORDS` on stand-ins
-(`docs/plans/2026-12-21-resume-the-plan-talk.md`, task 1, cases (a); criteria 1 to 4).
+"""`lem seat prompt SLUG reviewer --pane-id TOKEN --said WORDS`, and `lem session wait` on the
+hold it puts, on stand-ins (`docs/plans/2026-12-21-resume-the-plan-talk.md`, task 1, cases (a)
+and (b); criteria 1 to 4 and 6).
 
-The command runs in the pair's session of a stand-in terminal, whose new read-only verb
-`text(session, pane)` gives the visible screen of the pane that holds the stable token `pane`.
-Its result carries the end, `ready`, `gone` or `cleared`, as `end`. Between two looks it pauses
-with `time.sleep`, which the stand-in takes: each pause takes the next step of the row (the
-owner's answer, a swap of the panes, a drop of the task), and reads the record as the owner's
-row of "Waits for you" reads it. Nothing it does reaches a real terminal, setting or trust.
-A row whose entry has a command stopped after its put starts with that command's hold, which the
-next one adopts on entry and lifts when the prompt has cleared meanwhile.
+The command runs in the pair's session of a stand-in terminal, whose verb `text(session, pane)`
+gives the visible screen of the pane that holds the stable token `pane`; its end is `ready`,
+`gone` or `cleared`. Each pause (`time.sleep`) reads the record as "Waits for you" reads it, then
+takes the row's next step. A row with an `entry` starts with the hold of a command stopped after
+its put, which the next one adopts. A `Waits` row runs the lead's or the night's wait on a step
+hold, with a clock that each pause moves 10 minutes on. The new command is imported in its own
+rows only, so that a wait row fails on the base on its own assertions.
 """
 
+import importlib
+import os
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, NamedTuple
 
 import msgspec
@@ -21,11 +23,11 @@ from msgspec.structs import replace
 
 from fakes.records import MOMENT
 from lem.app.sessions import here
-from lem.cli.seat import prompt
+from lem.app.sessions.waiting import Waited
+from lem.cli.session import wait
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
 from lem.model.landing import waits_for
-from lem.model.landing.waits_for import prompt_of, step_of
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look
 from lem.ports.terminal import Pane, Unreadable
@@ -35,7 +37,6 @@ from unit.sessions.world import here_of, made
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from datetime import datetime
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -60,6 +61,13 @@ READY = "› Ask Codex to do anything\n\n  gpt-6.3-astra high · 100% left\n"
 PROMPT_OF_SHELL = "~/Projects/shop main % \n"
 # Looks with no step left before the stand-in stops a command that never ends.
 SPARE = 8
+# The wait rows: the lead's and the night's `--until`, the clock's start and its pause, and the
+# pauses after the last step before the stand-in stops a wait that never ends.
+LEAD = "planned,held,blocked"
+NIGHT = "open,held,blocked,step,landed,dropped,answered"
+START = datetime(2026, 12, 21, 1, 0, tzinfo=UTC)
+PAUSE = timedelta(minutes=10)
+WAIT_SPARE = 12
 
 
 @dataclass
@@ -319,10 +327,92 @@ def the_prompts_hold(hold: Hold | None) -> None:
     assert REVIEWER not in why
 
 
-@pytest.mark.parametrize("case", CASES)
-def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_lem_types_nothing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case
-) -> None:
+@dataclass
+class Clocked:
+    """The workspace of a wait row, the stand-in clock, and the step each pause takes, by its
+    number."""
+
+    place: Here
+    steps: dict[int, str]
+    now: datetime = START
+    pauses: int = 0
+    lifted: datetime | None = None
+
+    def tick(self) -> datetime:
+        """The stand-in clock."""
+        return self.now
+
+    def pause(self, _seconds: float) -> None:
+        """One pause of the wait: 10 minutes on, then the step of this pause, if any."""
+        self.pauses += 1
+        if self.pauses > max(self.steps, default=0) + WAIT_SPARE:
+            raise AssertionError("the wait did not end")
+        self.now += PAUSE
+        step = self.steps.get(self.pauses)
+        if step == "lift":
+            self.lifted = self.now
+            self.changed(hold=None)
+        elif step == "planned":
+            self.changed(status="planned")
+
+    def changed(self, **fields: object) -> None:
+        """The task's record with `fields` over its task, as the command or the lead writes it."""
+        tasks.applied(
+            self.place.where.state,
+            SLUG,
+            lambda record: replace(record, task=replace(record.task, **fields)),
+        )
+
+
+class Waits(NamedTuple):
+    """A wait row: `--until`, whether the talk's quiet file is named, the pause that lifts the
+    hold and the one that ends the talk, the status and the hold word the wait ends with, and
+    whether it ends on the quiet file."""
+
+    until: str
+    quiet: bool
+    steps: dict[int, str]
+    status: str
+    hold: str | None
+    by_quiet: bool
+
+
+WAITS = [
+    pytest.param(
+        Waits(
+            LEAD,
+            quiet=False,
+            steps={6: "lift", 7: "planned"},
+            status="planned",
+            hold=None,
+            by_quiet=False,
+        ),
+        id="lead-goes-on-until-the-talk-ends",
+    ),
+    pytest.param(
+        Waits(
+            LEAD,
+            quiet=True,
+            steps={12: "lift"},
+            status="building",
+            hold=None,
+            by_quiet=True,
+        ),
+        id="lead-quiet-counts-from-the-lift",
+    ),
+    pytest.param(
+        Waits(
+            NIGHT, quiet=False, steps={}, status="building", hold="step", by_quiet=False
+        ),
+        id="night-ends-on-step",
+    ),
+]
+
+
+def prompted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case) -> None:
+    """A row of the command: its end, the hold at each pause and after, and nothing typed,
+    opened, closed, marked or renamed, and no setting or trust file touched."""
+    prompt = importlib.import_module("lem.cli.seat.prompt")
     files = settings_of(tmp_path, monkeypatch)
     world = world_of(tmp_path, case)
     monkeypatch.setattr(here, "local", lambda _folder: world.place)
@@ -339,8 +429,8 @@ def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_lem_types_nothi
     # or the one it put.
     kept = before.task.hold or (held[0].task.hold if held else None)
     for seen in held:
-        assert step_of(seen.task) is not None
-        assert prompt_of(seen.task, WORDS) is not None
+        assert waits_for.step_of(seen.task) is not None
+        assert waits_for.prompt_of(seen.task, WORDS) is not None
         assert held_rows(seen) == ["blocked"]
         assert seen.task.hold == kept
     if kept is not None:
@@ -361,3 +451,50 @@ def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_lem_types_nothi
     assert {path: path.read_bytes() for path in files} == files
     for folder in {path.parent for path in files}:
         assert set(folder.iterdir()) <= set(files)
+
+
+def waited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Waits) -> None:
+    """A wait row: `lem session wait` on a task that holds for the owner's step, with the
+    talk's quiet file two hours old, ends as the row says."""
+    place = here_of(tmp_path / "checkout")
+    task = made(place, SLUG, status="building", lead="session").task
+    hold = waits_for.of_step(
+        task,
+        why="the reviewer's agent waits at its prompt in the right pane of its pair",
+        fix="the owner answers the prompt in that pane",
+        now=START,
+    )
+    held = replace(task, hold=hold)
+    tasks.applied(place.where.state, SLUG, lambda record: replace(record, task=held))
+    quiet = place.folder(SLUG) / "talk-turns.md"
+    quiet.write_text("## Turn 1\n", encoding="utf-8")
+    old = (START - timedelta(hours=2)).timestamp()
+    os.utime(quiet, (old, old))
+    world = Clocked(place=place, steps=case.steps)
+    monkeypatch.setattr(here, "local", lambda _folder: place)
+    monkeypatch.setattr(clock, "now", world.tick)
+    monkeypatch.setattr("time.sleep", world.pause)
+    call = wait.Call(
+        slug=SLUG, until=case.until, quiet=str(quiet) if case.quiet else None
+    )
+    ended = wait.run(call)
+    assert isinstance(ended, Waited)
+    assert (ended.status, ended.hold, ended.quiet is not None) == (
+        case.status,
+        case.hold,
+        case.by_quiet,
+    )
+    if case.by_quiet:
+        # The quiet counts from the last look that saw the hold, one pause before the lift.
+        assert world.lifted is not None
+        assert world.now - world.lifted >= timedelta(minutes=45) - PAUSE
+
+
+@pytest.mark.parametrize("case", [*CASES, *WAITS])
+def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_only_a_wait_for_step_ends(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case | Waits
+) -> None:
+    if isinstance(case, Waits):
+        waited(tmp_path, monkeypatch, case)
+    else:
+        prompted(tmp_path, monkeypatch, case)
