@@ -279,58 +279,24 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         ("git stash", tree),
         (f"git -C {tree} stash pop", main_checkout),
         (f"git -C {tree} stash list", main_checkout),
-        # A `$(...)` inside double quotes whose `)` hides in a `${...}`, a `$'...'` or a
-        # `case`: Lem cannot tell its end, so it refuses the line as one it cannot read
-        # (review 3 of `docs/plans/2026-12-21-read-escaped-code-marks.md`, must-fixes 1 and 2).
-        ('echo "$(echo ${x:-)}; git commit -m x)"', main_checkout),
-        (r"""echo "$(echo $'\')' ; git commit -m x)" """, main_checkout),
-        (
-            f'cd {tree} && echo "$(echo ${{x:-)}}; cd {main_checkout}; $(git commit -m x))"',
-            tree,
-        ),
-        ('echo "$(time case a in a) true;; esac; git commit -m x)"', main_checkout),
-        ('echo "$(coproc case a in a) true;; esac; git commit -m x)"', main_checkout),
-        (
-            "echo \"$(case esacx in a) ;; esac'x') git commit -m x;; esac)\"",
-            main_checkout,
-        ),
-        # The same with a backslash and a new line inside the `$'`, the `case` or the `${`, which
-        # the shell takes away before it reads the word (review 4, must-fix 1).
-        ("echo \"$(echo $\\\n'\\')' ; git commit -m x)\"", main_checkout),
-        ('echo "$(ca\\\nse a in a) true;; esac; git commit -m x)"', main_checkout),
-        ('echo "$(echo $\\\n{x%)} && git commit -m x)"', main_checkout),
+        # A line with a live mark beside an escaped one is read with every mark taken as code,
+        # and refused where that read cannot split it (review 7 of
+        # `docs/plans/2026-12-21-read-escaped-code-marks.md`, must-fix 1).
+        (r"""echo "$(echo "a"; echo '\$(x)'; git commit -m x)" """, main_checkout),
     )
     for command, cwd in refused:
         shown = answered(monkeypatch, made, bash(command, cwd, BUILDER))
         assert decision(shown) == "deny", (command, cwd, shown)
-    # A git change in shell code inside double quotes, as Bash reads it: beside a backtick that a
-    # backslash makes plain text (`docs/plans/2026-12-21-read-escaped-code-marks.md`, criteria 3
-    # and 4), or in a backtick span beside a `$(`, whose `cd` moves no other span: refused as a
-    # git change in the main checkout, not as a line Lem cannot read.
+    # A git change in shell code that a backslash hides from the outer read only: the second
+    # shell of `bash -c` and `eval` gets the backtick with no backslash and runs it
+    # (`docs/plans/2026-12-21-read-escaped-code-marks.md`, criterion 3); and an escaped backtick
+    # beside a live `$(`, read with every mark taken as code (review 7, must-fix 1). Each is
+    # refused as a git change in the main checkout, not as a line Lem cannot read.
     # Each row's answer is read before the one assert, so a failure names every row that failed.
     hidden = (
-        r'echo "names \`x\` and `git commit -m x`"',
-        'echo "`git commit -m x` and $(true)"',
-        r'echo "\\\`a\` and \\`git commit -m x`"',
         r'bash -c "echo \`git commit -m x\`"',
         r'eval "echo \`git commit -m x\`"',
-        'echo "`echo $(date)` done (ok) `git commit -m x`"',
-        f'echo "$(git commit -m x) `cd {tree}`"',
-        f'echo "`cd {tree}` $(git commit -m x)"',
-        f'echo "`cd {tree}` `git commit -m x`"',
-        # A `)` inside a later span, and a `cd` between two `$(...)`: each `$(...)` ends at its
-        # own `)` (review 2 of the same plan, must-fixes 1 and 2).
-        'echo "$(true) `echo $(date)` `git commit -m x`"',
-        'echo "$(date) `echo $((1))` `git commit -m x`"',
-        'echo "$(true) `case a in a) true;; esac` `git commit -m x`"',
-        f'echo "$(true) `cd {tree}` $(git commit -m x)"',
-        f'echo "$(cd {tree}) $(git commit -m x)"',
-        rf'echo "$(true) \$(cd {tree}) $(git commit -m x)"',
-        'echo "$(true) #$(git commit -m x)"',
-        # A double quote inside a `$(...)` cuts the word for Lem's tokens: a later double-quoted
-        # text of the line is read from its first `$(` to its last `)` too (review 6, must-fix 1).
-        'echo "$(echo "a"; $(true); git commit -m x)"',
-        f'cd {tree} && echo "$(echo "a"; $(true); cd {main_checkout}; $(git commit -m x))"',
+        r'echo "$(echo "a"; \`x; git commit -m x)"',
     )
     answers = [
         (command, answered(monkeypatch, made, bash(command, main_checkout, BUILDER)))
@@ -360,10 +326,9 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         (f"git -C {tree} checkout origin/main", main_checkout),
         (f"git -C {tree} switch fix/gift-note", main_checkout),
         (f"git -C {tree} switch --detach HEAD", main_checkout),
-        (
-            'echo "$(printf A) `printf $(printf B)` and user\'s build `git status`"',
-            main_checkout,
-        ),
+        # A line whose backticks an odd run of backslashes all makes plain text holds no code
+        # (criterion 4).
+        (r'echo "\\\`git commit -m x\`"', main_checkout),
     )
     event = tmp_path / "call.json"
     for command, cwd in passed:

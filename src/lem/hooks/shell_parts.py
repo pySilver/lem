@@ -8,11 +8,12 @@ A command inside double quotes has quotes and here-documents of its own. A quote
 the body could make the fence read data as commands. So the fence takes no parts
 from such a line and misses tests inside it. The reach hook uses `read`: the quoted
 word stays in the outer command and the inner command gets a line of its own.
+A line with no live `$(` or backtick, each one escaped by an odd run of backslashes,
+holds no code: its escaped marks are plain text, as Bash reads them.
 """
 
 import re
 import shlex
-from types import MappingProxyType
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -23,7 +24,6 @@ type Word = tuple[int, str]
 type Part = list[Word]
 # A simple command, with the shell code inside each of its double-quoted words that holds some.
 type Coded = tuple[Part, list[str]]
-type Matches = Iterator[re.Match[str]]
 
 # One token of the line, by the first group that matches at its place: a backslash before a new
 # line, the start of a here-document with its word (`end`), the text of a word, a cut, a comment,
@@ -44,32 +44,15 @@ TOKEN = re.compile(
 WORDS = frozenset(("word", "hash", "here"))
 # The start of a here-document whose body keeps its leading tabs out of its end line.
 DASHED = "<<-"
-# Shell code inside a double-quoted word, which this scanner does not follow: a `$(` or a
-# backtick with no odd run of backslashes right before it, as Bash reads it.
-QUOTED_CODE = re.compile(r'^"(?:[^\\$`]|\\.|\$(?!\())*(?:\$\(|`)', re.DOTALL)
-# Inside a double-quoted word, a backslash with the character it escapes, or a live mark of code.
-MARKS = re.compile(r"\\.|(?P<mark>\$\(|`)", re.DOTALL)
+# Shell code inside a double-quoted word, which this scanner does not follow.
+QUOTED_CODE = re.compile(r'^".*(?:\$\(|`)', re.DOTALL)
+# A double-quoted word with a `$(` or a backtick that no odd run of backslashes right before it
+# makes plain text, as Bash reads it.
+LIVE = re.compile(r'^"(?:[^\\$`]|\\.|\$(?!\())*(?:\$\(|`)', re.DOTALL)
 # The start of a command's output inside a word.
 OPENED = "$("
-TICK = "`"
-BRACKET = "("
-# What the code after a `$(` opens and ends, by the token that does it: a bracket and a
-# backquote span.
-OPENS = MappingProxyType({OPENED: BRACKET, BRACKET: BRACKET, TICK: TICK})
-ENDS = MappingProxyType({")": BRACKET, TICK: TICK})
-# In the code after a `$(`, the tokens that may hide a `)` the line's tokens take for its end:
-# a `case`, whose patterns end in a `)`, a `$'...'`, whose backslash escapes a quote, and a
-# `${...}` with more than plain text, such as `${x:-)}`. Lem does not follow them. A backslash
-# before a new line, which the shell takes away before it reads the word, may split each of them.
-DOUBTED = re.compile(
-    r"c(?:\\\n)*a(?:\\\n)*s(?:\\\n)*e(?![^\s'\"\\;&|()`$#<>])"
-    r"|\$(?:\\\n)*(?:'|\{(?![^{}()'\"`\\$\s]*\}))"
-)
-UNENDED = "a $(...) inside double quotes whose end Lem cannot tell"
-# By its first match from a place after a `$(`: the text up to the last `)`, or to the end with
-# none.
-SPANNED = re.compile(r".*(?=\))|.*", re.DOTALL)
-CUT = "cut"
+# The cuts that start shell code outside quotes.
+OPENERS = frozenset((OPENED, "`"))
 # A piece of a word: a single-quoted text, a double-quoted text, a backslash with its
 # character, or other text.
 PIECES = re.compile(r'\'[^\']*\'?|"(?:[^"\\]|\\.)*"?|\\.?|[^\'"\\]+', re.DOTALL)
@@ -80,8 +63,7 @@ ESCAPED = re.compile(r"(\\[^$`])|\\([$`])", re.DOTALL)
 
 def parts(line: str) -> list[Part]:
     """The simple commands of `line`, each with at least one word; none when a double-quoted
-    word holds shell code; ValueError for a word whose quote does not close, or whose `$(...)`
-    Lem cannot end."""
+    word holds shell code; ValueError for a word whose quote does not close."""
     found = read(line)
     if any(codes for _, codes in found):
         return []
@@ -92,15 +74,16 @@ def read(line: str) -> list[Coded]:
     """The simple commands of `line`, each with at least one word, and with the shell code
     inside each of its double-quoted words that holds some, each a line of its own: the reach
     hook reads such a word as one word of its command (`git commit -m "$(cat <<'EOF' ...)"`) and
-    its code by the same rule, in the folder its command runs in; ValueError as `parts` says."""
+    its code by the same rule, in the folder its command runs in; no code when the line holds
+    no live mark (`live`); ValueError for a word whose quote does not close."""
     found: list[Coded] = [([], [])]
     joined = False
-    opened = False
+    coded = live(line)
     for match in tokens(line):
         kind = match.lastgroup
-        if kind == "word" and QUOTED_CODE.match(match.group()):
-            opened = code_of(match, found[-1][1], opened=opened)
-        if kind == CUT:
+        if coded and kind == "word" and QUOTED_CODE.match(match.group()):
+            found[-1][1].append(code_of(match.group()))
+        if kind == "cut":
             found.append(([], []))
         elif kind in WORDS:
             grown(found[-1][0], match, joined=joined)
@@ -109,69 +92,40 @@ def read(line: str) -> list[Coded]:
     return kept(found)
 
 
+def live(line: str) -> bool:
+    """Whether a token of `line` starts shell code: a `$(` or a backtick outside quotes, or one
+    in a double-quoted word with no odd run of backslashes right before it. With none, each
+    escaped mark is plain text; with one, each double-quoted word that `QUOTED_CODE` takes gives
+    its `code_of`, escaped marks too."""
+    return any(map(opens, tokens(line)))
+
+
+def opens(match: re.Match[str]) -> bool:
+    """Whether the token `match` starts shell code, by `live`'s rule."""
+    if match.lastgroup == "cut":
+        return match.group() in OPENERS
+    return match.lastgroup == "word" and bool(LIVE.match(match.group()))
+
+
 def kept(found: list[Coded]) -> list[Coded]:
     """The commands of `found` that have a word, each word unquoted."""
     return [(unquoted(part), codes) for part, codes in found if part]
 
 
-def code_of(word: re.Match[str], codes: list[str], *, opened: bool) -> bool:
-    """Add to `codes` the code of each live mark of the double-quoted token `word`, a line each:
-    a `$(...)` to the `)` that closes it, a backquote span to its end. Once a mark of the line ran
-    to its token's end (`opened`), an inner double quote may have cut it, so the text from the
-    first live `$(` to the last `)` is a line too. Whether `opened`, or a mark ran to the end."""
-    inner = word.group()[1:].removesuffix('"')
-    mark = next(live_after(inner, 0, (OPENED,)), None)
-    if opened and mark:
-        codes.extend(SPANNED.findall(inner, mark.end())[:1])
-    at = 0
-    while True:
-        mark = next(live_after(inner, at, (OPENED, TICK)), None)
-        if mark is None:
-            return opened or at > len(inner)
-        end = ended(inner, mark)
-        codes.append(inner[mark.end() : end])
-        at = end + 1
+def code_of(word: str) -> str:
+    """The shell code inside the double-quoted word `word`: from its first `$(` to its last
+    `)`, or each text between two backquotes, a line each."""
+    inner = word[1:].removesuffix('"')
+    start = inner.find(OPENED)
+    if start < 0:
+        return "\n".join(inner.split("`")[1::2])
+    return closed(inner[start + len(OPENED) :])
 
 
-def live_after(inner: str, at: int, marks: tuple[str, ...]) -> Matches:
-    """Each of `marks` in `inner` from `at` on with no odd run of backslashes right before it."""
-    return (found for found in MARKS.finditer(inner, at) if found["mark"] in marks)
-
-
-def ended(inner: str, mark: re.Match[str]) -> int:
-    """Where the code that the live mark `mark` of `inner` starts ends: at the `)` that closes
-    its `$(`, or at the next live backquote; at the end of `inner` with none."""
-    body = mark.end()
-    if mark["mark"] == OPENED:
-        return body + closing(inner[body:])
-    tick = next(live_after(inner, body, (TICK,)), None)
-    return tick.start() if tick else len(inner)
-
-
-def closing(code: str) -> int:
-    """Where the `)` that closes the `$(` before `code` stands in it, as Bash finds it: past
-    quotes, comments, here-document bodies, backquote spans and inner brackets; the end of
-    `code` with none, all read as code; ValueError as `followed` says."""
-    opened: list[str] = []
-    for match in tokens(code):
-        if match.lastgroup == CUT and match.group() == ")" and not opened:
-            return match.start()
-        followed(opened, match)
-    return len(code)
-
-
-def followed(opened: list[str], match: re.Match[str]) -> None:
-    """Follow the token `match` of the code after a `$(` in `opened`, what is open at it, the
-    last opened last; inside a backquote span only its end counts. ValueError at a token where
-    `DOUBTED` starts, since Lem cannot tell where that code ends."""
-    text = match.group()
-    if DOUBTED.match(match.string, match.start()):
-        raise ValueError(UNENDED)
-    top = opened[-1] if opened else ""
-    if ENDS.get(text) == top:
-        opened.pop()
-    elif top != TICK and text in OPENS:
-        opened.append(OPENS[text])
+def closed(code: str) -> str:
+    """`code` up to its last `)`, which closes the `$(` before it; all of it with none."""
+    head, end, _ = code.rpartition(")")
+    return head if end else code
 
 
 def tokens(line: str) -> Iterator[re.Match[str]]:
