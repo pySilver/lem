@@ -13,10 +13,10 @@ Size: full, because the change touches the reader of the hook that guards a buil
    - no test: loud: on the base, a builder's `lem task move SLUG building --line "\$(git push) is the next step"` in the main checkout is refused as a git change, and after the change it runs
 
 3. Shell code inside double quotes still counts as shell code, even when the same argument also has an escaped backtick, so the hook finds the `git push` in ``echo "names \`x\` and $(git push)"`` and in ``echo "names \`x\` and `git push`"``, and refuses a builder that runs either one in the main checkout, as it refuses `echo "$(git push)"` today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`, rows of `test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` (task 1 names them)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
 
 4. A run of backslashes before a backtick or a dollar sign works as it does in Bash (an even number leaves the mark live, an odd number makes it plain text), so the hook finds `git push` in ``echo "\\`git push`"`` and finds no command in ``echo "\\\`git push\`"``.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`, a row of `test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` (task 1 names it)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
 
 5. Single quotes and an unclosed quote work as they do before this change: ``echo 'names \`x\`'`` holds no code, and `` lem task move SLUG building --line "names \`x\` `` (no closing quote) is still refused with the message that Lem cannot read the command.
    - no test: loud: the change reads only a double-quoted word (`QUOTED_CODE`, `code_of` and the double-quoted part of `value_of`), so a single-quoted word keeps its reading, and an unclosed quote stays a ValueError that the hook refuses with "Lem cannot read the line"; both give the base's result, so no row can fail before the change (rule 5 of the tester's rules)
