@@ -51,6 +51,31 @@ flowchart TD
 
 No document of `docs/` names the experts' log, so the plan has no documentation task.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, `gpt-6.3-astra` at `high` (its status line: "GPT 6.3 Astra high"), the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`. It was the only reviewer. A different family from the defender.
+- The defender: Claude Code, Opus 5.5 at `high` (its status line: "Opus 5.5 high").
+
+The say-back agreed with the criteria and with the code, so the list has no question 1. The reviewer gave seven questions, 2 to 8. Each ended settled after one repair, all in commit 9a4c29593. Each is settled by the two and not checked by the review:
+
+2. **Criterion 1's refusal on a machine whose experts cannot run.** `saved` of `src/lem/app/decisions/log.py` read `experts.here` before `taken_of`, so such a machine got `no-expert` and not `decision-form`. Repair: the advisers' read runs only for a decision with an answer (task 1, Decisions). Settled, settled by the two, not checked by the review.
+3. **A second form of the log at the opening of `ladder.md`.** "Each log below is" gives `--what` and `--option` with `--by LEVEL`. Repair: task 2 makes that form every level's but the experts', and the rule's part names the place. Settled, settled by the two, not checked by the review.
+4. **The fix's `lem experts record` line has no `--expert NAME`**, which `COMMAND` of `src/lem/cli/experts/record.py` requires. Level 4 also leaves it out. Repair: the refusal's fix and level 4 name it. Settled, settled by the two, not checked by the review.
+5. **What shows criteria 2 and 4 beyond a write.** Repair: the CLI cases list the saved answers and families, and they take an answerless decision that the installed release wrote through the branch's list and log. They also read the pull request's words on that record. The row `C107-experts-agree` returns the saved families. Settled, settled by the two, not checked by the review.
+6. **The places that supply and count the answers** were not in the rule's part. Repair: the part names them, unchanged, with their branch for no answer. Settled, settled by the two, not checked by the review.
+7. **A false sentence on `taken_from`.** It does not refuse `--what` and `--option` before any answer is read: it accepts them when they match the brief exactly. Repair: the sentence says what the code does. Settled, settled by the two, not checked by the review.
+8. **No cast in a fresh `lem init` project**, so `lem experts brief` refuses with `no-personas`. Repair: the disposable project gets a copy of `.lem/personas` at its `places.cast`. Settled, settled by the two, not checked by the review.
+
+Mechanisms that a repair added:
+
+- Question 2: the condition on the advisers' read in `saved`. It sits on the decision to refuse in `refused` of `src/lem/model/decisions/experts.py`, which rests on criterion 1 ("whoever runs it", "its refusal says how to log the experts' pick"). The reviewer's word: "closed, layer over" that decision, which has its cite.
+
+Raised, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task: task 1 adds `src/lem/app/decisions/log.py` and the row's families (questions 2 and 5). It also gets the `--expert` fix (question 4), the CLI cases for criteria 2 and 4 (question 5), the corrected sentence on `taken_from` (question 7) and the cast copy (question 8). Task 2 adds the opening form and the `record` line of `ladder.md` (questions 3 and 4). The rule's part names the new places and the places that supply and count the answers (questions 2, 3 and 6). Decisions gets the advisers' read (question 2).
+
 ## Decisions
 
 - The refusal goes into `refused` of `src/lem/model/decisions/experts.py`, where the rules of the experts' answers are, and not into the command line: every write of a decision goes through `checked`, so the app's callers and the tests meet the same rule.
