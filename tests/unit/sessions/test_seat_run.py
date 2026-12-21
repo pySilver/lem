@@ -1,5 +1,6 @@
 """One child seat, its task brief, its native reply and its restricted tools."""
 
+import os
 import tomllib
 from typing import TYPE_CHECKING
 
@@ -299,11 +300,11 @@ def test_each_other_claude_reader_reads_the_main_checkout_and_lems_root(
     assert "lem version" not in grill_brief.FOLLOW
 
 
-def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
+def test_a_claude_worker_gets_its_own_scratch_and_a_brief_the_hook_skips(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The child runs Lem's correction hook, which reads its prompt as a turn; the brief opens
-    with the builder's rules, which that hook alone would send as typed words."""
+    """The child needs a short folder of its own for Bash. Its correction hook must also
+    skip the brief, which opens with the builder's rules and looks like typed words."""
     brief = "---\nname: lem-builder\n---\nBuild the task."
     assert corrections.typed(brief)
     sent: list[str] = []
@@ -311,6 +312,10 @@ def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
     def called(
         words: list[str], cwd: Path, environ: dict[str, str], prompt: str
     ) -> bytes:
+        scratch = environ["TMPDIR"]
+        assert environ.get("CLAUDE_CODE_TMPDIR") == scratch
+        assert scratch != str(tmp_path)
+        assert len(os.fsencode(scratch)) <= 33
         sent.append(prompt)
         return msgspec.json.encode(
             {
@@ -322,6 +327,7 @@ def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
             }
         )
 
+    monkeypatch.setenv("CLAUDE_CODE_TMPDIR", str(tmp_path))
     monkeypatch.setattr(seat_process, "call", called)
     seat = Seat(agent="claude", model="opus", effort="high")
     reply = seat_process.run(
