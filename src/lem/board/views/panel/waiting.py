@@ -5,7 +5,8 @@ dependencies allow its session to open, the runs that wait on the Mac, since the
 gives it its turn only when no checks or test runs wait in the load line and it has no hold
 (`board/duties/queue.py`); the cause when the server fails to give its turn; nothing once its
 session starts it. The header's fact "Waits for" and its key line say it, and a queued task's
-card and large card too (`queued_words`)."""
+card and large card too, which once its turn is given both say the large card's head
+(`queued_words`)."""
 
 import re
 from typing import TYPE_CHECKING, NamedTuple
@@ -15,7 +16,7 @@ from msgspec.structs import replace
 from lem.app.owner import sessions
 from lem.board.inputs.names import title_of
 from lem.board.views import telling, words
-from lem.board.views.panel import pulls, shown
+from lem.board.views.panel import heads, pulls, shown
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.panel.common import closed, pull_of
 from lem.board.views.panel.opening import after_ready
@@ -79,12 +80,13 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
 
 def queued_words(world: World, seen: Seen, rows: Rows) -> str | None:
     """What a queued task with dependencies and no hold waits for, as `waits_for` says it,
-    for its card's line and its large card's head in place of the stored lines, which can name
-    a dependency that landed since; None for any other task, or one whose turn was given."""
+    else, once the server gave it its turn, its large card's head: for its card's line and
+    that head in place of the stored lines, which can name a dependency that landed since;
+    None for any other task."""
     if not queued_behind(seen.record.task):
         return None
     waiting = waits_for(world, seen, rows)
-    return None if waiting is None else waiting.text
+    return heads.now_head(seen) if waiting is None else waiting.text
 
 
 def queued_behind(task: Task) -> bool:

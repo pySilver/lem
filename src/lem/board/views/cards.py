@@ -51,7 +51,8 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
 
 def line_of(seen: Seen, where: Standing, title: str, queued: str | None) -> str:
     """The card's line, with the pull request that its chip links in words only; a queued
-    task's line is what it waits for as its header says it (`queued`), when it has one."""
+    task behind others says what its header's "Waits for" says, or its large card's head once
+    its turn is given (`queued`)."""
     said = queued or telling.line(seen.record, where, title)
     landing = seen.record.landing
     if landing is None or landing.pull is None:
