@@ -20,9 +20,9 @@ Size: full, because an autonomous task takes the standard track; the change is o
    4. The row of change 3 still says "You said No, and Lem put it back: no cause of not green".
    - no test: as criterion 1; change 3 pairs only with the change back that his No made (`change_answer.backs_of`), so change 5 pairs with nothing whatever its words
 3. A change that the owner never refused, made by Lem before an approval of his, still reads "Approved by you afterwards (approval 2): it is yours, and no cause of not green", and in each case of criteria 1, 2 and 3 the pull request lists the same lines and is green or not green just as on main before this change.
-   - no test: the change keeps this behavior, and touches neither `green.py` nor `pr_changes.py`; `test_green_gives_the_keys_of_each_input` in `tests/unit/landing/green/test_green.py` holds green for a change back and a later approval (rows `c024-change-back`, `c024-later-approval`)
+   - no test: the row's words are the board's alone and reach no topic, as criterion 1; the pull request's lines and green are in `pr_changes.py` and `green.py`, which the branch does not change and which the import layers keep from reading board code; the builder's report shows them byte for byte the same on the base and the branch
 4. The branch deletes the backlog item of the case it repairs once the checks of criteria 1 to 3 pass, and the two reports the maintainers closed with no code change, and the commit that deletes each one names why it goes.
-   - no test: loud: the three files leave `docs/backlog/`, which `git ls-files docs/backlog` shows; a backlog item reaches no topic
+   - no test: a backlog file reaches no topic; `git ls-files docs/backlog` shows the three files gone
 
 ## How it works
 
@@ -49,7 +49,7 @@ flowchart TD
 
 ## Decisions of the plan
 
-- No new test (decision 3): the defect is silent, but it reaches no topic of `flow.topics` and no compatibility rule (rule 2 of "The rules of a test"); the ask's check of the real views goes into the report as evidence.
+- No new test (decision 3), which the tester's run 2 confirmed on a break of the change that no test on the base catches: the defect is silent, but it reaches no topic of `flow.topics` and no compatibility rule (rule 2 of "The rules of a test"); the ask's check of the real views goes into the report as evidence.
 - The overview's warning after a settled change is out of scope (decision 7): 7a18c8307 (PR 471) on main fixed it and removed its backlog item.
 - The two retired reports leave with no code change, on the maintainers' check under the owner's rule to drop cases that need evidence.
 - The personas' first read flagged only internal words; the criteria take their plainer words with each rule kept, and a second read reads the new text (decision 6).
