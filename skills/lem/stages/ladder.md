@@ -90,7 +90,9 @@ level 4, when the dialectic finds a break. Write the criterion into FILE as the 
 it picked, and log it with that level. The dialectic's: `lem decisions log SLUG --what "criterion
 N" --option "AS YOU WROTE IT" --option "AS THE PERSONA EXPECTED IT" --chose OPTION --by dialectic
 --level "personas=WHAT THEY SAID" --why WHY`. The experts' is level 4's: their brief asks of
-criterion N, with those two options. When no level settles it, it stays as you wrote it, with
+criterion N, with those two options. Each `--option` of that brief is one short line that names
+its version ("as written", "as the persona expected"), since an expert's saved pick is one line,
+and the two full texts go in the brief's `--context`. When no level settles it, it stays as you wrote it, with
 `--by lead --unsettled`. Nothing waits for him: the pull request is not green in any case, since
 he did not approve the criteria. A pick that changed the text of a criterion needs the personas'
 read of the changed text before the approval, since `lem criteria approve --alone` in a task the

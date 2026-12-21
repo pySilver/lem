@@ -27,6 +27,12 @@ LEVEL: Level = "experts"
 FAMILIES = 2
 # The family of an answer whose agent the record cannot tell: never a second family.
 UNKNOWN = "unknown"
+# The lead's own pick when no expert settles the question: the log then needs the question and
+# the options in words, since no experts' record gives them.
+UNSETTLED = (
+    "the lead's pick stands: --by lead --unsettled, with the brief's question as --what, an "
+    "--option for each of its options and no --experts"
+)
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -93,8 +99,7 @@ def unanswered(brief: str | None) -> Refusal:
         CODE,
         f"the experts' question {brief} holds no expert's answer yet",
         f"save each expert's answer with lem experts record --folder {brief} --expert NAME "
-        "--agent AGENT --task SLUG; when no expert answers, the lead's pick stands: --by "
-        "lead --unsettled, with no --experts",
+        f"--agent AGENT --task SLUG; when no expert answers, {UNSETTLED}",
     )
 
 
@@ -123,8 +128,7 @@ def refused(
         CODE,
         f"the experts picked {listed}, and --chose says {chose!r}",
         "--chose takes the one option every expert picked, exactly as the brief gave it; experts "
-        "that split "
-        "settle nothing, and the lead's pick stands: --by lead --unsettled, with no --experts",
+        f"that split settle nothing, and {UNSETTLED}",
     )
 
 
