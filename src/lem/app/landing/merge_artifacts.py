@@ -69,8 +69,8 @@ def items_of(context: Context, proposed: Proposed) -> tuple[str, ...]:
 def against_bar(reads: tuple[JevRead, ...], key: str) -> JevRead | None:
     """Jev's newest read against the bar under `key`; a comparison with an item has a path
     and is never one."""
-    found = [one for one in reads if one.path is None]
-    own = [one for one in found if one.key == key]
+    to_bar = [one for one in reads if one.path is None]
+    own = [one for one in to_bar if one.key == key]
     return own[-1] if own else None
 
 
@@ -95,14 +95,14 @@ def raised_of(landing: Landing, paths: tuple[str, ...]) -> tuple[Raised, ...]:
     """One entry for each item path of `paths` that Jev raised, in their order, with each
     finding of `landing.filed` at that path that passes the rule, in the order of the places."""
     seen = [
-        (place.path, found)
+        (place.path, sight)
         for place in landing.filed
-        if (found := sighting(landing, place)) is not None
+        if (sight := sighting(landing, place)) is not None
     ]
     made = (
         Raised(
             path=path,
-            findings=tuple(found for at, found in seen if at == path),
+            findings=tuple(sight for at, sight in seen if at == path),
             rule=RULE,
         )
         for path in paths
