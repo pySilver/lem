@@ -127,7 +127,10 @@ A question ends with an answer.
 Builds and landings can run together. Lem merges one task at a time.
 Your Mac has separate slots for checks and test runs
 ([`load.slots`](settings.md#configlemmachinetoml), 1 each by default, 0 for no limit).
-Lem stops an agent’s test run at 30 minutes.
+An agent’s test run waits for a slot when it starts with a command from [`checks.tests`](settings.md#checks).
+This also applies inside `bash -c`, `sh -c` or `zsh -c` when the command text has no `$`, backtick or `<<`.
+Other commands and scripts run immediately without a slot, unless `checks.tests` lists them as written, for example `"make test"` or `"./run-tests.sh"`.
+Lem stops each such test run at 30 minutes.
 A queued task’s panel says “It starts when no checks or test runs wait on this Mac.”
 
 ## What the agents of a task can do

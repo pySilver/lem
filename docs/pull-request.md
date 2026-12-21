@@ -28,6 +28,9 @@ The `autonomous` label means the task ran without you. The first line tells you 
   The line gives the builder’s reason and the review’s verdict.
   When more than 20 files lost a test, the fold shows 20 lines and the count of the other files.
   The details show each file.
+- **Looked at**. If an agent could not look at a changed page or take its pictures, the task session did it.
+  This part names the widths and pictures, or why no look was possible.
+  If your version manager names no installed version of a test tool in the worktree, the line gives the fix.
 - **Decided without a person**. See who chose what for you and why.
 - **Decided with the owner**. Check your answers about the track, review, plan and brainstorm.
   Run `lem decisions list <task>` for the story of each decision.

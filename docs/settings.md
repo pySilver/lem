@@ -172,7 +172,7 @@ If a removal stops before it ends, you see the whole task or none of it. The nex
 
 | Key | Default | Use |
 | --- | --- | --- |
-| `load.slots` | `1` | Allow this many landings and as many test runs at once, or `0` for no limit. |
+| `load.slots` | `1` | Allow this many landings and as many [agent test runs](flow.md#many-tasks-at-once) at once, or `0` for no limit. |
 | `serve.port` | `4536` | The local board port. |
 | `serve.tailscale` | `false` | Use `lem serve door on` or `lem serve door off` for [access with your Tailscale login](phone.md#set-it-up-one-time). |
 | `serve.tailscale_port` | `4537` | The port for Tailscale. |
