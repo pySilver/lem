@@ -4,7 +4,8 @@ the tasks that still hold it by the queue's rule (`model/task/behind.py`), or, o
 dependencies allow its session to open, the runs that wait on the Mac, since the board's server
 gives it its turn only when no checks or test runs wait in the load line and it has no hold
 (`board/duties/queue.py`); the cause when the server fails to give its turn; nothing once its
-session starts it. The header's fact "Waits for" and its key line say it."""
+session starts it. The header's fact "Waits for" and its key line say it, and a queued task's
+card and large card too (`queued_words`)."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -66,6 +67,17 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
             else None
         )
     return Waiting(text=words.capital(starts_after(world, seen)), yours=False)
+
+
+def queued_words(world: World, seen: Seen, rows: Rows) -> str | None:
+    """What a queued task with dependencies and no hold waits for, as `waits_for` says it,
+    for its card and its large card in place of the stored line, which can name a dependency
+    that landed since; None for any other task, or one whose turn was given."""
+    task = seen.record.task
+    if task.status != "queued" or not task.after or task.hold is not None:
+        return None
+    waiting = waits_for(world, seen, rows)
+    return None if waiting is None else waiting.text
 
 
 def starts_after(world: World, seen: Seen) -> str:
