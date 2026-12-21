@@ -1,7 +1,8 @@
 """The approval of the criteria and each change of an approved criterion during the build, on
 the card of the criteria. A change says that the pull request is not green for it exactly when
-green counts it (`green.counted`); each other change says why it is no cause of not green: the
-owner approved it afterwards, his Yes confirmed it, his No put it back, or his help made it."""
+green counts it (`green.counted`); each other change says why it is no cause of not green: his
+No put it back, first of all, then the owner approved it afterwards, it puts back the change he
+said No to, his Yes confirmed it, or his help made it."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -120,14 +121,15 @@ def who_of(change: CriterionChanged) -> str:
 
 
 def took_of(record: Record, past: Past, backs: Mapping[int, CriterionChanged]) -> str:
-    """Why a change that green leaves out is no cause of not green: the owner's approval took
-    it over, his No put it back, or it is his, by his Yes or by his help on a breaker; `backs`
-    is each change his No put back, with its change back (`change_answer.backs_of`)."""
+    """Why a change that green leaves out is no cause of not green: his No put it back, before
+    an approval of his after it; his approval took it over; it puts back what he refused; or it
+    is his, by his Yes or his help on a breaker. `backs` is each change his No put back, with
+    its change back (`change_answer.backs_of`), so the refusal is the exact pair, not a text."""
     change, his = past.change, past.taken_over_by
-    if his is not None:
-        return f"Approved by you afterwards (approval {his}): {YOURS}"
     if change.id in backs:
         return BACK
+    if his is not None:
+        return f"Approved by you afterwards (approval {his}): {YOURS}"
     if any(back.id == change.id for back in backs.values()):
         return PUTS_BACK
     if learned_criteria.confirmed(record.task, change):
