@@ -52,3 +52,6 @@ Read `report.md` again after the pass: its builder brought it up to what it did,
 corrected, and its three lists of the defects outside the task, "Fixed on the way", "Seen, not
 filed" and "Filed in the backlog". When its agent refused it the write, its
 reply holds the report's text instead, and you write `report.md` from it word for word.
+A page the pass corrected whose docs rules ask for a look, and that its report does not give as
+`Looked at:`, you look at before `checks`, as `prompts/session.md`, "When a worker cannot read its
+brief or run a check", says.

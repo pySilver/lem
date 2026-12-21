@@ -386,7 +386,8 @@ last run that passed.
    "Seen, not filed" from the record; `## Fixed on the way` and `## Seen, not filed` from
    the builder's reply when it gave those lists, each defect under the bar as the bullet
    `report.md` holds under `## Seen, not filed`, word for word; `## The tests` from its line of removed cases when
-   that line is not `none`; `## Worth a look` with its line on where its change meets another open
+   that line is not `none`; `## Looked at` as below; `## Worth a look` with its line on where its
+   change meets another open
    task's when it gave one, under its own heading, never before the notes' first heading, where
    `propose` reads each line as a should finding that needs a bar call; and `## Migration` when it
    is careful. An ask that names a backlog item the record does not hold (`lem task show SLUG`
@@ -427,6 +428,16 @@ last run that passed.
      verified.
    - `## Migration`, for a careful request only: whether the change holds a migration, and how
      to revert it.
+
+   `## Looked at`, on both tracks and only when `report.md` has such a line: its lines `Looked at
+   by the session` and `Pictures taken by the session`, each check you found blocked with its
+   reason, and a refusal `worker-tool` whose version manager names no installed version, or whose
+   lookup failed or would fetch, with its fix (`prompts/session.md`, "When a worker cannot read
+   its brief or run a check"); never the refusal of a command that would run another file for a
+   word, or holds a `cd` or a change of the PATH that Lem cannot place, whose fix went back to the
+   worker. A
+   task with none of these lines, as a task that changes no page and has no such refusal, writes no
+   such heading.
 
    `## The tests`, when the part "the tests" of `report.md` is not empty, holds that part. A
    disputed test that a builder of the landing names in its reply (the repair of a failed check,

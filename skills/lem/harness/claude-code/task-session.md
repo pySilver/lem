@@ -20,21 +20,19 @@ agtermctl session new --after LAST --cwd DIR --name SLUG --no-select --command "
 
 and never `agtermctl session select`. `LAST` is the last session of the task's workspace in
 `agtermctl tree`, and `--workspace WS` takes the place of `--after LAST` when the workspace has
-none (`adapters/terminal_agterm.py`, `AgtermTerminal.place_of`): the task's session goes after
-the last session of its workspace, so the one the owner keeps first stays first, and it never
-takes the focus, and only the owner's own act selects it. `DIR` is the
+none (`adapters/terminal_agterm.py`, `AgtermTerminal.place_of`), so the session the owner keeps
+first stays first, and the new one never takes the focus. `DIR` is the
 main checkout, also for a task with a worktree, which the session reaches by its path
 (`owner-steps.md`, "A folder's trust"). A trial on 2026-11-21 (agterm 0.41.1 serving and 0.43.0
 installed, Claude Code 2.1.330) showed:
 
-- The session opened at the top level of the workspace and was not selected, and the selection
-  stayed where it was.
+- The session opened at the top level of the workspace, and the selection stayed where it was.
 - A probe on 2026-11-23 (agterm 0.41.1 serving) put `move --to bottom` after the workspace's last
   session and its companions, and `--to top` before the owner's first session. A companion,
   `session new --parent` or `session overlay open --companion` (`lem board`), went after the last
   companion of its session with no move.
 - `session new` takes no environment, so `LEM_TASK` is in the launch line, and `ps eww`
-  showed the variable in the Claude process. A builder inherits it.
+  showed the variable in the Claude process.
 - `LOGIN_SHELL` is the owner's login shell by absolute path (`dscl . -read /Users/NAME UserShell`):
   agterm starts the command with its own `PATH`, and only the login shell finds `claude` the way
   the owner's terminal does. The line passes no flag that widens the session's permissions.
@@ -60,7 +58,7 @@ A launch writes the file only when
 no file has that name (`kernel.files.publish`, a link one writer wins), and nothing of Lem removes
 one (86,675 bytes for the texts of the task standing-texts-in-the-system-prompt, 2026-12-12): the
 saved launch line of a task open across releases names its file. So a relaunch of agterm after
-`brew upgrade`, which keeps Lem's home folder, starts Claude Code with the old release's file. The
+`brew upgrade` starts Claude Code with the old release's file. The
 header's steps come first: "First: is this the session that carries the task?" of
 `prompts/session.md` closes a pane a newer session replaced, and when `lem version` gives another
 `version` or `root` than the header names, the session goes on in its phase with its texts and
@@ -73,8 +71,7 @@ interactive session, when no turn runs and the prompt box is empty, never with `
 fires no SessionStart hook and unloads the old module, also when the new one fails (Claude Code
 2.1.346, 2026-12-13), so a reload that does not take gets its one line from the app's
 `corrections` hook, at the owner's first prompt from 60 s after the try (`hooks.reloads`), and no
-second try. The texts in the system prompt stay those of the launch, since nothing rewrites its
-file (above).
+second try. The texts in the system prompt stay those of the launch (above).
 
 `lem session open` refuses with `claude-too-old` and the update line, before agterm opens a pane,
 when `claude --version` of the first `claude` on the caller's `PATH` names a release below 2.1.98,
@@ -86,7 +83,7 @@ on reasoning, since Lem ran them only on 2.1.346.
 
 `lem session open` puts the model and the effort of `seats.session` on the launch line
 (`claude/opus:high` when no file names the seat); a part that a named seat leaves out is the
-owner's default of Claude Code. When the project has no enabled install of the plugin `lem@lem`, the
+owner's default of Claude Code. When the project has no enabled install of `lem@lem`, the
 line adds `--plugin-dir` with the app's own data folder, which has the plugin's shape, so that the
 task's session loads the plugin of the same build as the app. On a Homebrew install it names that
 folder through Homebrew's `opt` link (`kernel.paths.lasting`), as the header's root and `lem
@@ -95,7 +92,7 @@ hooks still answered after the link moved and its old folder was removed (Claude
 print mode, 2026-12-13). That holds where no Lem is installed: with an older Lem installed for the project, the `lem` on such a session's
 `PATH` is the installed one (lem-scratch, Claude Code 2.1.330, 2026-11-21), so a clone is tried with
 the installed plugin switched off. A launch with `--model` and `--effort` ran (the same day).
-On a Mac whose switch in Lem's home folder says `main` (`lem use main`), the line always adds
+On a Mac whose switch in Lem's home folder says `main` (`lem use main`), the line adds
 `--plugin-dir` with the link `main/current` of Lem's home folder, also where the project enables
 `lem@lem`, and puts `LEM_PLUGIN_COMMIT=COMMIT`, the full commit the link names at the launch,
 beside `LEM_TASK`. Claude Code keeps the link as the plugin's root (Claude Code 2.1.346,
@@ -110,7 +107,7 @@ task") has no session of its own: `lem session open SLUG --why here` launches no
 nothing and moves nothing. That session has no `LEM_TASK` and runs on its own model, not on
 `seats.session`. Its close puts the close on record at once, runs no `agtermctl session close`,
 whatever its `--why` and `--when-unselected`, and its result says `kept`; from then on the session
-carries the task no more, and the next phase opens a session of its own as above.
+carries the task no more, and the next phase opens a session of its own.
 
 `lem session close SLUG [--session ID] --why ...` logs the close and then runs `agtermctl session
 close --target ID --undoable`. An `ID` is refused unless Lem opened it for that task (an older one
@@ -130,7 +127,7 @@ followed when its signs read (never the guard's status message), and for a live 
 (the harness's reader, `adapters/claude_signs.py`): `sign`, the time of the newest turn of its main thread or a subagent, `shell`,
 whether a shell command of it runs, `signs`, whether the two could be read, `turn`, whether
 the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be told (null),
-`ended`, the time that turn ended (null while it runs or when it cannot be told), `limit`, the
+`ended`, the time that turn ended (else null), `limit`, the
 plan's usage limit that ended that turn (Claude Code's 429 record: its moment, and the model its
 words name or null; null for any other turn), `api_error`, whether an API error ended that turn,
 the limit's or another, and `waits`, `next_try` and `wake_unread`: since when it waits for the
@@ -170,7 +167,7 @@ a merge: the summary took the handoff's form, and the state came back after it (
 
 The plugin's third hook of a task's session is `PreToolUse` with the matcher
 `Bash|Edit|Write|MultiEdit|NotebookEdit`, `lem-hook reach` through `hooks/run`, one process that
-runs the reach rule ("The reach rule", below) and then, for a Bash call that rule lets through,
+runs the reach rule (below) and then, for a Bash call that rule lets through,
 the load fence: each test run of a task's agent goes through `lem fence`, which
 takes a place of the machine's count of test runs, `[load] slots` of `~/.config/lem/machine.toml`
 (1 when the file names none; 0 is no count); the landings have a count of their own of the same
@@ -185,17 +182,21 @@ typed.
 It reads `[checks] tests` from the team's file that counts for the main checkout, never the
 task's branch, splits the Bash line into its parts at each unquoted `&&`, `||`, `;`, `&`, `|`,
 parenthesis, `$(`, backquote and new line, and calls a part a test run when its words, past
-leading `NAME=value` words and the wrapper words `timeout N`, `time` and `env NAME=VALUE`, begin
-with an entry. A part that runs `lem` (`lem fence -- TEST`, `lem serial -- TEST`) is none: each
+leading `NAME=value` words and the wrapper words `timeout N`, `time` and `env -u NAME
+NAME=VALUE`, begin with an entry. A part that runs `lem` (`lem fence -- TEST`, `lem serial -- TEST`) is none: each
 takes its place itself, and `lem serial` takes it before the serial lock, as a landing does.
 With a test run in the line, the hook prints Claude Code's deny, whose reason reaches the agent
 as the call's result: one line, the agent's own with `lem fence -- ` before each test part, so
 `cd DIR && TEST | tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`, and
 `timeout 900 TEST` as `lem fence -- timeout 900 TEST`. With `slots = 0` the hook holds no
 command. The hook reads no load average and no `[load] start`. With no list, any other line or
-any failure of the fence, it holds nothing, and the command runs. A test behind `bash -c`, a
-script or a command the list does not name goes past the hook; each take of a place counts such
-runs in `places.log` (`outside`).
+any failure of the fence, it holds nothing. A test behind one literal
+`bash -c`, `sh -c` or `zsh -c` (a command text with no `$`, no backquote and no here-document)
+takes its place: the hook reads the text as a line of its own, and `bash -c 'TEST' 2>&1` comes
+back as `lem fence -- bash -c 'TEST' 2>&1`. A command the list names as written (`make test`,
+`./run-tests.sh`) takes its place too. A script, a wrapper with a file in place of `-c`, a text
+with a `$` and a command the list does not name go past the hook, which opens no file; each take
+of a place counts such runs in `places.log` (`outside`).
 Each Bash call of a task's agent pays the hook's read of the team's file, usually two runs of git
 that start together, `for-each-ref` and `cat-file --batch`. These cases start more, each after
 the one before (`src/lem/hooks/git_files.py`): a `merge-base` for each branch it reads, origin's
@@ -207,8 +208,7 @@ answers that the file is missing, one a commit in each read, which the read of t
 base starts for an object of another type at the file's path too, and the scan only while no
 branch but the checked-out one holds the file; the reads once more for a base that the default's
 file names; and a `hash-object` when the checkout is on the base and its working file's bytes
-differ from the newer copy's committed file, after an edit or with a local base older than
-origin's, and none for a deletion. One more run adds about 10 ms from Python at a load of 42 on the owner's Mac
+differ from the newer copy's committed file, and none for a deletion. One more run adds about 10 ms from Python at a load of 42 on the owner's Mac
 with 10 cores, and more at a higher load (2026-12-11, the docstring of `git_files.py`); all the
 runs of one read have 2 s together, `GIT_WAIT`, past which the read gives up and the hook holds
 nothing. The medians come from a throwaway repository with origin's default recorded, which meets
@@ -218,9 +218,9 @@ bytecode compiled, as an install has it, at a load of 40 to 50 on the owner's Ma
 Lem 0.4.28, whose read is at most two runs, took 68 and 124 ms against 41 and 75 ms off the base
 and 144 and 161 ms against 80 and 94 ms on the base, in the same sets.
 
-So a builder writes `lem fence -- ` before each test command from its first run, and is not denied:
-the briefs say so. `lem fence -- COMMAND` waits in the gate's line, behind the test runs that wait
-before it and no landing, for a free place of the test runs and its turn; it writes
+So a builder, as its brief says, writes `lem fence -- ` before each test command from its first
+run. `lem fence -- COMMAND` waits in the gate's line, behind the test runs before it, for a free
+place; it writes
 one line on standard error with what it waits for and the runs before it, when that changes and
 again every 5 minutes; then it takes the place, runs the command, whose output and exit are its
 own, ends what the command left in its process group, and frees the place. Past 30 minutes it
@@ -231,8 +231,8 @@ wait, the agent runs it as a background command and
 goes on with its task; a foreground call that waits longer than the tool's limit ends
 before the test runs. A stop of the background command, a term or the end of any process above the
 fence, ends the wait and takes it out of the line. At the end of a process above, it writes one
-more line: the test did not run. So a fence started with a shell's `&` in a foreground call stops
-when that call's shell exits, and says so. Not run yet: a deny in a live Claude Code session (the
+more line: the test did not run. So a fence started with `&` in a foreground call stops when
+that call's shell exits. Not run yet: a deny in a live Claude Code session (the
 hooks level runs `hooks/run` with an event and a stand-in load), and a stop by Claude Code's own
 tool.
 
@@ -311,7 +311,7 @@ such a pane only with a `StopFailure` entry of `mailbox-chat.py claude-hook` in 
 settings: with it, two mails woke a pane after a 429 within a second each (the probe of
 2026-12-11, Claude Code 2.1.345, task plan-limit-waits-and-wakes-in-place). Lem never writes that
 entry; `lem doctor`'s row names it when it is missing, with the block to add, and fails until it
-is there. Without it the mail waits in the pane's mailbox and the pane does not wake. A line reaches the agent only when its turn ends, since the
+is there. A line reaches the agent only when its turn ends, since the
 waiter keeps mail while a turn is busy (`mailbox-chat.py`, `Waiter.loop`, read 2026-11-22): a
 `replaced` line ends no turn that runs, and the old pane closes itself when that turn ends. Mail is kept in memory only,
 so a pane that was restarted has lost it; a wake nobody took shows on the board after 10 minutes,
@@ -345,5 +345,5 @@ same transcript, but for Lem's launch line and brief, and for a turn that opens 
 a `!` shell line or of a local command. So a sentence he typed in another session, or wrote on a
 page or in a reply, is not there. A subagent's shell carries its session's
 `CLAUDE_CODE_SESSION_ID` (a probe on 2026-12-11 printed the parent's id in a subagent), so the
-transcript cannot tell a subagent from its session, and "The reach rule" refuses a command in the
-owner's name from every agent the session starts.
+transcript cannot tell a subagent from its session, and "The reach rule" refuses such a command from
+every agent the session starts.

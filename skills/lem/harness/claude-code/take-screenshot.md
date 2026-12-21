@@ -35,4 +35,12 @@ own uses that. Else use a short script (phone checked with Chrome 157.0.8103.51 
 26.9.0 on macOS, 2026-11-20). Give the browser the same throwaway home, profile and mock
 keychain. Use a driver also to wait for a page that draws after load.
 
+A built page at several widths: one driver run over the page's file (`file://` and its absolute
+path) or the project's own server, with the same throwaway home, profile and mock keychain, which
+it removes after the run. For each width, `Emulation.setDeviceMetricsOverride` with that
+width (`mobile` true for a phone's), `Page.navigate` to the page, a wait for `Page.loadEventFired`
+(an `errorText` in the answer of `Page.navigate` is a width not looked at), then
+`Page.captureScreenshot` into `media/PAGE-WIDTH.png`.
+The plain call above, one for each width, is checked at 1440 only.
+
 For a native window or a terminal, say in one line why you took no picture.

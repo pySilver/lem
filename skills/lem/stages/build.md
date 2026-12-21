@@ -239,7 +239,12 @@ relative to the repository's root, never a path inside the worktree.
 - **what the owner gets**, in one or two sentences, and how to see it. When behavior changed, the
   run that shows it follows them, told as `prompts/writing.md` tells a story, with the chart of a
   new flow and the builders' pictures of `media/`, or, for a change to what a person sees that has
-  none, a builder's one line of why it took none (`No picture: REASON`);
+  none, a builder's one line of why it took none (`No picture: REASON`). A builder's or the
+  writer's `No picture:` or `Not looked at:` line because its seat could not start a browser is
+  yours to take (`prompts/session.md`, "When a worker cannot read its brief or run a check"): your
+  pictures and your line `Pictures taken by the session` or `Looked at by the session: PAGE at
+  WIDTHS` take its place. The worker's line stays, with your reason beside its own, only when you
+  could not take the look either;
 - **the criteria**: each criterion of the plan with the tests that hold it. Before the report, write
   under each criterion in the plan its tests, as the tester's reports give each line (`- test:
   ...`, or `- no test: REASON` for a criterion that rule 2 of "The rules of a test" gives no

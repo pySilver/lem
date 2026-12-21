@@ -97,21 +97,60 @@ more: the task's next session is a new one, also when a queued task's turn comes
 A line `feature:` in `session.md`, `opened because: sync` and the wake `lem: SLUG sync` each send
 you to `SKILL_DIR/stages/feature.md` first.
 
-## When a worker cannot read its brief or start a test
+## When a worker cannot read its brief or run a check
 
 If a required read fails, verify the path against the brief, the installed root from
 `lem version` or the project's lessons. Give the worker the exact text you can read there.
 If you cannot read it either, report what blocks the step.
 
+A worker that cannot run a check (a test, a picture, a look at a built page) reports the check,
+the exact call with its repository and its working folder, and why. This holds for each worker's
+reply or report you read, in the build and in the landing: a builder of the plan, the writer, the
+fast track's builder, the polish pass and each later builder job of `SKILL_DIR/stages/land.md`.
+Check the report, and take the check yourself with the capability you have; when you cannot,
+report the block with both reasons. No new command, no new file and no question to the owner.
+
+A worker's `No picture:` or `Not looked at:` line because its seat cannot start a browser is
+yours to take with `take-screenshot`, before the task's next step:
+
+- **A picture of the product**: the "before" on a probe at the commit the branch starts from
+  (`lem probe add SLUG --at BASE`), the "after" in the task's worktree, with the same window size
+  and the same sample content, as `SKILL_DIR/prompts/writing.md`, "A screenshot", says. Start the
+  product the way the project's `AGENTS.md` says, and remove the probe after the picture.
+- **A look at a built page**: the page as the project's build of its docs wrote it, at each width
+  the project's rules ask for, one picture each in `media/` as `PAGE-WIDTH.png`.
+
+Take the look on the tip of the page's last change: a page that the polish pass corrects is looked
+at again after the pass and before `checks`, and so is a page that a later repair of the landing
+changes. Then write the result into `report.md` in place of the worker's line: `Looked at by the
+session: PAGE at WIDTHS` or `Pictures taken by the session`, with the pictures as `report.md`
+shows a builder's. A width whose picture did not come stays `Not looked at: PAGE at WIDTH,
+REASON`. A check you did not take when your phase ends goes into `handoff.md` under Open. The
+worker's exact call, with its absolute paths, stays between it and you: `report.md` and the pull
+request name the check and its result with paths inside the repository.
+
 On `test-queue`, `workspaces-write` or `worker-sandbox` before a test, check the worker's
-call against the project's own instructions, `checks.tests` and `checks.serial`. Verify
-the files, the working folder and the repository. Build the command yourself. Run only
-that test from that folder, with the same repository and gate:
+call against the project's own instructions, `checks.tests` and `checks.serial`. A test is a
+command whose words begin with an entry of `checks.tests` (a listed `make test` too), also inside
+one literal `bash -c`, `sh -c` or `zsh -c`; a script of the worker's own stays its own, and you do
+not read it. Verify the files, the working folder and the repository. Build the command yourself.
+Run only that test from that folder, with the same repository and gate:
 
 ```bash
 lem --repo WORKTREE fence --for-worker SLUG -- COMMAND
 lem --repo WORKTREE serial --for-worker SLUG -- COMMAND
 ```
+
+A refusal `worker-tool` of either is no block that you can take. When the version manager names no
+installed version of the test's tool in that folder, or its lookup failed or would fetch a version,
+its fix is the developer's step: put the refusal with its fix in `report.md` and the notes of the
+pull request, never as a question. When the line would run another file for a word than the
+developer's shell runs (two versions of one tool, or a version's folder before `.venv/bin`), or
+holds a `cd`, `pushd`, `popd`, `source` or change of the PATH after which only the shell can tell
+the folder or the file of a later part, give the worker the refusal's fix as you give it a test's
+exit and output, and put it in no note. A test
+that fails on `Operation not permitted` for a path outside the sandbox's grants is a refusal of
+the sandbox with that path, never a defect of the code: report it so.
 
 The session takes the place. The test uses the Mac sandbox or Codex on other systems. Give the worker the
 exit and output for its next step or repair. If you cannot verify or run the test this

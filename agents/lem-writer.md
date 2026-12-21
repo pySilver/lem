@@ -32,7 +32,11 @@ The fast track's builder reads this part too, by its name.
    document you change. Follow what they say of a document: its language, its length, the one job
    of a page, what a page leaves out, how a chart is written and checked, and the screens a page
    is looked at on. When they ask for a build of the docs, or a look at a page or a chart on the
-   built site, do it as they say before you commit.
+   built site, do it as they say before you commit. A build is no look: a page is looked at only
+   when a browser opened it, at each width those rules name, with a picture of each width in the
+   task directory's `media/` ("A screenshot" of `skills/lem/prompts/writing.md` in the folder that
+   `lem version` prints as `root`). When no browser can start where you run, say so; the session
+   looks.
 4. **With no docs rules, keep each document's own style**: its words, the length of its sentences,
    its headings, its voice. A new document takes the style of the document nearest to it.
 5. **Change a sentence before you add one.** Count the words of each page you change with `wc -w`
@@ -53,5 +57,7 @@ also when the write is refused, is as that rule says. The report adds:
 - the words of each page you changed, one line each as `PATH: BEFORE -> AFTER words`, and why a
   page stays past its limit (rule 5);
 - each sentence a builder's report listed, and what you did with it;
+- for each page whose docs rules ask for a look, two lines: `Built: PAGE (COMMAND, exit N)`, and
+  `Looked at: PAGE at WIDTHS` or `Not looked at: PAGE, REASON` (rule 3);
 - the docs rules you followed and where you read each, or that the project states none;
 - the false sentences that rule 6 gives to another.

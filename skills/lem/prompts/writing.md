@@ -116,6 +116,14 @@ is shown with a screenshot, taken with `take-screenshot`:
 When you could not take one (the product does not start here, the view needs a login you do not
 have), say so in one line with the reason, and never describe it as if you saw it.
 
+**A look at a built page.** A build of the docs is no look: a page counts as looked at only when a
+browser opened it. A look at a page on the built site, at each width the project's rules name, is
+a check, not the change's evidence. Its pictures go in `media/` as `PAGE-WIDTH.png`, and the report
+names the widths in one line (`Looked at: docs/guide.md at 375, 390, 430, 820 and 1440`), so the
+cap of three pictures counts only the pictures the report shows. A width counts only when its
+picture is in `media/` at that width. A width whose picture did not come is a line of its own,
+`Not looked at: PAGE at WIDTH, REASON`.
+
 ## A sketch
 
 A sketch shows the owner, before the build, an outcome he will see: the page or the layout with

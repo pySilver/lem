@@ -20,7 +20,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    view as the base shows it, before your first edit, and the "after" of the same view once the
    change is made, into the task directory's `media/` as a pair (`media/NAME-before.png`,
    `media/NAME-after.png`). When you cannot take one (the product does not start here, the view
-   needs a login this machine does not have), keep the reason in one line for your reply. A change
+   needs a login this machine does not have), keep the reason in one line for your reply; when no
+   browser can start where you run, the task's session takes them. A change
    that shows nothing on a screen takes no picture.
 3. **Prove the criterion before the edit.** Use rule 2 of "The rules of a test" in
    `.claude/agents/lem-tester.md` of the main checkout, else `agents/lem-tester.md` under
