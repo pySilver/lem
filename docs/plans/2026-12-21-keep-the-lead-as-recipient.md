@@ -85,3 +85,36 @@ Search: `child_of`, `child`, `LEM_SEAT_WORKER`, `LEM_REVIEW`, `followed`, `reach
 ## Tests
 
 The fix's bug was silent (the reply waits, and nothing is red) and reaches the owner's decision, a topic: criteria 1 to 5 take tests by the tester's rule 2, and the new key of a line and of an act takes the two-release case of task 1. Criterion 6: no test, the change adds no step. Criteria 7 and 8: no test, their evidence is a file of the task directory.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml` (this machine's choice); its status line showed "GPT 6.3 Astra high". Another family than the defender's.
+- The defender: Claude Code; its status line showed "Opus 5.5 high".
+
+The say-back agreed with the criteria and with `hooks/session.py:child_of` and `reply_line.py:followed`: no question 1. Six turns, eleven questions, all repaired in 8a6f07cbb; the bound of the rules is 46 turns.
+
+The list, as the reviewer gave it, and how each ended:
+
+- 2. Which result governs an open of the release before? Repaired by splitting decision 9: v0.4.37's rule on the lines that release wrote, the base's child rule on the lines written after the update. It held: a 0.4.37 lead A, a reviewer R, then A's compact after the update still names R (criterion 3), and a probe's `startup` there still wins (criterion 2). A design choice: the kept split against a reversed rule for those lines; `stages/plan.md`, step 5, takes it (see "Picks of the ladder").
+- 3. How is the open told when the lead's first line is lost, and what of a keyless helper after a marked lead? Repaired with `launch` on the `Open` act (true, false, absent) and the mark's rule in a marked open: only a line with the mark counts. The reviewer closed it as a layer over decision 9 (cited: criterion 4, both experts), and, since question 2 names the same decision, it is a design choice with question 2.
+- 4. How does a here open keep helpers out? Repaired: the same id, a `clear` or a `resume` in the owner's pane, never a `startup` of another id. It held: a probe that resumes its own conversation in a here pane is accepted, and the repair's text dropped the base's child exclusion. A design choice; step 5 takes it.
+- 5. How does the Codex fallback meet criterion 2? Repaired at the cause: the fallback goes, the Codex launch line sets the mark empty for its shell commands (`-c shell_environment_policy.set.LEM_LAUNCH=""`), task 1 checks it, and a leak goes up the ladder. Settled by the two, not checked by the review.
+- 6. What makes a positive mark reliable on Claude Code? Repaired: `launch: true` only after the hide was written to `CLAUDE_ENV_FILE`, else `false` and a warning. It held, a layer over the planner's choice to hide the mark through `CLAUDE_ENV_FILE` (no cite): after a failed hide of the lead, a probe inherits the mark, hides it in its own file and writes `true`. A design choice; step 5 takes it.
+- 7. Does the rule also govern `worker_start.lead_line`? Repaired: task 2 makes `lead_line` the newest line with the mark. It held: after a hand-over from a Claude lead to a Codex lead, the old pane's late compact (`handing.handed` closes it later) makes `lead_line` name the old Claude lead while the reply follows the open. A design choice; step 5 takes it.
+- 8. What proves criterion 7? Repaired: task 3 runs the branch's hook through `LEM_HOOK_BIN`, proves it by the key `launch`, reads the recipient after the probe and after the re-run, and finds the reply's text in the re-run's transcript. Settled by the two, not checked by the review.
+- 9. Which task owns the delivery paths? Repaired: task 1 owns `live.session_of` and `listing.entry`, each row checks both. It held on an unanswered wake; refuted: `again_wakes.one` and `fresh` take `current` from `live.live_of`, which names only a live, answered session (`addons/inbox/live.py:17-18, 29-35`). The reviewer withdrew it. Settled by the two, not checked by the review.
+- 10. Which case proves the two-release write rule? Repaired: task 1 checks the old keys on a framed line, a here line and an `Open` act, read by v0.4.37's reader. Settled by the two, not checked by the review.
+- 11. Who owns the exact launch lines? Repaired: task 1 names the whole-list launch tests, task 4 the launch examples of the two harness files. Settled by the two, not checked by the review.
+- 12. Which task checks the evidence of the record? Repaired: task 3 writes the part "Record" of `evidence.md` from the two tasks' `sessions.jsonl`, transcripts and events. Settled by the two, not checked by the review. The reviewer's read of those files: both Codex rollouts open with "You are one reviewer on a panel.", rounds 4 and 5 of reach-the-task-session ran at 07:59:49 and 09:31:56 UTC, and the last `startup` of lem-subagents-keep-cache-an-hour at 03:10:58 follows a hand-over at 03:10:57.
+
+Mechanisms the repairs added:
+
+- `launch` on the `Open` act (question 3): a layer over decision 9, cited (criterion 4, both experts).
+- the hide's write checked, and the warning (question 6): a layer over the planner's choice to hide through `CLAUDE_ENV_FILE`, with no cite; a design choice.
+- the Codex launch line's policy (question 5): at the cause.
+
+Raised after the first turn: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task: task 1 takes the `Open` act's key, the openers, the hide of the hook, both callers of `reached`, the two-release case and the whole-list launch tests, and its "Environment" part checks Codex too; task 2 takes `lead_line`, keeps the child marks this release and files their removal; task 3 takes the branch's hook, the intermediate reads, the reply in the transcript and the part "Record" of `evidence.md`; task 4 takes the two launch examples.
