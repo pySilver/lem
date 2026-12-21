@@ -25,7 +25,8 @@ type Clock = Callable[[], datetime]
 
 class Asked(Frozen, frozen=True, kw_only=True):
     """The wait asked for: the task, the statuses or the kind that end it, the companion and
-    the quiet file that end it too, and the seconds between two looks."""
+    the quiet file that end it too, the seconds between two looks, and the stable token of the
+    companion's own pane, which the wait keeps from its first read of it (`followed`)."""
 
     slug: str
     until: tuple[str, ...] = ()
@@ -33,6 +34,7 @@ class Asked(Frozen, frozen=True, kw_only=True):
     companion: str | None = None
     quiet: str | None = None
     every: float
+    companion_pane: str | None = None
 
 
 def wait_for(
@@ -44,11 +46,27 @@ def wait_for(
     quiet = began
     ended = None
     while ended is None:
-        moments = wait_ends.Moments(began=began, quiet=quiet, now=clock())
-        ended, quiet = looked(here, asked, before, moments)
+        asked = followed(here, asked)
+        ended, quiet = looked(
+            here,
+            asked,
+            before,
+            wait_ends.Moments(began=began, quiet=quiet, now=clock()),
+        )
         if ended is None:
             pause(asked.every)
     return ended
+
+
+def followed(here: Here, asked: Asked) -> Asked:
+    """The wait asked for, with the stable token of its companion's left pane once a read
+    gives one: the pane of the companion's own program, opened with it, which the wait follows
+    from then on, also when agterm moves the other pane into the left one at that program's
+    end."""
+    if asked.companion is None or asked.companion_pane is not None:
+        return asked
+    token = waiting.left_token(here, asked.companion)
+    return msgspec.structs.replace(asked, companion_pane=token)
 
 
 def looked(

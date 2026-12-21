@@ -1,6 +1,7 @@
 """`lem session wait`: end when the task's status is one of those named, when a new entry of a
 kind is put on its record, when its newest session is gone, with a companion when that companion
-of the waiting session is gone, or with a quiet file when it has not changed for 45 minutes
+of the waiting session is gone (the pane of its own program, by the stable token its left pane
+held at the wait's first read of it), or with a quiet file when it has not changed for 45 minutes
 (`session.cmd_wait` on `main`).
 
 An entry's kind is the `kind` of the task's journal (`state`, `span`, `decision`, ...) or of an
@@ -16,6 +17,7 @@ import msgspec
 from lem.app.sessions import agents, log, seen
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
+from lem.ports.terminal import LEFT
 from lem.records.base import Frozen, Moment
 from lem.store import tasks
 
@@ -23,6 +25,7 @@ if TYPE_CHECKING:
     from datetime import datetime, timedelta
 
     from lem.app.sessions.here import Here
+    from lem.ports.terminal import Foreground, Side
 
 # How long `--quiet FILE` waits with no change of FILE before it ends: 45 minutes, the guard's
 # number for a session with no sign of work, as a guess for a talk.
@@ -85,15 +88,46 @@ def gone_session(here: Here, slug: str, now: datetime) -> str | None:
     return None if carried else newest.session
 
 
-def gone_companion(here: Here, companion: str, waited: timedelta) -> bool:
-    """Whether the companion `companion` of the waiting session is gone: not in the terminal,
-    or no agent runs in it once the wait has lasted `agents.STARTING` seconds
-    (`session.gone_companion` on `main`); False when the terminal did not answer."""
+def left_token(here: Here, companion: str) -> str | None:
+    """The stable token of the left pane of the companion `companion` now; None when the
+    terminal did not answer, does not list it or gave no token for that pane."""
     try:
         shown = seen.look(here)
     except Refusal, Unanswered:
+        return None
+    listed = shown.pane(companion)
+    token = None if listed is None else listed.left
+    return None if token == LEFT else token
+
+
+def gone_companion(
+    here: Here, companion: str, pane: str | None, waited: timedelta
+) -> bool:
+    """Whether the companion `companion` of the waiting session is gone: not in the terminal,
+    no pane of it holds `pane`, the stable token of its own program's pane, or no agent runs in
+    the pane that holds it (the left one with no token) once the wait has lasted
+    `agents.STARTING` seconds; False when the terminal did not answer."""
+    try:
+        side, ground = holding(here, companion, pane)
+    except Refusal, Unanswered:
         return False
-    if shown.pane(companion) is None:
+    if side is None:
         return True
     started = waited.total_seconds() >= agents.STARTING
-    return started and agents.agent_runs(shown.ground(companion)) is False
+    return started and agents.agent_runs(ground) is False
+
+
+def holding(
+    here: Here, companion: str, pane: str | None
+) -> tuple[Side | None, Foreground]:
+    """The pane of the companion `companion` that holds the stable token `pane` now (the left
+    one with no token: agterm moves the right pane's terminal into the left one when the left
+    one's program exits), and the program in it; None and None when the terminal does not list
+    the companion, or no pane of it holds the token."""
+    shown = seen.look(here)
+    listed = shown.pane(companion)
+    if listed is None:
+        return None, None
+    left = pane is None or listed.left == pane
+    side = LEFT if left else here.ports.terminal.slot(companion, pane)
+    return side, None if side is None else shown.ground(companion, side)

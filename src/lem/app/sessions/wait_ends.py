@@ -36,11 +36,14 @@ def otherwise(
 def companion_end(
     here: Here, asked: Asked, base: waiting.Waited, moments: Moments
 ) -> waiting.Waited | None:
-    """The end by a companion of the waiting session that is gone, counted from the wait's
-    own start, whatever hold stands."""
+    """The end by a companion of the waiting session that is gone, read in the pane of the
+    token the wait keeps for it and counted from the wait's own start, whatever hold stands."""
     began, now = moments.began, moments.now
     companion = asked.companion
-    if not companion or not waiting.gone_companion(here, companion, now - began):
+    if not companion:
+        return None
+    pane = asked.companion_pane
+    if not waiting.gone_companion(here, companion, pane, now - began):
         return None
     say = (
         f"the companion {companion} of {asked.slug} is gone before the status came, and the "

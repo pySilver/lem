@@ -328,10 +328,11 @@ def the_prompts_hold(hold: Hold | None) -> None:
 
 @dataclass
 class Clocked:
-    """The workspace of a wait row, the stand-in clock, and the step each pause takes, by its
-    number."""
+    """The workspace of a wait row, its stand-in terminal, the stand-in clock, and the step
+    each pause takes, by its number."""
 
     place: Here
+    terminal: PromptTerminal
     steps: dict[int, str]
     now: datetime = START
     pauses: int = 0
@@ -353,6 +354,17 @@ class Clocked:
             self.changed(hold=None)
         elif step == "planned":
             self.changed(status="planned")
+        elif step == "promoted":
+            self.promoted()
+
+    def promoted(self) -> None:
+        """The defender's agent ends, and agterm moves the reviewer's terminal, Codex at its
+        prompt, into the left pane of the pair: no pane holds the defender's token."""
+        terminal = self.terminal
+        terminal.slots = {REVIEWER: "left"}
+        terminal.panes[PAIR.id] = replace(PAIR, left=REVIEWER)
+        terminal.grounds[PAIR.id] = CODEX
+        terminal.splits.pop(PAIR.id)
 
     def changed(self, **fields: object) -> None:
         """The task's record with `fields` over its task, as the command or the lead writes it."""
@@ -365,9 +377,9 @@ class Clocked:
 
 class Waits(NamedTuple):
     """A wait row: `--until`, whether the talk's quiet file is named, the pause that lifts the
-    hold and the one that ends the talk, the status and the hold word the wait ends with,
-    whether it ends on the quiet file, and whether `--companion` names the pair's session, whose
-    defender's agent ended, so that the wait ends `gone`."""
+    hold, the one that ends the talk and the one at which the defender's agent ends, the status
+    and the hold word the wait ends with, whether it ends on the quiet file, and whether
+    `--companion` names the pair's session, so that the wait ends `gone`."""
 
     until: str
     quiet: bool
@@ -405,13 +417,13 @@ WAITS = [
         Waits(
             LEAD,
             quiet=True,
-            steps={},
+            steps={2: "promoted"},
             status="building",
             hold=None,
             by_quiet=False,
             gone=True,
         ),
-        id="lead-ends-gone-on-a-dead-defender-while-the-hold-stands",
+        id="lead-ends-gone-when-the-reviewer-takes-the-dead-defenders-pane",
     ),
 ]
 
@@ -462,10 +474,14 @@ def prompted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case) -> Non
 
 def waited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Waits) -> None:
     """A wait row: `lem session wait` on a task that holds for the owner's step, with the
-    talk's quiet file two hours old, in a pair's session whose defender's agent ended, ends as
-    the row says."""
-    terminal = PromptTerminal(panes={PAIR.id: PAIR}, caller=PAIR.id)
-    terminal.grounds[PAIR.id] = SHELL
+    talk's quiet file two hours old, in a pair's session with the defender's Claude Code on the
+    left and Codex at its prompt on the right, ends as the row says."""
+    terminal = PromptTerminal(
+        panes={PAIR.id: replace(PAIR, left=DEFENDER)}, caller=PAIR.id
+    )
+    terminal.slots = {DEFENDER: "left", REVIEWER: "right"}
+    terminal.grounds[PAIR.id] = CLAUDE
+    terminal.splits[PAIR.id] = CODEX
     place = here_of(tmp_path / "checkout", terminal)
     task = made(place, SLUG, status="building", lead="session").task
     hold = waits_for.of_step(
@@ -480,7 +496,7 @@ def waited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Waits) -> None
     quiet.write_text("## Turn 1\n", encoding="utf-8")
     old = (START - timedelta(hours=2)).timestamp()
     os.utime(quiet, (old, old))
-    world = Clocked(place=place, steps=case.steps)
+    world = Clocked(place=place, terminal=terminal, steps=case.steps)
     monkeypatch.setattr(here, "local", lambda _folder: place)
     monkeypatch.setattr(clock, "now", world.tick)
     monkeypatch.setattr("time.sleep", world.pause)
