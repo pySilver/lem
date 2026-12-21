@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from lem.board.inputs import clock, names
 from lem.board.inputs.tasks import Progress, TaskCard
 from lem.board.views import chips, hovers, newest, owed, telling, words
+from lem.board.views.panel.waiting import queued_words
 from lem.model.landing import review_owed
 from lem.model.owner import turns
 
@@ -27,6 +28,7 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
     waits."""
     task = seen.record.task
     named = names.title_of(task.slug)
+    mine = owed.mine(rows, task.slug)
     return TaskCard(
         slug=task.slug,
         title=named,
@@ -34,22 +36,24 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
         ask=ask_of(task.ask, named),
         status=task.status,
         look=where.look,
-        line=line_of(seen, where, title),
+        line=line_of(seen, where, title, queued_words(world, seen, mine)),
         line_title=hovers.hover(task, not_green(seen)),
         live=where.live and where.column != DONE,
         since=time_of(world, seen, where),
         progress=progress_of(seen, where),
         chips=(
-            *chips.chips(seen, owed.mine(rows, task.slug), world.clock),
+            *chips.chips(seen, mine, world.clock),
             *filter(None, (newest.commit_chip(seen, where.column, world.clock.now),)),
         ),
         selected=task.slug == world.viewer.task,
     )
 
 
-def line_of(seen: Seen, where: Standing, title: str) -> str:
-    """The card's line, with the pull request that its chip links in words only."""
-    said = telling.line(seen.record, where, title)
+def line_of(seen: Seen, where: Standing, title: str, queued: str | None) -> str:
+    """The card's line, with the pull request that its chip links in words only; a queued
+    task behind others says what its header's "Waits for" says, or its large card's head once
+    its turn is given (`queued`)."""
+    said = queued or telling.line(seen.record, where, title)
     landing = seen.record.landing
     if landing is None or landing.pull is None:
         return said

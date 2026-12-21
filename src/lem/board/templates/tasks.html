@@ -19,7 +19,7 @@
 {% if card.progress %}<div class="mini" title="{{ card.progress.title }}"><span style="width:{{ card.progress.done }}%"></span><span class="cur" style="left:{{ card.progress.done }}%;width:{{ card.progress.width }}%"></span></div>{% endif %}
 <div class="tc-chips">{% for chip in card.chips %}{{ p.chip(chip, native) }}{% endfor %}</div>
 </article>
-{% else %}<div class="col-empty">{{ column.empty }}</div>{% endfor %}
+{% else %}<div class="col-empty">{{ column.empty }}{% if column.waits %}{{ p.href(column.waits, native, 'col-waits') }}{% endif %}</div>{% endfor %}
 {% if column.older %}{{ p.href(column.older, native, 'older-row') }}{% endif %}
 </div></section>
 {% endfor %}

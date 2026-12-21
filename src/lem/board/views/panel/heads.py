@@ -108,12 +108,15 @@ def planned(record: Record) -> str:
 
 
 def queued(record: Record, after: tuple[str, ...]) -> str:
-    """A queued task: the dropped task it waited for, another task, or its start."""
+    """A queued task: the dropped task it waited for, the turn the server gave it, or its
+    start. The large card takes the header's words in place of this head while the task waits
+    for another task or its turn (`waiting.queued_words`), so a task with dependencies and no
+    dropped one comes here only once the server gave it its turn."""
     if after:
         names = " and ".join(after)
         verb = "was" if len(after) == 1 else "were"
         return f"{names} {verb} dropped: your word starts or ends this task"
-    return "Waits for another task" if record.task.after else "Waits to start"
+    return "Lem gave this task its turn" if record.task.after else "Waits to start"
 
 
 def building(record: Record) -> str:

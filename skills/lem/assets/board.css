@@ -188,6 +188,9 @@ details.notice { display: block; padding: 0; }
 @media (min-width: 701px) { .kanban:has(.col-line) .col:not(.folded) .col-head { min-height: 53px; align-content: flex-start; } }
 .col-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
 .col-empty { padding: 12px 8px; text-align: center; color: var(--faint); font-size: var(--text-body); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); }
+/* the way from an empty Waits for you to the waits the sidebar counts */
+.app .col-waits { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 4px; min-height: 32px; font-size: var(--text-sm); color: var(--accent-ink); text-decoration: none; }
+.app .col-waits:hover { text-decoration: underline; }
 .col.folded { flex: 0 0 40px; min-width: 40px; cursor: pointer; }
 .col.folded .col-head { flex-direction: column; gap: 8px; padding: 8px 0; border-bottom: 0; height: 100%; }
 .col.folded .col-head .ibtn { margin: 0; order: -1; }
@@ -617,7 +620,7 @@ pre.code, pre.art-text { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-
   /* a folded note is a tap of 44 px, and the notes' box keeps room for one */
   .notice > summary { min-height: 44px; align-content: center; }
   .notices { min-height: 54px; }
-  .wi, .vbtn { min-height: 44px; }
+  .wi, .vbtn, .app .col-waits { min-height: 44px; }
   .wi { padding: 8px; }
   .vbtn { font-size: var(--text-lg); }
   .bar { padding: 8px 12px; gap: 4px 12px; }
