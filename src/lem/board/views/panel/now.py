@@ -69,8 +69,8 @@ def where_of(
     offered: tuple[Way, ...],
 ) -> str | None:
     """Where the owner answers, while the task is his and neither the line above nor, for
-    rows whose kind gives their place (an answered task's choice), the Inbox's way with its
-    link says it already."""
+    rows whose place is the Inbox's thread (the question of what his repair should change, an
+    answered task's choice), the Inbox's way with its link says it already."""
     task = seen.record.task
     if standing.column != "you" or isinstance(task.hold, BreakerHold):
         return None
