@@ -34,9 +34,10 @@ Use one of these forms for each line.
 
 Use Defect for a single clear correction within the approved scope. Use Owner for a
 decision or risk. Use Unknown for missing proof or a dependency you cannot check.
-A single Defect goes to a builder when nothing but `Base:` follows the criteria. Two
-defects, or a defect beside Owner or Unknown, ask the owner: give each defect its
-`Failure:` and `Fix:` lines below, and each Owner or Unknown issue its `Failure:` or
+A single Defect becomes a gap when nothing but `Base:` follows the criteria: Lem gives
+it to a builder or, when the merge is his or a gap round was used, to the owner as it
+stands. Two defects, or a defect beside Owner or Unknown, ask the owner: give each defect
+its `Failure:` and `Fix:` lines below, and each Owner or Unknown issue its `Failure:` or
 `Risk:`, with its `Check:` where only he can judge. A word from the owner covers only the
 reasons he saw.
 Keep any unrelated issue open. If the brief contains a gap round, report any remaining
@@ -48,10 +49,10 @@ behavior. In doubt, request another round.
 
 Only for a question for the owner, add the applicable lines below. Each label starts
 a new line. Once one is there, Lem shows the owner these lines and no criterion line, so
-give each problem its own lines, an Owner or Unknown one too. Lem joins the sentences of one label on one
-line with "; ". So open each `Failure:`, `Risk:`, `Fix:` and `Check:` sentence with its
-criterion, or with "Outside the criteria" for an issue no criterion covers, never a
-verified one. End them with no full stop.
+give each problem its own lines, an Owner or Unknown one too. Lem joins the sentences of
+one label on one line with "; ". So open each `Failure:`, `Risk:`, `Fix:` and `Check:`
+sentence with its criterion, or with "Outside the criteria" for an issue no criterion
+covers, never a verified one. End them with no full stop.
 
 - `Failure:` what failed and how to see it: the case and who ran it, as in a Defect line
 - `Risk:` what the owner could lose
