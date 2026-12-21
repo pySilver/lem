@@ -71,8 +71,8 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
 def exports(environ: Mapping[str, str]) -> bool | None:
     """Put the plugin's folder in `CLAUDE_ENV_FILE` for a plugin's session (`keep_root`), and hide
     a launch mark the start saw from the agent's commands: on Codex the launch line's policy hides
-    it, on Claude Code `export LEM_LAUNCH=''` in that file, which each Bash command and each
-    subagent's read. Whether the mark was hidden: False when that write failed, None for no mark."""
+    it, on Claude Code `export LEM_LAUNCH=''` in that file, which each Bash command reads, a
+    subagent's too. Whether the mark was hidden: False when that write failed, None for no mark."""
     plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
     target = environ.get("CLAUDE_ENV_FILE", "")
     if plugin:
