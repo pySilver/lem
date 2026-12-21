@@ -3,18 +3,24 @@ an open task, its probe kept; `lem probe remove` removes each probe of its task 
 the task's own worktree and branch and another task's probe kept. And a cleanup of Lem's
 worktrees, `lem uninstall` with the answer `all` or the check of the criteria (`ready` of
 `checks_red_places`), leaves the developer's own worktree on a disk that is not connected
-registered and with its staged change; the check keeps his `SLUG.red-backup` too.
+registered and with its staged change; the check keeps his `SLUG.red-backup` too. A term during
+the check's removal of a dead run's worktrees is refused in words that name each that stays, and
+the next check removes them and keeps his `SLUG.red-mine` and every branch (keep-recorded-output,
+criteria 4 and 5).
 
 Each probe a case removes is made by plain git, so that what fails before the change is the
 command, never the case's own setup.
 """
 
+import inspect
 import json
 import os
 import select
+import signal
 import subprocess
 import sys
 from contextlib import contextmanager
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -22,24 +28,35 @@ import psutil
 import pytest
 from msgspec.structs import replace
 
-from fakes.records import record
+from fakes.records import MOMENT, record
 from fakes.repo import git_env, run_git, write
 from lem.adapters.git_cli import GitCli
-from lem.app.landing import checks_red_places, clean, frame
+from lem.app.landing import (
+    checks_criteria,
+    checks_git,
+    checks_group,
+    checks_red_places,
+    checks_red_run,
+    checks_red_words,
+    clean,
+    frame,
+)
 from lem.app.tasks import probes_gone, probes_looked, where
 from lem.cli import lazy
 from lem.cli.uninstall import repos
 from lem.cli.uninstall.report import Report
 from lem.kernel.errors import Refusal
 from lem.records.landing.record import Landing
-from lem.store import tasks
+from lem.records.red import Inputs, RedTest
+from lem.store import places, tasks
 from unit.landing.worlds import MERGED, world
 from unit.task.spaces import made, workspace
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
 
-    from lem.store import places
+    from _typeshed import FileDescriptorOrPath
+
 
 EXPORT = "export-notes"
 GIFT = "gift-note"
@@ -357,6 +374,129 @@ def checked(space: places.Workspace) -> tuple[Path, ...]:
     return both
 
 
+def red_mine(space: places.Workspace) -> tuple[Path, ...]:
+    """An open task with its own worktree, and a worktree of his under its check's prefix,
+    `SLUG.red-mine`."""
+    made(space, GIFT)
+    own = his_worktree(space, where.worktree(space, GIFT), f"fix/{GIFT}")
+    mine = where.worktrees(space) / f"{GIFT}.red-mine"
+    return (own, his_worktree(space, mine, "feat/his-mine"))
+
+
+def stop_once(at: Path, module: str) -> Callable[..., os.stat_result]:
+    """A stand-in of `os.lstat` or `os.stat` that sends this process a term once, when the
+    module `module` calls it on `at`; the stop comes inside that module's call."""
+    real = os.stat
+    links = module != "shutil"
+    sent: list[bool] = []
+
+    def called(
+        path: FileDescriptorOrPath,
+        *,
+        dir_fd: int | None = None,
+        follow_symlinks: bool = True,
+    ) -> os.stat_result:
+        here = inspect.currentframe()
+        caller = here.f_back if here else None
+        name = caller.f_globals.get("__name__") if caller else None
+        named = isinstance(path, (str, Path)) and str(path) == str(at)
+        if not sent and name == module and named:
+            sent.append(True)
+            os.kill(os.getpid(), signal.SIGTERM)
+        return real(path, dir_fd=dir_fd, follow_symlinks=follow_symlinks and links)
+
+    return called
+
+
+def staged(patch: pytest.MonkeyPatch, stage: str, tip: Path, base: Path) -> None:
+    """A term during the removal of a dead run's worktrees, after `SLUG.red-base` went: when
+    the git of its `worktree remove` returned (`git`), inside the `rmtree` of its folder
+    (`rmtree`), or inside the `os.path.exists` of `SLUG.red-tip` (`exists`)."""
+    if stage == "rmtree":
+        patch.setattr(os, "lstat", stop_once(base, "shutil"))
+    elif stage == "exists":
+        patch.setattr(os, "stat", stop_once(tip, "genericpath"))
+    else:
+        real = checks_git.raw
+        sent: list[bool] = []
+
+        def raw(
+            where: Path, *args: str, asked: bytes = b""
+        ) -> subprocess.CompletedProcess[bytes]:
+            ran = real(where, *args, asked=asked)
+            if (
+                not sent
+                and args[:2] == ("worktree", "remove")
+                and args[-1] == str(base)
+            ):
+                sent.append(True)
+                os.kill(os.getpid(), signal.SIGTERM)
+            return ran
+
+        patch.setattr(checks_git, "raw", raw)
+
+
+def criteria_red(space: places.Workspace) -> Refusal | None:
+    """`lem criteria red gift-note` as its command runs it (`cli/criteria/red.py`), with one
+    test, `true`, at the commit of `main` on both sides: its refusal, or None."""
+    head = run_git(space.checkout, "rev-parse", "HEAD")
+    folder = places.task_folder(space.state, GIFT)
+    tests = (RedTest(criterion=1, command="true"),)
+    run = checks_red_run.Run(
+        checkout=space.checkout,
+        folder=folder,
+        found=Inputs(tip=head, base=head),
+        tests=tests,
+        without=(),
+        digest="",
+        laid=(),
+        changed=(),
+        kept=checks_red_words.kept_files(folder, head, tests),
+    )
+    record = tasks.read(space.state, GIFT)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(checks_criteria, "prepared", lambda *_: run)
+        try:
+            with checks_red_places.stopped(GIFT), checks_group.trapped():
+                checks_criteria.red(space, record, MOMENT)
+        except Refusal as refusal:
+            return refusal
+    return None
+
+
+def stopped_between(stage: str, space: places.Workspace) -> tuple[Path, ...]:
+    """Criterion 4 of keep-recorded-output: a dead run left both worktrees of the check, and a
+    term during their removal stops the next run; its words name each worktree of the check
+    that stays and say that the next run removes it, or, with none, that its worktrees are
+    removed. Then the next run removes them, and no branch goes (criterion 5)."""
+    tip, base = (
+        where.worktrees(space) / f"{GIFT}.red-{side}" for side in ("tip", "base")
+    )
+    for dead in (tip, base):
+        run_git(space.checkout, "worktree", "add", "--quiet", "--detach", str(dead))
+    branches = run_git(space.checkout, "for-each-ref", "--format=%(refname)")
+    with pytest.MonkeyPatch.context() as patch:
+        staged(patch, stage, tip, base)
+        refusal = criteria_red(space)
+    found = standing(space)
+    left = [path for path in (tip, base) if path.exists() or path.resolve() in found]
+    assert refusal is not None
+    said, names = f"{refusal.why} {refusal.fix}", [path.name for path in left]
+    seen = (
+        refusal.code,
+        checks_red_places.STOPPED in refusal.why,
+        [name for name in names if name in said],
+        checks_red_places.REMOVED in refusal.why,
+        not left or f"lem criteria red {GIFT}" in said,
+    )
+    assert seen == ("criteria", True, names, not left, True), refusal
+    # Only a stop inside `os.path.exists` may come after the second removal.
+    assert left == [tip] or stage == "exists"
+    criteria_red(space)
+    assert run_git(space.checkout, "for-each-ref", "--format=%(refname)") == branches
+    return (tip, base)
+
+
 def staged_of(found: set[Path], path: Path) -> str:
     """What is staged in the worktree `path`, or that git no longer registers it."""
     if path.resolve() not in found:
@@ -377,6 +517,18 @@ class Cleanup(NamedTuple):
     [
         pytest.param(Cleanup(beside=ended_task, act=uninstalled), id="uninstall-all"),
         pytest.param(Cleanup(beside=red_backup, act=checked), id="criteria-check"),
+        pytest.param(
+            Cleanup(beside=red_mine, act=partial(stopped_between, "git")),
+            id="c4-a-stop-after-the-git-of-the-first-removal",
+        ),
+        pytest.param(
+            Cleanup(beside=red_mine, act=partial(stopped_between, "rmtree")),
+            id="c4-a-stop-inside-the-rmtree-of-the-first-removal",
+        ),
+        pytest.param(
+            Cleanup(beside=red_mine, act=partial(stopped_between, "exists")),
+            id="c4-a-stop-inside-the-exists-of-what-stays",
+        ),
     ],
 )
 def test_a_cleanup_keeps_his_worktrees_and_one_whose_disk_is_away(
