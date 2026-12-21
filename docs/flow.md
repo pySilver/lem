@@ -130,7 +130,7 @@ Your Mac has separate slots for checks and test runs
 An agent’s test run waits for a slot when it starts with a command from [`checks.tests`](settings.md#checks).
 This also applies inside `bash -c`, `sh -c` or `zsh -c` when the command text has no `$`, backtick or `<<`.
 Other commands and scripts run immediately without a slot, unless `checks.tests` lists them as written, for example `"make test"` or `"./run-tests.sh"`.
-Lem stops each such test run at 30 minutes.
+Lem stops each test run that starts with a `checks.tests` command, also inside such a shell wrapper, at 30 minutes.
 A queued task’s panel says “It starts when no checks or test runs wait on this Mac.”
 
 ## What the agents of a task can do
