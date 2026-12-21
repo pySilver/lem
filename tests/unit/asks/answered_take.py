@@ -3,10 +3,11 @@ server takes the owner's pick of the task's choice from his Inbox, puts it on th
 and sends one note in the task's thread that asks nothing; it takes nothing while a session still
 carries the task, and nothing while it cannot read the thread.
 
-Each row runs looks of the server at the tasks' asks (`addons/inbox/asks.py`, `acted`) with the
-fake Inbox as the look's port and disposable records. Each look takes every task's session from
-the fake terminal as the look at the workspace does (`looking.looked_with`, which calls
-`session_of`): a task no session carries has no entry there. The fake Inbox here can also lose
+Each row runs looks of the server at the tasks' asks as the look of the Inbox runs them
+(`again_wakes.stepped`) with the fake Inbox as the look's port and disposable records. Each look
+takes every task's session from the fake terminal as the look at the workspace does
+(`looking.looked_with`, which calls `session_of`): a task no session carries has no entry
+there. The fake Inbox here can also lose
 the receipt of its next send, make the next write of a record fail after its next send, and
 spend the look's time at its read of one thread. The server's own call of the Inbox fails a row
 that reaches it.
@@ -27,8 +28,7 @@ from msgspec.structs import replace
 from fakes import inbox as inbox_wire
 from fakes.plannotator import FakePlannotator
 from fakes.records import MOMENT
-from lem.addons.inbox import asks as server_asks
-from lem.addons.inbox import client, replies
+from lem.addons.inbox import again_wakes, client, replies
 from lem.addons.inbox import records as server_records
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.messages import Door
@@ -207,7 +207,7 @@ def looked(
             saved=server_records.Record(),
         )
         port.delivery = delivery
-        server_asks.acted(delivery, port=port, looks=seen.looks, live=live or {})
+        again_wakes.stepped(delivery, port=port, looks=seen.looks, live=live or {})
     return delivery.problems
 
 

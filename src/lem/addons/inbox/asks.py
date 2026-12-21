@@ -5,11 +5,11 @@ The asks are in the tasks' records, not in the Inbox's record of the server, so 
 them there. For a task with no live session, it runs the effects an answer owes that are due,
 and sends each ask with no receipt as the server, with the ask's own idempotency key. For a task
 with a live session, it wakes that session once for each reply of the owner to an ask the
-session did not send. An ask the live session sent costs no call. After all of that, for an
-answered task whose session is gone (`Session.gone`), it takes the owner's pick of its choice
-from his Inbox (`app/asks/ended_take.py`), so those reads take no time from the work before. A
-refusal is one problem line of the look, and the rest goes on; each call has the time the look
-has left.
+session did not send. An ask the live session sent costs no call. After all of that, and after
+the wakes of the start again (`again_wakes.stepped`), for an answered task whose session is gone
+(`Session.gone`), it takes the owner's pick of its choice from his Inbox
+(`app/asks/ended_take.py`, `picks`), so those reads take no time from the work before. A refusal
+is one problem line of the look, and the rest goes on; each call has the time the look has left.
 """
 
 from functools import partial
@@ -77,24 +77,27 @@ def pending(seen: Looked) -> bool:
 
 
 def acted(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> None:
-    """Act on each task's asks while the look has time, then take the owner's picks of the
-    answered tasks whose sessions are gone, in the same order; one problem line for each
+    """Act on each task's asks while the look has time, one problem line for each refusal."""
+    ran(delivery, filter(needs, looks), partial(one, delivery, port, live))
+
+
+def picks(delivery: Delivery, *, port: Effects, looks: Looks) -> None:
+    """Take the owner's picks of the answered tasks whose sessions are gone, in the order of
+    `looks`, while the look has time, after all of today's work of the look; one problem line
+    for each refusal."""
+    ran(delivery, filter(takes, looks), partial(taken, delivery, port))
+
+
+def ran(delivery: Delivery, looks: Iterable[Look], act: Callable[[Look], None]) -> None:
+    """`act` on each of `looks` while the look has time, one problem line for each
     refusal."""
-    if ran(delivery, filter(needs, looks), partial(one, delivery, port, live)):
-        ran(delivery, filter(takes, looks), partial(taken, delivery, port))
-
-
-def ran(delivery: Delivery, looks: Iterable[Look], act: Callable[[Look], None]) -> bool:
-    """`act` on each of `looks` while the look has time, one problem line for each refusal;
-    whether the time lasted for each."""
     for look in looks:
         if not effects.due(delivery):
-            return False
+            return
         try:
             act(look)
         except Refusal as error:
             delivery.problem(error.why)
-    return True
 
 
 def one(delivery: Delivery, port: Effects, live: Live, look: Look) -> None:
