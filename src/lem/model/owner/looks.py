@@ -35,6 +35,10 @@ class Session(Frozen, frozen=True, kw_only=True):
 
     live: bool
     since: Moment
+    # Whether Lem no longer counts the session as the task's carrier (`agents.live`, inverted).
+    # A session the terminal lists but does not draw is neither live nor gone; one outside the
+    # command's window that no read of the windows tells is None. Made at each look.
+    gone: bool | None = False
     unanswered: bool = False
     working: bool = False
     signs: bool = False

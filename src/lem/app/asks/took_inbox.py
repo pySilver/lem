@@ -54,16 +54,13 @@ type Stepped = tuple[inbox_read.InboxRead, taking.Step]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
-class Taking:
-    """A take of the owner's answers in the Inbox: the task, the port, his replies that no
-    `took` handled, the moment the Inbox took each message of the task's threads, by its
-    id, which each answer keeps as the moment of the reply that sent it (`Answer.sent_at`), and
-    the task's record as the take read it."""
+class Reading:
+    """The owner's replies in the Inbox that no `took` handled, and the moment the Inbox took
+    each message of the task's threads, by its id, which each answer keeps as the moment of the
+    reply that sent it (`Answer.sent_at`): what a step of a take reads, with no port."""
 
-    where: criteria_took.Where
     unhandled: inbox_thread.Replies
     taken_at: inbox_thread.Dates
-    task: Task
 
     def handled(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
         """The replies that come after the ask's message, which an answer of it handles, but
@@ -81,6 +78,15 @@ class Taking:
         handled = self.handled(ask, read)
         answered = taking.answered(picks, came, handled)
         return partial(explain_asked.step_with, answered, read.explain, handled)
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Taking(Reading):
+    """A take of the owner's answers in the Inbox: its reading, the task and the port, and the
+    task's record as the take read it."""
+
+    where: criteria_took.Where
+    task: Task
 
 
 def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -131,6 +137,12 @@ def step_of(now: Taking, ask: Ask, message: ThreadMessage) -> Stepped:
     ask's, or by the version's rule for the ask of a version (`took_version.py`)."""
     if mockup_end.is_version(ask):
         return took_version.step_of(now, ask, message)
+    return any_step(now, ask, message)
+
+
+def any_step(now: Reading, ask: Ask, message: ThreadMessage) -> Stepped:
+    """The Inbox's answers to the questions of `ask`, read as any ask's, and the step that
+    records them."""
     read = inbox_read.read_ask(ask, message)
     return read, now.step(ask, read)
 

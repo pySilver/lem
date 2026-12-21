@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import (
     again_wakes,
+    asks,
     asks_port,
     client,
     effects,
@@ -53,6 +54,7 @@ def looked(
             looks=seen.looks,
             live=view.live,
         ),
+        untaken=asks.untaken(seen.looks),
     )
     record = delivery.run(view.look, view.live)
     old.published(called, seen, record)

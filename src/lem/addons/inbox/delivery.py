@@ -4,7 +4,8 @@ The look reads his replies first (`replies.py`), so that no question is replaced
 before a live session heard its reply. It marks each note of the release before for the
 interview's or the criteria's hold as kept (`old.marked`) before its rules run, so that no rule
 withdraws it before a session read it. After the rows' effects, it does what the tasks' asks need
-of the server (`asks.py`).
+of the server (`asks.py`); with an Inbox that does not run, it names each task whose pick it
+cannot take (`untaken`) as a problem of the look.
 """
 
 from dataclasses import dataclass, field
@@ -37,7 +38,8 @@ if TYPE_CHECKING:
 @dataclass(slots=True, kw_only=True)
 class Delivery:
     """One workspace's held record and its session and Inbox effects; `carried` keeps the
-    wake of a question this look withdrew, for the question that replaces it."""
+    wake of a question this look withdrew, for the question that replaces it; `untaken` are
+    the problem lines of the picks the server cannot take while the Inbox does not run."""
 
     state: Path
     now: Moment
@@ -46,6 +48,7 @@ class Delivery:
     prepare: Callable[[Wait], Entry]
     saved: Record
     asks: Callable[[Delivery], None] | None = None
+    untaken: tuple[str, ...] = ()
     problems: list[str] = field(default_factory=list)
     carried: dict[str, Entry] = field(default_factory=dict)
 
@@ -61,8 +64,7 @@ class Delivery:
         for entry in steps.forget:
             self.update(entry, None)
         effects.applied(self, steps, look)
-        if look.door.running and self.asks is not None:
-            self.asks(self)
+        asked(self, look)
         problem = "; ".join(dict.fromkeys(self.problems)) or None
         self.save(msgspec.structs.replace(self.saved, problem=problem))
         return self.saved
@@ -142,3 +144,12 @@ class Delivery:
         """Keep the last form on disk, including its look time."""
         state, now = self.state, self.now
         self.saved = store.write(state, self.saved, after, now)
+
+
+def asked(delivery: Delivery, look: Look) -> None:
+    """What the tasks' asks need of the server; with an Inbox that does not run, each pick it
+    cannot take is a problem of the look."""
+    if not look.door.running:
+        delivery.problems.extend(delivery.untaken)
+    elif delivery.asks is not None:
+        delivery.asks(delivery)

@@ -8,7 +8,8 @@ question by the folder of the copy of the criteria it attaches, `inbox/QID/crite
 `lem criteria approve --question ID` and `lem criteria change --typed --question ID` take, and
 the mark of `criteria.md` (`--shown`) only while the copy is the criteria as they are now, so a
 Yes to that note approves no other text. Then each note is marked read, and the server
-withdraws it at its next look. The server decides nothing: only the session records an answer.
+withdraws it at its next look. The server decides nothing: only the session records an answer
+to an old note.
 """
 
 from functools import partial

@@ -97,7 +97,7 @@ def seen_of(
     worktree = checkout / WORKTREES / record.task.slug
     where = places.task_folder(checkout / places.STATE, record.task.slug)
     acts = log.kept(where)
-    session = sessions.of(record, acts, ask.listed, demo=demo)
+    session = sessions.of(record, acts, ask.listed, ask.clock.now, demo=demo)
     return previews.read(
         world.Seen(
             record=record,

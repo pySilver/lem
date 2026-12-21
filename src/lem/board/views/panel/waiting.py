@@ -200,4 +200,6 @@ def elsewhere(seen: Seen, rows: Rows) -> str:
     """Where he answers his rows but a session's: their own place in his Inbox's thread when
     they have one (the question of what his repair should change, an answered task's
     choice), else where the task says."""
-    return fixed_of(rows) or answer(seen.record.task, dropped_before(rows))
+    return fixed_of(rows, seen.session) or answer(
+        seen.record.task, dropped_before(rows)
+    )

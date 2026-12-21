@@ -21,12 +21,19 @@ from lem.model.asks import place_kept
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
-    from lem.records.task import Task
 
 INBOX = "inbox"
 THREAD = "Open the task’s thread in the Inbox"
 # A version of the mockup in the Inbox, which he answers only on its card.
 ON_CARD = "Answer on the version’s card in the Inbox."
+# Where he answers another question in the Inbox, by whether its session is known and not gone,
+# the one that takes his words typed in it.
+ANSWER = MappingProxyType(
+    {
+        True: "Answer in the Inbox, or type your answer in the task’s session on the Mac.",
+        False: "Answer in the Inbox.",
+    }
+)
 # The first words of a note no session takes a reply to, with or without the way to the
 # header's click.
 GONE = MappingProxyType(
@@ -75,7 +82,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (asked_way(link, seen.record.task),)
+        return (asked_way(link, seen),)
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(
@@ -84,19 +91,19 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
     return (*session_ways(world, seen), note)
 
 
-def asked_way(link: Link, task: Task) -> Way:
-    """A question of `task` in the Inbox: when the question of his wait stands in the task's
-    session, that is its one place (a question that an older release sent there too); for a
-    version of the mockup, its card in the Inbox alone; else the Inbox, or his words typed in
-    the session."""
+def asked_way(link: Link, seen: Seen) -> Way:
+    """A question of the task of `seen` in the Inbox: when the question of his wait stands in
+    the task's session, that is its one place (a question that an older release sent there too);
+    for a version of the mockup, its card in the Inbox alone; else the Inbox, or his words typed
+    in the session while Lem knows it is not gone."""
+    task = seen.record.task
     if place_kept.in_session(task):
         return Way(said="Answer in the task’s session on the Mac.")
     if place_kept.on_card(task):
         return Way(said=ON_CARD, link=link, kind=INBOX)
-    answer = (
-        "Answer in the Inbox, or type your answer in the task’s session on the Mac."
-    )
-    return Way(said=answer, link=link, kind=INBOX)
+    session = seen.session
+    typed = session is not None and session.gone is False
+    return Way(said=ANSWER[typed], link=link, kind=INBOX)
 
 
 def session_ways(world: World, seen: Seen) -> tuple[Way, ...]:

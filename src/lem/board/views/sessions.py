@@ -15,6 +15,7 @@ from lem.model.owner.looks import Stop
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from datetime import datetime
 
     from lem.app.sessions.acts import Act
     from lem.app.sessions.listing import Listed
@@ -26,16 +27,21 @@ if TYPE_CHECKING:
 
 
 def of(
-    record: Record, acts: tuple[Act, ...], listed: Listing | None, *, demo: bool
+    record: Record,
+    acts: tuple[Act, ...],
+    listed: Listing | None,
+    now: datetime,
+    *,
+    demo: bool,
 ) -> Session | None:
-    """The task's session: from Lem's acts alone in a demo, as the terminal's list shows it,
-    or None when the list was not asked."""
+    """The task's session: from Lem's acts alone in a demo, as the terminal's list shows it
+    at `now`, or None when the list was not asked."""
     if demo:
         return sessions.demo_session(record, acts)
     if listed is None:
         return None
     entry = listed.get(record.task.slug)
-    return sessions.session_of(entry, record.task.opened, None, known=True)
+    return sessions.session_of(entry, record.task.opened, None, known=True, now=now)
 
 
 def stop_of(

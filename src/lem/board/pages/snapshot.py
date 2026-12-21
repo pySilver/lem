@@ -65,13 +65,16 @@ class Snapshot:
 
 
 def revision_of(
-    listed: sessions.Listed | None, unknown: str | None, bases: merge_bases.Bases
+    listed: sessions.Listed | None,
+    unknown: str | None,
+    bases: merge_bases.Bases,
+    at: datetime,
 ) -> str:
-    """The words of the session facts the views use, the reason they are unknown, and the
-    base tree; none with none of them."""
+    """The words of the session facts the views use at `at`, the reason they are unknown, and
+    the base tree; none with none of them."""
     showed = listed or {}
     visible = tuple(
-        (slug, sessions.session_of(entry, entry.since, None, known=True))
+        (slug, sessions.session_of(entry, entry.since, None, known=True, now=at))
         for slug, entry in sorted(showed.items())
     )
     refs = tuple(sorted(bases.refs.items()))
@@ -109,7 +112,7 @@ def capture(
             listed=shown,
             unknown=unknown,
             bases=bases,
-            revised=revision_of(shown, unknown, bases),
+            revised=revision_of(shown, unknown, bases, at),
         )
     )
 

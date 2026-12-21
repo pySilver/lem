@@ -60,9 +60,11 @@ def pending(state: Path, seen: Looked) -> bool:
 
 
 def stepped(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> None:
-    """The tasks' asks (`asks.acted`), then the wakes for his picks."""
+    """The tasks' asks (`asks.acted`), then the wakes for his picks, then the server's take
+    of his picks of the answered tasks whose sessions are gone (`asks.picks`)."""
     asks.acted(delivery, port=port, looks=looks, live=live)
     woken(delivery, port=port, looks=looks, live=live)
+    asks.picks(delivery, port=port, looks=looks)
 
 
 def woken(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> None:

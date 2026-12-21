@@ -8,7 +8,8 @@ plan): a row on one path alone leaves the other free to send twice or to wake tw
 Plannotator counts each call of its `send` (`FakePlannotator.sends`), and the server's Inbox is
 `httpx.MockTransport` behind `tests/fakes/inbox.py`, whose handler here counts its calls. The
 wakes reach the fake terminal of a task's session (`unit.sessions.terminal`), which keeps each
-line told and each session opened.
+line told and each session opened. The rows `answered-*` are the server's take of an answered
+task's choice when its session is gone (`unit/asks/answered_take.py`).
 """
 
 import json
@@ -41,7 +42,7 @@ from lem.ports.plannotator_inbox import Message as InboxMessage
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.sessions import SessionLine
 from lem.store import guard, tasks
-from unit.asks import world
+from unit.asks import answered_take, world
 from unit.sessions.terminal import LookingTerminal, with_caller
 from unit.sessions.world import here_of, made
 
@@ -649,6 +650,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
+    *answered_take.ROWS,
 )
 
 

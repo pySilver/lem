@@ -19,7 +19,7 @@ from lem.records.landing.merge import MergeIntent
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen
-    from lem.model.owner.looks import Row, Rows
+    from lem.model.owner.looks import Row, Rows, Session
     from lem.records.landing.merge import Refused
     from lem.records.record import Record
 
@@ -53,12 +53,17 @@ CONFLICT = (
 # Repair with no note left (`merges.repair_row`): its one place, the task's thread in his Inbox.
 REPAIRING = "Answer the question of what to repair in the task’s thread in your Inbox."
 # Where he answers an answered task's choice: its one place, the task's thread in his Inbox.
+# A session that runs takes his own words too; one that is gone takes nothing, and the board's
+# server keeps his pick (`asks.py`); one Lem cannot tell is named neither way.
+PICK = "Pick an option in the task’s thread in your Inbox."
 CHOICE = (
     "Pick an option, or write your answer, in the task’s thread in your Inbox. "
     "The task’s session takes your answer."
 )
-# Where he answers a row whose words follow from its kind alone.
-FIXED = MappingProxyType({"choice": CHOICE})
+ENDED = (
+    f"{PICK} The task’s session ended: Lem keeps your pick on the task and tells you in "
+    "the thread how to start the work. Your pick starts no work by itself."
+)
 # The kinds of a session the task lacks or one that stopped.
 SESSIONS = frozenset(("session", "stopped"))
 
@@ -69,7 +74,7 @@ def where(seen: Seen, row: Row) -> str:
     task = seen.record.task
     if row.kind in SESSIONS:
         return lacking(task.status, row)
-    fixed = fixed_where(row)
+    fixed = fixed_where(row, seen.session)
     if fixed is not None:
         return fixed
     if row.kind in {"review", "merge"}:
@@ -80,21 +85,37 @@ def where(seen: Seen, row: Row) -> str:
     return answer_of(task, row.after)
 
 
-def fixed_where(row: Row) -> str | None:
+def fixed_where(row: Row, session: Session | None) -> str | None:
     """Where he answers a row whose one place is the task's thread in his Inbox: the question
-    of what his repair should change, or an answered task's choice; None for another row."""
+    of what his repair should change, or an answered task's choice, by its `session`; None for
+    another row."""
     if row.key == repair_key(row.task):
         return REPAIRING
-    return FIXED.get(row.kind)
+    return choice(session) if row.kind == "choice" else None
 
 
-def fixed_of(rows: Rows) -> str | None:
+def choice(session: Session | None) -> str:
+    """Where he answers an answered task's choice: with the words a session that runs takes, or
+    that the session ended, or, when Lem cannot tell, only where he picks."""
+    if session is None or session.gone is None:
+        return PICK
+    return ENDED if session.gone else CHOICE
+
+
+def ended(rows: Rows, session: Session | None) -> bool:
+    """Whether `rows` hold an answered task's choice whose `session` Lem knows is gone
+    (`Session.gone`), whose words then say more than where he picks."""
+    gone = session is not None and session.gone is True
+    return gone and any(row.kind == "choice" for row in rows)
+
+
+def fixed_of(rows: Rows, session: Session | None) -> str | None:
     """Where he answers `rows` but a session's when each has its one place in his Inbox's
-    thread (`fixed_where`: the question of what his repair should change, an answered task's
-    choice): those words; None when another row is among them, which the task's own words
-    then answer."""
+    thread (`fixed_where`): those words; None when another row is among them, which the task's
+    own words then answer."""
     others = [row for row in rows if row.kind not in SESSIONS]
-    found = [place for place in map(fixed_where, others) if place is not None]
+    places = [fixed_where(row, session) for row in others]
+    found = [place for place in places if place is not None]
     if not others or len(found) < len(others):
         return None
     return " ".join(dict.fromkeys(found))
