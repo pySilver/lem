@@ -205,9 +205,9 @@ def two_criteria(record: Record) -> Record:
 
 
 def owner_reads(read: MergeRead, told: Told) -> None:
-    """The merge question that the owner's Inbox asks of `read`: the line of the merge agent's
-    reason names each issue of `told`, the offer's `Check:` line each part of its check, and
-    his bare Repair sends the fix only as `told` says."""
+    """The merge question that the owner's Inbox asks of `read`: the offer's one `Check:` line
+    names each part of `told`'s check, his bare Repair sends the fix only as `told` says, and the
+    line of the merge agent's reason names each issue; one assertion, so a failure shows all."""
     base, tree = (MOVED, MOVED_TREE) if told.moved else (BASE, TREE)
     look = Look(
         record=opened(reads=(read,)),
@@ -218,17 +218,26 @@ def owner_reads(read: MergeRead, told: Told) -> None:
     shown = inbox_merges.review_of(facts)
     assert shown is not None, row
     reason = merge_reasons.reason(shown, (shown,))
-    assert [one for one in told.issues if one not in reason] == [], reason
-    check = [
-        one for one in body.offered(shown).splitlines() if one.startswith("Check:")
-    ]
-    assert len(check) == 1, body.offered(shown)
-    assert [one for one in told.check if one not in check[0]] == [], check
-    sends = (
-        repair_offer.fix_of(shown) is not None,
-        body.FIX_REPAIR in body.choices_of(facts),
-    )
-    assert sends == (told.sends_fix, told.sends_fix), shown.offer
+    offered = body.offered(shown)
+    check = [one for one in offered.splitlines() if one.startswith("Check:")]
+    heard = {
+        "Check: lines": len(check),
+        "check parts missing": [
+            one for one in told.check if not any(one in line for line in check)
+        ],
+        "fix_of, FIX_REPAIR": (
+            repair_offer.fix_of(shown) is not None,
+            body.FIX_REPAIR in body.choices_of(facts),
+        ),
+        "issues missing": [one for one in told.issues if one not in reason],
+    }
+    meant = {
+        "Check: lines": 1,
+        "check parts missing": [],
+        "fix_of, FIX_REPAIR": (told.sends_fix, told.sends_fix),
+        "issues missing": [],
+    }
+    assert heard == meant, (heard, offered, reason)
 
 
 @pytest.mark.parametrize(
