@@ -16,7 +16,7 @@ Size: full, because the change corrects two instructions that two kinds of task 
    - no test: a stage file's text, whose test is a real task; the builder's report quotes the changed paragraph beside the ladder's paths
 
 4. Before the owner approves the criteria for the first time, the agent still takes a persona's rewrite that keeps a criterion's rule with `lem criteria rewrite`, and the owner's criteria page marks that criterion as changed and shows its original sentence under the new one.
-   - no test: loud: the page of a disposable task's criteria shows the mark, and the builder's report gives its screenshot or the lines that draw it
+   - no test: loud: the page of a disposable task's criteria shows the mark, and the builder's report gives its screenshot or the lines that draw it. No picture: the change touches no code of the criteria page (no file under `src/` or `skills/lem/assets/`), so a picture before and one after show the same page; the builder's run of the wait path printed the mark through `model/asks/criteria_pairs.py`, `marks_of` (`changed`, with ``Original: The update result names `codex resume`.`` under it)
 
 5. The backlog no longer holds the item of the refused `lem criteria rewrite` (`docs/backlog/lem-criteria-rewrite-refuses-a-lead-s-plan-that-has-no-criteria-md.md`), which this change fixes, nor the item of the refusals in a worker's seat (`docs/backlog/in-a-worker-s-seat-lem-fence-lem-rules-and-lem-path-rulings-refuse-with-workspaces-write.md`), which main fixed in commit a84ea6d7d, and the pull request says so in one line for each.
    - no test: loud: `git ls-files docs/backlog` lists neither file
