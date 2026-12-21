@@ -7,6 +7,7 @@ Each row runs looks of the server at the tasks' asks (`addons/inbox/asks.py`, `a
 fake Inbox as the look's port and disposable records. The fake here can also lose the receipt of
 its next send, make the next write of a record fail after its next send, and spend the look's
 time at its read of one thread. The server's own call of the Inbox fails a row that reaches it.
+The rows `answered-agent-*` make the look's session from the terminal's entry (`session_of`).
 """
 
 import dataclasses
@@ -31,7 +32,8 @@ from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.messages import Door
 from lem.app.asks import close, put, recorded
 from lem.app.decisions.writing import updated
-from lem.app.sessions import opening
+from lem.app.owner import sessions as owner_sessions
+from lem.app.sessions import agents, listing, opening
 from lem.kernel.errors import Refusal
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look, Session
@@ -43,6 +45,7 @@ from unit.sessions.world import here_of
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
+    from datetime import datetime
     from pathlib import Path
 
     from lem.ports.plannotator_inbox import Message
@@ -185,6 +188,37 @@ def carrying(*, live: bool) -> Session:
     return Session(live=live, since=MOMENT, gone=False)
 
 
+def from_terminal(*, opened: datetime, agent: bool | None) -> Session:
+    """The look's session of the task at `LATER`, as `session_of` makes it from the terminal's
+    entry: a drawn pane opened at `opened`, in which an agent runs, ended (False), or is not
+    reported yet (None)."""
+    entry = listing.Listed(
+        task=SLUG,
+        session="s-1",
+        name=SLUG,
+        phase=None,
+        opened_in="shop",
+        why="new",
+        since=opened,
+        workspace=None,
+        live=True,
+        agent=agent,
+        selected=False,
+        closed=None,
+        unanswered=False,
+        unheard=None,
+        sign=None,
+        shell=False,
+        signs=False,
+        turn=None,
+        ended=None,
+        limit=None,
+    )
+    found = owner_sessions.session_of(entry, MOMENT, None, known=True, now=LATER)
+    assert found is not None
+    return found
+
+
 def ended(record: Record) -> Record:
     """The task moved to answered, as `lem task move SLUG answered` leaves it."""
     return replace(record, task=replace(record.task, status="answered", hold=None))
@@ -311,6 +345,35 @@ def listed_not_drawn(tmp_path: Path) -> None:
     unchanged(checkout, fake, {SLUG: carrying(live=False)})
 
 
+def agent_ended(tmp_path: Path) -> None:
+    """The terminal still draws the session's pane, and its agent ended longer than
+    `agents.STARTING` ago: Lem no longer counts it as the carrier, so the look takes his pick."""
+    checkout, fake, ask = started(tmp_path)
+    reply = picked(fake, ask)
+    session = from_terminal(opened=MOMENT, agent=False)
+    assert looked(checkout, fake, {SLUG: session}) == []
+    took_his_pick(fake, checkout, reply)
+    one_note(fake, ask)
+
+
+def agent_starting(tmp_path: Path) -> None:
+    """The session opened under `agents.STARTING` seconds ago and no agent runs in it yet: it
+    still carries the task, so the look takes and sends nothing."""
+    checkout, fake, ask = started(tmp_path)
+    picked(fake, ask)
+    opened = LATER - timedelta(seconds=agents.STARTING // 2)
+    unchanged(checkout, fake, {SLUG: from_terminal(opened=opened, agent=False)})
+
+
+def agent_unknown(tmp_path: Path) -> None:
+    """The terminal draws the session's pane but does not tell whether its agent runs, long
+    after `agents.STARTING`: the session is not live, and it still carries the task, so the look
+    takes and sends nothing."""
+    checkout, fake, ask = started(tmp_path)
+    picked(fake, ask)
+    unchanged(checkout, fake, {SLUG: from_terminal(opened=MOMENT, agent=None)})
+
+
 def withdrawn_choice(tmp_path: Path) -> None:
     """Lem withdrew the choice, and he picked in its thread after that: no row, and the look
     takes and sends nothing."""
@@ -405,6 +468,9 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("answered-gone-before-pick", gone_before_his_pick),
     ("answered-gone-after-pick", gone_after_his_pick),
     ("answered-listed-not-drawn", listed_not_drawn),
+    ("answered-agent-ended", agent_ended),
+    ("answered-agent-starting", agent_starting),
+    ("answered-agent-unknown", agent_unknown),
     ("answered-withdrawn", withdrawn_choice),
     ("answered-thread-unread", thread_unread),
     ("answered-note-before-pick", his_note_before_his_pick),
