@@ -102,7 +102,7 @@ def asked_way(link: Link, seen: Seen) -> Way:
     if place_kept.on_card(task):
         return Way(said=ON_CARD, link=link, kind=INBOX)
     session = seen.session
-    typed = session is not None and not session.gone
+    typed = session is not None and session.gone is False
     return Way(said=ANSWER[typed], link=link, kind=INBOX)
 
 

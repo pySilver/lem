@@ -97,7 +97,7 @@ def fixed_where(row: Row, session: Session | None) -> str | None:
 def choice(session: Session | None) -> str:
     """Where he answers an answered task's choice: with the words a session that runs takes, or
     that the session ended, or, when Lem cannot tell, only where he picks."""
-    if session is None:
+    if session is None or session.gone is None:
         return PICK
     return ENDED if session.gone else CHOICE
 
@@ -105,7 +105,7 @@ def choice(session: Session | None) -> str:
 def ended(rows: Rows, session: Session | None) -> bool:
     """Whether `rows` hold an answered task's choice whose `session` Lem knows is gone
     (`Session.gone`), whose words then say more than where he picks."""
-    gone = session is not None and session.gone
+    gone = session is not None and session.gone is True
     return gone and any(row.kind == "choice" for row in rows)
 
 

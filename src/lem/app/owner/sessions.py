@@ -10,22 +10,18 @@ gives it says (`Session.wake_unread_in`)."""
 
 from typing import TYPE_CHECKING
 
-import msgspec
-
+from lem.app.owner import windows
 from lem.app.sessions import agents, guard_look, guard_rule, listing, log
 from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Refusal
 from lem.model.owner import need
 from lem.model.owner.looks import Session, Stop
-from lem.ports.terminal import Unreadable
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from datetime import datetime
 
     from lem.app.sessions.acts import Act
     from lem.app.sessions.here import Here
-    from lem.ports.terminal import Foreground
     from lem.records.record import Record
 
 type Listed = dict[str, listing.Listed]
@@ -64,39 +60,8 @@ def sessions_of(
         found = listing.list_sessions(here, now, records=records)
     except Refusal as refusal:
         return {}, f"the task sessions are not known: {refusal.why}"
-    return {entry.task: entry for entry in across_windows(here, found, now)}, None
-
-
-def across_windows(
-    here: Here, found: tuple[listing.Listed, ...], now: datetime
-) -> tuple[listing.Listed, ...]:
-    """`found`, with each session the command's window does not hold marked by whether another
-    open window of this Mac's own sessions holds it while it carries its task there
-    (`Listed.elsewhere`): the board's server reads one window only. The windows are read once,
-    and only for such a session."""
-    if all(entry.live for entry in found):
-        return found
-    grounds = here.ports.terminal.everywhere()
-    return tuple(
-        entry
-        if entry.live
-        else msgspec.structs.replace(entry, elsewhere=held_of(entry, grounds, now))
-        for entry in found
-    )
-
-
-def held_of(
-    entry: listing.Listed, grounds: Mapping[str, Foreground] | Unreadable, now: datetime
-) -> bool | None:
-    """Whether a window of `grounds`, the main panes' programs of every open window, holds the
-    session of `entry` while it carries its task at `now`; None when the windows did not read."""
-    if isinstance(grounds, Unreadable):
-        return None
-    held = {key.upper(): words for key, words in grounds.items()}
-    key = entry.session.upper()
-    if key not in held:
-        return False
-    return agents.live(held[key], listed=True, opened=entry.since, now=now)
+    entries = windows.across(here, found, records, now)
+    return {entry.task: entry for entry in entries}, None
 
 
 def for_record(
@@ -150,13 +115,13 @@ def agent_is_live(*, listed: bool, agent: bool | None) -> bool:
     return listed and agent is True
 
 
-def gone_of(entry: listing.Listed, now: datetime) -> bool:
+def gone_of(entry: listing.Listed, now: datetime) -> bool | None:
     """Whether Lem no longer counts the listed session `entry` as its task's carrier at `now`,
     the inverse of `agents.live` in every open window: no window holds its pane, or no agent
     runs in it once it opened `agents.STARTING` seconds ago. A pane the terminal does not
-    draw, and one outside the command's window while the windows did not read, is not gone."""
+    draw is not gone; one outside the command's window that no window read tells is None."""
     if not entry.live:
-        return entry.elsewhere is False
+        return None if entry.elsewhere is None else not entry.elsewhere
     started = (now - entry.since).total_seconds() >= agents.STARTING
     return entry.agent is False and started
 

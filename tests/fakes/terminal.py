@@ -12,7 +12,8 @@ presents. `panes` are the sessions of the command's window; `elsewhere` holds th
 programs of the sessions of this Mac's other windows, which only `everywhere` and `held` read.
 `held` gives each session of `panes` with its name and, for each token of `slots`, the program
 of the pane that token is in (its foreground on the left, its split's on the right), and each
-session of `elsewhere` with no name and its program on each token `slots` puts on the left.
+session of `elsewhere` with no name, its program on each token `slots` puts on the left and the
+program `splits` gives it, else a shell's, on each token `slots` puts on the right.
 `select_calls` and `close_calls` hold each call of `select` and of `close` as it comes, before any
 check of its session, while `closed` holds only the sessions a close removed: a close of a
 selected session with `when_unselected` is a call and no removal, and so is one of a session
@@ -167,9 +168,8 @@ class FakeTerminal:
             terminal.Held(
                 id=session,
                 tokens={
-                    token: ground
+                    token: ground if side == "left" else self.splits.get(session, ())
                     for token, side in self.slots.items()
-                    if side == "left"
                 },
             )
             for session, ground in self.elsewhere.items()

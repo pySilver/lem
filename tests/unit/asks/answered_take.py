@@ -36,6 +36,7 @@ from lem.app.asks import put, recorded
 from lem.app.decisions.writing import updated
 from lem.app.owner import looking, merge_bases
 from lem.app.sessions import agents, log, opening
+from lem.app.sessions.acts import HERE, Open
 from lem.kernel.errors import Refusal
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_inbox import Message
     from lem.ports.plannotator_inbox import Sent as InboxSent
     from lem.ports.plannotator_threads import Thread
+    from lem.ports.terminal import Foreground
     from lem.records.asks import Ask
     from lem.records.record import Record
     from unit.sessions.terminal import LookingTerminal
@@ -69,6 +71,10 @@ LIVE = "c-live"
 LATER = MOMENT + timedelta(minutes=5)
 OPEN = Door(running=True, url="http://127.0.0.1:19080")
 FIX = "Fix it now"
+# The owner's own session in another window that a here open of the task names, and the stable
+# token of its right pane, where the task's agent runs.
+HERE_SESSION = "S-HIS"
+SHAPE_PANE = "P-SHAPE"
 # His own words in the thread, before his pick and after it.
 NOTE = "Only change the CSV export."
 AFTER = "Keep the old columns of the CSV."
@@ -386,6 +392,50 @@ def in_another_window(tmp_path: Path) -> None:
     took_his_pick(task.fake, task.checkout, reply)
 
 
+def shaped_elsewhere(task: Answered, left: Foreground, right: Foreground) -> str:
+    """The owner's own session `HERE_SESSION`, in another window of the Mac, carries the task
+    by a here open of its right pane, whose stable token is `SHAPE_PANE`, with `left` and
+    `right` in its panes: the session's id."""
+    opened = Open(
+        at=MOMENT,
+        session=HERE_SESSION,
+        name="main",
+        phase="investigate",
+        why=HERE,
+        pane="right",
+        pane_id=SHAPE_PANE,
+    )
+    log.append(task.here.folder(SLUG), opened)
+    task.terminal.elsewhere[HERE_SESSION] = left
+    task.terminal.splits[HERE_SESSION] = right
+    task.terminal.slots[SHAPE_PANE] = "right"
+    return HERE_SESSION
+
+
+def right_pane_in_another_window(tmp_path: Path) -> None:
+    """The task's agent runs in the right pane of the owner's session in another window, and
+    his main pane holds a shell: the session still carries the task, so the look takes and
+    sends nothing. Once that window closes the session, the next look takes his pick."""
+    task = started(tmp_path)
+    session = shaped_elsewhere(task, (), AGENT)
+    reply = picked(task.fake, task.ask)
+    unchanged(task)
+    del task.terminal.elsewhere[session]
+    assert looked(task.here, task.fake) == []
+    took_his_pick(task.fake, task.checkout, reply)
+
+
+def right_pane_ended_in_another_window(tmp_path: Path) -> None:
+    """The task's agent ended in the right pane of the owner's session in another window, and
+    his own agent runs in its main pane: Lem no longer counts that session as the carrier, so
+    the look takes his pick."""
+    task = started(tmp_path)
+    shaped_elsewhere(task, AGENT, ())
+    reply = picked(task.fake, task.ask)
+    assert looked(task.here, task.fake) == []
+    took_his_pick(task.fake, task.checkout, reply)
+
+
 def thread_unread(tmp_path: Path) -> None:
     """The look cannot read the thread: a problem line, the record as it was, and the row
     still there; a later look that reads it takes his pick and sends one note."""
@@ -476,6 +526,8 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("answered-agent-ended", agent_ended),
     ("answered-agent-starting", agent_starting),
     ("answered-in-another-window", in_another_window),
+    ("answered-right-pane-in-another-window", right_pane_in_another_window),
+    ("answered-right-pane-ended-in-another-window", right_pane_ended_in_another_window),
     ("answered-thread-unread", thread_unread),
     ("answered-note-before-pick", his_note_before_his_pick),
     ("answered-lost-receipt", lost_receipt_of_the_note),

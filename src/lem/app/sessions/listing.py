@@ -75,9 +75,10 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     harness: str | None = None
     agent_session: str | None = None
     # For a session the command's window does not hold: whether another open window of this
-    # Mac's own sessions holds it while it carries its task there (`agents.live`), as the look
-    # at the tasks' sessions reads them (`owner/sessions.sessions_of`); None when no window was
-    # read, or their list did not read.
+    # Mac's own sessions holds it while it carries its task there (`agents.live`), in the pane
+    # its open names, as the look at the tasks' sessions reads them (`owner/windows.across`, only
+    # for an answered task whose pick the board's server may take); None when no window was read
+    # for it, their read failed, or the pane cannot be told.
     elsewhere: bool | None = None
 
 
