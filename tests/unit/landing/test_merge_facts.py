@@ -193,6 +193,8 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
                 JevRead(key=key(OTHER), score=0.95, at=MOMENT),
                 JevRead(key=key(RAISED), path=SIMILAR, score=0.93, at=MOMENT),
                 JevRead(key=key(RAISED), score=0.89, at=MOMENT),
+                JevRead(key=key(RAISED), path=SIMILAR, score=0.93, at=MOMENT),
+                JevRead(key=key(OTHER), score=0.95, at=MOMENT),
             ),
             id="its-own-read-against-the-bar",
         ),

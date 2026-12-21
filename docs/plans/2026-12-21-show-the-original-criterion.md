@@ -134,12 +134,11 @@ flowchart TD
 ## Decisions
 
 - The pull request's line of a decision prints its `what` and its `chose` and no `--option`
-  (`src/lem/app/landing/pr_decisions.py:93`, `line_of`), so the original sentence goes into
-  `what` and the new one into `chose`, with "now reads" at the end of `what` so that nobody
-  guesses which sentence is the new one (the developer persona's flag of criterion 2), and
-  "kept as written", with its visible result, in `chose` when the sentence stays (both personas'
-  flag of criterion 3). It rests on that line of code; a change of `line_of` that
-  prints the options later would make the `what` form longer than needed, and nothing worse.
+  (`src/lem/app/landing/pr_decisions.py`, `line_of`). Put the original sentence in `what`.
+  For a rewrite the lead takes or the dialectic picks, end `what` with "now reads" and put the
+  new sentence in `chose` (the developer persona's flag of criterion 2). For the experts, put
+  their exact option in `chose` and the new sentence in `why`. When the sentence stays, give
+  "kept as written" with its visible result in `chose` (both personas' flag of criterion 3).
 - One decision for each flagged criterion, not one for "criteria 1 to 5" as resume-codex-after-update
   logged it: the ask asks for the decision of each flagged criterion, and one line for each keeps
   each pair of sentences readable.
