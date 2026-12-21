@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_thread, taking, took_inbox
+from lem.app.tasks import again_file
 from lem.app.tasks.investigated import REPORT
 from lem.model.asks import made, mockup_end
 from lem.ports.plannotator_inbox import Message
@@ -56,7 +57,7 @@ def waits(record: Record) -> bool:
 def took(port: Messages, state: Path, record: Record) -> bool:
     """Read the threads of the task's choices once each, and take each choice the owner
     answered whole: its note, then its write. Whether the take wrote."""
-    read = threads_read(port, record)
+    read = threads_read(port, state, record)
     reading = took_inbox.Reading(unhandled=read.unhandled, taken_at=read.taken_at)
     take = Take(
         port=port, state=state, record=record, reading=reading, notes=read.notes
@@ -67,16 +68,20 @@ def took(port: Messages, state: Path, record: Record) -> bool:
     return any(wrote)
 
 
-def threads_read(port: Messages, record: Record) -> inbox_thread.ThreadsRead:
+def threads_read(
+    port: Messages, state: Path, record: Record
+) -> inbox_thread.ThreadsRead:
     """The threads of the task's choices that the take may record, each read once, as `lem ask
-    took --inbox` reads the task's threads."""
+    took --inbox` reads the task's threads: with no reply to the start again's questions alone
+    (`again_file.questions`)."""
     ids = (
         ask.receipt.thread_id
         for ask in record.task.asks
         if takeable(ask) and ask.receipt
     )
     threads = {one: port.thread(one) for one in dict.fromkeys(ids)}
-    return inbox_thread.of_threads(record, threads)
+    again = again_file.questions(state, record.task.slug)
+    return inbox_thread.of_threads(record, threads, again)
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
