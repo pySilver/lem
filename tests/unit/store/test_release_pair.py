@@ -56,9 +56,12 @@ MAY_DROP: tuple[tuple[str, str], ...] = (
     (
         "task.again_heard",
         (
-            "the board server's note not to wake a session for a pick of Start again it "
-            "listed: without it, the server wakes the live session once more for that pick, "
-            "and no second act follows, since the run of the pick writes the intent"
+            "the note of each reply to a start again's question that a session listed: "
+            "without it, for a pick of Start again the server wakes the live session once "
+            "more, and no second act follows, since the run of the pick writes the intent; "
+            "for his other words, which write no intent, the next `lem ask show` lists them "
+            "once more and the server may wake the live session for them, which costs one "
+            "more wake and one more answer in his thread"
         ),
     ),
 )
