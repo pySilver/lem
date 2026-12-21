@@ -9,9 +9,11 @@ whose question went to no session or to another one, never for a pick the Inbox 
 session itself, and never for a pick that session listed already (`Task.again_heard`). Each wake
 is kept in the server's own record (`Record.again_woke`), which only the look writes, under its
 lock, so that no session is woken twice for one pick and `again.json` gets no second writer.
+A session opened less than `SETTLING` ago is not woken yet: its first steps list his picks.
 Once the intent is written, the task's marks go.
 """
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -32,6 +34,10 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_messages import Effects
 
 type Live = dict[str, str]
+# A fresh session lists his picks itself (`lem ask show`, in the first steps of "Read, in this
+# order" of `prompts/session.md`), so a wake in that time brings it the same pick twice. The 3
+# minutes are an unmeasured estimate of those first steps.
+SETTLING = timedelta(minutes=3)
 
 
 def waiting(state: Path, look: Look) -> bool:
@@ -68,7 +74,7 @@ def woken(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> Non
     delivery.save(msgspec.structs.replace(delivery.saved, again_woke=marks))
     for look in held:
         current = live.get(look.record.task.slug)
-        if current is None:
+        if current is None or young(delivery, look):
             continue
         if not effects.due(delivery):
             return
@@ -76,6 +82,15 @@ def woken(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> Non
             one(delivery, port, look, current)
         except Refusal as error:
             delivery.problem(error.why)
+
+
+def young(delivery: Delivery, look: Look) -> bool:
+    """Whether the session of `look` opened less than `SETTLING` before this look; with no
+    session on the look, or an open after the look's moment, as `rules.grown` reads one, it is
+    not."""
+    if look.session is None:
+        return False
+    return timedelta(0) <= delivery.now - look.session.since < SETTLING
 
 
 def fresh(
