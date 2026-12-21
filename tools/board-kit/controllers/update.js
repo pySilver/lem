@@ -38,14 +38,17 @@
 // gives the command that starts it.
 //
 // The overlay is permanent (data-turbo-permanent), so a push or a refresh of the page, which an
-// update's record moves, keeps what it shows. A full load does not: Turbo makes one when the board
-// restarts on a changed build, since each asset address names the build (data-turbo-track="reload").
-// So the attempt the overlay follows waits in the tab's session storage (KEPT) until it needs no more
-// reads, and a full load takes it up again, the overlay open when it was open; a kept attempt that the
-// record no longer names is dropped. Its open state is data-js-open. While it is open, Escape closes it
-// and no key reaches the board behind it. An update it follows goes on being read while the overlay is
-// closed, and a click on Update again shows its steps; once it stopped with no advice, at a failed
-// step or a refusal, a click on Update again reads the body anew, with its confirm.
+// update's record moves, keeps what it shows. So does a visit to another page of the board, which
+// disconnects and connects the same controller: its read numbers, the hold of a waiting confirm, the
+// words of a failed one and the attempt it follows stay as they were, and the reads of that attempt go
+// on. A full load does not keep it: Turbo makes one when the board restarts on a changed build, since
+// each asset address names the build (data-turbo-track="reload"). So the attempt the overlay follows
+// waits in the tab's session storage (KEPT) until it needs no more reads, and a full load takes it up
+// again, the overlay open when it was open; a kept attempt that the record no longer names is dropped.
+// Its open state is data-js-open. While it is open, Escape closes it and no key reaches the board
+// behind it. An update it follows goes on being read while the overlay is closed, and a click on
+// Update again shows its steps; once it stopped with no advice, at a failed step or a refusal, a click
+// on Update again reads the body anew, with its confirm.
 import { Controller } from '@hotwired/stimulus'
 
 const POLL_MS = 2000
@@ -79,25 +82,28 @@ export default class extends Controller {
   static targets = ['body', 'close']
   static values = { wait: Number }
 
+  // Set once for the controller, never in `connect`: a Turbo visit keeps the permanent overlay and
+  // disconnects and connects the same controller, which then goes on with its reads, its hold and the
+  // attempt it follows. The attempt the overlay follows, the release it updates to, when it first saw
+  // the old board due to restart on that release, when a board last answered, the timer of its next
+  // read, whether the page reloads when the overlay closes, whether the open overlay showed the advice,
+  // whether the attempt came from the tab's storage and no state named it yet, whether a state named
+  // the attempt, the number of the newest read, whether a confirm's POST waits and holds the body, and
+  // the words of the last confirm that failed, which the next open shows over the offer as it is then
+  attempt = null
+  target = null
+  restartsFrom = null
+  answeredAt = null
+  timer = null
+  reloads = false
+  advised = false
+  restored = false
+  seen = false
+  read = 0
+  held = false
+  failed = null
+
   connect () {
-    // the attempt the overlay follows, the release it updates to, when it first saw the old board due
-    // to restart on that release, when a board last answered, the timer of its next read, whether the
-    // page reloads when the overlay closes, whether the open overlay showed the advice, whether the
-    // attempt came from the tab's storage and no state named it yet, whether a state named the attempt,
-    // the number of the newest read, whether a confirm's POST waits and holds the body, and the words of
-    // the last confirm that failed, which the next open shows over the offer as it is then
-    this.attempt = null
-    this.target = null
-    this.restartsFrom = null
-    this.answeredAt = null
-    this.timer = null
-    this.reloads = false
-    this.advised = false
-    this.restored = false
-    this.seen = false
-    this.read = 0
-    this.held = false
-    this.failed = null
     this.onOpen = ev => {
       const button = ev.target instanceof Element ? ev.target.closest('[data-update-open]') : null
       if (button) { ev.preventDefault(); this.open() }
@@ -109,7 +115,11 @@ export default class extends Controller {
     }
     document.addEventListener('click', this.onOpen)
     window.addEventListener('keydown', this.onKey, true)
-    this.resume()
+    // after a visit, the reads of the attempt it follows go on, under a new number so that a read still
+    // on its way from before the visit starts no second chain of reads; on a full load, the tab's storage
+    if (!this.attempt) return this.resume()
+    this.read += 1
+    this.poll()
   }
 
   // a full load of the page during an attempt the overlay followed takes it up again
