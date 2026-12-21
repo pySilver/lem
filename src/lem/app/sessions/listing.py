@@ -74,6 +74,11 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     wake_unread: bool = False
     harness: str | None = None
     agent_session: str | None = None
+    # For a session the command's window does not hold: whether another open window of this
+    # Mac's own sessions holds it while it carries its task there (`agents.live`), as the look
+    # at the tasks' sessions reads them (`owner/sessions.sessions_of`); None when no window was
+    # read, or their list did not read.
+    elsewhere: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)

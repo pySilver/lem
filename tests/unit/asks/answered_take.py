@@ -42,7 +42,7 @@ from lem.model.owner.looks import Look
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places, survey, tasks
 from unit.asks import world
-from unit.sessions.terminal import with_caller
+from unit.sessions.terminal import AGENT, with_caller
 from unit.sessions.world import here_of
 
 if TYPE_CHECKING:
@@ -372,6 +372,20 @@ def agent_starting(tmp_path: Path) -> None:
     took_his_pick(task.fake, task.checkout, reply)
 
 
+def in_another_window(tmp_path: Path) -> None:
+    """The session's pane moved to another window of the Mac, where its agent still runs: it
+    still carries the task, so the look takes and sends nothing. Once that window closes the
+    pane too, the next look takes his pick."""
+    task = started(tmp_path, MOMENT)
+    reply = picked(task.fake, task.ask)
+    del task.terminal.panes[task.session]
+    task.terminal.elsewhere[task.session] = AGENT
+    unchanged(task)
+    del task.terminal.elsewhere[task.session]
+    assert looked(task.here, task.fake) == []
+    took_his_pick(task.fake, task.checkout, reply)
+
+
 def thread_unread(tmp_path: Path) -> None:
     """The look cannot read the thread: a problem line, the record as it was, and the row
     still there; a later look that reads it takes his pick and sends one note."""
@@ -461,6 +475,7 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("answered-listed-not-drawn", listed_not_drawn),
     ("answered-agent-ended", agent_ended),
     ("answered-agent-starting", agent_starting),
+    ("answered-in-another-window", in_another_window),
     ("answered-thread-unread", thread_unread),
     ("answered-note-before-pick", his_note_before_his_pick),
     ("answered-lost-receipt", lost_receipt_of_the_note),
