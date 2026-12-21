@@ -10,7 +10,7 @@ session itself, and never for a pick that session listed already (`Task.again_he
 is kept in the server's own record (`Record.again_woke`), which only the look writes, under its
 lock, so that no session is woken twice for one pick and `again.json` gets no second writer.
 A session opened less than `SETTLING` ago is not woken yet: its first steps list his picks.
-Once the intent is written, the task's marks go.
+Once the intent is written, the next complete look drops the task's marks.
 """
 
 from datetime import timedelta

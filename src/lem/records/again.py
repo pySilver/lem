@@ -1,5 +1,5 @@
 """`tasks/SLUG/again.json`: the owner's start again of a task, in a file of its own that no task
-record names and no older release reads.
+record names.
 
 It keeps four things. Each ask of the start again (`Asked`): the moment Lem put the start again
 to the owner, and for one in his Inbox the question his reply answers and the session it went to

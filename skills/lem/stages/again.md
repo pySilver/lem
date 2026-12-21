@@ -27,8 +27,8 @@ His word counts only after Lem put the start again to him:
   else a question in the task's thread of his Inbox with the one choice Start again, where his
   words typed here answer too. Say its `say`, and wait. His answer after it is the proof: `--typed`
   with the sentence he typed here, or `--reply` with the id of his pick in the Inbox, which `lem ask
-  show SLUG` lists under `again`. His "start it
-  again" before the ask proves nothing, so the ask costs him one answer, and that answer proves it.
+  show SLUG` lists under `again`. His "start it again" before the ask proves nothing, so the ask
+  costs him one answer, and that answer proves it.
 
 A typed proof is one of the start again's own sentences, one whole sentence as he typed it: "start
 again", "start it again", "start over" or "start it over", or "yes" after the start again's own
