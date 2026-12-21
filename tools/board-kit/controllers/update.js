@@ -10,8 +10,9 @@
 // POST waits, an open reads nothing and keeps the confirm's body: no second confirm can start, and the
 // POST's answer or failure shows on the body in view. A failure stays in view until the overlay closes,
 // and the first open after it, also after a failure that came while the overlay was closed, reads the
-// offer as it is now with the failure's words over it once. The body holds one copy of those words: a
-// failed retry takes the place of the earlier one.
+// offer as it is now with the failure's words over it once; an open whose read loses or ends in an
+// error leaves them to the next one. The body holds one copy of those words: a failed retry takes the
+// place of the earlier one.
 //
 // The confirm POSTs the release and the plan's digest the body showed, and the server answers with the
 // attempt of the update it started, or of the update that runs (one runs at a time). The overlay then
@@ -162,12 +163,9 @@ export default class extends Controller {
     this.element.setAttribute('data-js-open', '')
     this.closeTarget.focus({ preventScroll: true })
     // a followed attempt, and the body of a confirm whose POST waits, stay in view; the words of a
-    // confirm that failed show once, over the offer as it is now
-    if (!this.attempt && !this.held) {
-      const failed = this.failed
-      this.failed = null
-      this.load(failed ?? undefined, Boolean(failed))
-    }
+    // confirm that failed show once, over the offer as it is now, and `load` drops them only when its
+    // read writes the body with them
+    if (!this.attempt && !this.held) this.load(this.failed ?? undefined, Boolean(this.failed))
     this.keep()
   }
 
@@ -185,7 +183,8 @@ export default class extends Controller {
 
   // the body of the overlay, as the server renders it now; `note` is a line over it, the words of a
   // confirm that did not start when `unstarted`. Only the newest read writes it: a reply that ends
-  // after a later read, a confirm or a full load changes nothing.
+  // after a later read, a confirm or a full load changes nothing. Those words of a failed confirm go
+  // only once a body shows them: a read that loses or ends in an error keeps them for the next open.
   async load (note, unstarted = false) {
     const read = ++this.read
     this.held = false
@@ -205,6 +204,7 @@ export default class extends Controller {
     // the server's own markup, every text in it escaped by its template
     this.bodyTarget.innerHTML = body
     if (note) this.bodyTarget.prepend(made('p', unstarted ? `up-said up-bad ${UNSTARTED}` : 'up-said up-bad', note))
+    if (unstarted && this.failed === note) this.failed = null
   }
 
   async confirm (ev) {
