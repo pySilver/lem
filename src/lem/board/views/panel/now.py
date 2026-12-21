@@ -48,7 +48,7 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
 
 
 def line_of(world: World, seen: Seen, rows: Rows, head: str) -> str | None:
-    """The card's line: for a queued task, what it waits for as the header says it, left out
+    """The large card's line: for a queued task, what it waits for as the header says it, left out
     where the head says it already; else the newest state's line."""
     queued = queued_words(world, seen, rows)
     if queued is None:
