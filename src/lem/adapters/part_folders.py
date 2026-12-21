@@ -6,8 +6,9 @@ shell that ran the `cd`: a subshell `( ... )`, `$( ... )` or between backquotes 
 folder it started in at its end, and a wrapper's text starts in the wrapper's folder and moves no
 part after it. A `cd` that this reading cannot place for certain refuses the line: one beside a
 pipe or after `||`, one in a line with a compound command (`if`, `{`, `case`, a loop) or a `&`,
-and one after `&&` that a part follows once its list ended, since only the commands before it tell
-whether the shell ran it.
+and one after `&&` that a part follows once its list ended, in its shell or in a subshell opened
+after that, since only the commands before it tell whether the shell ran it. A newline right after
+`&&`, `||` or `|` goes on with the list, as the shell reads it.
 """
 
 import itertools
@@ -39,9 +40,12 @@ CUT = "cut"
 OPENS = frozenset(("(", "$(", "`"))
 CLOSES = frozenset((("(", ")"), ("$(", ")"), ("`", "`")))
 AND = "&&"
+NEWLINE = "\n"
 # The cuts that end the and-or list of a `cd` after `&&`, past which the shell may not have run it.
-ENDS = frozenset((";", "\n", "||"))
+ENDS = frozenset((";", NEWLINE, "||"))
 PIPE = "|"
+# The cuts after which the shell reads on past a newline, as part of the same list.
+GOES_ON = frozenset((AND, "||", PIPE))
 # The cuts before a `cd` that leave open whether, or in which shell, it runs.
 LOOSE = frozenset((PIPE, "||"))
 BACKGROUND = "&"
@@ -103,13 +107,19 @@ class Shell:
         part, before, after = row
         for cut in before:
             self.cut(cut)
-        if self.opened[-1].ended:
-            raise self.unplaced(self.opened[-1].maybe)
+        self.unended()
         args = cd_args(test_runs.program(test_runs.words_of(part)))
         if args is None:
             return self.here
         self.cd(args, before[-1:], after)
         return None
+
+    def unended(self) -> None:
+        """Refusal `worker-tool` past the ended list of a `cd` after `&&`, in the shell of the
+        next part or in any shell around it, which the shell may not have moved."""
+        ended = next((shell for shell in self.opened if shell.ended), None)
+        if ended is not None:
+            raise self.unplaced(ended.maybe)
 
     def cut(self, cut: str) -> None:
         """Open a subshell, close the last one, or end the list of a `cd` after `&&`."""
@@ -197,11 +207,24 @@ def bounds_of(found: list[shell_parts.Part]) -> Iterator[Bound]:
 
 
 def cuts_of(line: str) -> list[Cut]:
-    """Each cut of `line`, with where it starts, in their order."""
-    matches = shell_parts.tokens(line)
-    return [
-        (match.start(), match.group()) for match in matches if match.lastgroup == CUT
-    ]
+    """Each cut of `line`, with where it starts, in their order; a newline after `&&`, `||` or
+    `|` with no word between them, a comment's too, is none, since the list goes on past it."""
+    cuts: list[Cut] = []
+    worded = False
+    for match in shell_parts.tokens(line):
+        cut = match.group() if match.lastgroup == CUT else None
+        if cut is not None and not goes_on(cuts, cut, worded=worded):
+            cuts.append((match.start(), cut))
+        if cut is not None or match.lastgroup in shell_parts.WORDS:
+            worded = cut is None
+    return cuts
+
+
+def goes_on(cuts: list[Cut], cut: str, *, worded: bool) -> bool:
+    """Whether `cut` is a newline that goes on with the list of the last of `cuts`, an `&&`,
+    `||` or `|` with no word after it (`worded`)."""
+    last = cuts[-1][1] if cuts else None
+    return cut == NEWLINE and not worded and last in GOES_ON
 
 
 def around(cuts: list[Cut], part: shell_parts.Part, bound: Bound) -> Placed:
