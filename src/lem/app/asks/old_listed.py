@@ -87,9 +87,7 @@ def replies_to(thread: Thread, message: str, skips: Skips) -> tuple[Reply, ...]:
     return tuple(Reply(id=one.id, body=one.body) for one in owners)
 
 
-def listed_of(
-    where: tuple[Path, str], skips: Skips, note: OldNote, thread: Thread
-) -> Listed:
+def listed_of(where: Where, skips: Skips, note: OldNote, thread: Thread) -> Listed:
     """The old `note` of the task `slug`, whose folder is `folder` (`where`), as read in its
     `thread`, with the owner's replies to it but those of `skips`."""
     folder, slug = where
