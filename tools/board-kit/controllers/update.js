@@ -6,7 +6,9 @@
 // installs, which runs Codex's lists), so the server's own words come, never the browser's. Nothing
 // installs before the confirm: an overlay closed with no confirm started nothing. Each read takes a
 // number, which a read of the body, the confirm and a full load move on, and only a reply of the newest
-// number writes the body: a late answer or error of an earlier open changes nothing.
+// number writes the body: a late answer or error of an earlier open changes nothing. While a confirm's
+// POST waits, or after it failed, an open reads nothing and keeps the confirm's body: no second confirm
+// can start, and the POST's answer or failure shows on the body in view.
 //
 // The confirm POSTs the release and the plan's digest the body showed, and the server answers with the
 // attempt of the update it started, or of the update that runs (one runs at a time). The overlay then
@@ -14,7 +16,8 @@
 // that one, and "The update starts." until the record first names it: the id can come before the
 // record. Once the overlay saw its attempt, a record that names another one, or none (an update started
 // in a terminal took its place), ends the reads: the overlay follows no attempt, says that it cannot
-// show how its update ended, and a click on Update reads the body anew. Each step shows its command and its state; a failed
+// show how its update ended and that the board's notice shows where each install stands now (the
+// notice has no Update button when no update is due). Each step shows its command and its state; a failed
 // step shows the words its command printed, the steps after it are "not run", and the overlay stays
 // there, whatever release a board answers with. A refusal shows in its words; on `update-changed` the
 // body is read again, with its own confirm. After the step of Lem's app, or after a run with no such
@@ -76,7 +79,7 @@ export default class extends Controller {
     // to restart on that release, when a board last answered, the timer of its next read, whether the
     // page reloads when the overlay closes, whether the open overlay showed the advice, whether the
     // attempt came from the tab's storage and no state named it yet, whether a state named the attempt,
-    // and the number of the newest read
+    // the number of the newest read, and whether a confirm holds the body (its POST waits, or failed)
     this.attempt = null
     this.target = null
     this.restartsFrom = null
@@ -87,6 +90,7 @@ export default class extends Controller {
     this.restored = false
     this.seen = false
     this.read = 0
+    this.held = false
     this.onOpen = ev => {
       const button = ev.target instanceof Element ? ev.target.closest('[data-update-open]') : null
       if (button) { ev.preventDefault(); this.open() }
@@ -140,7 +144,8 @@ export default class extends Controller {
   open () {
     this.element.setAttribute('data-js-open', '')
     this.closeTarget.focus({ preventScroll: true })
-    if (!this.attempt) this.load()
+    // a followed attempt, and a confirm's body, stay in view
+    if (!this.attempt && !this.held) this.load()
     this.keep()
   }
 
@@ -160,6 +165,7 @@ export default class extends Controller {
   // read writes it: a reply that ends after a later read, a confirm or a full load changes nothing.
   async load (note) {
     const read = ++this.read
+    this.held = false
     this.bodyTarget.replaceChildren(made('p', 'up-said', 'Reading what the update takes.'))
     let body
     try {
@@ -183,8 +189,10 @@ export default class extends Controller {
     const offer = this.bodyTarget.querySelector('[data-update-to]')
     if (!offer || at.disabled) return
     at.disabled = true
-    // a read of the body that is still on its way writes nothing over the body the owner confirmed
+    // a read of the body that is still on its way writes nothing over the body the owner confirmed, and
+    // an open reads none until the POST ends
     this.read += 1
+    this.held = true
     const to = offer.dataset.updateTo
     let answer = null
     try {
@@ -197,12 +205,12 @@ export default class extends Controller {
       try { answer = await reply.json() } catch { /* the server said no JSON */ }
       if (!reply.ok) throw new Error(answer?.said ?? `the server answered ${reply.status}`)
     } catch (err) {
+      // the body stays the confirm's, so that a reopen shows the failure too
       at.disabled = false
       at.after(made('p', 'up-said up-bad', `The update did not start: ${err?.message ?? err}`))
       return
     }
-    // nor does a read that an open started while the POST was on its way
-    this.read += 1
+    this.held = false
     this.attempt = answer.attempt
     this.target = to
     this.seen = false
@@ -258,7 +266,7 @@ export default class extends Controller {
         this.seen = false
         this.reloads = false
         this.forget()
-        this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Another update took the place of the one this panel showed, so the panel cannot show how that one ended. A click on Update shows where each install stands now.'))
+        this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Another update took the place of the one this panel showed, so the panel cannot show how that one ended. The board\'s notice shows where each install stands now.'))
         return false
       }
       // the record does not name the attempt yet
