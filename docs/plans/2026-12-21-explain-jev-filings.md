@@ -15,7 +15,7 @@ Size: full, because the change is careful: it adds a fact to what the merge agen
 2. The score the brief gives is the one Jev gave this finding against the bar, never a score of another finding, and never a score Jev gave when it compared this finding with a similar item to find a duplicate: finding r1.1 that Jev read at 0.89 against the bar, and at 0.93 against the similar item `docs/backlog/a-kept-finding-comes-back.md`, shows 0.89.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_facts.py` in `tests/unit/landing/test_merge_facts.py`
 3. Every other item on the branch (one a builder or the review filed directly as `worth: later`, one with no saved score from Jev, or one Jev scored under 0.7 that someone filed anyway) shows in the brief by its path alone, as before, and a branch that adds no item shows nothing new.
-   - no test: the base already gives this result at the same entry point (`merge_facts.facts_of`), so a row of it cannot fail on the base; the tester takes rule 2's "Same behavior" of `agents/lem-tester.md` in its run 2, after the builder (task 1 is "tests after" for this criterion): the break of the conditions that keep these items out, a comparison script in `breaks/criterion-3.compare` with criterion 3's inputs only (an item filed directly as `worth: later`, an item whose finding has no saved score, an item Jev read at 0.5, a task with no items), which agree on base and tip, and the line `- no test: compared BEHAVIOR, uncovered after merge` (question 4 of the plan talk, decision 10).
+   - no test: compared the brief as `merge_brief.text_of` renders it for an item filed directly as `worth: later`, an item whose finding has no saved score (no read, or a read Jev was not asked for), an item Jev read at 0.5 and a task with no items, the same at the base 621bfd04a and at the tip 012e758c2 (`breaks/criterion-3.compare` of the task directory, its patch `breaks/criterion-3.patch` changes all five), uncovered after merge
 4. Lem writes the merge agent's note about a backlog item only from facts it already saved for this pull request and from the branch's latest commit, so it asks no model, starts no agent, adds no wait and saves no new field, and the pull request's green or not-green answer, the reasons for it and who may merge it stay the same.
    - no test: loud in the diff: a call of the judge, an agent, a wait or a new key of a record shows in the change, which the review reads; the brief's `green`, `not_green` and `owner_merges` keep their code, which the suite holds.
 
@@ -58,6 +58,10 @@ The search: `OVER_AT`, `JevRead`, `worth="later"`, "raised" and `filed=` in `src
 ## What it will not verify
 
 - A real merge agent's read of the new fact: the ask adds no agent, and the brief's JSON is the evidence.
+
+## The bar
+
+- tests/hooks/test_plugin_shape.py: 1 tests removed, its case made the same four assertions on the same hook lines as test_outside_a_lem_repo_the_start_only_exports_the_loaded_root of tests/hooks/test_session_start.py and is now that table test's row a-task-set-start-and-serve (LEM_TASK set, session-start then serve); the old case there is its row no-task, so every check stays (rule 4 of the rules of a test); the suite was at its budget of 1,181 and the new table test of criteria 1 and 2 adds one function (decision 11)
 
 ## Tasks
 
