@@ -31,13 +31,13 @@ Size: full, because two defects of the Update overlay change in two places of th
    - no test: a missing list shows wrong words in the overlay and installs nothing, since no button shows while a list did not read, so no topic of `flow.topics` breaks silently; the builder shows each case with the body that the board's own code renders from stand-in installs
 4. When Lem can check every place where it is installed, the overlay shows: with an update due, the notes and the button "Update to NUMBER", or the steps by hand for an app outside Homebrew; with none due, "Lem is up to date". A Mac with no Codex has no Codex list to check, and that is no failed check.
    - no test: the change keeps behavior; the suite holds it, and the builder of task 2 shows the three bodies with stand-in installs
-5. When another update, such as one started with `lem update` in a terminal, replaces the update this overlay started and showed, the overlay stops showing it, never shows the other update's steps or result as its own, starts nothing, says that it cannot show how its own update ended, and tells the owner to click Update to see where each install stands now; only while his own update has not yet shown any steps does the overlay keep saying "The update starts."
+5. When another update, such as one started with `lem update` in a terminal, replaces the update this overlay started and showed, the overlay stops showing it, never shows the other update's steps or result as its own, starts nothing, says that it cannot show how its own update ended, and tells the owner that the board's notice shows where each install stands now; only while his own update has not yet shown any steps does the overlay keep saying "The update starts."
    1. On his phone, the owner clicks "Update to 0.4.38", and the overlay shows the steps of that update, A.
    2. The phone sleeps, and A ends.
    3. The owner runs `lem update` in a terminal, and its update B replaces A.
    4. The phone wakes, and the overlay asks the board how the update goes.
-   5. The overlay says that another update replaced the one it showed, that it cannot show how that one ended, and that a click on Update shows where each install stands now; it does not say "The update starts." again.
-   6. He closes the overlay and clicks Update: the overlay shows the update as it is now, with its own button when an update is due, or "Lem is up to date".
+   5. The overlay says that another update replaced the one it showed, that it cannot show how that one ended, and that the board's notice shows where each install stands now; it does not say "The update starts." again.
+   6. He closes the overlay: when an update is still due, the notice has its Update button, and a click on it shows the update as it is now, with its own button; when none is due, the notice offers no update.
    - no test: a wrong line in the overlay, and the overlay starts no step from it, so no topic of `flow.topics` breaks silently; the builder of task 1 shows the case, the first read before the record names the update, and a kept update the record no longer names, with the real controller and stand-in replies of the state
 
 ## How it works
@@ -61,6 +61,8 @@ flowchart TD
 ## Decisions
 
 - Criterion 5 and the third backlog item come from a maintainer's message in the task's Inbox thread, under the owner's backlog delegation: it is the same rule as criterion 1 ("Only the latest request may change the overlay"), for the reads of the update's state.
+- Criterion 5 points to the board's notice, not to a click on Update (decision 10): when the other update brought every install to the newest release, the sidebar shows no Update button (`notice.kind == 'update'` in `src/lem/board/templates/sidebar.html`).
+- A confirm whose answer is late is one more case of criterion 1, from a maintainer's check of task 1 in the task's Inbox thread: while a confirm's POST waits, a new open of Update keeps that confirm's disabled button and its body and reads nothing, so no second confirm can start and no late answer can take the place of a later attempt. A fresh builder of task 1 builds it with the line of criterion 5.
 - No new tests: both defects show wrong words in the overlay, and a stale button is refused by `lem update`'s recheck, so no topic of `flow.topics` and not the two-release rule breaks silently; rule 2 of the tester's rules gives them no test. Each builder shows its criteria with disposable stand-ins in the task directory.
 - No documentation task: `docs/update.md`, "If a step stops", says that the update stops when Lem cannot read a plugin list and to use the commands on the board, which stays true; no page names how many lists the overlay shows.
 - `lem update` in a terminal keeps its refusal on the first list that did not read: a refusal has one code, and the ask is about the overlay.
