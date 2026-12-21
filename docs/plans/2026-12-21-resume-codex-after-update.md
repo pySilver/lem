@@ -9,11 +9,11 @@ not load": the change writes no setting and installs nothing).
 
 Size: full, because the advice reaches the end of `lem update`, the board's Update panel and the update guide.
 
-1. When `lem update` has tried to install Lem in Codex again, whether that worked or failed, its last lines say that any Codex conversation still open during the update will show "Hook failed" on every turn, and that the fix is to quit that conversation and run `codex resume` in the folder where it was started.
+1. When `lem update` has tried to install Lem in Codex again, whether that worked or failed, its last lines say that if a Codex conversation still open during the update shows "Hook failed" on every turn, the fix is to quit that conversation and run `codex resume` in the folder where it was started; after a failed install, the failed step and its own remedy stay in view before that advice.
    1. Lem in Codex is 0.4.36, and a Codex conversation is open in `~/shop`.
    2. The developer runs `lem update --yes`, and the update goes to 0.4.37.
    3. The step `codex plugin add lem@lem` runs, and ends done or failed.
-   4. The last lines of `lem update` say that any Codex conversation still open during the update shows "Hook failed" on every turn, and give the fix: quit that conversation, then run `codex resume` in `~/shop`, the folder where it was started.
+   4. The last lines of `lem update` say: if a Codex conversation still open during the update shows "Hook failed" on every turn, quit that conversation, then run `codex resume` in `~/shop`, the folder where it was started.
    - no test: a missing advice reaches no topic of `flow.topics` and no form of a record; the builder's run of the stand-in Mac shows it
 
 2. After an update started from the board has tried to install Lem in Codex again, whether that worked or failed, the Update panel shows the `codex resume` advice below the list of steps and stays open until the developer closes it, and only then does the page reload.
