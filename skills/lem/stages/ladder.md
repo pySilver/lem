@@ -17,7 +17,8 @@ lem --repo WORKTREE decisions log SLUG --what TEXT --chose OPTION --why TEXT --b
 
 with each option, and a `--level` for each level that ran with what it answered, so that the
 record shows later which level changes picks and which never does. The experts' log is level
-4's: `--experts FOLDER` in place of `--what` and the `--option`s.
+4's: `--experts FOLDER` in place of `--what` and the `--option`s. In the shape, run these
+commands from the main checkout without `--repo WORKTREE`.
 
 0. **The gate.** The `lem-gate` skill (`load-skill`) asks its judge. It settles the decision when
    a ruling of the owner's answers it (a bullet of the rulings list, `lem path rulings`,
@@ -127,7 +128,7 @@ did not approve the criteria.
    original sentence` and `changed: the criterion reads the new sentence instead`, or, for two
    sentences, a `changed:` line for each that names whose it is (`changed: the criterion reads the
    developer's sentence instead`). Their log takes the option they picked as `--chose`, word for
-   word, and for a change gives NEW in `--why 'Criterion N now reads "NEW" in FILE, because
+   word, and for a change gives NEW in `--why 'Criterion N now reads "NEW" because
    REASON.'`; FILE takes NEW. When no level settles it, it stays as written: `--by lead
    --unsettled`, for every TAKER, since the log takes `--unsettled` only with `--by lead`, with the
    brief's question as `--what`, its options as the `--option`s and `--chose 'kept as written: the
