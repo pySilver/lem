@@ -286,6 +286,7 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
     # A git change in shell code inside double quotes, beside a backtick that a backslash
     # makes plain text, as Bash reads it (`docs/plans/2026-12-21-read-escaped-code-marks.md`,
     # criteria 3 and 4): refused as a git change in the main checkout, not as a line Lem cannot read.
+    # Each row's answer is read before the one assert, so a failure names every row that failed.
     hidden = (
         r'echo "names \`x\` and `git commit -m x`"',
         'echo "`git commit -m x` and $(true)"',
@@ -293,10 +294,16 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         r'bash -c "echo \`git commit -m x\`"',
         r'eval "echo \`git commit -m x\`"',
     )
-    for command in hidden:
-        shown = answered(monkeypatch, made, bash(command, main_checkout, BUILDER))
-        assert decision(shown) == "deny", (command, shown)
-        assert str(tree) in reason(shown), (command, shown)
+    answers = [
+        (command, answered(monkeypatch, made, bash(command, main_checkout, BUILDER)))
+        for command in hidden
+    ]
+    missed = [
+        f"{decision(shown)}: {command}"
+        for command, shown in answers
+        if decision(shown) != "deny" or str(tree) not in reason(shown)
+    ]
+    assert not missed, "\n".join(missed)
     unknown = answered(
         monkeypatch, made, bash('git -C "$WT" commit -m x', main_checkout, BUILDER)
     )
