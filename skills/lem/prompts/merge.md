@@ -58,7 +58,7 @@ for an issue no criterion covers, never a verified one. End them with no full st
 - `Risk:` what the owner could lose
 - `Fix:` a specific correction, the places it changes and the check to run again, never who
   does the work
-- `Check:` what only the owner can verify
+- `Check:` what the owner must decide or verify for each Owner or Unknown issue
 - `Recommended: Repair. REASON` when every fix fits the approved scope and no check needs him
 
 After a `Check:` or `Fix:` for the owner, you can end with `## Check your read`.

@@ -39,11 +39,10 @@ lem --repo WORKTREE task move SLUG queued --line "the owner's order: After gift-
 lem --repo WORKTREE task read SLUG --type TYPE --why "WHY" --track full --then lead --after gift-note-in-export --order "After gift-note-in-export"
 ```
 
-and name his words in your report. When you see no need for his order, the block gets one more
-line, which the board shows while the task waits: that you see no need for the order, why, and
-that "start SLUG now" starts the task; when the task is queued already, write its block again
-with each of its lines and that one. Your report says the same. A task he named that ended has
-met his order: go on.
+and name his words in your report. When you see no need for his order, add a line to the block.
+Say why and that "start SLUG now" starts the task. Activity and the timeline show the line.
+For a task queued already, write the whole block again with that line. Say the same in your
+report. A task he named that ended has met his order. Go on.
 
 1. **Write the plan** as one file at the path `lem --repo WORKTREE task plan-file SLUG`
    prints (`path`; its name is the settings' `paths.plan_file`, `YYYY-MM-DD-<slug>.md` unless they
