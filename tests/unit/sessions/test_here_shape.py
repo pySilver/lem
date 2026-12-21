@@ -448,6 +448,7 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
                     WORKER,
                     seat_process.environment("codex", SLUG, Access()),
                 ),
+                hooked(minutes(5), "compact", REVIEWER, {"LEM_REVIEW": "1"}),
             ],
             ("claude", RERUN),
             id="release-before-agterms-re-run-of-the-launch-line-between-a-reviewer-and-a-worker",
@@ -537,6 +538,15 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
             ],
             ("claude", FRESH),
             id="a-hand-over-to-a-fresh-lead-with-the-old-panes-compact-and-probes",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new", launch=True)],
+            [
+                lead(MOMENT, "startup", TALK),
+                session_line(minutes(1), "resume", PROBES[0], "claude"),
+            ],
+            ("claude", TALK),
+            id="a-marked-leads-line-then-a-keyless-helpers-resume-in-its-pane",
         ),
         pytest.param(
             [open_act(MOMENT, CALLER.id, "here", launch=False)],
