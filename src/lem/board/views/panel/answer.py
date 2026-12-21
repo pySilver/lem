@@ -30,11 +30,12 @@ def answer(task: Task, after: tuple[str, ...] = ()) -> str:
 
 
 def going(task: Task) -> str:
-    """Where he answers a task no stop, drop or breaker holds: a hold that waits for a release
-    of Lem or for his step, the merge, his own wait, the plan, his block, or the task's
-    session."""
+    """Where he answers a task no drop or breaker holds: a hold that waits for a release of
+    Lem or for his step, the merge of an open task no block stops (`waits_for.stop_of`), his
+    own wait, the plan, his block, or the task's session."""
     hold = task.hold
-    if task.status == "open" and waits_for.held(task) is None:
+    waits = waits_for.held(task) or waits_for.stop_of(task)
+    if task.status == "open" and waits is None:
         return MERGE
     if isinstance(hold, OwnerHold):
         return PLAN if hold.on == "plan" else held.answer(task, hold)
