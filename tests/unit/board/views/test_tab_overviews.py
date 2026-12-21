@@ -367,8 +367,13 @@ def test_the_overview_of_criteria_reads_each_change_as_the_pull_request_does(
         )
         named = re.findall(r"criterion (\d+)", glance.verdict, re.IGNORECASE)
         assert set(named) == {str(end.verdict)}, "the follow question is not named"
-    if end.verdict != ANSWERED_SAID:
+    if end.verdict == ANSWERED_SAID:
+        assert (glance.look, glance.icon) == ("done", "check")
+    else:
         assert glance.look == "you", "the answer that waits is not in the owner's look"
+    step = next(one for one in glance.steps if "changed after" in one.label)
+    expected = ("you", "triangle-exclamation") if end.flags else ("done", "check")
+    assert (step.look, step.icon) == expected
     reasons = green.changed(made)
     # A flag of a change opens no row; a breaker's and a decision's open theirs.
     changes = [flag for flag in glance.flags if flag.link is None]
