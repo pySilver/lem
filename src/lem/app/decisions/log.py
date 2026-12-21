@@ -80,10 +80,11 @@ def saved(
     ports: Ports, folder: Path, slug: str, asked: log.Logged, given: Given
 ) -> tuple[Taken, Record]:
     """The decision as `logged` writes it, with the record as it was saved; in the owner's
-    name, refused unless the proof of his word holds (`owner_word.heard`)."""
+    name, refused unless the proof of his word holds (`owner_word.heard`). The experts that
+    answer here are read only for answers on record: with none, `log.checked` refuses."""
     here = where.acting_of(folder, slug)
     asked = replace(asked, chart=charted(given.chart))
-    if asked.by == "experts":
+    if asked.by == "experts" and asked.answered:
         asked = replace(
             asked, advisers=experts.here(ports.harness, here.workspace.checkout)
         )
