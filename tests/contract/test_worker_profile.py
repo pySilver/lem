@@ -162,6 +162,7 @@ VENV = "tree/.venv/bin"
 PLACED = "its own command"
 PATH_NAMED = ".venv/bin/pytest"
 UNREAD = "unset a variable with `env -u NAME`"
+VERSIONED = "run the command with no change of"
 
 
 class Lookup(NamedTuple):
@@ -707,14 +708,51 @@ def mise_beside(
         pytest.param(
             "fence",
             True,
-            lookup((), "env -u PYENV_VERSION pytest", UNREAD),
+            lookup((), "env -u PYENV_VERSION pytest", VERSIONED),
             id="env-unset-version",
         ),
         pytest.param(
             "fence",
             True,
-            lookup((), "PYENV_VERSION=3.11.9 pytest", UNREAD),
+            lookup((), "PYENV_VERSION=3.11.9 pytest", VERSIONED),
             id="assigned-version",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "export PYENV_VERSION=3.12 && pytest", VERSIONED),
+            id="exported-version",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "declare -x RBENV_VERSION=3.3 && rspec", VERSIONED),
+            id="declared-version",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "unset PYENV_VERSION && pytest", VERSIONED),
+            id="unset-version",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "unset PATH && pytest", PATH_NAMED),
+            id="unset-path",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((PYENV, "pytest"),),
+                "pyenv",
+                "pytest",
+                "pytest -k PYENV_VERSION",
+                None,
+                (("pytest", VERSION),),
+            ),
+            id="named-version",
         ),
         pytest.param(
             "fence", True, lookup((), "env -i pytest", UNREAD), id="env-option"

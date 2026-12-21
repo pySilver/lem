@@ -42,7 +42,7 @@ On [the board](board.md#the-views), open the task’s **Artifacts** → **All fi
 Read the details there for your request, criteria, checks, decisions, obstacles and build notes.
 If an agent could not look at a changed page or take its pictures, the task session did it.
 The details then have the part **Looked at**, with the widths and pictures, or why no look was possible.
-If your version manager names no installed version of a test tool in the worktree, or Lem cannot ask it, a line there gives the fix.
+If Lem cannot get an installed version of a test tool from your version manager, the details give the fix.
 Each criterion gives its test or the reason for no test.
 The [merge review](merge.md#the-merge-review) and the board’s **Timeline** show the time and tokens.
 
