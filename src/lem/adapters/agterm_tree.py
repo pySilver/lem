@@ -56,7 +56,7 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
     )
 
     def pane(self) -> Pane:
-        """The session as the port gives it."""
+        """The session as the port gives it, with the ids of its left and right panes."""
         return Pane(
             id=self.id,
             name=self.name or "",
@@ -64,18 +64,25 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
             workspace=self.workspace,
             selected=self.active,
             left=self.surface(LEFT),
+            right=self.surface("right"),
         )
 
     def held(self) -> Held:
         """The session as the port's read of every window gives it: its name, and the program
-        in its left and right panes by the stable token each holds."""
-        tokens = {
-            one.pane: self.ground(side)
+        in its left and right panes by the stable token each holds, and the side of each."""
+        sides = self.sides()
+        tokens = {token: self.ground(side) for token, side in sides.items()}
+        return Held(id=self.id, name=self.name, tokens=tokens, sides=sides)
+
+    def sides(self) -> dict[str, Side]:
+        """The side, left or right, of each stable token (`paneID`) a pane of the session
+        holds now."""
+        return {
+            one.pane: side
             for side in SIDES
             for one in self.surfaces
             if one.kind == side and one.pane
         }
-        return Held(id=self.id, name=self.name, tokens=tokens)
 
     def ground(self, side: Side = "left") -> Foreground:
         """The program in the pane `side`, the main pane (`foreground`) or the split one
@@ -87,16 +94,11 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
         return None if self.realized is False else ()
 
     def surface(self, side: Side = "left") -> str:
-        """The id of the pane `side`, whose mailbox a message reaches, else the side's name."""
+        """The id of the pane `side`, the stable token it holds now, whose mailbox a message
+        reaches, else the side's name. The token follows its terminal through a swap and a
+        promotion, the side does not (agterm's reference, "tree", read on 2026-12-11)."""
         found = [one.pane for one in self.surfaces if one.kind == side]
         return next((pane for pane in found if pane), side)
-
-    def slot(self, pane: str) -> Side | None:
-        """The pane, left or right, whose stable token (`paneID`) is `pane` now: the token
-        follows its terminal through a swap and a promotion, the side does not (agterm's
-        reference, "tree", read on 2026-12-11); None when no left or right pane holds it."""
-        held = {one.kind for one in self.surfaces if one.pane == pane}
-        return next((side for side in SIDES if side in held), None)
 
 
 class Space(msgspec.Struct, frozen=True, kw_only=True):

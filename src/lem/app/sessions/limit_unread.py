@@ -7,12 +7,12 @@ It reads only for a session that waits for the plan limit and has a `tried` act 
 waits with. The board's server sends no second line while the line of an earlier try still waits
 in the mailbox of the pane the session's open names (`limit_step.delivered`), and keeps the try on
 record all the same; so the line is unread while it waits there, with no age. The read is the one
-`unheard.unheard_of` makes for a wake: `Terminal.waiting`, in the pane the open names now
-(`seen.side_of`), with the pane the list already read when the command's window lists the session,
-and with none when it does not, so that the terminal finds the session in any window of this Mac,
-as it does for the wake itself. A session in no window, and a read that fails, count as not
-unread, and the chip shows the next try then. A line that left the mailbox with no turn after it
-(a parked Claude Code process, `unheard.taken`) counts as taken.
+`unheard.unheard_of` makes for a wake: `Terminal.waiting`, in the pane of the open's agent as
+the list's read of every open window of this Mac placed it (`Seen.side`), with the session as
+that read gave it, so that no tree is read again. A session in no window, a pane the read could
+not place, and a read that fails, count as not unread, and the chip shows the next try then. A
+line that left the mailbox with no turn after it (a parked Claude Code process, `unheard.taken`)
+counts as taken.
 """
 
 from typing import TYPE_CHECKING
@@ -38,10 +38,8 @@ def unread(
     acts: tuple[Act, ...],
     listed: Listed,
 ) -> bool:
-    """Check the carrier's mailbox only for a try since this wait's 429. Look in any window when
-    `shown` omits the session: the list sees only its own window. Return False for no wait, try
-    or window, or a failed read.
-    """
+    """Check the carrier's mailbox only for a try since this wait's 429. Return False for no
+    wait, try or window, a pane the read could not place, or a failed read."""
     waits = listed.waits
     if waits is None or not tried_since(acts, opened.session, waits):
         return False
@@ -54,9 +52,11 @@ def unread(
 
 def waiting(here: Here, shown: Seen, opened: Open, line: str) -> bool:
     """Whether `line` waits in the mailbox of the pane of `opened` its agent runs in now
-    (`Seen.side`): with the session as `shown` lists it, or found in any window when `shown`
-    does not list it. A session in no window raises the terminal's fault."""
+    (`Seen.side`), with the session as `shown` lists it; False for a pane `shown` cannot place.
+    A session in no window raises the terminal's fault."""
     side = shown.side(opened)
+    if side is None:
+        return False
     pane = shown.pane(opened.session)
     return here.ports.terminal.waiting(opened.session, line, side, seen=pane)
 

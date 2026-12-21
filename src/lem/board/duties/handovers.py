@@ -1,13 +1,13 @@
 """Wake a session whose update hand-over the plan limit refused. Its last turn shows that refusal,
 so a retry for a 429 would miss it.
 
-Once the wait lists no pane, find the live carrier in any window on this Mac
-(`limit_look.everywhere`). Send `lem: SLUG update` once, record the wake and remove the
-hand-over so a restart sends no second line. Remove stale or already answered entries without a
-wake.
+Once the wait lists no pane, find the live carrier in any window on this Mac, and the pane of
+its agent, in one look (`limit_look.everywhere`). Send `lem: SLUG update` once, to that pane,
+record the wake and remove the hand-over so a restart sends no second line. Remove stale or
+already answered entries without a wake.
 
-If agterm cannot list every window keep the record. Log a refused send and wait `memory.RETRY`
-before trying again.
+If agterm cannot list every window, or the look cannot place the session's pane, keep the
+record. Log a refused send and wait `memory.RETRY` before trying again.
 """
 
 from typing import TYPE_CHECKING
@@ -36,13 +36,13 @@ def tick(duty: Duty) -> None:
     held = [one for one in limit_handovers.read(home) if one.checkout == checkout]
     if not held or plan_limit.read(home).holds():
         return
-    grounds = limit_look.everywhere((duty.here,))
+    shown = limit_look.everywhere((duty.here,))
     for one in held:
-        answered(duty, home, one, grounds)
+        answered(duty, home, one, shown)
 
 
 def answered(
-    duty: Duty, home: Path, one: limit_handovers.Held, grounds: limit_look.Grounds
+    duty: Duty, home: Path, one: limit_handovers.Held, shown: seen.Seen
 ) -> None:
     """Send the session of the hand-over `one` its line, or take `one` off the record when
     nothing is left to wake."""
@@ -57,27 +57,35 @@ def answered(
         )
         limit_handovers.dropped(home, one)
         return
-    terminal = duty.here.ports.terminal
-    if not limit_look.carries(terminal, grounds, newest, duty.now):
+    found = shown.carries(newest, duty.now)
+    if isinstance(found, seen.Unplaced):
+        why = found.refused(slug).why
+        duty.say(f"{slug}: no `lem: {slug} {WHY}` yet, as {why}")
+        return
+    to = shown.to(newest)
+    if found is None or to is None:
         duty.say(
             f"{slug}: no `lem: {slug} {WHY}`, as the session {one.session} is gone"
         )
         limit_handovers.dropped(home, one)
         return
-    sent(duty, home, one, newest)
+    sent(duty, home, one, (newest, to))
 
 
-def sent(duty: Duty, home: Path, one: limit_handovers.Held, newest: Open) -> None:
-    """The line to the session `newest`, then the hand-over off the record, then the wake on
-    record; a send agterm refuses waits the retry's wait."""
+def sent(
+    duty: Duty, home: Path, one: limit_handovers.Held, reached: tuple[Open, str]
+) -> None:
+    """The line to the session of the open `reached` names, in the pane it names, then the
+    hand-over off the record, then the wake on record; a send agterm refuses waits the
+    retry's wait."""
+    newest, to = reached
     slug = one.task
     key = ("wake", slug, WHY)
     if not duty.kept.due(key, duty.now):
         return
     line = f"lem: {slug} {WHY}"
-    terminal = duty.here.ports.terminal
     try:
-        terminal.tell(newest.session, line, seen.side_of(terminal, newest))
+        duty.here.ports.terminal.tell_pane(to, line)
     except (Fault, Refusal) as error:
         duty.kept.ended(key, duty.now, ran=False)
         duty.say(

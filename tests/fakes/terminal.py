@@ -8,8 +8,10 @@ shell's, `slots` puts each stable pane token in a pane, and `caller` is the comm
 page in a session's overlay stays in `overlaid` by its page id until a test takes it off, as the
 owner closes it; `presenting` names the sessions another Mac presents. `panes` are the sessions of
 the command's window, `elsewhere` the programs of the other windows' sessions, which only
-`everywhere` and `held` read. `held` gives each token of `slots` the program of the pane it is in
-(the foreground on the left, the split's on the right), and no name to a session of `elsewhere`.
+`listing`, `everywhere` and `held` read. `listing` and `held` give each session each token of
+`slots` in the pane it is in, and `held` its program (the foreground on the left, the split's on
+the right), and no name to a session of `elsewhere`. `tell_pane` tells a line to the side its
+token is in by `slots`.
 `select_calls` and `close_calls` hold each call as it comes, before any check of its session;
 `closed` only the sessions a close removed: a close of a selected session with `when_unselected`,
 or of one with no selected mark (`selected=None`), as the agterm adapter keeps it, removes nothing.
@@ -90,6 +92,17 @@ class FakeTerminal:
         del self.panes[session]
         self.closed.append(session)
 
+    def tell_pane(self, pane: str, line: str) -> None:
+        """A line to `SESSION:PANE`, PANE a side or a token of `slots`, told as `tell` tells
+        it to the side the token is in; the fault agtermctl gives for a token no pane holds."""
+        session, _, held = pane.partition(":")
+        side = self.slots.get(held)
+        if held in {"left", "right"}:
+            side = "right" if held == "right" else "left"
+        if side is None:
+            raise Unanswered("agtermctl", f"no pane {held} in the session {session}")
+        self.tell(session, line, side)
+
     def tell(self, session: str, line: str, side: Side = "left") -> None:
         """A line to the session's pane `side`, in the command's window or in another
         (`elsewhere`)."""
@@ -132,11 +145,31 @@ class FakeTerminal:
 
     def listing(self) -> terminal.Listing | Unreadable:
         """The sessions and their programs as `sessions` and `foregrounds` give them, so a
-        test that sets either sets this read too."""
+        test that sets either sets this read too, and the sessions of `elsewhere`; each with
+        the tokens of `slots` in its panes."""
         panes = self.sessions()
         if isinstance(panes, Unreadable):
             return panes
-        return terminal.Listing(panes=panes, grounds=dict(self.foregrounds()))
+        there = {
+            key: ground
+            for key, ground in self.elsewhere.items()
+            if key not in self.panes
+        }
+        others = tuple(Pane(id=key, name="") for key in there)
+        return terminal.Listing(
+            panes=tuple(map(self.placed, (*panes, *others))),
+            grounds={**self.foregrounds(), **there},
+            splits={
+                **self.foregrounds("right"),
+                **{key: self.splits.get(key, ()) for key in there},
+            },
+        )
+
+    def placed(self, pane: Pane) -> Pane:
+        """`pane` with the tokens of `slots` in its left and right panes."""
+        by_side = {side: token for token, side in self.slots.items()}
+        left = by_side.get("left", pane.left)
+        return replace(pane, left=left, right=by_side.get("right", pane.right))
 
     def everywhere(self) -> dict[str, Foreground] | Unreadable:
         if self.unreadable is not None:
@@ -156,6 +189,7 @@ class FakeTerminal:
                     token: lefts[session] if side == "left" else rights[session]
                     for token, side in self.slots.items()
                 },
+                sides=dict(self.slots),
             )
             for session, pane in self.panes.items()
         )
@@ -166,14 +200,12 @@ class FakeTerminal:
                     token: ground if side == "left" else self.splits.get(session, ())
                     for token, side in self.slots.items()
                 },
+                sides=dict(self.slots),
             )
             for session, ground in self.elsewhere.items()
             if session not in self.panes
         )
         return (*here, *there)
-
-    def slot(self, session: str, pane: str) -> Side | None:
-        return self.slots.get(pane) if session in self.panes else None
 
     def text(self, session: str, pane: str) -> str | Unreadable:
         """An empty visible screen, as for a token no pane holds: a test that reads one sets

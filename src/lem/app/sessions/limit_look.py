@@ -1,10 +1,10 @@
 """The board server's look at the panes that wait for the plan limit, in every workspace on its
 list (`app/sessions/limit_step.py`), and the look at one pane once more just before its line. A
 pane is the session that carries a task (`log.carrier`: never a here session of the owner's
-that the shape let go) and lives in any open window of this Mac's own sessions, as
-`Terminal.everywhere` reads them, in any status of the task; it lives by the program in the
-pane its open names (`seen.side_of`), the left one unless it is the owner's own session of a
-here shape, whose split pane on the right is read in the command's window. The look gives each
+that the shape let go) and lives in any open window of this Mac's own sessions, as one look
+reads them (`seen.look`), in any status of the task; it lives by the program in the pane its
+agent runs in now (`Seen.carries`), the left one unless it is the owner's own session of a here
+shape. A session whose pane the look cannot place is not live here. The look gives each
 pane of the record, and each other pane whose newest turn is the 429: a pane of the record
 whose session no longer carries its task is gone, and so is one of a checkout that left the
 list; one of a checkout on the list whose ports did not bind is not looked at, and stays as it
@@ -20,7 +20,7 @@ from lem.adapters import claude_launch, claude_projects
 from lem.app.sessions import agents, log, seen, signs
 from lem.model.owner.limit_record import Key, key_of
 from lem.model.owner.limit_tries import TRIABLE, Looked, State
-from lem.ports.terminal import Unreadable
+from lem.ports.terminal import Pane
 from lem.store import sessions, task_file
 
 if TYPE_CHECKING:
@@ -30,12 +30,12 @@ if TYPE_CHECKING:
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
     from lem.ports.harness import Transcript
-    from lem.ports.terminal import Foreground, Terminal
     from lem.records.base import Moment
     from lem.store.plan_limit import Wait, Waiting
 
-type Grounds = Mapping[str, Foreground]
 type Held = Mapping[Key, Waiting]
+# Each task's session that carries it, with the task's slug.
+type Opens = tuple[tuple[str, Open], ...]
 # Any model, for the reply of a try that worked.
 ANY = frozenset((None,))
 
@@ -43,13 +43,14 @@ ANY = frozenset((None,))
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Space:
     """A workspace at this look: its ports, each task's session that carries it and lives by
-    the task's slug, the programs of the main panes of the sessions of every window, and its
-    transcripts by task, read once and only when a session lives."""
+    the task's slug, the look at the sessions of every window, its transcripts by task, read
+    once and only when a session lives, and the keys of the sessions the look cannot place."""
 
     here: Here
     live: Mapping[str, Open]
-    grounds: Grounds
+    shown: seen.Seen
     transcripts: Mapping[str, tuple[Transcript, ...]]
+    unplaced: frozenset[Key] = frozenset()
 
     @property
     def checkout(self) -> str:
@@ -96,8 +97,9 @@ class Space:
         newest try in the record's panes `held`."""
         read = self.read(slug, opened.session)
         state = state_of(read)
-        ground = seen.program_of(self.here.ports.terminal, self.grounds, opened)
-        tried = tried_of(held.get(self.key(slug, opened)))
+        ground = self.shown.ground(opened.session, self.shown.side(opened))
+        kept = held.get(self.key(slug, opened))
+        tried = kept.tried if kept else None
         return Looked(
             checkout=self.checkout,
             task=slug,
@@ -133,8 +135,8 @@ def look(
     """The look at the panes of every workspace of `heres` and of the record `wait`, now; the
     checkouts of `kept` are on the list but were not bound, and their panes stay as they are.
     Refused when agterm gives no list of its sessions."""
-    grounds = everywhere(heres)
-    made = tuple(spaced(here, grounds, now) for here in heres)
+    shown = everywhere(heres)
+    made = tuple(spaced(here, shown, now) for here in heres)
     spaces = {space.checkout: space for space in made}
     found = (pane for space in made for pane in looked_in(space, wait))
     away = (
@@ -145,28 +147,45 @@ def look(
     return Sight(looked=(*found, *away), spaces=spaces)
 
 
-def everywhere(heres: tuple[Here, ...]) -> Grounds:
-    """The program in each session's main pane in every open window of this Mac's own
-    sessions, by the session's id in capitals; none with no workspace."""
+def everywhere(heres: tuple[Here, ...]) -> seen.Seen:
+    """One look at the sessions of every open window of this Mac's own sessions; an empty one
+    with no workspace. Refused when agterm gives no list."""
     if not heres:
-        return {}
-    found = heres[0].ports.terminal.everywhere()
-    if isinstance(found, Unreadable):
-        raise seen.Unlisted(found.why)
-    return {key.upper(): words for key, words in found.items()}
+        return seen.Seen(panes={}, grounds={})
+    return seen.look(heres[0])
 
 
-def spaced(here: Here, grounds: Grounds, now: datetime) -> Space:
-    """The workspace with each task's session that carries it and lives, and its transcripts
-    by task when one does."""
-    opens = carriers(here)
-    live = {
-        slug: one
-        for slug, one in opens
-        if carries(here.ports.terminal, grounds, one, now)
-    }
+def spaced(here: Here, shown: seen.Seen, now: datetime) -> Space:
+    """The workspace with each task's session that carries it and lives, its transcripts by
+    task when one does, and the sessions the look lists but cannot place, whose panes of the
+    record stay as they are."""
+    opens = tuple(carriers(here))
+    live = live_of(shown, opens, now)
     found = here.ports.harness.transcripts_by_task() if live else {}
-    return Space(here=here, live=live, grounds=grounds, transcripts=found)
+    unplaced = unplaced_of(here, shown, opens, now)
+    return Space(
+        here=here, live=live, shown=shown, transcripts=found, unplaced=unplaced
+    )
+
+
+def live_of(shown: seen.Seen, opens: Opens, now: datetime) -> dict[str, Open]:
+    """Each task's session of `opens` that lives in any window and still carries its task, by
+    the program in the pane its agent runs in now, as the look `shown` placed it."""
+    return {
+        slug: one for slug, one in opens if isinstance(shown.carries(one, now), Pane)
+    }
+
+
+def unplaced_of(
+    here: Here, shown: seen.Seen, opens: Opens, now: datetime
+) -> frozenset[Key]:
+    """The keys of the sessions of `opens` that the look `shown` lists but cannot place."""
+    checkout = str(here.where.checkout)
+    return frozenset(
+        (checkout, slug, one.session.upper())
+        for slug, one in opens
+        if isinstance(shown.carries(one, now), seen.Unplaced)
+    )
 
 
 def carriers(here: Here) -> Iterator[tuple[str, Open]]:
@@ -181,20 +200,13 @@ def carriers(here: Here) -> Iterator[tuple[str, Open]]:
             yield slug, carrier
 
 
-def carries(terminal: Terminal, grounds: Grounds, opened: Open, now: datetime) -> bool:
-    """Whether the session `opened` lives in any window and still carries its task, by the
-    program in the pane its open names (`seen.program_of`)."""
-    if opened.session.upper() not in grounds:
-        return False
-    ground = seen.program_of(terminal, grounds, opened)
-    return agents.live(ground, listed=True, opened=opened.at, now=now)
-
-
 def looked_in(space: Space, wait: Wait) -> tuple[Looked, ...]:
     """The panes of one workspace: each pane of the record, gone when its session no longer
-    lives, and each other live session whose newest turn is the 429."""
+    lives (but one the look cannot place, which it does not reach), and each other live
+    session whose newest turn is the 429."""
     mine = (pane for pane in wait.panes if pane.checkout == space.checkout)
-    held = {key_of(pane): pane for pane in mine}
+    reached = (pane for pane in mine if key_of(pane) not in space.unplaced)
+    held = {key_of(pane): pane for pane in reached}
     found = found_in(space, held)
     shown = (pane for pane in found if shows(pane, held))
     return (*shown, *gone_of(held, found))
@@ -225,11 +237,6 @@ def worked(
     if state != "ended" or tried is None:
         return None
     return space.replied(slug, opened.session, tried)
-
-
-def tried_of(pane: Waiting | None) -> Moment | None:
-    """The own newest try of a pane of the record."""
-    return pane.tried if pane else None
 
 
 def gone(pane: Waiting) -> Looked:

@@ -122,12 +122,11 @@ def holding(
 ) -> tuple[Side | None, Foreground]:
     """The pane of the companion `companion` that holds the stable token `pane` now (the left
     one with no token: agterm moves the right pane's terminal into the left one when the left
-    one's program exits), and the program in it; None and None when the terminal does not list
-    the companion, or no pane of it holds the token."""
+    one's program exits), and the program in it, both from one look; None and None when the
+    terminal does not list the companion, or no pane of it holds the token."""
     shown = seen.look(here)
     listed = shown.pane(companion)
     if listed is None:
         return None, None
-    left = pane is None or listed.left == pane
-    side = LEFT if left else here.ports.terminal.slot(companion, pane)
+    side = LEFT if pane is None else seen.slot_of(listed, pane)
     return side, None if side is None else shown.ground(companion, side)

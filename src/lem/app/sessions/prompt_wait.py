@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.app.sessions.here import Here
-    from lem.ports.terminal import Held, Side, Terminal
+    from lem.ports.terminal import Held, Terminal
 
 type End = Literal["ready", "gone", "cleared"]
 # What one look saw: an end, the prompt still on the screen, or None for a terminal that did
@@ -92,24 +92,28 @@ def first(
 ) -> End | Blocked:
     """The first look, taken again while the terminal does not answer: `gone` or `ready`, or,
     while the prompt shows, its hold, which names the side that holds the token and the
-    session's name."""
+    session's name, both from the same read of the terminal as the look."""
     placed = None
     while placed is None:
-        shown = seen(terminal, asked)
+        listed = terminal.held()
+        shown = seen_in(terminal, asked, listed)
         if shown is not None and shown != ASKS:
             return shown
-        side = None if shown is None else terminal.slot(asked.session, asked.token)
-        placed = None if side is None else hold_of(terminal, asked, side, clock())
+        found = None if shown is None else session_of(listed, asked.session)
+        placed = None if found is None else hold_of(found, asked, clock())
         if placed is None:
             pause(asked.every)
     return placed
 
 
-def hold_of(terminal: Terminal, asked: Asked, side: Side, now: datetime) -> Blocked:
-    """The prompt's hold, which names the side the token is in and the pair's session's name,
-    its id when the terminal gives none; never the token."""
-    found = session_of(terminal.held(), asked.session)
-    name = (found and found.name) or asked.session
+def hold_of(found: Held, asked: Asked, now: datetime) -> Blocked | None:
+    """The prompt's hold, which names the side the token is in, as the read `found` of the
+    pair's session gives it, and the session's name, its id when the terminal gives none; never
+    the token. None when no pane of the session holds the token."""
+    side = found.sides.get(asked.token)
+    if side is None:
+        return None
+    name = found.name or asked.session
     return waits_for.of_prompt(words=asked.words, side=side, session=name, now=now)
 
 
@@ -136,10 +140,17 @@ def ending(here: Here, asked: Asked, end: End, *, held: bool) -> Ended:
 
 
 def seen(terminal: Terminal, asked: Asked) -> Seen:
-    """One look at the pane of the token: `gone` when no pane of the session holds it or a
-    shell does, `ready` when the prompt's words are not on its visible screen, `asks` when they
-    are; None when the terminal does not answer or has not drawn the pane."""
-    listed = terminal.held()
+    """One look at the pane of the token (`seen_in`), from a read of the terminal now."""
+    return seen_in(terminal, asked, terminal.held())
+
+
+def seen_in(
+    terminal: Terminal, asked: Asked, listed: tuple[Held, ...] | Unreadable
+) -> Seen:
+    """One look at the pane of the token by the read `listed`: `gone` when no pane of the
+    session holds it or a shell does, `ready` when the prompt's words are not on its visible
+    screen, `asks` when they are; None when the terminal does not answer or has not drawn the
+    pane."""
     if isinstance(listed, Unreadable):
         return None
     found = session_of(listed, asked.session)

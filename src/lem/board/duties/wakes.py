@@ -31,9 +31,10 @@ HELD = "plan-limit"
 
 
 def known(duty: Duty) -> bool:
-    """Whether the terminal says which sessions live now; while it cannot, the board shows
-    why, and no duty that reads the sessions acts."""
-    panes = duty.here.ports.terminal.sessions()
+    """Whether the terminal says which sessions live now, in every open window of this Mac
+    (the read of a look, `Terminal.listing`); while it cannot, the board shows why, and no
+    duty that reads the sessions acts."""
+    panes = duty.here.ports.terminal.listing()
     if isinstance(panes, Unreadable):
         return unknown(duty, panes.why)
     duty.kept.problems.pop(SESSIONS, None)

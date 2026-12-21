@@ -1,14 +1,17 @@
 """The guard's steps as commands, each in the task's lock (`session.lock`), after one more look
 (`guard_acts.refusal`): `lem session wake --why status`, `lem session stopped`, `lem session
-worked` and `lem session open --why stopped`."""
+worked` and `lem session open --why stopped`. A line goes to the pane that look placed
+(`Looked.to`), in any open window of this Mac, and a rename only to a session of the command's
+window."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import guard_look, guard_stop, log, opening, renames, seen
+from lem.app.sessions import guard_look, guard_stop, log, opening, renames
 from lem.app.sessions.acts import Wake, Worked
 from lem.app.sessions.guard_acts import Acted, refusal, refused
 from lem.app.tasks import release
 from lem.kernel import locks
+from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
@@ -35,7 +38,7 @@ def stepped(
 def status(here: Here, slug: str, looked: guard_look.Looked, now: datetime) -> Acted:
     """Send `lem: SLUG status` to the live session, marked when its signs do not read."""
     session = looked.session or ""
-    here.ports.terminal.tell(session, f"lem: {slug} status", looked.pane)
+    here.ports.terminal.tell_pane(placed(looked), f"lem: {slug} status")
     unread = not looked.facts.read
     asked = Wake(at=now, session=session, why="status", unread=unread)
     log.reached(here.folder(slug), asked)
@@ -60,15 +63,15 @@ def worked(here: Here, slug: str, looked: guard_look.Looked, now: datetime) -> A
 
 
 def restart(here: Here, slug: str, looked: guard_look.Looked, now: datetime) -> Acted:
-    """Open a fresh session beside the stopped one, then name the old one `SLUG · replaced`
-    (but the owner's own) and tell it so; the fresh session is on record first, and what fails
+    """Open a fresh session beside the stopped one, tell the old one so, then name it `SLUG ·
+    replaced` (but the owner's own); the fresh session is on record first, and what fails
     after it is said, never raised (`session.tell_replaced` on `main`)."""
     old = looked.session or ""
     made = opening.opened_held(here, slug, "stopped", old, now)
-    problem = replaced(here, slug, old, now)
+    problem = tell_replaced(here, slug, looked, now)
     say = (
         f"{slug} goes on in a fresh session `{made.name}`, phase {made.phase}, beside the old "
-        f"one, {old_named(here, slug, old)}"
+        f"one, {renamed_old(here, slug, old)}"
     )
     told = problem is None
     return Acted(
@@ -82,32 +85,44 @@ def restart(here: Here, slug: str, looked: guard_look.Looked, now: datetime) -> 
     )
 
 
-def old_named(here: Here, slug: str, old: str) -> str:
-    """What became of the old session's name: `SLUG · replaced`, or the owner's own name."""
-    if log.opened_here(log.read(here.folder(slug)), old):
-        return "the owner's own session, which keeps its name"
-    return f"which is named `{slug} · replaced`"
-
-
-def replaced(here: Here, slug: str, old: str, now: datetime) -> str | None:
-    """Name the old session replaced and send it the line, put on record as its wake; what
-    the terminal answered when it failed, else None."""
+def renamed_old(here: Here, slug: str, old: str) -> str:
+    """Name the old session `SLUG · replaced`, but the owner's own, in the command's window;
+    what became of its name, also when agterm could not rename it there."""
+    name = f"{slug} · replaced"
     try:
-        tell_replaced(here, slug, old)
+        renamed = renames.renamed(here, slug, old, name)
     except Unanswered as unanswered:
+        return f"which keeps its name, as agterm did not rename it: {unanswered}"
+    if not renamed:
+        return "the owner's own session, which keeps its name"
+    return f"which is named `{name}`"
+
+
+def tell_replaced(
+    here: Here, slug: str, looked: guard_look.Looked, now: datetime
+) -> str | None:
+    """Send the old session `lem: SLUG replaced` in the pane the look placed, put on record as
+    its wake; what the terminal answered when it failed, else None."""
+    old = looked.session or ""
+    try:
+        here.ports.terminal.tell_pane(placed(looked), f"lem: {slug} replaced")
+    except (Unanswered, Refusal) as unanswered:
         return str(unanswered)
     told = Wake(at=now, session=old, why="replaced")
     log.reached(here.folder(slug), told)
     return None
 
 
-def tell_replaced(here: Here, slug: str, old: str) -> None:
-    """Name the old session `SLUG · replaced`, but the owner's own, and send `lem: SLUG
-    replaced` to the pane its open names."""
-    renames.renamed(here, slug, old, f"{slug} · replaced")
-    opened = log.open_of(log.read(here.folder(slug)), old)
-    side = seen.side_of(here.ports.terminal, opened)
-    here.ports.terminal.tell(old, f"lem: {slug} replaced", side)
+def placed(looked: guard_look.Looked) -> str:
+    """The pane the look placed for a line to the task's agent; refused when it placed none,
+    which the step's own refusal stops before, as such a session is not alive."""
+    if looked.to is None:
+        raise Refusal(
+            "unplaced",
+            f"Lem cannot tell which pane of the session {looked.session} holds the task's agent",
+            "the board reads the session again at its next look",
+        )
+    return looked.to
 
 
 STEPS = (
