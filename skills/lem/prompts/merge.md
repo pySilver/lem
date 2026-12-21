@@ -36,7 +36,9 @@ Use Defect for a single clear correction within the approved scope. Use Owner fo
 decision or risk. Use Unknown for missing proof or a dependency you cannot check.
 A single Defect goes to a builder when nothing but `Base:` follows the criteria. Two
 defects, or a defect beside Owner or Unknown, ask the owner: give each defect its
-`Failure:` and `Fix:` lines below. A word from the owner covers only the reasons he saw.
+`Failure:` and `Fix:` lines below, and each Owner or Unknown issue its `Failure:` or
+`Risk:`, with its `Check:` where only he can judge. A word from the owner covers only the
+reasons he saw.
 Keep any unrelated issue open. If the brief contains a gap round, report any remaining
 gap to the owner.
 
@@ -45,7 +47,8 @@ When `moved` is present, follow the criteria immediately with `Base: safe. REASO
 behavior. In doubt, request another round.
 
 Only for a question for the owner, add the applicable lines below. Each label starts
-a new line. Give each problem its own lines. Lem joins the sentences of one label on one
+a new line. Once one is there, Lem shows the owner these lines and no criterion line, so
+give each problem its own lines, an Owner or Unknown one too. Lem joins the sentences of one label on one
 line with "; ". So open each `Failure:`, `Risk:`, `Fix:` and `Check:` sentence with its
 criterion, or with "Outside the criteria" for an issue no criterion covers, never a
 verified one. End them with no full stop.
