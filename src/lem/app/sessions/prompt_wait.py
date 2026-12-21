@@ -2,11 +2,13 @@
 of the pair's panes moves nothing. It reads the pane's visible screen and the session tree, and
 writes nothing into any pane.
 
-The first look, before any put, reads only `gone` (no pane holds the token, or a shell holds it)
-and then `ready` (no prompt's words on the screen), and ends on either with no hold. While the
-prompt shows, the task holds for the owner's step (`prompt_hold`), and each later look ends in at
-most one way, in this order: `cleared` (the hold is no longer the command's, which lifts
-nothing), `gone`, `ready`. A terminal that does not answer is read again at the next look.
+A task that holds the prompt's hold on entry, which a command stopped after its put left, gives
+it to the command, which takes the later looks at once. Else the first look, before any put,
+reads only `gone` (no pane holds the token, or a shell holds it) and then `ready` (no prompt's
+words on the screen), and ends on either with no hold. While the prompt shows, the task holds for
+the owner's step (`prompt_hold`), and each later look ends in at most one way, in this order:
+`cleared` (the hold is no longer the command's, which lifts nothing), `gone`, `ready`. A
+terminal that does not answer is read again at the next look.
 """
 
 from types import MappingProxyType
@@ -67,13 +69,18 @@ class Ended(Frozen, frozen=True, kw_only=True):
 
 
 def waited(here: Here, asked: Asked, pause: Pause, clock: Clock) -> Ended:
-    """Look until the wait ends: first with no hold, then under the prompt's hold."""
-    prompt_hold.ended(tasks.read(here.where.state, asked.slug).task)
-    placed = first(here.ports.terminal, asked, pause, clock)
-    if not isinstance(placed, Blocked):
-        return ending(here, asked, placed, held=False)
-    mine = prompt_hold.put(here.where.state, asked.slug, asked.words, placed)
-    ended = None
+    """Look until the wait ends: under a prompt hold the task holds on entry, or first with no
+    hold and then under the hold it puts."""
+    task = tasks.read(here.where.state, asked.slug).task
+    prompt_hold.ended(task)
+    mine = prompt_hold.adopted(task, asked.words)
+    if mine is None:
+        placed = first(here.ports.terminal, asked, pause, clock)
+        if not isinstance(placed, Blocked):
+            return ending(here, asked, placed, held=False)
+        mine = prompt_hold.put(here.where.state, asked.slug, asked.words, placed)
+        pause(asked.every)
+    ended = later(here, asked, mine, clock)
     while ended is None:
         pause(asked.every)
         ended = later(here, asked, mine, clock)

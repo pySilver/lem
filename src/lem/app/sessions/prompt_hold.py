@@ -48,6 +48,15 @@ def ended(task: Task) -> None:
         )
 
 
+def adopted(task: Task, words: str) -> Mine | None:
+    """The prompt hold of `words` that the task holds, which a command stopped after its put
+    left, taken as this command's own with its `since`; None when the task holds none."""
+    found = waits_for.prompt_of(task, words)
+    if found is None:
+        return None
+    return Mine(slug=task.slug, words=words, since=found.since)
+
+
 def put(state: Path, slug: str, words: str, hold: Blocked) -> Mine:
     """Put `hold` on the task under its lock, or adopt a prompt hold of the same words that
     stands, with its `since`; refused on an ended task and while another hold stands."""
