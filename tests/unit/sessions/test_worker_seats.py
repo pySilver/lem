@@ -29,6 +29,11 @@ AT = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 CODEX = "codex/gpt-6.2-sol:high"
 TEAM = ".lem/settings.toml"
 FILE = "the project's agent file"
+# The session lines of a lead, each its agent and its seat, all in one pane: a Codex lead's
+# launch names its seat, and a Codex reviewer of a round, in its Claude Code lead's pane, none.
+CLAUDE_LEAD = ("claude", None)
+CODEX_LEAD = ("codex", "codex/gpt-6.3-astra:high")
+REVIEW_CHILD = ("codex", None)
 
 
 class OldStandIn(msgspec.Struct, frozen=True, kw_only=True):
@@ -51,49 +56,70 @@ def builder_failed(here: Here) -> None:
 
 
 @pytest.mark.parametrize(
-    ("lead", "front", "seat", "effort_from"),
+    ("lines", "front", "seat", "effort_from"),
     (
         pytest.param(
-            "claude",
+            (CLAUDE_LEAD,),
             "effort: low\ntools: Read, Bash\n",
             "claude/sonnet:low",
             FILE,
             id="claude-code-lead-the-files-effort",
         ),
         pytest.param(
-            "claude",
+            (CLAUDE_LEAD,),
             "",
             "claude/sonnet",
             "Claude Code",
             id="claude-code-lead-chooses-the-effort",
         ),
         pytest.param(
-            "codex",
+            (CODEX_LEAD,),
             "",
             "claude/sonnet:high",
             DEFAULT,
             id="codex-lead-lems-default-effort",
         ),
+        pytest.param(
+            (CLAUDE_LEAD, REVIEW_CHILD),
+            "tools: Read, Bash\n",
+            "claude/sonnet",
+            "Claude Code",
+            id="claude-code-lead-after-a-codex-reviewers-line",
+        ),
+        pytest.param(
+            (),
+            "",
+            "claude/sonnet",
+            "Claude Code",
+            id="no-session-line-claude-code",
+        ),
     ),
 )
 def test_a_default_worker_seat_shows_the_seat_its_lead_starts_and_where_its_parts_come_from(
-    tmp_path: Path, lead: str, front: str, seat: str, effort_from: str
+    tmp_path: Path,
+    lines: tuple[tuple[str, str | None], ...],
+    front: str,
+    seat: str,
+    effort_from: str,
 ) -> None:
     """A Codex lead's builder starts through `lem seat run` at Lem's default effort when the
     project's file names none; a Claude Code lead's Agent tool reads the file and every field
-    of it, and chooses an effort the file leaves out."""
+    of it, and chooses an effort the file leaves out. A Codex reviewer's line in the lead's
+    pane, or no line at all, leaves Claude Code's values."""
     here = here_of(tmp_path)
     made(here)
-    line = SessionLine(
-        at=AT,
-        source="startup",
-        claude="thread-1",
-        transcript="t.jsonl",
-        task=SLUG,
-        agent=lead,
-        seat="codex/gpt-6.3-astra:high" if lead == "codex" else None,
-    )
-    sessions.append(here.folder(SLUG), line)
+    for number, (agent, lead_seat) in enumerate(lines):
+        line = SessionLine(
+            at=AT,
+            source="startup",
+            claude=f"thread-{number}",
+            transcript="t.jsonl",
+            pane="pane-1",
+            task=SLUG,
+            agent=agent,
+            seat=lead_seat,
+        )
+        sessions.append(here.folder(SLUG), line)
     agents = tmp_path / ".claude" / "agents"
     agents.mkdir(parents=True)
     own = agents / "lem-builder.md"

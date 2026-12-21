@@ -6,9 +6,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from lem.addons.cast import project, refs, source
+from lem.app.sessions import worker_start
 from lem.kernel.errors import Refusal
 from lem.kernel.paths import root
-from lem.store import sessions
 from lem.store.guard import writable
 from lem.store.places import STATE, checkout_of, task_folder
 from lem.store.task_file import RECORD
@@ -95,14 +95,13 @@ def place(state: Path, slug: str) -> tuple[Path, str]:
 
 
 def family(folder: Path, slug: str) -> tuple[str, str | None]:
-    """The agent the task's session runs on now, and its seat: those of the task's newest
-    session line, which its session-start hook wrote; Claude Code and no seat for a task with
-    no line, or a line of the release before. A read on the session's own family (the criteria
-    read of `lem-panel`) runs on it, never on the settings' seat, which may have changed since
-    the session started."""
+    """The agent the task's session runs on now, and its seat: those of the newest session line
+    a lead wrote, never a review child's (`worker_start.lead_line`); Claude Code and no seat for
+    a task with no line, and no seat for a line of the release before. A read on the session's
+    own family (the criteria read of `lem-panel`) runs on it, never on the settings' seat, which
+    may have changed since the session started."""
     state = checkout_of(folder) / STATE
-    lines = sessions.read(task_folder(state, slug))
-    if not lines:
+    newest = worker_start.lead_line(task_folder(state, slug))
+    if newest is None:
         return "claude", None
-    newest = lines[-1]
     return newest.agent, newest.seat

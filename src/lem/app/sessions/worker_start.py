@@ -3,8 +3,9 @@
 A Codex lead starts every worker with `lem seat run`, which takes a default Claude worker's model
 and effort from the project's own agent file and the rest from Lem's default seat (`started`). A
 Claude Code lead starts a default worker with its Agent tool, which reads the agent file itself
-and chooses an effort the file leaves out. `lem seat show` reads the lead's agent from the task's
-newest session line (`lead_agent`), so that it shows the seat the lead's own start gives.
+and chooses an effort the file leaves out. `lem seat show` reads the lead's agent from the newest
+session line a lead wrote (`lead_agent`), so that it shows the seat the lead's own start gives: a
+Codex reviewer of a round writes a line of its own in the lead's pane, which `lead_line` skips.
 """
 
 from typing import TYPE_CHECKING
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.sessions.seating import Shown
+    from lem.records.sessions import SessionLine
 
 
 class Origin(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -37,9 +39,35 @@ def started(configured: Shown, role: str, tree: Path) -> tuple[Seat, Path | None
 
 
 def lead_agent(folder: Path) -> str:
-    """The agent of the task's newest session line in its folder; Claude Code's for none."""
+    """The agent of the newest line a lead of the task wrote (`lead_line`); Claude Code's for
+    none."""
+    line = lead_line(folder)
+    return line.agent if line else "claude"
+
+
+def lead_line(folder: Path) -> SessionLine | None:
+    """The newest session line of the task folder that a lead wrote, never one of a review
+    child (`review_child`); None for a task with no line."""
     lines = sessions.read(folder)
-    return lines[-1].agent if lines else "claude"
+    newest = reversed(range(len(lines)))
+    led = (index for index in newest if not review_child(lines, index))
+    found = next(led, None)
+    return None if found is None else lines[found]
+
+
+def review_child(lines: tuple[SessionLine, ...], index: int) -> bool:
+    """Whether a Codex reviewer of a round wrote `lines[index]`: its runner keeps the lead's
+    task and pane, and no `LEM_SEAT` of a Codex lead, so its line is Codex's with no seat in a
+    pane where a line of another agent came before it."""
+    line = lines[index]
+    if line.agent != codex_launch.AGENT or line.seat is not None:
+        return False
+    return any(other_agent(one, line) for one in lines[:index])
+
+
+def other_agent(one: SessionLine, line: SessionLine) -> bool:
+    """Whether `one` is a line of another agent than `line`'s, in the same pane."""
+    return one.pane == line.pane and one.agent != line.agent
 
 
 def on_default(
