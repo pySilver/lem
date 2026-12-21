@@ -12,19 +12,19 @@ Size: full, because two board displays change, each read by more than one view.
    3. On a phone at 390 px, the tab says "Waits for you 0", and the empty column shows "See all waits".
    4. A tap on "See all waits" opens the waits view of that workspace, which lists gift-note's wait.
    5. The column lists no wait itself.
-   - no test: the change is the board's words and a link; it reaches no topic of `flow.topics`, and its check is a look at the built board with disposable records at 390 px.
+   - no test: the board's words and one link, no topic of `flow.topics`; the pictures `waits-link-building-no-session-{before,after}-{phone,desktop}.png` and `waits-link-building-no-session-opened-waits-after-{phone,desktop}.png` in the task's `media/` show it at 390 px and at a desktop width.
 2. When nothing waits in the workspace, the empty column "Waits for you" shows "Nothing waits for you", with no link.
-   - no test: the empty words stay as on the base; a look at the built board with no wait shows them.
+   - no test: the empty words stay as on the base, no topic of `flow.topics`; the pictures `waits-link-no-wait-{before,after}-{phone,desktop}.png` in the task's `media/` show them.
 3. A queued task's card and its large card name only the tasks that still hold it, the same tasks as the "Waits for" of its panel's header.
    1. Task part-three is queued after part-one and part-two.
    2. Part-one landed, and part-two is still building.
    3. The header's "Waits for" says it starts after "Part two" ends.
    4. The card and the large card say the same, and name "Part one" nowhere.
-   - no test: the change is the board's words; it reaches no topic of `flow.topics`, and its check is a look at the built board with disposable records at 390 px.
+   - no test: the board's words, no topic of `flow.topics`; the pictures `queued-card-part-three-{before,after}-{phone,desktop}.png` and `queued-panel-part-three-{before,after}-{phone,desktop}.png` in the task's `media/` show it at 390 px and at a desktop width.
 4. A queued task whose dependency was dropped, and a queued task whose dependencies all landed and that waits for its turn, show in their card and large card what the "Waits for" of the header says for each.
-   - no test: the change is the board's words; it reaches no topic of `flow.topics`, and its check is a look at the built board with disposable records.
+   - no test: the board's words, no topic of `flow.topics`; the served HTML in the task's `reports/02-queued-card.md` shows the card and the large card of each case, and the lead's run of the board in Chromium printed each card's line (`drop-base was dropped: your word starts or ends this task` with the owner, `It starts when no checks or test runs wait on this Mac` alone and for the task whose dependencies landed); no picture was taken of these cases.
 5. The task's Activity still shows the line written at the queue, as it was written, also after the dependency it names landed.
-   - no test: the line in Activity comes from the journal, which this change does not touch; a look at the Activity of the disposable task shows it.
+   - no test: the change keeps behavior there; it changes no file of `src/lem/board/views/activity/` or `src/lem/board/views/timeline/`, and the served HTML in the task's `reports/02-queued-card.md` shows the stored line in Activity after the change.
 
 ## How it works
 
