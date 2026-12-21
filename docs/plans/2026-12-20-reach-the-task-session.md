@@ -26,7 +26,7 @@ Size: full, because two separate paths route the owner's Inbox reply, and a wron
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_release_pair.py` in `tests/unit/store/test_release_pair.py`
 5. If the owner picks Start again on an older question after a newer Start again question about `demo-task` went out, Lem refuses that answer with a line that says a newer question replaced it, every other check on his word stays as it is, and the task, its branch and its worktree stay as they were.
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_task_again.py` in `tests/contract/test_task_again.py` and `tests/fakes/plannotator.py`
 
 ## How it works
 

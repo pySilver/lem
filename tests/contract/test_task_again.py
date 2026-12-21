@@ -41,7 +41,7 @@ from lem.addons.inbox.records import Entry, Wait
 from lem.addons.inbox.records import Record as Asked
 from lem.app import wiring
 from lem.app.tasks import again as again_run
-from lem.app.tasks import again_order, where
+from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -525,14 +525,17 @@ def a_question_in_a_thread_he_archived(
 ) -> tuple[str, str]:
     """His pick of Start again on a question at place 1 of the task's thread, after he archived
     that thread and the next question opened a new one at place 0: the Inbox's times make it
-    the older question, and his pick on the newest is not refused as older."""
+    the older question, and his pick on the newest is taken, its run cut after the intent."""
     asked_at(capsys, made, 2)
     first = json.loads(again_path(made).read_bytes())["asks"][0]
     made.inbox.archived.add(first["thread_id"])
     asked_at(capsys, made, 4)
     newest = json.loads(again_path(made).read_bytes())["asks"][1]
     assert newest["thread_id"] != first["thread_id"], newest
-    again_order.replaced(made.checkout, OLD, picked_on(made, newest))
+    with pytest.MonkeyPatch.context() as cut:
+        cut.setattr(again_run, "finished", cut_after_the_intent)
+        taken = refused(again(capsys, made, "--reply", picked_on(made, newest)))
+    assert taken["code"] == "cut", taken
     return picked_on(made, first), OLDER_ASK
 
 
