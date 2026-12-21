@@ -102,8 +102,8 @@ class Folders:
     """The folder of a line's own shell and of each of its child shells (`shell_parts.Scope`): a
     child starts in its parent's folder, and a `cd` moves its own shell's only. A `cd` that a
     substitution ends moves to that substitution's output, so its shell has no folder once the
-    substitution ends. Where the shells do not pair, a `cd` past the line's first mark leaves
-    every later command with no folder."""
+    substitution ends. Where the shells do not pair, a `cd` from the command that the line's
+    first mark ends on leaves every later command with no folder."""
 
     def __init__(self, place: str | None) -> None:
         self.of: dict[int, str | None] = {0: place}

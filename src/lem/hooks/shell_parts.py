@@ -86,9 +86,9 @@ def parts(line: str) -> list[Part]:
 def read(line: str) -> list[Coded]:
     """The simple commands of `line`, each with at least one word, and with the shell code
     inside each of its double-quoted words that holds some, each a line of its own: the reach
-    hook reads such a word as one word of its command (`git commit -m "$(cat <<'EOF' ...)"`) and
-    its code by the same rule, in the folder its command runs in; no code when the line holds
-    no live mark (`live`); ValueError for a word whose quote does not close."""
+    hook, through `runs`, reads such a word as one word of its command and its code by the same
+    rule (`git commit -m "$(cat <<'EOF' ...)"`), in the folder its command runs in; no code when
+    the line holds no live mark (`live`); ValueError for a word whose quote does not close."""
     return [(part, codes) for part, codes, _ in runs(line)]
 
 
