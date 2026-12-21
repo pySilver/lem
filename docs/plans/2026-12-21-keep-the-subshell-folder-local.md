@@ -100,3 +100,7 @@ What changed, by question and by task: task 1 records whether a `$(` or backtick
 ## Tests
 
 The suite is at its budget (1,181 test functions, `tests/budget.py`). The rows of criteria 1, 2, 3 and 6 share one table test of `reach_bash.commands` with `pwd` lines, each a `pytest.param` with its id; when that table is a new test function, the tester removes one function that the rules of a test give no place, with its line under `## The bar`.
+
+## The bar
+
+- tests/unit/hooks/test_reach.py: 1 tests removed, `test_criterion_2_an_agent_lem_never_heard_of_is_refused_too` moved into `test_criterion_1_no_agent_the_session_starts_runs_his_word`: its agent `PROJECTS_OWN` joins that loop, which checks the same deny and reason for each command in the owner's name (its `lem land answer ... --round 3 merge` among them) from both folders; the new table `test_a_cd_moves_the_folder_of_its_own_shell_only` takes its place in the budget.
