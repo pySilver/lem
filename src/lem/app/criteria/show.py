@@ -96,12 +96,8 @@ def keeping(
     criteria = kept(record, seen=seen).task.criteria
     if protect:
         criteria = replace(criteria, protected=protected.taken(here, criteria))
-    elif criteria.protected and criteria.protected.selection != protected.selection(
-        criteria.criteria
-    ):
-        raise Refusal(
-            "test-selection", "the agreed test commands or files changed", protected.FIX
-        )
+    else:
+        protected.kept(criteria)
     changed = partial(with_criteria, criteria=criteria)
     return partial(activity.recorded, kept=changed, seen=seen), seen
 
