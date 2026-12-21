@@ -75,6 +75,7 @@ Lem keeps all of your message only in the task record on your computer.
 When the merge is yours, you can ask for a repair of the commit in the merge question.
 A call can show what failed, the risk, a fix and a recommendation.
 If only you can judge the problem, such as how a page looks, the call shows **Check:** in place of a fix.
+If the call shows a fix and an issue that waits for your decision or a proof, Lem adds a **Check:** line.
 
 - In the Inbox, answer **Repair**. If the question shows a fix and no **Check:**, a note is optional.
 - In the task’s session, type “repair”, or a full sentence such as “repair it: the map shows two copies of the legend.”
