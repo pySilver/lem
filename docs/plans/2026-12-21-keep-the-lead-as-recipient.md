@@ -12,13 +12,21 @@ Size: full, because the rule of the reply's recipient changes in the hook, in th
    3. The session compacts at 03:10.
    4. The owner replies in the Inbox at 03:15.
    5. The reply wakes the session of 02:42, and no probe.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py` in `tests/unit/sessions/test_here_shape.py` `tests/unit/sessions/tag_reads.py`
 2. A probe, an expert, a reviewer or a worker that any agent of the task starts in the task's pane never becomes the recipient of the reply: a `codex exec` expert that the lead starts at 07:47 leaves the lead as the recipient.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py tests/unit/sessions/test_worker_seats.py` in `tests/unit/sessions/test_here_shape.py` `tests/unit/sessions/tag_reads.py` `tests/unit/sessions/test_worker_seats.py`
 3. When the task's own session really starts again (agterm runs its launch line again, or it is cleared, resumed, compacted or handed to a fresh session), the owner's next Inbox reply reaches the newest of those sessions, never a helper.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py` in `tests/unit/sessions/test_here_shape.py` `tests/unit/sessions/tag_reads.py`
 4. A task whose session lines the release before wrote keeps the recipient that release gave it: a task opened on 0.4.37, read by this release, names the same session as before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py tests/unit/sessions/test_hook_rules.py tests/unit/sessions/test_open_unread.py tests/unit/sessions/test_here_open.py` in `tests/unit/sessions/test_here_shape.py` `tests/unit/sessions/test_hook_rules.py` `tests/unit/sessions/tag_reads.py` `tests/unit/sessions/test_open_unread.py` `tests/unit/sessions/test_here_open.py`
 5. The Inbox and `lem session list SLUG` name the same session as the recipient in each case above.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_here_shape.py` in `tests/unit/sessions/test_here_shape.py` `tests/unit/sessions/tag_reads.py`
 6. A small task gets no new step, approval, wait or agent: the fast track of a one-line fix runs as it runs today.
+   - no test: the change adds no step, approval, wait or agent to any task, and no topic of the settings is in reach of a step that does not exist
 7. One real agterm re-run of the launch line on a throwaway task, with a helper run in its pane first, sends the owner's reply to the re-run session, as live-check.md in the task directory, outside the tracked repository, shows, and the pull request names that check.
+   - no test: its proof is live-check.md in the task directory, a check on a real agterm pane; agterm refused the re-run of the launch line, so the criterion is reported as not met (decision 20)
 8. The backlog item docs/backlog/an-agent-started-in-the-task-s-pane-with-no-child-mark-becomes-the-session-the-owner-s-reply-reaches.md is deleted, and evidence.md in the task directory, outside the tracked repository, names what the helper lines of lem-subagents-keep-cache-an-hour were and what the two Codex lines of reach-the-task-session at 07:47 and 09:19 on 2026-12-21 were.
+   - no test: a deleted backlog item and a file of evidence in the task directory, no code
 
 ## How it works
 
