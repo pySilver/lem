@@ -66,9 +66,13 @@ flowchart TD
      line of criterion 2 word for word. A changed one: `--what 'criterion N, which read "ORIGINAL SENTENCE", now
      reads'` and `--chose` the new sentence, which the pull request prints as `- criterion N,
      which read "ORIGINAL", now reads: "NEW", by ...`. A kept one: `--what 'criterion N, which read
-     "ORIGINAL SENTENCE"'` and `--chose "kept as written"`. The two `--option` lines are `kept as written` and the persona's
-     sentence, so that the board's story of the decision finds the pick among them (should 2 of
-     review 1).
+     "ORIGINAL SENTENCE"'` and `--chose 'kept as written: the plan keeps the original sentence'`.
+     The two `--option` lines are that kept option, which names its visible result (the agreed
+     rule of the conflict with PR 487), and the persona's sentence, so that the board's story of
+     the decision finds the pick among them (should 2 of review 1); for a criterion that climbs the
+     ladder, that sentence is the persona's rewrite, or, when the persona gave none, one the lead
+     writes of the criterion as the persona expected it (should 1 of review 2, the owner's repair
+     at the merge).
      The sentences go in whole, word for word. Lem's command hook refused a `lem decisions log`
      whose double-quoted text held an escaped backtick ("a quote that does not close"), seen in
      this task's own read on 2026-12-21. Find a form of the command line that keeps the code
@@ -77,7 +81,15 @@ flowchart TD
      the report says what was tried.
      On the experts' path, whose log takes its `what` from the experts' question and its `chose`
      from the option they picked, the question opens with `criterion N, which read "ORIGINAL
-     SENTENCE"` and its options are `kept as written` and the new sentence; the builder checks
+     SENTENCE"`, its `--context` holds the original and the new sentence whole, and its options
+     are one short line each with its visible result, `kept as written: the plan keeps the
+     original sentence` and `changed: the plan reads the new sentence instead`. The log takes the
+     option they picked as `--chose`, word for word, and the new sentence in `--why`, so that a
+     change the experts pick prints as `- criterion N, which read "ORIGINAL": "changed: the plan
+     reads the new sentence instead", by the experts ... Criterion N now reads "NEW". ...` (the
+     agreed rule of the conflict with PR 487, which replaces `changed to: NEW` of the owner's
+     repair at the merge: the experts' log refuses a `--chose` that is not their option word for
+     word); the builder checks
      that form against `lem experts brief --help` and the experts' log, and says in its report
      what it found. Then the read of the changed text and the freeze with `--alone`, as today. The
      sentence of the doubt path ("Leave a flagged criterion as you wrote it, but for a persona's
@@ -125,7 +137,8 @@ flowchart TD
   (`src/lem/app/landing/pr_decisions.py:93`, `line_of`), so the original sentence goes into
   `what` and the new one into `chose`, with "now reads" at the end of `what` so that nobody
   guesses which sentence is the new one (the developer persona's flag of criterion 2), and
-  "kept as written" in `chose` when the sentence stays (both personas' flag of criterion 3). It rests on that line of code; a change of `line_of` that
+  "kept as written", with its visible result, in `chose` when the sentence stays (both personas'
+  flag of criterion 3). It rests on that line of code; a change of `line_of` that
   prints the options later would make the `what` form longer than needed, and nothing worse.
 - One decision for each flagged criterion, not one for "criteria 1 to 5" as resume-codex-after-update
   logged it: the ask asks for the decision of each flagged criterion, and one line for each keeps
