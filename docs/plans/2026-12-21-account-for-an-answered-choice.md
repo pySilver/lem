@@ -10,22 +10,29 @@ Size: full, because the board's server gets a new duty on the owner's answers, w
    1. The task why-export-is-slow ends answered and puts "Fix it now, or keep it as a backlog item?" in its Inbox thread.
    2. Its session closes before he picks.
    3. The row reads "Pick an option in your Inbox", and its words say that the session ended, that Lem keeps his answer on the task and that his answer starts no work by itself, never "The task's session takes your answer".
+   - no test: a sentence of the board's row and the Overview, which reaches no topic (it writes no record, takes no answer and starts nothing) and shows where it happens; the words for a live, a gone and an unknown session, as the code prints them, are in the builder's report of task 2
 2. When the owner picks in the Inbox after the answered task's session is gone, the board's server puts his answer on the task's record at its next look, and the row goes from "Waits for you" and from `lem waiting`. The task stays answered, no session opens for it, and no task starts.
    1. The task why-export-is-slow is answered, and its session is gone.
    2. He picks "Fix it now" in the Inbox.
    3. At the server's next look, the task's record holds the answer "Fix it now", taken from the Inbox, with the moment of his reply.
    4. "Waits for you" and `lem waiting` show no row of why-export-is-slow; its status is still answered, and `lem task list` shows no new task.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py` `tests/unit/asks/answered_take.py` (rows answered-gone-before-pick, answered-gone-after-pick, answered-agent-ended)
 3. After that take, the task's Inbox thread gets one message from Lem, which asks nothing: it repeats his answer, says that the task's session has ended so nothing acts on it, and names how he starts the work, `/lem new` with the path of the task's `investigation.md`.
    1. He picked "Fix it now" for why-export-is-slow, and the server took it.
    2. The thread gets: his answer "Fix it now", that the session of why-export-is-slow ended and nothing acts on the answer, and "To start the work, type `/lem new` at your Mac with `.lem/state/tasks/why-export-is-slow/investigation.md` and your answer."
    3. The server's next looks send no second message for that answer, and a retry after a lost answer from the Inbox gives the same message, not a second one.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py` `tests/unit/asks/answered_take.py` (rows answered-gone-before-pick, answered-note-before-pick, answered-lost-receipt, answered-write-fails, answered-agent-ended)
 4. While an answered task still has a live session, the board's server takes nothing from its thread and sends nothing: his pick reaches that session, which takes it as it does today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py` `tests/unit/asks/answered_take.py` (rows answered-gone-after-pick, answered-listed-not-drawn, answered-agent-starting, answered-agent-unknown)
 5. A question that Lem withdrew (`lem ask close`) gives no row, and the server takes no answer for it, also when the owner answers in its thread after the withdrawal.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py` `tests/unit/asks/answered_take.py` (row answered-withdrawn)
 6. When the server cannot read the task's Inbox thread, the task's record does not change, the row stays as in criterion 1, the failure shows on the board as a problem of Lem's look at the Inbox, and the next look tries again; his reply stays in the Inbox.
    1. He picked "Fix it now"; the Inbox does not answer the server's read of the thread.
    2. The record holds no answer and no part of one; the row still asks for his pick, and the board's status shows the problem of the look at the Inbox.
    3. At a later look the Inbox answers, and criteria 2 and 3 follow.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_inbox_wakes.py` in `tests/unit/asks/test_inbox_wakes.py` `tests/unit/asks/answered_take.py` (row answered-thread-unread)
 7. The pull request that carries the fix deletes `docs/backlog/a-pick-an-option-in-your-inbox-row-with-no-live-session-never-clears.md` and says in its text that it closes that item.
+   - no test: a deletion of a backlog file and a line of the pull request's text, which reaches no topic; the diff shows the deletion and the pull request lists decision 19
 
 ## How it works
 
