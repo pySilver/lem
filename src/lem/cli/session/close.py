@@ -66,7 +66,7 @@ COMMAND = click.Command(
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
-        "Log the close of a session, then close it; the owner's own session,"
-        " opened with --why here, stays open."
+        "Close a session in this window, then log its close; the owner's own"
+        " session, opened with --why here, and one in another window stay open."
     ),
 )
