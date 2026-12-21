@@ -144,8 +144,9 @@ lem --repo WORKTREE serial --for-worker SLUG -- COMMAND
 A refusal `worker-tool` of either is no block that you can take. When the version manager names no
 installed version of the test's tool in that folder, its fix is the developer's step: put the
 refusal with its fix in `report.md` and the notes of the pull request, never as a question. When
-one command needs two versions of one tool, give the worker the refusal's fix as you give it a
-test's exit and output, and put it in no note. A test
+one command needs two versions of one tool, or holds a `cd` after which only the shell can tell
+the folder of a later part, give the worker the refusal's fix as you give it a test's exit and
+output, and put it in no note. A test
 that fails on `Operation not permitted` for a path outside the sandbox's grants is a refusal of
 the sandbox with that path, never a defect of the code: report it so.
 

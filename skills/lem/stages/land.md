@@ -433,7 +433,8 @@ last run that passed.
    by the session` and `Pictures taken by the session`, each check you found blocked with its
    reason, and a refusal `worker-tool` whose version manager names no installed version, with its
    fix (`prompts/session.md`, "When a worker cannot read its brief or run a check"); never the
-   refusal of a command that needs two versions of one tool, whose fix went back to the worker. A
+   refusal of a command that needs two versions of one tool or holds a `cd` that Lem cannot
+   place, whose fix went back to the worker. A
    task with none of these lines, as a task that changes no page and has no such refusal, writes no
    such heading.
 
