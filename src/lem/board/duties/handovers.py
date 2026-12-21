@@ -50,17 +50,17 @@ def answered(
     if wakes.since(duty, slug, one.at, (WHY,)):
         limit_handovers.dropped(home, one)
         return
-    newest = log.carrier(log.read(duty.here.folder(slug)))
+    acts = log.read(duty.here.folder(slug))
+    newest = log.carrier(acts)
     if newest is None or not log.same(newest.session, one.session):
         duty.say(
             f"{slug}: no `lem: {slug} {WHY}`, as the session {one.session} no longer carries it"
         )
         limit_handovers.dropped(home, one)
         return
-    found = shown.carries(newest, duty.now)
+    found = shown.carried(newest, acts, duty.now)
     if isinstance(found, seen.Unplaced):
-        why = found.refused(slug).why
-        duty.say(f"{slug}: no `lem: {slug} {WHY}` yet, as {why}")
+        waits(duty, slug, found)
         return
     to = shown.to(newest)
     if found is None or to is None:
@@ -70,6 +70,13 @@ def answered(
         limit_handovers.dropped(home, one)
         return
     sent(duty, home, one, (newest, to))
+
+
+def waits(duty: Duty, slug: str, found: seen.Unplaced) -> None:
+    """Say that the hand-over of the task `slug` waits, as the look lists its session but
+    cannot place its pane (`found`)."""
+    why = found.refused(slug).why
+    duty.say(f"{slug}: no `lem: {slug} {WHY}` yet, as {why}")
 
 
 def sent(

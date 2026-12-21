@@ -48,7 +48,7 @@ def carried(bound: Here, slug: str, now: datetime) -> str | None:
     newest = log.carrier(acts)
     if newest is None or guard_look.stop_stands(bound, slug, acts):
         return None
-    return newest.session if seen.look(bound).carries(newest, now) else None
+    return newest.session if seen.look(bound).carried(newest, acts, now) else None
 
 
 def fresh(bound: Here, slug: str, now: datetime, *, before: bool) -> str | None:

@@ -71,6 +71,10 @@ class Aim(Frozen, frozen=True, kw_only=True):
             base=self.base,
         )
 
+    def line(self, slug: str) -> str:
+        """The line of this wake to the session of the task `slug`."""
+        return f"lem: {slug} {self.why}"
+
     def counted_from(self, moment: Moment) -> Aim:
         """This aim, with only the wakes on record at `moment` or after counted for it."""
         return msgspec.structs.replace(self, since=moment)
@@ -79,8 +83,8 @@ class Aim(Frozen, frozen=True, kw_only=True):
 def carried(here: Here, slug: str, now: datetime, shown: seen.Seen) -> bool:
     """Whether a live session carries the task now, by its acts read now and the terminal as
     the read `shown` gave it; not for a session whose pane the read cannot place."""
-    newest = log.carrier(log.read(here.folder(slug)))
-    return isinstance(shown.carries(newest, now), Pane)
+    acts = log.read(here.folder(slug))
+    return isinstance(shown.carried(log.carrier(acts), acts, now), Pane)
 
 
 def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -> Woken:
@@ -91,16 +95,16 @@ def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -
 def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     """Send the line for `aim` to the task's live session, or open one; the act on record
     names its head and its base. Refused for a session whose pane the look cannot place."""
-    newest = log.carrier(log.read(here.folder(slug)))
+    acts = log.read(here.folder(slug))
+    newest = log.carrier(acts)
     shown = seen.look(here)
-    pane = shown.carries(newest, now)
+    pane = shown.carried(newest, acts, now)
     if isinstance(pane, seen.Unplaced):
         raise pane.refused(slug)
     to = shown.to(newest)
     if newest is None or pane is None or to is None:
         return opened(here, slug, aim, now)
-    line = f"lem: {slug} {aim.why}"
-    here.ports.terminal.tell_pane(to, line)
+    here.ports.terminal.tell_pane(to, aim.line(slug))
     log.reached(here.folder(slug), aim.act(newest.session, now))
     return Woken(
         task=slug,
@@ -108,7 +112,7 @@ def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
         why=aim.why,
         woke=True,
         opened=False,
-        say=f"the session `{pane.name}` of {slug} got `{line}`",
+        say=f"the session `{pane.name}` of {slug} got `{aim.line(slug)}`",
     )
 
 

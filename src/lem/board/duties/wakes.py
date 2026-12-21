@@ -126,14 +126,15 @@ def turning(duty: Duty, slug: str) -> bool:
     session (`signs.read_signs`). Without a process read, a start can outlive a dead agent.
     Defer the wake only until the session has been quiet for the guard's interval."""
     here = duty.here
-    opened = log.carrier(log.kept(here.folder(slug)))
+    acts = log.kept(here.folder(slug))
+    opened = log.carrier(acts)
     if opened is None:
         return False
     try:
         shown = seen.look(here)
     except seen.Unlisted:
         return False
-    if shown.carries(opened, duty.now) is None:
+    if shown.carried(opened, acts, duty.now) is None:
         return False
     read = signs.read_signs(here, slug, opened.session, duty.now)
     return read.turn == "runs"

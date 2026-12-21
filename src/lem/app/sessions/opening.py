@@ -84,10 +84,11 @@ def already(
 ) -> Opened | None:
     """The session that carries the task (`log.carrier`) while it still lives, but the one
     `replacing`; refused for one whose pane the look cannot place."""
-    newest = log.carrier(log.read(here.folder(slug)))
+    acts = log.read(here.folder(slug))
+    newest = log.carrier(acts)
     if newest is None or log.same(newest.session, replacing):
         return None
-    pane = seen.look(here).carries(newest, now)
+    pane = seen.look(here).carried(newest, acts, now)
     if isinstance(pane, seen.Unplaced):
         raise pane.refused(slug)
     if pane is None:

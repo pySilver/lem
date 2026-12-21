@@ -11,20 +11,20 @@ swap; an open with no token names the main pane. Three states come of it (`Seen.
 `agents.live`), gone (the read lists no such session, or no agent runs in that pane), and
 `Unplaced`, never gone: a listed session none of whose panes holds the open's token, or an open of
 the right pane that names no token, since the read cannot place the agent. Nothing is woken,
-opened or taken for it. A read that fails is a refusal (`Unlisted`).
-"""
+opened or taken for it. A session Lem closed is gone in every window (`Seen.carried`). A read
+that fails is a refusal (`Unlisted`)."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import agents
+from lem.app.sessions import agents, log
 from lem.kernel.errors import Refusal
 from lem.ports.terminal import LEFT, Pane, Unreadable
 
 if TYPE_CHECKING:
     from datetime import datetime
 
-    from lem.app.sessions.acts import Open
+    from lem.app.sessions.acts import Act, Open
     from lem.app.sessions.here import Here
     from lem.ports.terminal import Foreground, Side, Terminal
 
@@ -88,6 +88,15 @@ class Seen:
         ground = self.ground(opened.session, side)
         alive = agents.live(ground, listed=True, opened=opened.at, now=now)
         return pane if alive else None
+
+    def carried(
+        self, opened: Open | None, acts: tuple[Act, ...], now: datetime
+    ) -> Carried:
+        """`carries`, but None for a session that Lem closed after its open by the task's acts
+        `acts` (`log.let_go`), whatever window shows it again: agterm's close is undoable."""
+        if opened is not None and log.let_go(acts, opened.session):
+            return None
+        return self.carries(opened, now)
 
     def to(self, opened: Open | None) -> str | None:
         """The pane a line to the agent of the session `opened` goes to, `SESSION:PANE` with

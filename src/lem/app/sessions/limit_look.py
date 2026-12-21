@@ -114,9 +114,12 @@ class Space:
     def still(self, pane: Waiting) -> bool:
         """Whether the pane's session still carries its task, and is still at its 429, another
         API error or an interrupt, by the record of the task's sessions and its signs read
-        now."""
-        carrier = log.carrier(log.read(self.here.folder(pane.task)))
+        now; not one that Lem closed after its open (`log.let_go`)."""
+        acts = log.read(self.here.folder(pane.task))
+        carrier = log.carrier(acts)
         if carrier is None or not log.same(carrier.session, pane.session):
+            return False
+        if log.let_go(acts, carrier.session):
             return False
         return state_of(self.read(pane.task, pane.session)) in TRIABLE
 
@@ -190,13 +193,14 @@ def unplaced_of(
 
 def carriers(here: Here) -> Iterator[tuple[str, Open]]:
     """Each task's session that carries it now (`log.carrier`), with the task's slug, from its
-    acts as kept while their file stays (`log.kept_all`); the look once more before a line
-    reads them anew (`Space.still`)."""
+    acts as kept while their file stays (`log.kept_all`), but none that Lem closed after its
+    open (`log.let_go`), as `Seen.carried` reads it; the look once more before a line reads
+    them anew (`Space.still`)."""
     state = here.where.state
     slugs = [path.parent.name for path in task_file.paths(state)]
     for slug, acts in zip(slugs, log.kept_all(state, slugs), strict=True):
         carrier = log.carrier(acts)
-        if carrier is not None:
+        if carrier is not None and not log.let_go(acts, carrier.session):
             yield slug, carrier
 
 

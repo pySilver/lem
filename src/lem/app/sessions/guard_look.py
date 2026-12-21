@@ -10,7 +10,7 @@ session whose pane the read cannot place is not alive, so the guard takes no ste
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import agents, log, seen, signs
+from lem.app.sessions import log, seen, signs
 from lem.app.sessions.acts import Close, Missed, Open, Stopped, Tried, Wake, Worked
 from lem.app.sessions.guard_rule import OPEN, Event, Facts, Timeline, watched
 from lem.app.sessions.listing import Look
@@ -53,7 +53,7 @@ def looked(here: Here, slug: str, now: datetime, look: Look | None = None) -> Lo
     sight = own_look(here, slug) if look is None else look
     return Looked(
         line=timeline(record, acts),
-        facts=facts_of(here, record, newest, now, sight),
+        facts=facts_of(here, record, acts, now, sight),
         session=newest.session if newest else None,
         to=sight.shown.to(newest),
     )
@@ -69,21 +69,21 @@ def own_look(here: Here, slug: str) -> Look:
 
 
 def facts_of(
-    here: Here, record: Record, newest: Open | None, now: datetime, look: Look
+    here: Here, record: Record, acts: tuple[Act, ...], now: datetime, look: Look
 ) -> Facts:
-    """The facts of the session that carries the task: it lives with an agent in the pane its
-    open names, and its signs, each transcript's process read now and its end again when its
-    stamp moved. The terminal and the transcripts come from `look`. A session whose pane the
-    read cannot place is not alive."""
-    slug = record.task.slug
+    """The facts of the session that carries the task by its acts `acts`: it lives with an
+    agent in the pane its open names, and its signs, each transcript's process read now and its
+    end again when its stamp moved. The terminal and the transcripts come from `look`. A
+    session whose pane the read cannot place, or that Lem closed, is not alive."""
     guarded = watched(record.task)
-    shown = look.shown
-    pane = shown.carries(newest, now)
+    newest = log.carrier(acts)
+    pane = look.shown.carried(newest, acts, now)
     if newest is None or not isinstance(pane, Pane):
         return Facts(guarded=guarded, alive=False)
-    if not agents.agent_runs(shown.ground(pane.id, shown.side(newest))):
+    if not look.agent(newest, pane):
         return Facts(guarded=guarded, alive=False)
-    read = signs.read_signs(here, slug, pane.id, now, counted_of(look, slug))
+    task = record.task.slug
+    read = signs.read_signs(here, task, pane.id, now, counted_of(look, task))
     return Facts(
         guarded=guarded,
         alive=True,

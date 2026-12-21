@@ -92,7 +92,7 @@ def recipient(folder: Path, slug: str, now: Moment) -> str | None:
         entry = listing.task_session(here.local(folder), slug, now)[0]
     except Refusal:
         return None
-    if not (entry.live and entry.agent is True):
+    if not entry.counted_live:
         return None
     if entry.harness is None or entry.agent_session is None:
         return None
