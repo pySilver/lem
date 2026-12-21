@@ -2,7 +2,8 @@
 who acts, each with the line under its name of what its tasks do now (`column_line`), whether a
 part of that line or of its cards is in the owner's amber, which a folded column's head signs,
 and a card for each task with its line, its time and its chips, and Done's way to the older ended
-tasks it has no card for. A parked task has no card: Waits for you lists it apart."""
+tasks it has no card for. A parked task has no card: Waits for you lists it apart. An empty
+Waits for you links to the waits view while the sidebar counts a wait it has no card for."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
@@ -13,6 +14,7 @@ from lem.board.inputs import names
 from lem.board.inputs.parts import Link
 from lem.board.inputs.tasks import Column, Tasks
 from lem.board.views import cards, column_line, kanban_order, owed, standing
+from lem.board.views.frame import views
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import Look
@@ -50,17 +52,24 @@ def tasks(world: World) -> Tasks:
     rows = owed.rows(world)
     placed = placed_of(world, rows)
     waits = len(owed.stacks(world)) + len(world.lines)
-    specs = (emptied(spec, waits) for spec in COLUMNS)
-    columns = (column(world, spec, placed, rows) for spec in specs)
-    return Tasks(columns=tuple(columns))
+    columns = (column(world, spec, placed, rows) for spec in COLUMNS)
+    return Tasks(columns=tuple(emptied(world, made, waits) for made in columns))
 
 
-def emptied(spec: Spec, waits: int) -> Spec:
+def emptied(world: World, made: Column, waits: int) -> Column:
     """The column, whose empty words in Waits for you say that nothing waits only when the
-    sidebar's count of `waits` (`counted.Counted.waits`) is none."""
-    if spec.key != YOURS or not waits:
-        return spec
-    return spec._replace(empty=ELSEWHERE)
+    sidebar's count of `waits` (`counted.Counted.waits`) is none; else they say that no task
+    here needs his step, beside the link to the waits view that lists the ones counted."""
+    if made.key != YOURS or made.cards or not waits:
+        return made
+    base = world.viewer.base
+    link = Link(
+        href=f"{base}/{views.WAITS}",
+        label="See all waits",
+        title="Open the waits of this workspace",
+        icon="inbox",
+    )
+    return replace(made, empty=ELSEWHERE, waits=link)
 
 
 def placed_of(world: World, rows: Rows) -> list[Placed]:
