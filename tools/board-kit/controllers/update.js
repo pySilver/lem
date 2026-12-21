@@ -17,14 +17,23 @@
 // release already, and the old board waits for its merges), the board restarts on the new release
 // once its merges end, and the overlay says so while the old board answers with merges. The page
 // reloads only once every step ended done, a board answers as the new release and its notice rests
-// on the installs after the update (`noticed`). When no board answers for WAIT_MS, or the old board
-// still answers WAIT_MS after the overlay first saw it due to restart with no merge of its own, the
-// overlay says that the board did not restart and gives the command that starts it.
+// on the installs after the update (`noticed`). Once the run ended, the state's `advice` (what
+// `lem update` says of a Codex conversation that was open during it, app/update/codex_resume.py) shows
+// under the steps, after a failed step's words and the line of the stop. At an end with advice, done or
+// stopped, the overlay keeps the advice in view, opens again when it was closed, and reloads the page
+// when it closes; only a done end whose advice the developer saw and closed reloads the page at once.
+// When no board answers for WAIT_MS, or the old board still answers WAIT_MS after the overlay first
+// saw it due to restart with no merge of its own, the overlay says that the board did not restart and
+// gives the command that starts it.
 //
 // The overlay is permanent (data-turbo-permanent), so a push or a refresh of the page, which an
-// update's record moves, keeps what it shows. Its open state is data-js-open. While it is open, Escape
-// closes it and no key reaches the board behind it. An update it follows goes on being read while
-// the overlay is closed, and a click on Update again shows its steps; once it stopped, at a failed
+// update's record moves, keeps what it shows. A full load does not: Turbo makes one when the board
+// restarts on a changed build, since each asset address names the build (data-turbo-track="reload").
+// So the attempt the overlay follows waits in the tab's session storage (KEPT) until it needs no more
+// reads, and a full load takes it up again, the overlay open when it was open; a kept attempt that the
+// record no longer names is dropped. Its open state is data-js-open. While it is open, Escape closes it
+// and no key reaches the board behind it. An update it follows goes on being read while the overlay is
+// closed, and a click on Update again shows its steps; once it stopped with no advice, at a failed
 // step or a refusal, a click on Update again reads the body anew, with its confirm.
 import { Controller } from '@hotwired/stimulus'
 
@@ -36,6 +45,9 @@ const MARGIN_MS = 15000
 const WAIT_MS = 120000
 const STATES = { waits: 'waits', runs: 'runs', done: 'done', failed: 'failed', 'not run': 'not run' }
 const ENSURE = 'lem serve ensure'
+// the key of the followed attempt in the tab's session storage: the page of the next release reads it at
+// the full load after the board restarted, so its form is kept from one release to the next
+const KEPT = 'lem:update'
 
 // a step's state: the record leaves out a state at its default, `waits` (app/update/record.py)
 function stateOf (step) {
@@ -56,12 +68,17 @@ export default class extends Controller {
 
   connect () {
     // the attempt the overlay follows, the release it updates to, when it first saw the old board due
-    // to restart on that release, when a board last answered, and the timer of its next read
+    // to restart on that release, when a board last answered, the timer of its next read, whether the
+    // page reloads when the overlay closes, whether the open overlay showed the advice, and whether the
+    // attempt came from the tab's storage and no state named it yet
     this.attempt = null
     this.target = null
     this.restartsFrom = null
     this.answeredAt = null
     this.timer = null
+    this.reloads = false
+    this.advised = false
+    this.restored = false
     this.onOpen = ev => {
       const button = ev.target instanceof Element ? ev.target.closest('[data-update-open]') : null
       if (button) { ev.preventDefault(); this.open() }
@@ -73,6 +90,31 @@ export default class extends Controller {
     }
     document.addEventListener('click', this.onOpen)
     window.addEventListener('keydown', this.onKey, true)
+    this.resume()
+  }
+
+  // a full load of the page during an attempt the overlay followed takes it up again
+  resume () {
+    const kept = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null')
+    if (!kept?.attempt) return
+    this.attempt = kept.attempt
+    this.target = kept.target
+    this.advised = Boolean(kept.advised)
+    this.restored = true
+    this.answeredAt = Date.now()
+    this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Reading the state of the update.'))
+    if (kept.open) this.open()
+    this.poll()
+  }
+
+  // the followed attempt, kept in the tab's storage for a full load of the page, or none
+  keep () {
+    if (!this.attempt) return this.forget()
+    sessionStorage.setItem(KEPT, JSON.stringify({ attempt: this.attempt, target: this.target, open: this.isOpen, advised: this.advised }))
+  }
+
+  forget () {
+    sessionStorage.removeItem(KEPT)
   }
 
   disconnect () {
@@ -89,10 +131,14 @@ export default class extends Controller {
     this.element.setAttribute('data-js-open', '')
     this.closeTarget.focus({ preventScroll: true })
     if (!this.attempt) this.load()
+    this.keep()
   }
 
   close () {
     this.element.removeAttribute('data-js-open')
+    if (!this.reloads) return this.keep()
+    this.forget()
+    window.location.reload()
   }
 
   // a click beside the box closes it
@@ -140,6 +186,7 @@ export default class extends Controller {
     this.target = to
     this.restartsFrom = null
     this.answeredAt = Date.now()
+    this.keep()
     this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${to}`), made('p', 'up-said', 'The update starts.'))
     this.poll()
   }
@@ -169,23 +216,39 @@ export default class extends Controller {
   show (state, now) {
     const run = state.run
     // a start that found the lock held by a run that named no id follows the run that is there
-    if (this.attempt === 'unknown' && run && !run.ended) this.attempt = run.attempt
+    if (this.attempt === 'unknown' && run && !run.ended) { this.attempt = run.attempt; this.keep() }
     if (!run || run.attempt !== this.attempt) {
+      if (this.restored) {
+        // the attempt kept for a full load is not the record's any more: the overlay follows none
+        this.attempt = null
+        this.restored = false
+        this.forget()
+        this.element.removeAttribute('data-js-open')
+        return false
+      }
       this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'The update starts.'))
       return true
     }
+    this.restored = false
     if (run.refusal && run.refusal.code === 'update-changed') {
       this.attempt = null
+      this.forget()
       this.load(`The update did not run: ${run.refusal.why}. Here is the update as it stands now.`)
       return false
     }
     const steps = run.steps ?? []
+    const advice = run.ended ? (state.advice ?? []) : []
     const failed = steps.some(step => stateOf(step) === 'failed')
     this.draw(run, steps)
     if (run.refusal) {
+      this.line(failed ? 'The update stopped at the failed step. Update runs the steps of the installs still behind.' : `The update did not run: ${run.refusal.why}; ${run.refusal.fix}.`, true)
+      if (advice.length) {
+        this.hold(advice)
+        return false
+      }
       // the update stopped: a click on Update again reads the body anew, with its confirm
       this.attempt = null
-      this.line(failed ? 'The update stopped at the failed step. Update runs the steps of the installs still behind.' : `The update did not run: ${run.refusal.why}; ${run.refusal.fix}.`, true)
+      this.forget()
       return false
     }
     const done = Boolean(run.ended) && steps.every(step => stateOf(step) === 'done')
@@ -194,9 +257,19 @@ export default class extends Controller {
     if (done && moved) {
       if (!state.noticed) {
         this.line(`Lem ${target} is in each place the update takes. The board reads them again.`)
+        this.advise(advice)
         return true
       }
+      // an overlay the developer closed after it showed the advice lets the page reload now
+      if (advice.length && (this.isOpen || !this.advised)) {
+        this.line(`Lem ${target} is in each place the update takes. The page reloads when this panel closes.`)
+        this.hold(advice)
+        return false
+      }
       this.line(`Lem ${target} is in each place the update takes. The page reloads.`)
+      // the overlay follows no attempt now, so that a close before the page unloads keeps none
+      this.attempt = null
+      this.forget()
       window.location.reload()
       return false
     }
@@ -208,6 +281,7 @@ export default class extends Controller {
       else if (now - this.restartsFrom >= WAIT_MS) this.stalled()
       else this.line(`The board restarts on Lem ${target}.`)
     }
+    this.advise(advice)
     return true
   }
 
@@ -249,6 +323,25 @@ export default class extends Controller {
   // a line under the steps
   line (text, bad = false) {
     this.bodyTarget.append(made('p', bad ? 'up-said up-bad' : 'up-said', text))
+  }
+
+  // the advice of an ended run, kept in view until the overlay closes, which then reloads the page; an
+  // overlay closed during the run opens again to show it
+  hold (lines) {
+    this.reloads = true
+    if (!this.isOpen) this.open()
+    this.advise(lines)
+  }
+
+  // the lines of the advice on a Codex conversation under the steps, each a paragraph whose `NAME` parts
+  // are code
+  advise (lines) {
+    if (lines.length && this.isOpen && !this.advised) { this.advised = true; this.keep() }
+    for (const text of lines) {
+      const said = made('p', 'up-said')
+      text.split('`').forEach((part, at) => said.append(at % 2 ? made('code', '', part) : part))
+      this.bodyTarget.append(said)
+    }
   }
 
   // no board answers, or the old one still does after the step of Lem's app with no merge
