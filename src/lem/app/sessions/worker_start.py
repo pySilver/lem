@@ -69,8 +69,8 @@ def led(lines: tuple[SessionLine, ...]) -> SessionLine | None:
     for an open of the release before, a marked one with no line of this release's hook, or no
     open; None for no line."""
     newest = reversed(range(len(lines)))
-    led = (index for index in newest if not review_child(lines, index))
-    found = next(led, None)
+    unreviewed = (index for index in newest if not review_child(lines, index))
+    found = next(unreviewed, None)
     return None if found is None else lines[found]
 
 
