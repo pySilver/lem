@@ -5,9 +5,10 @@ step lock and reserve the branch before writing `again.json`. Write `learned.md`
 plan is there. Tag the tip locally, close its pull request and pass the queued tasks and
 cleanup to `again_new.py`.
 
-Read an unfinished intent before refusing an ended task so a retry can finish with the same
-word. A finished intent leaves the old task ended. `lem task again SLUG --ask` puts the start
-again to him first (`again_ask.py`).
+Refuse his reply on a question that a newer ask replaced before the intent is read, so it holds
+with an intent on record too (`again_order.py`). Read an unfinished intent before refusing an
+ended task so a retry can finish with the same word. A finished intent leaves the old task
+ended. `lem task again SLUG --ask` puts the start again to him first (`again_ask.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -24,6 +25,7 @@ from lem.app.tasks import (
     ports,
     release,
 )
+from lem.app.tasks.again_order import replaced
 from lem.app.tasks.where import WORKTREES
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -166,6 +168,7 @@ def started(folder: Path, slug: str, given: tuple[Proof, Put | None]) -> Started
     holds."""
     where = places.workspace(folder)
     record = release.checked(where.state, slug)
+    replaced(folder, slug, given[0][1])
     intent = again_file.pending(where, slug)
     held = intent or again_intent.proven(folder, where, record, given)
     drop.stop_checks(where, slug)

@@ -30,6 +30,7 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+import msgspec
 import pytest
 
 from lem.records.record import Record
@@ -51,7 +52,23 @@ READ_NOW: tuple[tuple[str, str, str], ...] = ()
 # that release loses it with no refusal, since `store/forms.py:NEEDS` does not name it. An entry
 # covers the paths under it; one whose path the snapshot holds, or whose reason is blank, covers
 # nothing.
-MAY_DROP: tuple[tuple[str, str], ...] = ()
+MAY_DROP: tuple[tuple[str, str], ...] = (
+    (
+        "task.again_heard",
+        (
+            "the note of each reply to a start again's question that a session listed: a note "
+            "counts only while `lem ask show` still lists its reply, whatever kept the reply "
+            "open (no intent, no spent word and no newer question ended it, as a refusal at a "
+            "newer breaker's question or at `again-base` spends nothing, and the task did not "
+            "end); without it, the server may wake the live session once more for each such "
+            "reply and that session lists it once more, which costs one more wake and, for a "
+            "pick of Start again, one more run of it, which says its refusal once more in his "
+            "thread or, for a pick on the newest question whose refusal's cause is gone, "
+            "starts the task again on his own pick, as its next listing would with the note; "
+            "for his other words, one more answer in his thread"
+        ),
+    ),
+)
 # A key path of a JSON value: its keys and its indexes.
 type KeyPath = tuple[str | int, ...]
 
@@ -261,7 +278,153 @@ def row_c5_each_key_new_since_before_is_in_the_table_or_may_drop(
     assert unsorted == []
 
 
+# A moment as the records of `BEFORE` write it.
+AT = "2026-11-26T10:00:00Z"
+# `again.json` of `BEFORE`, a value at each of its key paths.
+AGAIN_BEFORE: dict[str, object] = {
+    "asks": [
+        {"at": AT, "thread_id": "t-1", "message_id": "m-1", "key": "q-1"},
+        {"at": AT},
+    ],
+    "intent": {
+        "new": f"{SLUG}-2",
+        "branch": f"feat/{SLUG}-2",
+        "start": "a" * 40,
+        "said": "the fetch did not run",
+        "word": {
+            "source": "reply",
+            "quote": "Start again",
+            "message": "Start again",
+            "at": AT,
+            "standing": True,
+            "session": "c-1",
+            "thread": "t-1",
+            "reply": "r-1",
+        },
+        "at": AT,
+    },
+    "learned": True,
+    "done": True,
+}
+# The board server's record of the Inbox of `BEFORE`, a value at each of its key paths.
+WAIT_BEFORE: dict[str, object] = {
+    "key": f"breaker:{SLUG}",
+    "task": SLUG,
+    "kind": "breaker",
+    "since": AT,
+    "asks": True,
+    "session": "c-asked",
+    "tip": "b" * 40,
+    "review_digest": "d-1",
+    "summary_digest": "d-2",
+    "takes": "help",
+    "stop_round": 2,
+}
+INBOX_BEFORE: dict[str, object] = {
+    "door": {
+        "running": True,
+        "url": "http://127.0.0.1:19080",
+        "tailnet_url": "https://mac.example.ts.net",
+        "why": "w",
+        "said": "s",
+    },
+    "entries": [
+        {
+            "wait": WAIT_BEFORE,
+            "key": "k-1",
+            "payload": {
+                "body": "Help, park or drop?",
+                "idempotency_key": "k-1",
+                "project_path": "/shop",
+                "thread": SLUG,
+                "subject": "s",
+                "attachments": ["a.png"],
+                "reply_to": "m-0",
+                "supersedes": ["m-0/q-1"],
+            },
+            "sent": {"message_id": "m-1", "thread_id": "t-1", "url": "/thread/1"},
+            "woke": ["r-1"],
+            "woke_to": "c-live",
+            "kept": True,
+            "held": WAIT_BEFORE,
+        }
+    ],
+    "problem": "p",
+    "looked": AT,
+    "unreached": ["k-0"],
+    "taken": [{"thread": "t-1", "message": "m-0"}],
+}
+
+
+def lost_of(before: object, written: object) -> dict[KeyPath, tuple[object, object]]:
+    """Each leaf of `before` that `written` does not hold at its key path, with both values."""
+    return {
+        path: (value, at(written, path))
+        for path, value in leaves(before)
+        if at(written, path) != value
+    }
+
+
+def row_again_json_of_before_keeps_each_key_when_this_release_asks_again(
+    tmp_path: Path,
+) -> None:
+    """`again.json` of `BEFORE` reads, and the write of one more ask keeps each key path with
+    its value; the new ask holds each key of an ask of `BEFORE`, its `to` beside them."""
+    from lem.app.tasks import again_file
+    from lem.records.again import Asked
+    from lem.store import places
+
+    state = state_of(tmp_path)
+    folder = state / "tasks" / SLUG
+    folder.mkdir(parents=True)
+    path = folder / "again.json"
+    path.write_text(json.dumps(AGAIN_BEFORE), encoding="utf-8")
+    where = places.Workspace(
+        checkout=state.parent.parent, lem=state.parent, state=state
+    )
+    old = cast("list[dict[str, object]]", AGAIN_BEFORE["asks"])[0]
+    new = {**old, "message_id": "m-2", "to": "c-live"}
+    again_file.asked(where, SLUG, msgspec.convert(new, Asked))
+    written = json.loads(path.read_bytes())
+    assert lost_of(AGAIN_BEFORE, written) == {}
+    assert written["asks"][2] == new
+
+
+def row_inbox_record_of_before_keeps_each_key_beside_this_releases_wakes(
+    tmp_path: Path,
+) -> None:
+    """The board server's record of the Inbox of `BEFORE` reads, and this release's write of it
+    with the sessions an entry woke and a wake for his pick of Start again keeps each key path
+    with its value, but the look's moment, and the new keys beside them."""
+    from lem.addons.inbox import store
+    from lem.addons.inbox.records import Record as InboxRecord
+
+    state = state_of(tmp_path)
+    path = state / store.RECORD
+    path.write_text(json.dumps(INBOX_BEFORE), encoding="utf-8")
+    saved = store.read(state)
+    [entry] = cast("list[dict[str, object]]", INBOX_BEFORE["entries"])
+    woke = [{"task": SLUG, "reply": "r-2", "session": "c-new"}]
+    sessions = ["c-live", "c-new"]
+    new = {
+        **INBOX_BEFORE,
+        "entries": [{**entry, "woke_sessions": sessions}],
+        "again_woke": woke,
+    }
+    store.write(
+        state, saved, msgspec.convert(new, InboxRecord), saved.entries[0].wait.since
+    )
+    written = json.loads(path.read_bytes())
+    assert lost_of({**INBOX_BEFORE, "looked": written["looked"]}, written) == {}
+    assert (written["entries"][0].get("woke_sessions"), written.get("again_woke")) == (
+        sessions,
+        woke,
+    )
+
+
 ROWS: tuple[Callable[[Path], None], ...] = (
+    row_again_json_of_before_keeps_each_key_when_this_release_asks_again,
+    row_inbox_record_of_before_keeps_each_key_beside_this_releases_wakes,
     row_c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path,
     row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_still_decodes,
     row_c085_the_record_types_keep_each_key_tag_and_default_of_before,

@@ -24,6 +24,7 @@ from lem.app.asks import criteria_read, inbox
 from lem.app.criteria import answer_no, change, typed, where
 from lem.app.owner import asked as owner_asked
 from lem.app.owner import word_reply, word_typed
+from lem.app.tasks import again_file
 from lem.cli import owner_word, place
 from lem.cli.checks import Given, exactly_one
 from lem.records.asks import SOURCES, Source
@@ -87,7 +88,11 @@ def heard(folder: Path, call: Call, words: str, bound: Plannotator) -> typed.Not
             quote=words,
             messages=(reply.message,),
             other_notes=criteria_read.around(
-                task, owner_asked.newest(task), thread, call.reply
+                task,
+                owner_asked.newest(task),
+                thread,
+                call.reply,
+                again_file.questions(places.workspace(folder).state, call.slug),
             ),
         )
     return typed_note(folder, found, words)

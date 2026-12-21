@@ -3,7 +3,15 @@
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import asks, asks_port, client, effects, old, replies, store
+from lem.addons.inbox import (
+    again_wakes,
+    asks_port,
+    client,
+    effects,
+    old,
+    replies,
+    store,
+)
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.prepare import prepare
 from lem.addons.inbox.snapshot import gather
@@ -40,7 +48,7 @@ def looked(
         prepare=partial(prepare, called, link, view.facts),
         saved=store.read(called.where.state),
         asks=partial(
-            asks.acted,
+            again_wakes.stepped,
             port=asks_port.bound(called, service),
             looks=seen.looks,
             live=view.live,

@@ -40,11 +40,20 @@ class Author(Frozen, frozen=True, kw_only=True):
     kind: str = ""
 
 
+class Question(Frozen, frozen=True, kw_only=True):
+    """A question block of a message, with the reply that sent his answer on it."""
+
+    sent_reply_id: str | None = None
+
+
 class Message(Frozen, frozen=True, kw_only=True):
-    """A message's id and author, for a wake-up after a reply."""
+    """A message's id and author, for a wake-up after a reply, the message it answers, and its
+    question blocks, by which a reply to a question of a start again is told."""
 
     id: str
     author: Author
+    reply_to: str | None = None
+    questions: tuple[Question, ...] = ()
 
 
 class Thread(Frozen, frozen=True, kw_only=True):

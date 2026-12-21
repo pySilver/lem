@@ -37,6 +37,8 @@ from lem.app.asks import put, recorded, show
 from lem.app.sessions import opening, waking
 from lem.kernel.errors import Refusal
 from lem.model.owner.looks import Look, Session
+from lem.ports.plannotator_inbox import Message as InboxMessage
+from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.sessions import SessionLine
 from lem.store import guard, tasks
 from unit.asks import world
@@ -61,8 +63,13 @@ OPEN = Door(running=True, url="http://127.0.0.1:19080")
 ASKED = "c-asked"
 LIVE = "c-live"
 ELSEWHERE = "c-other"
+# The Claude Code session that a clear of the task's live session starts in its pane.
+CLEARED = "c-cleared"
 # A live session of each task, as the Inbox's look gives it.
 LIVING = Session(live=True, since=MOMENT)
+# His pick of Start again on a start again's question, and the words of his reply that sends it.
+PICK = "Start again"
+PICKED = ThreadAnswer(selected=(PICK,))
 
 type Handler = Callable[[httpx.Request], httpx.Response]
 type Row = Callable[[Path], None]
@@ -343,6 +350,245 @@ def reply_to_the_asking_session_wakes_nothing(tmp_path: Path) -> None:
     assert (reads, told) == ([], [])
 
 
+def one_reply(sent: httpx.Request) -> httpx.Response:
+    """The thread of the question `msg_1`: the question, and one reply of the owner's."""
+    call = json.loads(sent.content)["params"]
+    assert call["name"] == "read_thread"
+    messages = [
+        {"id": "msg_1", "author": {"kind": "agent"}},
+        {"id": "reply", "author": {"kind": "person"}},
+    ]
+    return answered({"thread": {"messages": messages}})
+
+
+def woke(into: list[str], current: str, task: str) -> bool:
+    """The server's wake of the task `task`, which reaches its live session `current`."""
+    into.append(f"{task} {current}")
+    return True
+
+
+def clear_and_resume_wakes_each_session_once(tmp_path: Path) -> None:
+    """C174, the server's own entry: one reply to a question of a session that is gone. The
+    look wakes the live session `LIVE`; a clear makes `CLEARED` live, which is woken once; a
+    resume back to `LIVE` before either acted wakes nobody again: a session is never woken
+    twice for one reply."""
+    state = tmp_path / "state"
+    guard.writable(state)
+    wait = Wait(
+        key=f"breaker:{EXPORT}",
+        task=EXPORT,
+        kind="breaker",
+        since=MOMENT,
+        asks=True,
+        session=ASKED,
+    )
+    entry = Entry(wait=wait, key="k", sent=Sent(message_id="msg_1", url="/thread/1"))
+    look = InboxLook(now=LATER, door=OPEN, waits=(wait,))
+    saved = Record(entries=(entry,))
+    woken: list[str] = []
+    with server_inbox(tmp_path, one_reply) as service:
+        for current in (LIVE, CLEARED, LIVE):
+            delivery = Delivery(
+                state=state,
+                now=LATER,
+                service=service,
+                wake=partial(woke, woken, current),
+                prepare=no_prepare,
+                saved=saved,
+            )
+            saved = delivery.run(look, {EXPORT: current})
+            assert saved.problem is None
+    assert woken == [f"{EXPORT} {LIVE}", f"{EXPORT} {CLEARED}"]
+
+
+def again_task(tmp_path: Path) -> tuple[Here, FakePlannotator]:
+    """A building task with no start again yet: its workspace and the fake Inbox."""
+    here = here_of(tmp_path / "shop", with_caller())
+    made(here, EXPORT, status="building", lead="builder")
+    return here, FakePlannotator(session=world.SESSION)
+
+
+def again_asked(here: Here, fake: FakePlannotator, ask: dict[str, object]) -> None:
+    """`again.json` of the task with one more ask, `ask` as its JSON, which the code before
+    the change reads too, its moment the fake Inbox's clock unless `ask` names one."""
+    path = here.folder(EXPORT) / "again.json"
+    found = json.loads(path.read_text()) if path.is_file() else {"asks": []}
+    at = fake.clock.strftime("%Y-%m-%dT%H:%M:%SZ")
+    found["asks"].append({"at": at, **ask})
+    path.write_text(json.dumps(found), encoding="utf-8")
+
+
+def again_question(
+    here: Here, fake: FakePlannotator, to: str | None
+) -> tuple[str, str]:
+    """Lem's question of the task's start again, sent in its Inbox thread as the session `to`
+    (None: as nobody) and written as an ask of `again.json`: the thread and the question's
+    block, `MESSAGE/KEY`."""
+    body = f":::question\nStart {EXPORT} again?\n\n- [ ] Start again\n:::\n"
+    name = f"again-{len(fake.messages)}"
+    sent = fake.send(InboxMessage(thread=EXPORT, body=body, idempotency_key=name))
+    key = sent.questions[0].key
+    ask = {"thread_id": sent.thread_id, "message_id": sent.message_id, "key": key}
+    again_asked(here, fake, {**ask, "to": to})
+    return sent.thread_id, f"{sent.message_id}/{key}"
+
+
+def again_picked(
+    tmp_path: Path, to: str | None, answer: ThreadAnswer = PICKED, said: str = PICK
+) -> tuple[Here, FakePlannotator, str]:
+    """A building task whose start again was asked in its Inbox thread as the session `to`
+    (None: as nobody), with no intent, and the owner's reply `said` that sends `answer` on it,
+    his pick of Start again unless named: its workspace, the fake Inbox and the reply's id."""
+    here, fake = again_task(tmp_path)
+    thread, block = again_question(here, fake, to)
+    reply = fake.owner_answers(thread, {block: answer}, said)
+    return here, fake, reply
+
+
+def again_looks(
+    here: Here,
+    fake: FakePlannotator,
+    sessions: tuple[str, ...],
+    since: datetime = MOMENT,
+) -> list[str]:
+    """One look of the server at LATER for each live session of `sessions` in turn, each
+    opened at `since`, the server's own record kept from one look to the next: each wake, as
+    `SLUG SESSION`."""
+    from lem.addons.inbox import again_wakes
+
+    state = here.where.state
+    woken: list[str] = []
+    for current in sessions:
+        session = Session(live=True, since=since)
+        looks = (Look(record=tasks.read(state, EXPORT), session=session),)
+        live = {EXPORT: current}
+        with server_inbox(here.where.checkout, no_read) as service:
+            delivery = Delivery(
+                state=state,
+                now=LATER,
+                service=service,
+                wake=partial(woke, woken, current),
+                prepare=no_prepare,
+                saved=store.read(state),
+                asks=partial(again_wakes.stepped, port=fake, looks=looks, live=live),
+            )
+            look = InboxLook(now=LATER, door=OPEN, waits=())
+            assert delivery.run(look, live).problem is None
+    return woken
+
+
+def no_read(sent: httpx.Request) -> httpx.Response:
+    """The server's Inbox, which a look with no entry never calls."""
+    pytest.fail(f"the look called the server's Inbox: {sent.content!r}")
+
+
+def again_pick_wakes_each_session_once(tmp_path: Path) -> None:
+    """Criterion 4: his pick of Start again on a question that went as nobody wakes the task's
+    live session once in two looks; a clear makes `CLEARED` live, which is woken once; a
+    resume back to `LIVE` wakes nobody again."""
+    here, fake, _ = again_picked(tmp_path, None)
+    woken = again_looks(here, fake, (LIVE, LIVE, CLEARED, LIVE))
+    assert woken == [f"{EXPORT} {LIVE}", f"{EXPORT} {CLEARED}"]
+
+
+def again_pick_to_the_live_session_wakes_only_the_next(tmp_path: Path) -> None:
+    """Criterion 4: the question went as the task's session `LIVE`, which Plannotator brings
+    his pick to, so the look wakes it not; the next session, `CLEARED`, is woken once."""
+    here, fake, _ = again_picked(tmp_path, LIVE)
+    woken = again_looks(here, fake, (LIVE, CLEARED, CLEARED))
+    assert woken == [f"{EXPORT} {CLEARED}"]
+
+
+def again_pick_listed_at_start_wakes_nobody(tmp_path: Path) -> None:
+    """Criterion 4: a session that opens after his pick hears it once, at its start: its `lem
+    ask show` lists the pick with the line that runs it, and no reply for `lem ask took`; the
+    look then wakes it not."""
+    here, fake, reply = again_picked(tmp_path, None)
+    shown = show.show(here.where.checkout, EXPORT, fake, LIVE)
+    assert shown.replies == ()
+    # `Shown` of the code before the change has no `again`: no session hears the pick there.
+    picks = getattr(shown, "again", ())
+    run = f"lem task again {EXPORT} --reply {reply}"
+    assert [(one.reply, one.run) for one in picks] == [(reply, run)]
+    assert again_looks(here, fake, (LIVE,)) == []
+
+
+def again_words_wake_and_are_listed(tmp_path: Path) -> None:
+    """Review 1, must-fix 2: his own words on a start again's question that went as nobody, and
+    a message of his in answer to it, wake the task's live session once, and its `lem ask show`
+    lists both under `again` with his words and no line to run."""
+    words = "No, keep it, I fixed the test"
+    here, fake, reply = again_picked(tmp_path, None, ThreadAnswer(other=words), words)
+    asked = json.loads((here.folder(EXPORT) / "again.json").read_text())["asks"][0]
+    later = fake.owner_reply(asked["thread_id"], "Leave it", asked["message_id"])
+    assert again_looks(here, fake, (LIVE, LIVE)) == [f"{EXPORT} {LIVE}"]
+    shown = show.show(here.where.checkout, EXPORT, fake, CLEARED)
+    listed = [(one.reply, one.body, one.run) for one in shown.again]
+    assert listed == [(reply, words, None), (later, "Leave it", None)]
+
+
+def again_words_are_listed_once(tmp_path: Path) -> None:
+    """Review 2, must-fix 1: his own words on a start again's question, which no run ends, are
+    heard once for the task: `LIVE` lists them, a look then wakes neither `LIVE` nor `CLEARED`,
+    the session after a clear, and no later `lem ask show` of either lists them again."""
+    words = "No, keep it, I fixed the test"
+    here, fake, reply = again_picked(tmp_path, None, ThreadAnswer(other=words), words)
+    checkout = here.where.checkout
+    first = show.show(checkout, EXPORT, fake, LIVE).again
+    assert [(one.reply, one.run) for one in first] == [(reply, None)]
+    assert again_looks(here, fake, (LIVE, CLEARED)) == []
+    later = [show.show(checkout, EXPORT, fake, one).again for one in (LIVE, CLEARED)]
+    assert later == [(), ()]
+
+
+def listed_runs(here: Here, fake: FakePlannotator, session: str) -> list[object]:
+    """What `lem ask show` of `session` lists under `again`: each reply's id and its line."""
+    shown = show.show(here.where.checkout, EXPORT, fake, session)
+    return [(one.reply, one.run) for one in shown.again]
+
+
+def again_pick_a_refusal_spent_is_listed_no_more(tmp_path: Path) -> None:
+    """Review 3, must-fix 1: once a refusal of its run spent his pick (an ask with no question
+    after it), `lem ask show` lists it no more, and after a new question only his pick on
+    that one, so no run of the old pick tells him that a newer question replaced it."""
+    here, fake, first = again_picked(tmp_path, None)
+    assert listed_runs(here, fake, LIVE) == [
+        (first, f"lem task again {EXPORT} --reply {first}")
+    ]
+    again_asked(here, fake, {"at": (fake.clock + timedelta(seconds=30)).isoformat()})
+    assert listed_runs(here, fake, LIVE) == []
+    thread, block = again_question(here, fake, None)
+    second = fake.owner_answers(thread, {block: PICKED}, PICK)
+    assert listed_runs(here, fake, LIVE) == [
+        (second, f"lem task again {EXPORT} --reply {second}")
+    ]
+
+
+def again_pick_on_a_replaced_question_is_listed_once(tmp_path: Path) -> None:
+    """Review 3, must-fix 1, and criterion 5: his pick on the older of two questions, sent after
+    the newer went out, is listed with its line once to a session, whose run then says that a
+    newer question replaced it; the next `lem ask show` of that session lists it no more."""
+    here, fake = again_task(tmp_path)
+    thread, older = again_question(here, fake, None)
+    again_question(here, fake, None)
+    reply = fake.owner_answers(thread, {older: PICKED}, PICK)
+    run = f"lem task again {EXPORT} --reply {reply}"
+    assert listed_runs(here, fake, LIVE) == [(reply, run)]
+    assert listed_runs(here, fake, LIVE) == []
+
+
+def again_pick_waits_for_a_young_session(tmp_path: Path) -> None:
+    """Criterion 4: a session opened 10 s before the look lists his pick itself, so that look
+    wakes it not; once it is `SETTLING` old, a look wakes it once and the next one not."""
+    here, fake, _ = again_picked(tmp_path, None)
+    young = again_looks(here, fake, (LIVE,), LATER - timedelta(seconds=10))
+    assert young == []
+    from lem.addons.inbox.again_wakes import SETTLING
+
+    settled = again_looks(here, fake, (LIVE, LIVE), LATER - SETTLING)
+    assert settled == [f"{EXPORT} {LIVE}"]
+
+
 def no_session(tmp_path: Path) -> tuple[Here, LookingTerminal, FakePlannotator, str]:
     """C175's task: an Inbox question of export-notes and the owner's reply to it, with no
     session of the task: its workspace, its terminal, the fake Inbox and the reply's id."""
@@ -386,6 +632,21 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("C174-ask", reply_wakes_the_asks_task),
     ("C174-entry", reply_wakes_the_entrys_task),
     ("C174-entry-asking-session", reply_to_the_asking_session_wakes_nothing),
+    ("C174-entry-clear-and-resume", clear_and_resume_wakes_each_session_once),
+    ("again-pick-each-session-once", again_pick_wakes_each_session_once),
+    (
+        "again-pick-to-the-live-session",
+        again_pick_to_the_live_session_wakes_only_the_next,
+    ),
+    ("again-pick-listed-at-start", again_pick_listed_at_start_wakes_nobody),
+    ("again-pick-young-session", again_pick_waits_for_a_young_session),
+    ("again-words-wake-and-are-listed", again_words_wake_and_are_listed),
+    ("again-words-listed-once", again_words_are_listed_once),
+    ("again-pick-a-refusal-spent", again_pick_a_refusal_spent_is_listed_no_more),
+    (
+        "again-pick-on-a-replaced-question",
+        again_pick_on_a_replaced_question_is_listed_once,
+    ),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )

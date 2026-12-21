@@ -8,21 +8,30 @@ no ask that waits, it reads the threads for late answers only when the Inbox run
 lists each note of the release before that Lem's board server keeps in the task's thread for
 the interview's or the criteria's hold, with the owner's replies to it, and marks it read, so
 that the server withdraws it (`old_listed.py`): the session takes his words there first, as his
-answer to the wait the note names, and asks nothing again that he answered there.
+answer to the wait the note names, and asks nothing again that he answered there. It is the one
+place a session hears his replies to a question of the start again while it holds no intent
+(`again_picks.py`), a pick of Start again with the line `lem task again SLUG --reply ID`, never a
+reply for `lem ask took`, and his other words once for the task; it notes each it listed, with the
+session, in the task's record, so that the server wakes that session no more for it.
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
 
 from lem.app.asks import due, late_listed, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
 from lem.app.criteria import stopped, where
+from lem.app.decisions.writing import updated
 from lem.app.owner import asked
-from lem.app.tasks import release
+from lem.app.tasks import again_file, again_picks, release
 from lem.kernel import clock
 from lem.model.asks import kept, made, mockup_end, moved_line, waits
 from lem.model.criteria import digest
+from lem.records.again import HeardPick
 from lem.records.ask_steps import PageAnswer
-from lem.records.asks import CriteriaWait, Kind
+from lem.records.asks import Ask, CriteriaWait, Kind
 from lem.records.base import Frozen
 from lem.store import tasks
 
@@ -30,7 +39,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.plannotator import Inbox, Plannotator
-    from lem.records.asks import Ask
     from lem.records.record import Record
 
 
@@ -56,8 +64,9 @@ class Listed(Frozen, frozen=True, kw_only=True):
 
 class Shown(Frozen, frozen=True, kw_only=True):
     """The task's asks, those this command sent, the owner's replies no `took` handled, the
-    waits no ask carries, each effect an answer owes that did not run and stays due, and the
-    notes of the release before that the server keeps, with his replies to each."""
+    waits no ask carries, each effect an answer owes that did not run and stays due, the notes
+    of the release before that the server keeps, with his replies to each, and his replies to
+    the start again's questions, a pick with the line `lem task again SLUG --reply ID`."""
 
     asks: tuple[Listed, ...]
     sent: tuple[str, ...]
@@ -65,6 +74,7 @@ class Shown(Frozen, frozen=True, kw_only=True):
     waits: tuple[waits.Wait, ...]
     due: tuple[str, ...] = ()
     old: tuple[old_listed.Listed, ...] = ()
+    again: tuple[again_picks.Pick, ...] = ()
 
 
 def saved(ask: Ask, record: Record, sheet: Path) -> PageAnswer | None:
@@ -163,11 +173,56 @@ def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Sho
         asks=asks_of(record, here.sheet),
         sent=sent,
         replies=replies.unhandled(
-            inbox, late_listed.scanned(record, inbox), record.task.heard
+            inbox,
+            late_listed.scanned(record, inbox),
+            record.task.heard,
+            again_file.questions(here.workspace.state, slug),
         ),
         waits=waits.unasked(record.task),
         due=failed,
-        old=old_listed.read((here.folder, slug), record.task.heard, inbox)
-        if notes
-        else (),
+        old=old_of(here, record, inbox) if notes else (),
+        again=picked_now(here.workspace.state, slug, inbox, claude),
     )
+
+
+def old_of(
+    here: where.Here, record: Record, inbox: Plannotator
+) -> tuple[old_listed.Listed, ...]:
+    """Each note of the release before that the server keeps for the task of `record`, with
+    the owner's replies to it but those Lem 0.4.26 took and those to the start again alone."""
+    slug = record.task.slug
+    skips = (record.task.heard, again_file.questions(here.workspace.state, slug))
+    return old_listed.read((here.folder, slug), skips, inbox)
+
+
+def noted(record: Record, picks: tuple[HeardPick, ...]) -> Record:
+    """`record` with each pick of `picks` that it does not note yet among its heard ones."""
+    task = record.task
+    new = tuple(pick for pick in picks if pick not in task.again_heard)
+    if not new:
+        return record
+    heard = replace(task, again_heard=(*task.again_heard, *new))
+    return replace(record, task=heard)
+
+
+def picked_now(
+    state: Path, slug: str, inbox: Plannotator, claude: str | None
+) -> tuple[again_picks.Pick, ...]:
+    """His replies to the start again's questions: each pick of Start again on the newest
+    question, each replaced pick that the session `claude` did not hear, and his other words
+    that no session heard (`again_picks.heard`); each noted as heard by `claude` in the task's
+    record. None once the start again holds an intent or the task ended."""
+    task = tasks.read(state, slug).task
+    if not again_picks.waits(task, again_file.read_in(state, slug)):
+        return ()
+    inboxes.running(inbox)
+    picks = tuple(
+        pick
+        for pick in again_picks.read(state, slug, inbox)
+        if (pick.run and not pick.replaced)
+        or not again_picks.heard(pick, task.again_heard, claude)
+    )
+    if picks and claude:
+        heard = tuple(HeardPick(reply=pick.reply, session=claude) for pick in picks)
+        updated(state, slug, partial(noted, picks=heard))
+    return picks

@@ -72,19 +72,22 @@ def messages_of(
 
 
 def unhandled_of(
-    threads: Threads, asks: tuple[Ask, ...], heard: replies.Heard
+    threads: Threads,
+    asks: tuple[Ask, ...],
+    heard: replies.Heard,
+    again: replies.Again = replies.NO_AGAIN,
 ) -> Replies:
     """Each reply of the owner after the message of one of the sent asks `asks` that it has not
     handled, while a question of that ask waits, or as his late answer to an ask none of whose
     questions waits and which is not the criteria's (`late_listed.owed`, the rule `lem ask
-    show` reads too), but those in `heard`, which Lem 0.4.26 took as his word, thread by
-    thread in their order."""
+    show` reads too), but those in `heard`, which Lem 0.4.26 took as his word, and his replies
+    to the questions of the start again alone (`again`), thread by thread in their order."""
     found: list[replies.Reply] = []
     for thread_id, thread in threads.items():
         mine = tuple(
             ask for ask in asks if ask.receipt and ask.receipt.thread_id == thread_id
         )
-        found.extend(replies.of_thread(thread, mine, heard))
+        found.extend(replies.of_thread(thread, mine, heard, again))
     return tuple(found)
 
 
@@ -93,15 +96,21 @@ def reply_notes(reply: replies.Reply) -> tuple[Note, ...]:
     return notes_of((inbox_read.own_words(reply.body),), reply=reply.id)
 
 
-def read(record: Record, reply_id: str | None, plannotator: Plannotator) -> ThreadsRead:
-    """The task's threads after the owner's reply `reply_id`, or every reply with none named;
-    refused with no Inbox that runs, or for a reply that is not his in them."""
+def read(
+    record: Record,
+    reply_id: str | None,
+    plannotator: Plannotator,
+    again: replies.Again = replies.NO_AGAIN,
+) -> ThreadsRead:
+    """The task's threads after the owner's reply `reply_id`, or every reply with none named,
+    but his replies to the questions of the start again alone (`again`); refused with no Inbox
+    that runs, or for a reply that is not his in them."""
     inboxes.running(plannotator)
     threads = inbox_words.threads_of(record, plannotator)
     if reply_id is not None:
         named(threads, reply_id, record.task.slug)
     sent = tuple(ask for ask in record.task.asks if ask.receipt)
-    unhandled = unhandled_of(threads, sent, record.task.heard)
+    unhandled = unhandled_of(threads, sent, record.task.heard, again)
     notes = tuple(note for reply in unhandled for note in reply_notes(reply))
     return ThreadsRead(
         messages=messages_of(threads, sent),

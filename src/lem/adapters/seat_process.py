@@ -43,6 +43,7 @@ def environment(agent: str, slug: str, access: Access) -> dict[str, str]:
     """A child cannot register as the lead or inherit the lead's Inbox identity. Only Codex keeps
     `LEM_TASK` for the fence and its worker profile (`seat_profile.ENV`). Claude hooks would
     register the child as lead. Clear the parent sandbox mark so Codex marks its own commands.
+    `LEM_SEAT_WORKER` marks the child's line of the task's sessions as no restart of the lead.
     """
     excluded = {
         "LEM_TASK",
@@ -68,6 +69,7 @@ def environment(agent: str, slug: str, access: Access) -> dict[str, str]:
         **kept,
         **own,
         "LEM_AGENT": agent,
+        "LEM_SEAT_WORKER": "1",
         # A child commits locally. Only the landing exchanges refs with a remote.
         "GIT_ALLOW_PROTOCOL": "",
     }

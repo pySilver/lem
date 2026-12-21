@@ -47,6 +47,28 @@ CALLER = frozenset(
         "DSH_PLANNOTATOR_SESSION_ID",
     )
 )
+# The variable that names a caller's session as `HOST:ID`, and the host of Claude Code in it.
+TAG = "PLANNOTATOR_SESSION_TAG"
+CLAUDE_CODE = "claude-code"
+# The variables by which the program names a host with no session (Plannotator 0.29.47,
+# `SESSIONLESS_HOSTS`, read in its program on 2026-12-20): beside a tag of another host, it
+# refuses the call as `session_ambiguous`.
+HOSTS = frozenset(
+    (
+        "CLAUDECODE",
+        "OMPCODE",
+        "QWEN_CODE",
+        "OPENCODE",
+        "VIBE_SESSION",
+        "VIBE_CLI",
+        "GEMINI_CLI",
+        "COPILOT_CLI",
+        "CURSOR_AGENT",
+        "DSH_SHELL",
+    )
+)
+# The environment of a call of the program, by each variable's name.
+type Variables = dict[str, str]
 # The exit statuses of `inbox status --json` that carry its report.
 REPORTS = frozenset((0, 1, 2))
 OPEN_INBOX = "plannotator inbox --open"
@@ -114,3 +136,15 @@ class InboxCalls(PlannotatorRun):
 def callerless(environ: Mapping[str, str]) -> dict[str, str]:
     """`environ` with no variable that names a caller of `plannotator inbox call` (`CALLER`)."""
     return {name: word for name, word in environ.items() if name not in CALLER}
+
+
+def calling_as(environ: Mapping[str, str], session: str | None) -> Variables:
+    """`environ` whose caller of `plannotator inbox call` is the session `session`, named as
+    `identity.named` names it (`ID` of Claude Code, `codex:ID`), by its tag alone (`TAG`), with
+    no variable of a host with no session (`HOSTS`); with None, nobody (`callerless`)."""
+    alone = callerless(environ)
+    if session is None:
+        return alone
+    tag = session if ":" in session else f"{CLAUDE_CODE}:{session}"
+    kept = {name: word for name, word in alone.items() if name not in HOSTS}
+    return {**kept, TAG: tag}

@@ -27,6 +27,13 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_messages import Messages
     from lem.ports.plannotator_threads import Thread, ThreadMessage
 
+# The replies no note lists: those Lem 0.4.26 took as his word, and the messages of the questions
+# of the start again, whose replies to them alone only its own path carries
+# (`app/tasks/again_picks.py`).
+type Skips = tuple[replies.Heard, replies.Again]
+# A task's folder and its name.
+type Where = tuple[Path, str]
+
 
 class Reply(Frozen, frozen=True, kw_only=True):
     """One reply of the owner to an old note: its id and his words."""
@@ -74,18 +81,16 @@ def shown_of(folder: Path, copy: str) -> str | None:
     return digest.shown(sheet.read_bytes()) if same else None
 
 
-def replies_to(thread: Thread, message: str, heard: replies.Heard) -> tuple[Reply, ...]:
-    """The owner's replies in `thread` after the note's `message`, but those in `heard`, which
-    Lem 0.4.26 took as his word."""
-    owners = replies.owners_after(thread, message, heard)
+def replies_to(thread: Thread, message: str, skips: Skips) -> tuple[Reply, ...]:
+    """The owner's replies in `thread` after the note's `message`, but those that Lem 0.4.26
+    took as his word and his replies to the questions of the start again alone (`skips`)."""
+    owners = replies.owners_after(thread, message, *skips)
     return tuple(Reply(id=one.id, body=one.body) for one in owners)
 
 
-def listed_of(
-    where: tuple[Path, str], heard: replies.Heard, note: OldNote, thread: Thread
-) -> Listed:
+def listed_of(where: Where, skips: Skips, note: OldNote, thread: Thread) -> Listed:
     """The old `note` of the task `slug`, whose folder is `folder` (`where`), as read in its
-    `thread`, with the owner's replies to it but those in `heard`."""
+    `thread`, with the owner's replies to it but those of `skips`."""
     folder, slug = where
     found = (one for one in thread.messages if one.id == note.message_id)
     copy = copy_of(next(found, None)) if note.kind == "criteria" else None
@@ -97,20 +102,18 @@ def listed_of(
         question=f"{TOPIC}:{slug}:{qid}" if qid else None,
         copy=copy,
         shown=shown_of(folder, copy) if copy else None,
-        replies=replies_to(thread, note.message_id, heard),
+        replies=replies_to(thread, note.message_id, skips),
     )
 
 
-def read(
-    where: tuple[Path, str], heard: replies.Heard, port: Messages
-) -> tuple[Listed, ...]:
+def read(where: Where, skips: Skips, port: Messages) -> tuple[Listed, ...]:
     """Each old note the server keeps for the task `slug`, whose folder is `folder` (`where`),
-    with the owner's replies to it but those in `heard`, each thread read once; then each is
+    with the owner's replies to it but those of `skips`, each thread read once; then each is
     marked read."""
     notes = old_notes.kept_of(where[0])
     names = dict.fromkeys(kept.thread_id for kept in notes)
     threads = {name: port.thread(name) for name in names}
-    listing = partial(listed_of, where, heard)
+    listing = partial(listed_of, where, skips)
     found = tuple(listing(one, threads[one.thread_id]) for one in notes)
     old_notes.marked(where[0], tuple(one.message_id for one in notes))
     return found

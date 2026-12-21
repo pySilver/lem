@@ -205,7 +205,9 @@ def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
     pane = look.shown.pane(opened.session)
     read = read_now(here, look, found.slug, opened, now)
     heard = unheard_of(here, found.slug, pane, read, now) if pane else None
-    reached = reply_line.reached(here.folder(found.slug), found.slug, opened.at)
+    reached = reply_line.reached(
+        here.folder(found.slug), found.slug, opened.at, opened.session
+    )
     return Listed(
         task=found.slug,
         session=opened.session,

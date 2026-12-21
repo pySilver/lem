@@ -40,9 +40,12 @@ from lem.addons.inbox.messages import Sent
 from lem.addons.inbox.records import Entry, Wait
 from lem.addons.inbox.records import Record as Asked
 from lem.app import wiring
+from lem.app.tasks import again as again_run
 from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel import clock
+from lem.kernel.errors import Refusal
+from lem.model.asks import place
 from lem.model.decisions import breaker
 from lem.ports.forge_facts import MergeText, Pull
 from lem.ports.place import Place
@@ -60,6 +63,7 @@ from unit.landing.owner_word import hermetic
 from unit.task.spaces import SETTINGS, workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import datetime
     from pathlib import Path
 
@@ -75,6 +79,8 @@ ASK = "export the gift notes of an order as a CSV file"
 ORDER = "before the invoices"
 QUEUED = "invoice-dates"
 PULL = 412
+# The refusal of his pick on a question of the start again that a newer one replaced.
+OLDER_ASK = "again-older-ask"
 TITLE = "feat: export the gift notes"
 CRITERIA = tuple(
     Criterion(number=number, text=text)
@@ -424,16 +430,155 @@ def test_criterion_1_after_the_breaker_only_his_word_starts_it_again_and_stays_o
     assert (first.proof.source, first.proof.quote) == (proof, quote)
 
 
-def test_criterion_1_his_own_words_start_again_in_a_reply_pick_no_option_and_prove_nothing(
+def again_path(made: Shop) -> Path:
+    """The task's `again.json`."""
+    return places.task_folder(made.space.state, OLD) / "again.json"
+
+
+def asked_at(capsys: pytest.CaptureFixture[str], made: Shop, minutes: int) -> None:
+    """`lem task again --ask` with Lem's clock `minutes` after the breaker's stop."""
+    with pytest.MonkeyPatch.context() as moved:
+        moved.setattr(clock, "now", lambda: made.stop + timedelta(minutes=minutes))
+        done(again(capsys, made, "--ask"))
+
+
+def two_asks(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Two questions of the start again in the task's thread, two minutes apart: the asks as
+    `again.json` holds them, in the order they went out."""
+    asked_at(capsys, made, 2)
+    asked_at(capsys, made, 4)
+    first, second = json.loads(again_path(made).read_bytes())["asks"]
+    return first, second
+
+
+def picked_on(made: Shop, ask: dict[str, Any]) -> str:
+    """His reply now that picks Start again on the question of the ask `ask`: its id."""
+    made.inbox.clock = clock.now()
+    name = f"{ask['message_id']}/{ask['key']}"
+    pick = ThreadAnswer(selected=("Start again",))
+    return made.inbox.owner_answers(ask["thread_id"], {name: pick}, "Start again")
+
+
+def cut_after_the_intent(*_: object) -> None:
+    """A start again that stops after its intent is written, before its steps 4 to 10."""
+    raise Refusal("cut", "the run stopped after the intent", "run it again")
+
+
+def his_own_words(_capsys: pytest.CaptureFixture[str], made: Shop) -> tuple[str, str]:
+    """His own words "Start again?" beside the options of Lem's question of the breaker."""
+    reply = made.answered(ThreadAnswer(other="Start again?"), "Start again?")
+    return reply, "owner-word-reply"
+
+
+def an_older_question(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """His pick of Start again on the first of two questions of the start again."""
+    first, _ = two_asks(capsys, made)
+    return picked_on(made, first), OLDER_ASK
+
+
+def an_older_question_with_an_intent(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """The same pick, after his typed word on the second question wrote the intent and the run
+    stopped: the intent waits on record."""
+    first, _ = two_asks(capsys, made)
+    made.typed("Start it again.")
+    with pytest.MonkeyPatch.context() as cut:
+        cut.setattr(again_run, "finished", cut_after_the_intent)
+        refused(again(capsys, made, "--typed", "Start it again."))
+    assert json.loads(again_path(made).read_bytes())["intent"] is not None
+    return picked_on(made, first), OLDER_ASK
+
+
+def an_older_question_written_last(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """The same pick, when a slow send wrote the first question's ask last in `again.json`, with
+    the later moment: the Inbox's order still makes it the older one."""
+    first, second = two_asks(capsys, made)
+    held = json.loads(again_path(made).read_bytes())
+    held["asks"] = [{**second, "at": first["at"]}, {**first, "at": second["at"]}]
+    again_path(made).write_bytes(json.dumps(held).encode())
+    return picked_on(made, first), OLDER_ASK
+
+
+def a_question_a_talk_replaced(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """His pick of Start again on a question in his Inbox, after Lem put the start again to him
+    once more as a line of a talk, an ask with no question."""
+    asked_at(capsys, made, 2)
+    with pytest.MonkeyPatch.context() as talked:
+        talked.setattr(place, "talk", lambda _task: True)
+        asked_at(capsys, made, 4)
+    first, line = json.loads(again_path(made).read_bytes())["asks"]
+    assert line.get("message_id") is None, line
+    return picked_on(made, first), OLDER_ASK
+
+
+def a_question_in_a_thread_he_archived(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """His pick of Start again on a question at place 1 of the task's thread, after he archived
+    that thread and the next question opened a new one at place 0: the Inbox's times make it
+    the older question, and his pick on the newest is taken, its run cut after the intent."""
+    asked_at(capsys, made, 2)
+    first = json.loads(again_path(made).read_bytes())["asks"][0]
+    made.inbox.archived.add(first["thread_id"])
+    asked_at(capsys, made, 4)
+    newest = json.loads(again_path(made).read_bytes())["asks"][1]
+    assert newest["thread_id"] != first["thread_id"], newest
+    with pytest.MonkeyPatch.context() as cut:
+        cut.setattr(again_run, "finished", cut_after_the_intent)
+        taken = refused(again(capsys, made, "--reply", picked_on(made, newest)))
+    assert taken["code"] == "cut", taken
+    return picked_on(made, first), OLDER_ASK
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        pytest.param(
+            his_own_words,
+            id="his-own-words-pick-no-option",
+        ),
+        pytest.param(
+            an_older_question,
+            id="a-pick-on-a-question-a-newer-one-replaced",
+        ),
+        pytest.param(
+            an_older_question_with_an_intent,
+            id="the-same-with-an-intent-on-record",
+        ),
+        pytest.param(
+            an_older_question_written_last,
+            id="the-same-written-last-by-a-slow-send",
+        ),
+        pytest.param(
+            a_question_a_talk_replaced,
+            id="a-pick-on-a-question-a-talk-s-line-replaced",
+        ),
+        pytest.param(
+            a_question_in_a_thread_he_archived,
+            id="a-pick-on-a-question-of-a-thread-he-archived",
+        ),
+    ],
+)
+def test_a_reply_that_proves_nothing_or_answers_a_replaced_question_starts_nothing(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    row: Callable[[pytest.CaptureFixture[str], Shop], tuple[str, str]],
 ) -> None:
     made = shop(tmp_path, monkeypatch)
+    reply, code = row(capsys, made)
     before = kept(made)
-    reply = made.answered(ThreadAnswer(other="Start again?"), "Start again?")
     refusal = refused(again(capsys, made, "--reply", reply))
-    assert refusal["code"] == "owner-word-reply", refusal
+    assert refusal["code"] == code, refusal
     assert kept(made) == before
     assert not made.has(NEW)
 
