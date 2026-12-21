@@ -431,8 +431,11 @@ last run that passed.
 
    `## Looked at`, on both tracks and only when `report.md` has such a line: its lines `Looked at
    by the session` and `Pictures taken by the session`, each check you found blocked with its
-   reason, and a refusal `worker-tool` with its fix (`prompts/session.md`, "When a worker cannot
-   read its brief or run a check"). A task that changes no page writes no such heading.
+   reason, and a refusal `worker-tool` whose version manager names no installed version, with its
+   fix (`prompts/session.md`, "When a worker cannot read its brief or run a check"); never the
+   refusal of a command that needs two versions of one tool, whose fix went back to the worker. A
+   task with none of these lines, as a task that changes no page and has no such refusal, writes no
+   such heading.
 
    `## The tests`, when the part "the tests" of `report.md` is not empty, holds that part. A
    disputed test that a builder of the landing names in its reply (the repair of a failed check,
