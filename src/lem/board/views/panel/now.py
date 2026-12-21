@@ -12,7 +12,7 @@ from lem.board.inputs.task.now import Now
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.panel.waiting import opening_of, queued_behind, queued_words
-from lem.board.views.where import fixed_of, recovery
+from lem.board.views.where import ended, fixed_of, recovery
 from lem.model.landing import review_owed
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 
@@ -84,12 +84,13 @@ def where_of(
 ) -> str | None:
     """Where the owner answers, while the task is his and neither the line above nor, for
     rows whose place is the Inbox's thread (the question of what his repair should change, an
-    answered task's choice), the Inbox's way with its link says it already."""
+    answered task's choice), the Inbox's way with its link says it already; that way does not
+    say that a choice's session ended, which these words then say."""
     task = seen.record.task
     if standing.column != "you" or isinstance(task.hold, BreakerHold):
         return None
-    fixed = fixed_of(rows)
-    if fixed is not None and linked(offered):
+    fixed = fixed_of(rows, seen.session)
+    if fixed is not None and linked(offered) and not ended(rows, seen.session):
         return None
     said = recovery(seen.record) or fixed or answer(task, dropped_before(rows))
     return None if said == line else said
