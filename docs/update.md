@@ -16,6 +16,7 @@ Both update only older installs from `pySilver/lem`, app first.
    The board lists any merges that must finish before it restarts.
    After the update, the page reloads without the notice.
    If the panel gives advice for Codex, the page reloads after you close the panel.
+   If you closed the panel before that advice, the panel opens again to show it.
 
 If GitHub does not answer, the board keeps its last notice.
 For a [joined computer](board.md#two-computers), run `lem update` there.
