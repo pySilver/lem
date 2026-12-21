@@ -8,9 +8,10 @@ the line: any other `cd`, `pushd` or `popd`, one after another word (`env cd`, `
 that `command`, `builtin`, `eval` or `exec` runs, one beside a pipe or after `||`, one in a line
 with a compound command or a `&`, one after `&&` that a part follows once its list ended, and a
 part that sets CDPATH (`export CDPATH=x`), which a later `cd` searches. So
-does a part that changes the PATH (`source`, `.`, a word `PATH=`, also behind those four words),
-since the shell alone can tell which file a later word then runs. A newline right after `&&`,
-`||` or `|` goes on with the list.
+does a part that changes the PATH (`source`, `.`, a word `PATH=`, also behind those four words,
+`env -u PATH`) or a variable that sets a manager's version (`PYENV_VERSION=x`), or that gives
+`env` another option than `-u NAME` (`env -i`), since the shell alone can tell which file a word
+then runs. A newline right after `&&`, `||` or `|` goes on with the list.
 """
 
 import itertools
@@ -22,7 +23,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.hooks import shell_parts, test_runs
+from lem.hooks import shell_parts, test_runs, wrapper_words
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
@@ -79,6 +80,7 @@ UNKNOWN = frozenset("$`")
 MOVES = frozenset(("pushd", "popd"))
 SOURCES = frozenset(("source", "."))
 SETS_PATH = re.compile(r"PATH\+?=")
+PATH = "PATH"
 # A word that sets the folders a later plain `cd` searches, alone or after `export` and its kin.
 SETS_CDPATH = re.compile(r"CDPATH\+?=")
 # The shell's words that run the words after them as a command, in the same shell or in place of it.
@@ -171,7 +173,7 @@ def moving(words: list[str], shell: Shell) -> list[str]:
     """`words` from the command they run on, past a compound command's words; Refusal
     `worker-tool` for `pushd` or `popd`, for a `cd` after another word or handed on by a word
     of `RUNNERS` (each blank-split word of theirs, `eval`'s quoted text too), for a part that
-    sets CDPATH, and for a part that may change the PATH of the shell."""
+    sets CDPATH, and for one that `changing` refuses."""
     plain = list(itertools.dropwhile(COMPOUNDS.__contains__, words))
     run = test_runs.program(plain)
     named = run[:1]
@@ -182,9 +184,32 @@ def moving(words: list[str], shell: Shell) -> list[str]:
         raise shell.unplaced(shlex.join(run))
     if any(map(SETS_CDPATH.match, (*words, *named))):
         raise shell.unplaced(shlex.join(words))
+    changing(words, plain, named, shell)
+    return run
+
+
+def changing(
+    words: list[str], plain: list[str], named: list[str], shell: Shell
+) -> None:
+    """Refusal `worker-tool` for a part whose words change the environment of its command, or
+    the PATH of the parts after it, where only the shell can tell which file a word then runs:
+    a word that `wrapper_words.unread` names in `plain`, its words past a compound command's,
+    and `source`, `.` or a word that sets the PATH among `words` or the words `named`."""
+    unread = wrapper_words.unread(plain)
+    if unread not in {None, PATH}:
+        raise Refusal(
+            "worker-tool",
+            f"`{unread}` in `{shell.line}`, run in {shell.start}, is an option before the "
+            "command or a variable that picks its version, and Lem asks for that version "
+            "with the session's environment as it is, so only the shell can tell which file "
+            "the command runs",
+            "unset a variable with `env -u NAME`, give no other option before the command, "
+            "and set a tool's version in the project's version file, such as "
+            "`.python-version`, not in the line",
+        )
     sets_path = any(map(SETS_PATH.match, (*words, *named)))
-    if SOURCES.isdisjoint(named) and not sets_path:
-        return run
+    if unread is None and SOURCES.isdisjoint(named) and not sets_path:
+        return
     raise Refusal(
         "worker-tool",
         f"`{shlex.join(words)}` in `{shell.line}`, run in {shell.start}, may change the PATH "
@@ -273,12 +298,11 @@ def around(cuts: list[Cut], part: shell_parts.Part, bound: Bound) -> Placed:
     first cut after its start; None at the end of the line."""
     low, high = bound
     before = [cut for at, cut in cuts if low < at < high]
-    return part, before, next_cut(cuts, high)
-
-
-def next_cut(cuts: list[Cut], high: int) -> str | None:
-    """The first of `cuts` after `high`; None at the end of the line."""
-    return next((cut for at, cut in cuts if at > high), None)
+    return (
+        part,
+        before,
+        next((cut for at, cut in cuts if at > high), None),
+    )
 
 
 def compound(line: str, rows: list[Placed]) -> bool:

@@ -160,6 +160,7 @@ PYENV_FAULT = 'echo "pyenv: cannot read .python-version" >&2; exit 1'
 VENV = "tree/.venv/bin"
 PLACED = "its own command"
 PATH_NAMED = ".venv/bin/pytest"
+UNREAD = "unset a variable with `env -u NAME`"
 
 
 class Lookup(NamedTuple):
@@ -644,6 +645,84 @@ def mise_beside(
             True,
             lookup((), "export PATH=$PWD/.venv/bin:$PATH && pytest -q", PATH_NAMED),
             id="export-path",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((MISE, "npm"),),
+                "mise",
+                "npm",
+                "env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests",
+                None,
+            ),
+            id="env-unset-before-path",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((MISE, "npm"),),
+                "mise",
+                "npm",
+                "env -u CI npm test",
+                None,
+                (("npm", VERSION),),
+            ),
+            id="env-unset-before-shim",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((PYENV, "pytest"),),
+                "pyenv",
+                "pytest",
+                "env -u CI pytest",
+                None,
+                (("pytest", VERSION),),
+            ),
+            id="env-unset",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((PYENV, "pytest"),),
+                "pyenv",
+                "pytest",
+                "env -uCI pytest",
+                None,
+                (("pytest", VERSION),),
+            ),
+            id="env-unset-glued",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "env -u PATH pytest", PATH_NAMED),
+            id="env-unset-path",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "env -u PYENV_VERSION pytest", UNREAD),
+            id="env-unset-version",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "PYENV_VERSION=3.11.9 pytest", UNREAD),
+            id="assigned-version",
+        ),
+        pytest.param(
+            "fence", True, lookup((), "env -i pytest", UNREAD), id="env-option"
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "env --unset CI pytest", UNREAD),
+            id="env-long-unset",
         ),
     ],
 )

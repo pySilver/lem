@@ -182,8 +182,8 @@ typed.
 It reads `[checks] tests` from the team's file that counts for the main checkout, never the
 task's branch, splits the Bash line into its parts at each unquoted `&&`, `||`, `;`, `&`, `|`,
 parenthesis, `$(`, backquote and new line, and calls a part a test run when its words, past
-leading `NAME=value` words and the wrapper words `timeout N`, `time` and `env NAME=VALUE`, begin
-with an entry. A part that runs `lem` (`lem fence -- TEST`, `lem serial -- TEST`) is none: each
+leading `NAME=value` words and the wrapper words `timeout N`, `time` and `env -u NAME
+NAME=VALUE`, begin with an entry. A part that runs `lem` (`lem fence -- TEST`, `lem serial -- TEST`) is none: each
 takes its place itself, and `lem serial` takes it before the serial lock, as a landing does.
 With a test run in the line, the hook prints Claude Code's deny, whose reason reaches the agent
 as the call's result: one line, the agent's own with `lem fence -- ` before each test part, so

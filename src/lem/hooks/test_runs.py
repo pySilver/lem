@@ -1,12 +1,12 @@
 """Which parts of a shell line are test runs, and the same line with `lem fence -- ` before each.
 
 A part is a test run when its words, past leading `NAME=value` words and the wrapper words
-`timeout N`, `time` and `env NAME=VALUE` (`wrapper_words.py`), begin with the words of an entry
-of `[checks] tests`, or when it is one literal shell wrapper (`bash`, `sh` or `zsh`, an option
-word with `c`, and a command text with no `$`, backtick or here-document) and a part of its text
-is one by the same rule. The entry's first word also matches an absolute path that ends in `/`
-and that word, and the same word after `./`, since a builder writes both. A part that runs `lem`
-(`lem fence -- TEST`, `lem serial -- TEST`) is none: each takes its place itself.
+`timeout N`, `time` and `env -u NAME NAME=VALUE` (`wrapper_words.py`), begin with the words of
+an entry of `[checks] tests`, or when it is one literal shell wrapper (`bash`, `sh` or `zsh`, an
+option word with `c`, and a command text with no `$`, backtick or here-document) and a part of
+its text is one by the same rule. The entry's first word also matches an absolute path that ends
+in `/` and that word, and the same word after `./`, since a builder writes both. A part that
+runs `lem` (`lem fence -- TEST`, `lem serial -- TEST`) is none: each takes its place itself.
 
 The line offered back is the agent's own, read by its own shell as before: `cd DIR && TEST |
 tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`, `timeout 900 TEST` as `lem

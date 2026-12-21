@@ -1,7 +1,8 @@
 """The words before a command that only wrap it, which the load fence reads past: `timeout N`
-(with its options), `time` (with `-p`) and `env NAME=VALUE`, so that `timeout 900 TEST` is a test
-run as `TEST` is. A wrapper of any other form, and any other syntax of the shell, stays a word of
-its part (`shell_parts.py`).
+(with its options), `time` (with `-p`) and `env` with `-u NAME` and `NAME=VALUE`, so that
+`timeout 900 TEST` is a test run as `TEST` is. A wrapper of any other form, and any other syntax
+of the shell, stays a word of its part (`shell_parts.py`). `unread` names the wrapper word whose
+change of the command's environment the lookup of a tool's version does not follow.
 """
 
 import itertools
@@ -13,6 +14,12 @@ ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=")
 VALUED = frozenset(("-s", "-k", "--signal", "--kill-after"))
 TIME_POSIX = "-p"
 OPTION = "-"
+# The option of `env` that unsets a variable, as `-u NAME` or `-uNAME`; macOS's env reads both,
+# and refuses GNU's `--unset NAME` (exit 127) and `--unset=NAME` (exit 1), 2026-12-21.
+UNSET = "-u"
+# The variables whose change the lookup does not follow: the PATH, and those that set the version
+# that pyenv, rbenv or mise names (mise 2026.9.11 names another pnpm under `MISE_PNPM_VERSION`).
+UNFOLLOWED = re.compile(r"PATH|PYENV_VERSION|RBENV_VERSION|MISE_\w+_VERSION")
 
 
 def past(words: list[str], at: int) -> int:
@@ -29,12 +36,20 @@ def past_one(words: list[str], at: int) -> int:
     after = at + 1
     rest = words[after:]
     if same(word, "env"):
-        assigned = itertools.takewhile(ASSIGNMENT.match, rest)
-        return after + len(list(assigned))
+        unset = past_unsets(words, after)
+        assigned = itertools.takewhile(ASSIGNMENT.match, words[unset:])
+        return unset + len(list(assigned))
     if same(word, "time"):
         return after + int(rest[:1] == [TIME_POSIX])
     if same(word, "timeout"):
         return past_timeout(words, after)
+    return at
+
+
+def past_unsets(words: list[str], at: int) -> int:
+    """Where the words of an `env` go on past each `-u NAME` and `-uNAME` from `at`."""
+    while "".join(words[at : at + 1]).startswith(UNSET):
+        at += 2 if words[at] == UNSET else 1
     return at
 
 
@@ -44,6 +59,29 @@ def past_timeout(words: list[str], at: int) -> int:
     while "".join(words[at : at + 1]).startswith(OPTION):
         at += 2 if words[at] in VALUED else 1
     return at + 1
+
+
+def unread(words: list[str]) -> str | None:
+    """The first word before the command of `words` that changes its environment in a way the
+    lookup of its version does not follow: the PATH or a version variable that `NAME=value` sets
+    or `-u` unsets, or an option that no wrapper reads past (`env -i`); None when none does."""
+    lead = itertools.takewhile(ASSIGNMENT.match, words)
+    at = past(words, len(list(lead)))
+    option = "".join(words[at : at + 1])
+    names = filter(UNFOLLOWED.fullmatch, changed(words[:at]))
+    return next(names, option if option.startswith(OPTION) else None)
+
+
+def changed(words: list[str]) -> list[str]:
+    """The name of each variable that `words`, the wrappers before a command, set with
+    `NAME=value` or unset with `-u NAME` or `-uNAME`."""
+    names: list[str] = []
+    for word, after in itertools.pairwise((*words, "")):
+        if ASSIGNMENT.match(word):
+            names.append(word.partition("=")[0])
+        elif word.startswith(UNSET):
+            names.append(word.removeprefix(UNSET) or after)
+    return names
 
 
 def same(word: str, name: str) -> bool:
