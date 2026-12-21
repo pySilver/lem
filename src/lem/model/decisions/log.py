@@ -90,7 +90,7 @@ def checked(asked: Logged) -> None:
             "they go with --by owner",
         )
     votes = ladder.said_pairs(asked.votes, "--vote", VOTE)
-    refusal = experts.refused(asked.by, asked.answered, asked.chose)
+    refusal = experts.refused(asked.by, asked.answered, asked.chose, asked.brief)
     if refusal is None and asked.by == "personas":
         refusal = ladder.by_personas(votes, spaced(asked.chose))
     if refusal is not None:

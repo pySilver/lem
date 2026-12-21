@@ -27,6 +27,12 @@ LEVEL: Level = "experts"
 FAMILIES = 2
 # The family of an answer whose agent the record cannot tell: never a second family.
 UNKNOWN = "unknown"
+# The lead's own pick when no expert settles the question: the log then needs the question and
+# the options in words, since no experts' record gives them.
+UNSETTLED = (
+    "the lead's pick stands: --by lead --unsettled, with the brief's question as --what, an "
+    "--option for each of its options and no --experts"
+)
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -78,9 +84,32 @@ def taken_from(briefed: Briefed, what: str | None, options: tuple[str, ...]) -> 
     return briefed
 
 
-def refused(by: Level, answered: tuple[Answered, ...], chose: str) -> Refusal | None:
-    """The experts' answers go with `--by experts`, and `--chose` is the one option every
-    answer picked, word for word."""
+def unanswered(brief: str | None) -> Refusal:
+    """A decision `--by experts` with no expert's answer on record: with no brief, the fix
+    names the question's folder; with one, how to save each answer, or the lead's pick."""
+    if brief is None:
+        return Refusal(
+            CODE,
+            "--by experts names no question of the experts, so no expert's answer backs it",
+            "name the task's question with --experts FOLDER, the folder lem experts brief "
+            "--task SLUG made, and leave out --what and --option: the decision takes them "
+            "from the experts' record",
+        )
+    return Refusal(
+        CODE,
+        f"the experts' question {brief} holds no expert's answer yet",
+        f"save each expert's answer with lem experts record --folder {brief} --expert NAME "
+        f"--agent AGENT --task SLUG; when no expert answers, {UNSETTLED}",
+    )
+
+
+def refused(
+    by: Level, answered: tuple[Answered, ...], chose: str, brief: str | None
+) -> Refusal | None:
+    """A decision `--by experts` carries an expert's answer from the record of `brief`; the
+    answers go with `--by experts`, and `--chose` is the one option every answer picked."""
+    if by == LEVEL and not answered:
+        return unanswered(brief)
     if not answered:
         return None
     if by != LEVEL:
@@ -99,8 +128,7 @@ def refused(by: Level, answered: tuple[Answered, ...], chose: str) -> Refusal | 
         CODE,
         f"the experts picked {listed}, and --chose says {chose!r}",
         "--chose takes the one option every expert picked, exactly as the brief gave it; experts "
-        "that split "
-        "settle nothing, and the lead's pick stands: --by lead --unsettled, with no --experts",
+        f"that split settle nothing, and {UNSETTLED}",
     )
 
 

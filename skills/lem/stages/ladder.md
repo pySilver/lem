@@ -16,7 +16,8 @@ lem --repo WORKTREE decisions log SLUG --what TEXT --chose OPTION --why TEXT --b
 ```
 
 with each option, and a `--level` for each level that ran with what it answered, so that the
-record shows later which level changes picks and which never does.
+record shows later which level changes picks and which never does. The experts' log is level
+4's: `--experts FOLDER` in place of `--what` and the `--option`s.
 
 0. **The gate.** The `lem-gate` skill (`load-skill`) asks its judge. It settles the decision when
    a ruling of the owner's answers it (a bullet of the rulings list, `lem path rulings`,
@@ -52,7 +53,8 @@ record shows later which level changes picks and which never does.
 4. **The experts.** The `lem-ask-expert` skill with the question in words (`lem --repo WORKTREE
    experts brief --task SLUG --question TEXT --context TEXT --option TEXT ...`, with each confirmed
    break in the context, so that the question's folder is in the task's own folder), then `record
-   --folder FOLDER --task SLUG --agent AGENT` for each answer, which prints whether they agree.
+   --folder FOLDER --expert NAME --agent AGENT --task SLUG` for each answer, which prints whether
+   they agree.
    Both for one option: settled, `lem decisions log SLUG --by experts --experts FOLDER --chose
    OPTION --why TEXT`, with no `--what` and no `--option`: the log takes the question and the
    options from the experts' record, keeps each answer with the model family of the agent that
@@ -85,9 +87,12 @@ criterion a persona called
 unexpected, confusing or wrong, or one on which the two families split, is a decision in doubt
 whose personas answered and split. It goes on from the dialectic, level 3, and to the experts,
 level 4, when the dialectic finds a break. Write the criterion into FILE as the level that settled
-it picked, and log it with that level: `lem decisions log SLUG --what "criterion N" --option "AS
-YOU WROTE IT" --option "AS THE PERSONA EXPECTED IT" --chose OPTION --by dialectic|experts --level
-"personas=WHAT THEY SAID" --why WHY`. When no level settles it, it stays as you wrote it, with
+it picked, and log it with that level. The dialectic's: `lem decisions log SLUG --what "criterion
+N" --option "AS YOU WROTE IT" --option "AS THE PERSONA EXPECTED IT" --chose OPTION --by dialectic
+--level "personas=WHAT THEY SAID" --why WHY`. The experts' is level 4's: their brief asks of
+criterion N, with those two options. Each `--option` of that brief is one short line that names
+its version ("as written", "as the persona expected"), since an expert's saved pick is one line,
+and the two full texts go in the brief's `--context`. When no level settles it, it stays as you wrote it, with
 `--by lead --unsettled`. Nothing waits for him: the pull request is not green in any case, since
 he did not approve the criteria. A pick that changed the text of a criterion needs the personas'
 read of the changed text before the approval, since `lem criteria approve --alone` in a task the

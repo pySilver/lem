@@ -279,31 +279,45 @@ def by_the_personas(*votes: str) -> Case:
     return case
 
 
-def by_the_experts(*picks: str, chose: str = REDIS) -> Case:
-    """C107: a decision of the experts, one answer of each family for each pick of `picks`,
-    that chose `chose`."""
+def answers(checkout: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The model family of each answer of the task's decisions on record, and the experts
+    each names as its advisers."""
+    decisions = [
+        one for one in world.read(checkout).task.decisions if isinstance(one, Taken)
+    ]
+    families = tuple(answer.family for one in decisions for answer in one.answered)
+    return families, tuple(name for one in decisions for name in one.advisers)
+
+
+def by_the_experts(*picks: str, chose: str = REDIS, brief: str | None = BRIEF) -> Case:
+    """C107: a decision of the experts of `brief` that chose `chose`, one answer of each family
+    for each pick of `picks`: with no pick, a brief whose record holds no answer; with no
+    brief, `--by experts` with no `--experts`."""
 
     def case(checkout: Path) -> tuple[object, ...]:
-        families = ("claude", "codex")
         answered = tuple(
             Answered(family=family, pick=pick)
-            for family, pick in zip(families, picks, strict=True)
+            for family, pick in zip(("claude", "codex"), picks, strict=False)
         )
-        asked = experts(chose, answered)
-        return outcome(deciding(checkout, asked)), numbers(checkout)
+        asked = experts(chose, answered, brief)
+        code = outcome(deciding(checkout, asked))
+        return code, numbers(checkout), answers(checkout)
 
     return case
 
 
-def experts(chose: str, answered: tuple[Answered, ...]) -> Logged:
-    """A decision of the experts of the brief `BRIEF`, with its story."""
+def experts(
+    chose: str, answered: tuple[Answered, ...], brief: str | None = BRIEF
+) -> Logged:
+    """A decision of the experts of `brief`, its question and options, with its story."""
     return replace(
         LEAD,
         what="Which store?",
         chose=chose,
         by="experts",
+        options=(REDIS, POSTGRES),
         answered=answered,
-        brief=BRIEF,
+        brief=brief,
         story=STORY,
     )
 
@@ -336,14 +350,34 @@ LADDER = [
         id="C106-two-personas-agree",
     ),
     pytest.param(
-        by_the_experts(REDIS, POSTGRES), ("decision-form", ()), id="C107-experts-split"
+        by_the_experts(REDIS, POSTGRES),
+        ("decision-form", (), ((), ())),
+        id="C107-experts-split",
     ),
     pytest.param(
         by_the_experts(REDIS, REDIS, chose=POSTGRES),
-        ("decision-form", ()),
+        ("decision-form", (), ((), ())),
         id="C107-chose-not-the-one-pick",
     ),
-    pytest.param(by_the_experts(REDIS, REDIS), (TAKEN, (1,)), id="C107-experts-agree"),
+    pytest.param(
+        by_the_experts(REDIS, REDIS),
+        (TAKEN, (1,), (("claude", "codex"), ("fable", "astra"))),
+        id="C107-experts-agree",
+    ),
+    # 1. A lead logs "criterion 2" --by experts with its story and no --experts.
+    # 2. Lem refuses it, and the task keeps no decision.
+    pytest.param(
+        by_the_experts(brief=None),
+        ("decision-form", (), ((), ())),
+        id="C107-experts-no-brief",
+    ),
+    # 1. A lead logs --by experts --experts FOLDER, and FOLDER's record holds no answer yet.
+    # 2. Lem refuses it, and the task keeps no decision.
+    pytest.param(
+        by_the_experts(),
+        ("decision-form", (), ((), ())),
+        id="C107-experts-brief-no-answer",
+    ),
     pytest.param(brief_used_twice, ("decision-form", (1,)), id="C108-brief-used-twice"),
 ]
 
