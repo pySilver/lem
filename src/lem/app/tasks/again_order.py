@@ -5,14 +5,16 @@ Lem writes an ask into `again.json` after its send, so a slow send can put two a
 another order than their questions in the task's thread; the thread's order is the order the
 owner saw them in. An ask with a question takes its place by its message in the thread, and an
 ask with none (a talk's line, a word a refusal spent) keeps its place by its moment among them.
-With fewer than two asks with a question, the order needs no read of the Inbox. His reply that
-answers the question of an ask a newer one replaced is refused with its own line, before the
-intent is read, so that a stale pick starts nothing. An ask that holds the newest ask's own
-message is that question again, never an older one.
+With fewer than two asks with a question, the order needs no read of the Inbox. The ask that
+replaced a question is the next that holds another message (`newer_of`), as `again_newer.py`
+reads it too: two asks of one message are one question, as when a send's receipt was written
+twice. His reply that answers the question of an ask a newer one replaced is refused with its
+own line, before the intent is read, so that a stale pick starts nothing.
 """
 
 import os
 from functools import partial
+from itertools import compress
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox
@@ -44,15 +46,23 @@ def put_of(ask: Asked) -> Put | None:
     return Put(thread_id=ask.thread_id, message_id=ask.message_id, key=ask.key)
 
 
-def threads_of(folder: Path, found: Again) -> tuple[Thread, ...]:
-    """The threads of the asks of `found` that have a question, each read once from the
-    owner's Inbox; none with fewer than two such asks, whose order needs no read."""
-    puts = [put for put in map(put_of, found.asks) if put is not None]
-    if len(puts) < ORDERED:
-        return ()
+def questions(found: Again) -> tuple[Put, ...]:
+    """The question of each ask of `found` that has one, in the file's order."""
+    return tuple(put for put in map(put_of, found.asks) if put is not None)
+
+
+def read_threads(folder: Path, puts: tuple[Put, ...]) -> tuple[Thread, ...]:
+    """The thread of each of the questions `puts`, each read once from the owner's Inbox."""
     port = inbox.bound(folder, os.environ)
     names = dict.fromkeys(put.thread_id for put in puts)
     return tuple(port.thread(name) for name in names)
+
+
+def threads_of(folder: Path, found: Again) -> tuple[Thread, ...]:
+    """The threads of the asks of `found` that have a question, for their order; none with
+    fewer than two such asks, whose order needs no read."""
+    puts = questions(found)
+    return read_threads(folder, puts) if len(puts) >= ORDERED else ()
 
 
 def places_in(threads: tuple[Thread, ...]) -> Places:
@@ -80,14 +90,21 @@ def place_of(ask: Asked, places: Places) -> tuple[int, Moment]:
     return places.get(ask.message_id or "", -1), ask.at
 
 
+def newer_of(asks: tuple[Asked, ...], index: int) -> Asked | None:
+    """The ask that replaced the question of the ask at `index` of `asks`, in the order they
+    went out: the first after it that holds another message; None while it is the newest."""
+    message = asks[index].message_id
+    later = asks[index + 1 :]
+    return next((one for one in later if one.message_id != message), None)
+
+
 def earlier(found: Again, places: Places) -> tuple[Put, ...]:
-    """The question of each ask of the start again that a newer ask replaced: every ask with a
-    question but the newest, by the order they went out, and none whose message is the newest
-    ask's own, as when one send's receipt was written twice."""
+    """The question of each ask of the start again that a newer ask replaced (`newer_of`), by
+    the order they went out: a newer question, a talk's line or a word a refusal spent."""
     asks = ordered(found, places)
-    newest = asks[-1].message_id if asks else None
-    olds = [ask for ask in asks[:-1] if ask.message_id != newest]
-    return tuple(put for put in map(put_of, olds) if put is not None)
+    newer = map(partial(newer_of, asks), range(len(asks)))
+    olds = compress(asks, [one is not None for one in newer])
+    return tuple(filter(None, map(put_of, olds)))
 
 
 def older(slug: str, reply: str, newest: Put | None) -> Refusal:
@@ -109,11 +126,13 @@ def older(slug: str, reply: str, newest: Put | None) -> Refusal:
 def replaced(folder: Path, slug: str, reply: str | None) -> None:
     """Refuse the owner's reply `reply` when it answers the question of an ask of the start
     again that a newer ask replaced; any other proof, and any proof once the start again ran
-    to its end, passes to the checks of his word and of an ended task."""
+    to its end, passes to the checks of his word and of an ended task. Whether a newer ask
+    replaced any question does not hang on the order of the questions, so the Inbox is read
+    only when one did."""
     found = again_file.read(places.workspace(folder), slug)
-    if reply is None or found.done:
+    if reply is None or found.done or not earlier(found, {}):
         return
-    threads = threads_of(folder, found)
+    threads = read_threads(folder, questions(found))
     order = places_in(threads)
     olds = {put.message_id for put in earlier(found, order)}
     asked = [one for thread in threads for one in thread.messages if one.id in olds]

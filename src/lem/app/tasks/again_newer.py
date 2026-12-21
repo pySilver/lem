@@ -2,28 +2,21 @@
 came after it: what ends his pick on an older question (`again_picks.py`).
 
 The asks go in the order they went out (`again_order.ordered`). The ask that replaced a
-question is the next one that holds another message: a newer question, or the ask with no
-question that a refusal writes when it spends his word. His reply came after it when the Inbox
-took it after that question, or after that ask's moment when it has none.
+question is the next one that holds another message (`again_order.newer_of`, which the refusal
+of his reply reads too): a newer question, a talk's line, or the ask with no question that a
+refusal writes when it spends his word. His reply came after it when the Inbox took it after
+that question, or after that ask's moment when it has none.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.tasks.again_order import ordered, places_in
+from lem.app.tasks.again_order import newer_of, ordered, places_in
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from lem.ports.plannotator_threads import Thread, ThreadMessage
     from lem.records.again import Again, Asked
-
-
-def newer_of(asks: tuple[Asked, ...], index: int) -> Asked | None:
-    """The ask that replaced the question of the ask at `index` of `asks`, in their order: the
-    first after it that holds another message; None while it is the newest."""
-    message = asks[index].message_id
-    later = asks[index + 1 :]
-    return next((one for one in later if one.message_id != message), None)
 
 
 def paired(

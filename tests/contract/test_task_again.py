@@ -45,6 +45,7 @@ from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.asks import place
 from lem.model.decisions import breaker
 from lem.ports.forge_facts import MergeText, Pull
 from lem.ports.place import Place
@@ -505,6 +506,20 @@ def an_older_question_written_last(
     return picked_on(made, first), OLDER_ASK
 
 
+def a_question_a_talk_replaced(
+    capsys: pytest.CaptureFixture[str], made: Shop
+) -> tuple[str, str]:
+    """His pick of Start again on a question in his Inbox, after Lem put the start again to him
+    once more as a line of a talk, an ask with no question."""
+    asked_at(capsys, made, 2)
+    with pytest.MonkeyPatch.context() as talked:
+        talked.setattr(place, "talk", lambda _task: True)
+        asked_at(capsys, made, 4)
+    first, line = json.loads(again_path(made).read_bytes())["asks"]
+    assert line.get("message_id") is None, line
+    return picked_on(made, first), OLDER_ASK
+
+
 @pytest.mark.parametrize(
     "row",
     [
@@ -523,6 +538,10 @@ def an_older_question_written_last(
         pytest.param(
             an_older_question_written_last,
             id="the-same-written-last-by-a-slow-send",
+        ),
+        pytest.param(
+            a_question_a_talk_replaced,
+            id="a-pick-on-a-question-a-talk-s-line-replaced",
         ),
     ],
 )
