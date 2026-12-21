@@ -322,16 +322,15 @@ def window_tree_fails(tmp_path: Path) -> None:
 
 def closed_shown_again(tmp_path: Path) -> None:
     """Criterion 4: Lem's close of the task's session is on record after its newest open, and
-    agterm shows the session in W2 again, as its undoable close can: it is not live in `lem
-    session list` or on the board, an Inbox wake does not reach it, and the owner's reply
-    wakes it not and opens no session."""
-    standin, here = bound(tmp_path, TAKEN)
+    agterm shows the session again, as its undoable close can, in W1 and then in W2: it is
+    not live in `lem session list` or on the board, an Inbox wake does not reach it, and the
+    owner's reply wakes it not and opens no session."""
+    standin, here = bound(tmp_path, {**TAKEN, "window": "W1"})
     fake = asked(here)
     opened(here, EXPORT, TAKEN_OPEN)
     shut = Close(at=MOMENT + timedelta(minutes=1), session="S-2", why="ended")
     log.append(here.folder(EXPORT), shut)
-    entry = listed(here)
-    assert (entry["live"], entry["counted_live"]) == (False, False)
+    assert listed(here)["live"] is False
     on_board = session_on_board(here)
     assert on_board is not None
     assert on_board.live is False
@@ -340,6 +339,9 @@ def closed_shown_again(tmp_path: Path) -> None:
     checked(here, fake)
     assert lines_to(standin) == []
     none_opened(standin)
+    standin.change(sessions=[MINE, TAKEN])
+    entry = listed(here)
+    assert (entry["live"], entry["counted_live"]) == (False, False)
 
 
 def no_pause(every: float) -> None:
