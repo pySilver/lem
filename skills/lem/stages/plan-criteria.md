@@ -62,38 +62,9 @@ criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 
   proposal, and he decides.
   An autonomous task (`autonomous` is true in `lem --repo WORKTREE task show SLUG`: the key
   `--auto` or the night opened it) waits for nothing of this, a request somebody else wrote
-  among it. No `criteria.md` waits for his first yes, and `lem criteria rewrite` reads only that
-  file: it is not yours here. A flagged criterion for which a persona gives a rewrite that keeps
-  its rule, you take yourself, by the ruling and with no level of the ladder: write the new
-  sentence where the paragraph before put the criteria, the plan's section and, for criteria in
-  groups, `criteria.md` in the task directory too, which "The split" of `stages/feature.md`
-  reads after the freeze. Each other flagged criterion is a decision in doubt whose personas
-  split: it climbs `stages/ladder.md` from the dialectic, level 3, and you write it as the level
-  that settled it picked, into the same files. Each flagged criterion gets one decision, and one
-  only, which gives its number and its original sentence, whole and word for word:
-  `--what 'criterion N, which read "ORIGINAL", now reads' --chose 'NEW'` for a sentence that
-  changed, `--what 'criterion N, which read "ORIGINAL"' --chose 'kept as written: the plan keeps
-  the original sentence'` for one that stays, with the options `--option 'kept as written: the
-  plan keeps the original sentence'` and `--option` the persona's sentence, which is what the
-  plan reads after it, so that the board finds the pick among them. For a criterion that climbs
-  the ladder, that sentence is the persona's rewrite, or, when the persona gave none, one
-  sentence you write of the criterion as the persona expected it. Single
-  quotes keep a code mark and let Lem's hook read the line; an apostrophe inside is `'\''`. Your
-  take is `--by lead --why 'PATH, HEADING: When the personas flag a criterion and give a rewrite
-  that keeps its rule, the rewrite is taken.'`, PATH being `paths.rulings` of `lem settings show`
-  and HEADING the heading over the rule there, or `--why 'stages/interview.md, step 6: ...'`
-  when that file does not hold it. A level logs with that level, as "A flagged criterion without
-  him" of `stages/ladder.md` says, but with this `--what` and these options in place of its
-  `--what "criterion N"` and its options. The experts' log, level 4's, takes its `--what` and
-  options from their brief, so ask them `criterion N, which read "ORIGINAL"`, with ORIGINAL and
-  NEW, that second sentence, both whole in `--context` beside each confirmed break, and the
-  options `kept as written: the plan keeps the original sentence` and `changed: the plan reads
-  the new sentence instead`. Their log takes the option they picked as `--chose`, word for word,
-  and for a change gives NEW in `--why 'Criterion N now reads "NEW". REASON'`; the files take
-  NEW. In a task off the night's path (the key opened it), when a pick or your take changed the
-  text of a criterion, run the read again on the changed text and write its record before the
-  freeze: `--alone` approves only the criteria whose digest the newest read recorded. A
-  criterion that this read flags and that neither your take nor the ladder has settled yet takes
-  the same two paths, a rewrite that keeps its rule first; one they settled keeps its pick. Then
-  freeze the criteria with `lem --repo WORKTREE criteria approve SLUG --file PLAN --alone`, and
-  build. The pull request is not green for it.
+  among it. Each criterion its read flags you settle as "A flagged criterion without him" of
+  `stages/ladder.md` says, each command with `--repo WORKTREE`, TAKER being `--by lead` and FILE
+  the plan's section and, for criteria in groups, `criteria.md` in the task directory too, which
+  "The split" of `stages/feature.md` reads after the freeze. When it ends the reads, freeze the
+  criteria with `lem --repo WORKTREE criteria approve SLUG --file PLAN --alone`, and build. The
+  pull request is not green for it.

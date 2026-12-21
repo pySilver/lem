@@ -613,10 +613,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 3. The personas' read of step 5, which such a task never skips, also when each criterion names
    only the developer (`skip-night`, `skip-alone`).
 4. Each criterion it flagged settled as "A flagged criterion without him" in `stages/ladder.md`
-   says. When a pick changed the text of a criterion, the read of step 5 runs again on the
-   changed text, with its record, before the approval: `--alone` approves only the criteria whose
-   digest the newest read recorded. A criterion that this read flags and that the ladder has not
-   settled yet takes the ladder too; one it settled keeps its pick.
+   says, TAKER being `--by lem` and FILE `criteria.md` in the task directory, each read again
+   being the read of step 5 with its record, until a read ends the reads.
 5. `lem criteria approve SLUG --file FILE --alone` with the criteria as the ladder left them, and
    the end of step 7. Nothing refuses it because he wrote the request himself, said No to the
    criteria or changed them before. Criteria in groups for parts take Lem's proposal with this

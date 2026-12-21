@@ -101,7 +101,9 @@ Size: full, because the server and both apps save an item, in three parts.
 - A part is one pull request a reviewer reads in one sitting (a guess, not a measurement). A part
   that holds two outcomes is two parts.
 
-At step 5, show each group under its heading. The personas read the whole set once.
+At step 5, show each group under its heading. The personas read the whole set at each read, also
+at a read again after a changed criterion ("A flagged criterion without him" of
+`stages/ladder.md`), never one group alone.
 
 At step 6, the criteria's ask shows each group under its heading, as `criteria.md` has them. Say
 in the conversation before it, by their marks, the parts that start at once and the parts that
