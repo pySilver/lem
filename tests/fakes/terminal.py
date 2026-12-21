@@ -5,17 +5,14 @@ Only `select`, the owner's act, changes the selected session: one Lem opens neve
 the mailbox of its session's pane (`sent`) until a test marks it `read`. A session's foreground is
 its opening's command until a test sets another, its right split's program is in `splits`, else a
 shell's, `slots` puts each stable pane token in a pane, and `caller` is the command's session. A
-page in a session's overlay stays in `overlaid` by its page id until a test takes it off, as the
-owner closes it; `presenting` names the sessions another Mac presents. `panes` are the sessions of
-the command's window, `elsewhere` the programs of the other windows' sessions, which only
-`listing`, `everywhere` and `held` read. `listing` and `held` give each session each token of
-`slots` in the pane it is in, and `held` its program (the foreground on the left, the split's on
-the right), and no name to a session of `elsewhere`. `tell_pane` tells a line to the side its
-token is in by `slots`.
-`select_calls` and `close_calls` hold each call as it comes, before any check of its session;
-`closed` only the sessions a close removed: a close of a selected session with `when_unselected`,
-or of one with no selected mark (`selected=None`), as the agterm adapter keeps it, removes nothing.
-"""
+page in a session's overlay stays in `overlaid` by its page id until a test takes it off;
+`presenting` names the sessions another Mac presents. `panes` are the sessions of the command's
+window, `elsewhere` the programs of the other windows' sessions, which only `listing`, `everywhere`
+and `held` read. `listing` and `held` give each session the tokens of `slots` where they are,
+`held` with their programs and no name for one of `elsewhere`. `tell_pane` finds a token's side.
+`select_calls` and `close_calls` hold each call as it comes; `closed` only the sessions a close
+removed: a close of a selected session with `when_unselected`, or of one with no selected mark
+(`selected=None`), as the agterm adapter keeps it, removes nothing."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
