@@ -106,9 +106,10 @@ def on_question(
 def around(
     task: Task, ask: Ask, thread: Thread, proof: str, again: Again = NO_AGAIN
 ) -> OtherNotes | None:
-    """The notes for the rewrite, apart from the reply that proved his No and his replies to a
-    question of the start again (`again`). A sibling's answer can mark every reply handled on a
-    moved ask while the criteria still wait. Read those replies again for the criteria alone."""
+    """The notes for the rewrite, apart from the reply that proved his No and his replies to the
+    questions of the start again alone (`again`). A sibling's answer can mark every reply
+    handled on a moved ask while the criteria still wait. Read those replies again for the
+    criteria alone."""
     receipt = ask.receipt
     if receipt is None:
         return None

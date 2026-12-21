@@ -47,8 +47,8 @@ def fresh(
 ) -> tuple[str, ...]:
     """The owner's replies in the ask's thread of `threads` after the ask's message that no
     session was woken for, that no `lem ask took` handled, that Lem 0.4.26 did not take as his
-    word (`heard`), that answer no question of the start again (`again`), and that a take owes the
-    ask: for an ask that no longer waits, only his late answers (`late_listed.owed`)."""
+    word (`heard`), that answer not only the start again's questions (`again`), and that a take
+    owes the ask: for an ask that no longer waits, only his late answers (`late_listed.owed`)."""
     message = ask.receipt.message_id if ask.receipt else ""
     done = frozenset((*ask.woken, *ask.handled))
     thread = threads[thread_of(ask)]
@@ -81,8 +81,8 @@ def found_in(
     heard: replies.Heard,
     again: replies.Again = replies.NO_AGAIN,
 ) -> Found:
-    """The owner's fresh replies to each of `asks`, but those in `heard` and his replies to a
-    question of the start again (`again`), each thread read once."""
+    """The owner's fresh replies to each of `asks`, but those in `heard` and his replies to the
+    questions of the start again alone (`again`), each thread read once."""
     names = dict.fromkeys(map(thread_of, asks))
     threads = {name: port.thread(name) for name in names}
     replies = {ask.id: fresh(threads, ask, heard, again) for ask in asks}

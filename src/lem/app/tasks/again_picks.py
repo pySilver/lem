@@ -1,6 +1,6 @@
 """The owner's replies to the questions of a task's start again, read in the task's thread of
 his Inbox: the one path that carries them to the task's own session, since the other readers of
-the thread skip them (`app/asks/replies.py:picks_on`).
+the thread skip each that answers them alone (`app/asks/replies.py:picks_on`).
 
 A pick is the reply that sent his answer on the question block of an ask of `again.json`, with
 Start again among the labels he picked; his own words beside the options pick nothing, as the

@@ -189,7 +189,7 @@ def old_of(
     here: where.Here, record: Record, inbox: Plannotator
 ) -> tuple[old_listed.Listed, ...]:
     """Each note of the release before that the server keeps for the task of `record`, with
-    the owner's replies to it but those Lem 0.4.26 took and those to the start again."""
+    the owner's replies to it but those Lem 0.4.26 took and those to the start again alone."""
     slug = record.task.slug
     skips = (record.task.heard, again_file.questions(here.workspace.state, slug))
     return old_listed.read((here.folder, slug), skips, inbox)

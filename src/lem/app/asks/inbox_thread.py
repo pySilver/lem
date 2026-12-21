@@ -81,7 +81,7 @@ def unhandled_of(
     handled, while a question of that ask waits, or as his late answer to an ask none of whose
     questions waits and which is not the criteria's (`late_listed.owed`, the rule `lem ask
     show` reads too), but those in `heard`, which Lem 0.4.26 took as his word, and his replies
-    to a question of the start again (`again`), thread by thread in their order."""
+    to the questions of the start again alone (`again`), thread by thread in their order."""
     found: list[replies.Reply] = []
     for thread_id, thread in threads.items():
         mine = tuple(
@@ -103,8 +103,8 @@ def read(
     again: replies.Again = replies.NO_AGAIN,
 ) -> ThreadsRead:
     """The task's threads after the owner's reply `reply_id`, or every reply with none named,
-    but his replies to a question of the start again (`again`); refused with no Inbox that
-    runs, or for a reply that is not his in them."""
+    but his replies to the questions of the start again alone (`again`); refused with no Inbox
+    that runs, or for a reply that is not his in them."""
     inboxes.running(plannotator)
     threads = inbox_words.threads_of(record, plannotator)
     if reply_id is not None:

@@ -6,8 +6,9 @@ only when it is his late answer to it (`late_listed.py`): a plain note or a skip
 ask is not listed. Each is listed once, with those asks. The session takes each with `lem ask
 took SLUG --inbox REPLY_ID` before it does anything else with those asks. Any text of his is a
 reply like any other, but a reply that Lem 0.4.26 took as his word and kept on the task's
-record (`Task.heard`), which is never a reply to an ask (`inbox_heard.py`), and a reply to a
-question of the start again, whose own path carries it (`app/tasks/again_picks.py`).
+record (`Task.heard`), which is never a reply to an ask (`inbox_heard.py`), and a reply that
+answers the questions of the start again alone, whose own path carries it
+(`app/tasks/again_picks.py`).
 """
 
 from typing import TYPE_CHECKING, Protocol
@@ -125,8 +126,9 @@ def of_thread(
     thread: Thread, asks: Asks, heard: Heard, again: Again = NO_AGAIN
 ) -> tuple[Reply, ...]:
     """Each reply of the owner in `thread` that one of `asks` has not handled, but those whose
-    ids are in `heard`, the task's replies that Lem 0.4.26 took as his word, and his replies to
-    a question of the start again (`again`), which only its own path carries (`again_picks`)."""
+    ids are in `heard`, the task's replies that Lem 0.4.26 took as his word, and his replies
+    that answer the questions of the start again (`again`) alone (`picks_on`), which only its
+    own path carries (`again_picks`)."""
     skipped = picks_on(thread.messages, again)
     found = []
     for index, message in enumerate(thread.messages):
@@ -144,7 +146,7 @@ def unhandled(
     inbox: Inbox, asks: Asks, heard: Heard, again: Again = NO_AGAIN
 ) -> tuple[Reply, ...]:
     """Each reply of the owner to `asks` that no `took` handled, but those in `heard` and his
-    replies to a question of the start again (`again`), one read for each thread."""
+    replies to the questions of the start again alone (`again`), one read for each thread."""
     threads = dict.fromkeys(ask.receipt.thread_id for ask in asks if ask.receipt)
     return tuple(
         reply

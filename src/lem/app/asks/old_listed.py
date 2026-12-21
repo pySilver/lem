@@ -28,7 +28,8 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_threads import Thread, ThreadMessage
 
 # The replies no note lists: those Lem 0.4.26 took as his word, and the messages of the questions
-# of the start again, whose replies only its own path carries (`app/tasks/again_picks.py`).
+# of the start again, whose replies to them alone only its own path carries
+# (`app/tasks/again_picks.py`).
 type Skips = tuple[replies.Heard, replies.Again]
 # A task's folder and its name.
 type Where = tuple[Path, str]
@@ -82,7 +83,7 @@ def shown_of(folder: Path, copy: str) -> str | None:
 
 def replies_to(thread: Thread, message: str, skips: Skips) -> tuple[Reply, ...]:
     """The owner's replies in `thread` after the note's `message`, but those that Lem 0.4.26
-    took as his word and his replies to a question of the start again (`skips`)."""
+    took as his word and his replies to the questions of the start again alone (`skips`)."""
     owners = replies.owners_after(thread, message, *skips)
     return tuple(Reply(id=one.id, body=one.body) for one in owners)
 

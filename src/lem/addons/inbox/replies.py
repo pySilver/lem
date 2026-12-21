@@ -8,8 +8,9 @@ server keeps each session it woke for the replies it gave (`Entry.woke_sessions`
 `woke_to`): when that session stops before it acts, the next live session is woken once more,
 also after the question was replaced (`Delivery.carried`), and a session already woken for them
 is never woken again, also after a clear to another session and a resume back. A new reply
-starts the set again with the session it wakes, since no other session heard it. His reply to a
-question of a start again wakes nobody here: its own wake carries it (`again_wakes.py`).
+starts the set again with the session it wakes, since no other session heard it. His reply that
+answers the questions of a start again alone wakes nobody here: its own wake carries it
+(`again_wakes.py`).
 """
 
 from functools import partial
@@ -80,8 +81,8 @@ def reached(entry: Entry) -> tuple[str, ...]:
 def replies_after(
     found: Read, message: str, woke: ReplyIds, again: Again = NO_AGAIN
 ) -> ReplyIds:
-    """Read only the owner's messages after the question that was sent, but his replies to a
-    question of the start again (`again`, their messages), whose own wake carries them."""
+    """Read only the owner's messages after the question that was sent, but his replies to the
+    questions of the start again alone (`again`, their messages), whose own wake carries them."""
     messages = found.thread.messages
     ids = tuple(entry.id for entry in messages)
     if message not in ids:
