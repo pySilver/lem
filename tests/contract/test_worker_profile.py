@@ -130,14 +130,16 @@ VERSION_FILES = {
 class Tool(NamedTuple):
     """A developer's tool for a worker's test: how the PATH reaches it (fnm's link, or the
     shims of mise or pyenv), the word the test runs, the version folders (the one named,
-    then a sibling; none when the manager names none), a file of the manager's own, and the
-    version that each of the folders `a` and `b` names, for one line that runs in both."""
+    then a sibling; none when the manager names none), a file of the manager's own, the
+    version that each of the folders `a` and `b` names, and one line that runs in both, with
+    `{word}` for the word."""
 
     kind: str
     word: str
     versions: tuple[str, str] | None
     own: str
     folders: tuple[int, int] | None = None
+    line: str = "cd a && {word} test && cd ../b && {word} test"
 
 
 @pytest.mark.parametrize(
@@ -208,6 +210,19 @@ class Tool(NamedTuple):
                 (0, 0),
             ),
             id="same-version",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 1),
+                "(cd a && {word} test) && cd b && {word} test",
+            ),
+            id="subshell",
         ),
     ],
 )
@@ -323,7 +338,7 @@ def runs_only_the_named_version(tmp_path: Path, gate: str, tool: Tool) -> None:
     if sys.platform != "darwin":
         pytest.skip("this case uses the macOS sandbox")
     _, tree, _, _ = repository(tmp_path)
-    kind, word, versions, own, folders = tool
+    kind, word, versions, own, folders, _ = tool
     home, search = tools_home(tmp_path, tree, kind, word, versions)
     (home / own).parent.mkdir(parents=True, exist_ok=True)
     (home / own).write_text("the manager's own\n")
@@ -365,17 +380,18 @@ def runs_each_folder_on_its_version(
     tool: Tool,
     run: tuple[tuple[str, ...], dict[str, str]],
 ) -> None:
-    """One line that runs the word in the folder `a`, then in `b`: when the two name the
-    same version it runs that version twice; when they name two, the PATH can give the line
-    only one of them, so it is refused with `worker-tool` and runs nothing."""
+    """One line that runs the word in the folder `a`, then in `b`, where the folder of the
+    tree names the first version: when the two name the same version it runs that version
+    twice; when they name two, the PATH can give the line only one of them, so it is refused
+    with `worker-tool` and runs nothing. A `cd` inside a subshell moves no part after it."""
     call, environ = run
-    kind, word, versions, _, folders = tool
+    kind, word, versions, _, folders, text = tool
     assert versions and folders
     version_file, texts = VERSION_FILES[kind]
     for name, index in zip(("a", "b"), folders, strict=True):
         (tree / name).mkdir()
         (tree / name / version_file).write_text(texts[index])
-    line = f"touch ran.txt && cd a && {word} test && cd ../b && {word} test"
+    line = f"touch ran.txt && {text.format(word=word)}"
     ran = lem(*call, "sh", "-c", line, cwd=tree, env=environ)
     first, second = (str(home / versions[index] / "bin") for index in folders)
     if first == second:
