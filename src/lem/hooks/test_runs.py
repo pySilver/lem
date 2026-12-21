@@ -75,12 +75,6 @@ def test_start(
     return part[len(assigned(words_of(part)))][0]
 
 
-def commands(line: str) -> list[list[str]]:
-    """The words of each command that `line` runs, from its program on (`runs`); ValueError
-    for a word of `line` whose quote does not close."""
-    return [words for part in shell_parts.parts(line) for words in runs(line, part)]
-
-
 def runs(line: str, part: shell_parts.Part) -> list[list[str]]:
     """The commands that `part` of `line` runs, each from its program on, past its `NAME=value`
     words and the wrappers of `wrapper_words`: its own words first, then, for a literal shell
