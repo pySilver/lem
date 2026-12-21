@@ -7,23 +7,33 @@ careful: yes, because the change sets how a decision taken for the owner, a flag
 Size: full, because the change sets how a decision taken for the owner, the settlement of a criterion a persona flagged, reaches the pull request he reads.
 
 1. When a task runs without you and a reviewer rewrites a criterion without changing what it requires, the pull request shows one line for it with its number, its old sentence, its new sentence and who accepted the change, and then the rule that let that change go in without you.
+   - no test: a text for agents (`skills/lem/stages/ladder.md`, "A flagged criterion without him"), which reaches the topic "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads" and which no test can hold: its test is a real task (`AGENTS.md`, "Checks"); the builder's disposable run printed the line.
 2. When a reviewer finds a criterion unclear but offers no rewrite that keeps what it requires, Lem's own review steps decide whether to change it, and the pull request shows its number, its old sentence, then either the new sentence or "kept as written", and which step decided.
    1. Criterion 4 reads "The advice names codex resume --last."
    2. A persona finds it confusing and gives no rewrite that keeps its rule.
    3. The dialectic finds no break, and the criterion stays as written.
    4. The pull request shows `- criterion 4, which read "The advice names codex resume --last.": "kept as written: the criterion keeps its original sentence", by the dialectic.`
+   - no test: a text for agents (`ladder.md`, the vote count and the one decision), which reaches the topic "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads" and which no test can hold: its test is a real task (`AGENTS.md`, "Checks"); the builder's disposable run printed the line of the case.
 3. When the experts settle a flagged criterion, its line in the pull request gives its number, its old sentence, the experts' chosen option word for word and, if they changed it, the whole new sentence, and the question and brief they were given name that number and hold both sentences.
+   - no test: a text for agents (`ladder.md`, the experts' question, context, options and `--why`), which reaches the topic "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads" and which no test can hold: its test is a real task (`AGENTS.md`, "Checks"); the builder's disposable run printed the line and the brief file.
 4. When no check settles a flagged criterion, it stays as written, and its line gives the number, the old sentence, "kept as written" and the fact that nothing settled it.
+   - no test: a text for agents (`ladder.md`, the unsettled pick), which reaches the topics "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads" and "A pull request says green when it should not" and which no test can hold: its test is a real task (`AGENTS.md`, "Checks"); the builder's disposable run printed the line.
 5. A decision that the dialectic, the experts or no level settled still carries its story, and the log refuses it without one, as on the base.
+   - no test: the change keeps behavior; the suite holds it: the branch changes no file under `src/` or `tests/`, so the log's refusal is the base's code; loud: `lem decisions log` refuses a decision with no story with `decision-form`, as the builder's run showed for the dialectic, the experts and the unsettled pick.
 6. Each flagged criterion gets one decision only, so when a later review flags a criterion that already has a decision, even one that left it unsettled, no new decision is recorded and the sentence stays as that decision left it.
+   - no test: a text for agents (`ladder.md`, the repeat flag), which reaches the topics "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads" and "A pull request says green when it should not: … an acceptance criterion changed" and which no test can hold: no command logs a repeat, so its test is a real task (`AGENTS.md`, "Checks").
 7. A check that a later review finds unclear for the first time is settled the same way, and each time a wording changes, the review runs again until the last review covers the final text.
    1. The first read flags criterion 2, and its rewrite is taken.
    2. The second read, on the changed text, flags criterion 5 for the first time, and the dialectic changes its sentence.
    3. A third read runs on that text and flags no criterion that no decision settled.
    4. The criteria are approved with the text of the third read.
+   - no test: a text for agents (`ladder.md`, the read again, and `feature.md`, "The criteria in groups"), which reaches the topic "A pull request says green when it should not: … an acceptance criterion changed" and which no test can hold: no command runs a read again, so its test is a real task (`AGENTS.md`, "Checks").
 8. No quoted sentence in these lines is followed by a second period: a new sentence that ends with a period shows as `"... names codex resume."` and never as `"... names codex resume.".`
+   - no test: a text for agents (`ladder.md`, the forms of `--why` and `--level`), and no code: `pr_decisions.after` is the base's, so a test of it passes on the base too; a wording of the pull request's line, no topic; the builder's disposable run counted 0 lines with a period, a quote and a period.
 9. When a task waits for your approval of its criteria, a rewritten criterion still shows on your criteria page as changed, with its original sentence under it, and when a task runs without you and no reviewer finds a problem with any criterion, its pull request lists no decision about a criterion.
+   - no test: the change keeps behavior; the suite holds it: the branch changes no file under `src/` or `tests/`, and its diff leaves step 6 of `interview.md` (`lem criteria rewrite`) and the clear read with no flag as on the base.
 10. The backlog item that reported a missing original sentence for an unclear criterion in a task that runs without the owner is removed, because this change fixes it.
+    - no test: a removed backlog file, no topic.
 
 ## How it works
 
