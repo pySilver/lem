@@ -7,9 +7,9 @@ developer's environment and in the folder where the part runs, which file it run
 command word of the test, and puts that file's folder first on the test's PATH, whose versions
 the sandbox grants. `part_folders` gives the words and their folders. A word that only a shim
 folder could give and that no manager names refuses the test before it waits, so nothing
-runs; so does a line whose one PATH gives a word the file of
-another version than its folder's manager named (`cd a && npm test && cd ../b && npm test`
-with two Node versions), since the shell runs that file in every part.
+runs; so does a line whose one PATH gives a word the file of another version than its
+folder's manager named (`cd a && npm test && cd ../b && npm test` with two Node versions),
+since the shell runs that file in every part.
 """
 
 import os
