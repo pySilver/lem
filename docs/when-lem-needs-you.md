@@ -185,6 +185,8 @@ Lem recommends **Repair** if each must-fix has a fix that keeps the approved cri
 - **No work seen**. Check the session in agterm first. Work can still be in progress.
 - **Blocked**. If a tool or the computer failed, run `lem doctor`.
 - **Waits for your step**. Do the step on the row. Type “go on” in the task’s session.
+  If the row names a prompt of the plan talk’s reviewer, answer that prompt in its pane.
+  Do not type “go on”. The talk continues by itself.
 - If a step of an open pull request stalls, open the session from the row. Tell it to go on.
 - At the [plan limit](board.md#the-plan-limit), Lem tries again without you.
 - For “waits for a release,” [update Lem](update.md).

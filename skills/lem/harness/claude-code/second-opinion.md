@@ -28,14 +28,15 @@ settings.
 - `usage-limit`: its message that it reached a usage limit;
 - `model`: its message that it does not know the model.
 
-You see it on the pane's screen, `agtermctl session text --pane right --target
-"$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"`, at the open of step 2 and whenever you read the
+You see it on the pane's screen, `agtermctl session text --pane-id TOKEN --target
+"$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"` (`--pane right` in place of `--pane-id TOKEN`
+until a first open gives the token, step 1), at the open of step 2 and whenever you read the
 pane, or in a reply. The words change with each release of Codex and Claude Code, so the KIND is
 your read of them. A slow reviewer is no error: wait for it, however long its turn takes, and
-it gets no row in "Waits for you". An
-agent that ended with words of another kind gets no stand-in: open the
-same seat once more at step 2; after a second such end, mark the session as waiting for the
-owner (`mark-waiting`) first, then say it in one line, the last text of your turn.
+it gets no row in "Waits for you". An agent that ended with words of another kind gets no
+stand-in: open the same seat once more at step 2; after a second such end, mark the session as
+waiting for the owner (`mark-waiting`) first, then say it in one line, the last text of your
+turn.
 
 **When the reviewer's agent waits at a prompt that only the owner answers**, such as Codex's
 "Trust this folder?" or "Hooks need review: N hooks are new or changed", that is no error and no
