@@ -190,7 +190,7 @@ export default class extends Controller {
     if (!offer || at.disabled) return
     at.disabled = true
     // a read of the body that is still on its way writes nothing over the body the owner confirmed, and
-    // an open reads none until the POST ends
+    // an open reads none while the POST waits, or after it failed
     this.read += 1
     this.held = true
     const to = offer.dataset.updateTo
