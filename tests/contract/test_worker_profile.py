@@ -307,11 +307,13 @@ def runs_only_the_named_version(tmp_path: Path, gate: str, tool: Tool) -> None:
     used, sibling = (home / version for version in versions)
     ran = lem(*call, word, "test", cwd=tree, env=environ)
     assert (ran.code, ran.stdout.strip()) == (0, str(used / "bin")), ran
-    read = lem(*call, "cat", str(used / "lib/marker"), cwd=tree, env=environ)
-    assert read.code == 0, read
+    # A test's grant comes from its own words, so each read runs beside the word.
+    marker = shlex.quote(str(used / "lib/marker"))
+    read = lem(*call, "sh", "-c", f"{word} test && cat {marker}", cwd=tree, env=environ)
+    assert (read.code, read.stdout.split()) == (0, [str(used / "bin"), "version"]), read
     reads = (sibling / "lib/marker", home / own)
     writes = (used / "written", (home / own).parent / "written", home / "written")
-    lines = [f"cat {shlex.quote(str(path))}" for path in reads]
+    lines = [f"{word} test", *(f"cat {shlex.quote(str(path))}" for path in reads)]
     lines.extend(f"touch {shlex.quote(str(path))}" for path in writes)
     denied = lem(*call, "sh", "-c", "; ".join(lines), cwd=tree, env=environ)
     for path in (*reads, *writes):
