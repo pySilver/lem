@@ -131,7 +131,8 @@ case in your normal test run. Keep the case blocked until you get its result.
   breaker's stop cannot be made". A lead or a plan talk's defender tripped the breaker with the
   skill of its page not installed: the block names no seat, and `breaker.md` and `handoff.md`
   stay in the task directory. Mark this session as waiting for the owner (`mark-waiting`), and
-  say the block's line, which names `lem doctor`, the last text of your turn. Never run `lem seat
+  say the block's line with the step of its fix, that `lem doctor` names the skill's install line,
+  the last text of your turn. Never run `lem seat
   again` for it: it refuses with `no-seat-block`. On his "go on", run the command that the
   block's fix names (`lem task move SLUG STATUS --line "go on"`), which clears the hold. Then, as
   the lead, trip the breaker again from `handoff.md` and `breaker.md`: steps 4 and 5 of
