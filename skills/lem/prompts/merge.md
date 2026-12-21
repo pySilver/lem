@@ -52,7 +52,8 @@ a new line. Once one is there, Lem shows the owner no criterion line, and it sho
 lines only when a `Fix:` or `Check:` is among them, so give each problem its own lines.
 With no defect, give either no Owner or Unknown issue a line, so that the criterion
 lines stay the reason, or each one its own `Check:`, what the owner must decide or
-verify; once any issue has a line, each other one takes its own.
+verify; once any issue has a line, each other one takes its own. An issue outside the
+criteria has no criterion line, so it always takes a `Fix:` or `Check:`.
 Lem joins the sentences of one label on one line with "; ". So open each `Failure:`,
 `Risk:`, `Fix:` and `Check:` sentence with its criterion, or with "Outside the criteria"
 for an issue no criterion covers, never a verified one. End them with no full stop.
