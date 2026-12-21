@@ -17,7 +17,7 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.adapters import github_releases
-from lem.app.update import installs, look, offer, record
+from lem.app.update import codex_resume, installs, look, offer, record
 from lem.app.update.runner import Runner
 from lem.cli.update import words
 from lem.hooks import switch
@@ -140,19 +140,29 @@ def finished(
     return Envelope(ok=refused is None, outcome=outcome, say=line, refusal=refused)
 
 
+def advised(line: str, run: record.Run) -> str:
+    """The end's line `line` with the advice on a Codex conversation open during the run, each
+    of its lines said on standard error too."""
+    lines = codex_resume.advice(run)
+    for one in lines:
+        say(one)
+    return " ".join((line, *lines))
+
+
 def outcome_of(home: Path, run: record.Run, plan: Plan) -> Envelope:
-    """The end of a run whose steps ran: the first failed step's refusal, or done."""
+    """The end of a run whose steps ran: the first failed step's refusal, or done, each with
+    the advice on an open Codex conversation when Lem was installed in Codex again."""
     failed = next((one for one in run.steps if one.state == "failed"), None)
     if failed is None:
-        return finished(home, run, None, f"Lem {plan.target}: each step ended done.")
+        line = f"Lem {plan.target}: each step ended done."
+        return finished(home, run, None, advised(line, run))
     refused = Refused(
         code=FAILED,
         why=failed.why or f"`{failed.command}` failed",
         fix="the owner reads the step's words, and runs it by hand or the update again",
     )
-    return finished(
-        home, run, refused, f"{failed.command} failed; the steps after it did not run."
-    )
+    line = f"{failed.command} failed; the steps after it did not run."
+    return finished(home, run, refused, advised(line, run))
 
 
 def current(
