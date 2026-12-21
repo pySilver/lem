@@ -1,17 +1,16 @@
 """The owner's word on a start again, and its intent, in three steps. Step 1 checks his word and
-the refusals of the task, its git and its probes, with nothing written and no check stopped.
-Step 2 runs the refusals the record and the forge answer again, under the old task's step lock
-(`again_refusals.py`). A refusal of those checks in a run whose proof held spends that proof
-with a new ask, so only a word of his after the refusal proves the next run; a busy step lock
-and `again-base` spend nothing, and his word still proves the next run.
+the refusals of the task, its git and its probes before any check stops. Step 2 checks the
+record and the forge again under the old task's step lock (`again_refusals.py`). Once his word
+holds, a refusal of either step's checks spends it with a new ask. Only a word of his after
+that refusal proves the next run. A busy step lock and `again-base` spend nothing.
 
 Step 3 writes the intent: the new slug, its branch, the commit of the base it starts from
 (origin's base after a fetch, as every resume takes it; the local base when the fetch fails,
 with the fetch's line), and his word. It reserves the new branch at that commit first, so that
 a branch of that name here or on origin refuses the start again before its pull request closes
 or a queued task names the new one, and spends his word as the refusals before it do. From then
-on a run again reads the intent and never his Inbox or his session, and takes the branch it
-reserved.
+on a run again takes the reserved branch from the intent. A call with a reply still checks
+for an older question before it reads that intent.
 """
 
 from functools import partial

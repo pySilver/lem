@@ -66,9 +66,9 @@ Say its `why` in one line, with its `fix`.
   `fix`, `lem task again SLUG`, which finishes the start again.
 - **A newer ask replaced it** (`again-older-ask`, from `--reply`): his pick answers an older
   question of the start again. Say its line here and in the task's thread, as its `fix` says.
-  When its line names a newer question in his Inbox, wait for his answer to that one. When it
-  names a later ask in this session (a talk's line, or a refusal that spent his word), he
-  answers that ask here, or says the start again here once more.
+  When the line names a newer question in his Inbox, he can answer it there if it is open.
+  If it is closed, or if a talk's line or a refusal replaced his pick, he can type
+  "Start it again" in the task's session.
 - **The rest** (a feature whose parts have not ended, named one by one; a branch that is the base
   or protected; a worktree in use; a probe of the task that stands; a tag of that name at another
   commit; a branch of the new task's name, here or on origin, that is not Lem's): say its line and
