@@ -430,6 +430,17 @@ def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
         pytest.param(
             [open_act(MOMENT, CALLER.id, "new")],
             [
+                helper(minutes(1), REVIEWER, "codex", child=True),
+                session_line(
+                    minutes(2), "compact", TALK, "claude", child=False, launch=False
+                ),
+            ],
+            ("claude", TALK),
+            id="release-before-the-leads-first-line-lost-and-a-reviewer-before-its-compact",
+        ),
+        pytest.param(
+            [open_act(MOMENT, CALLER.id, "new")],
+            [
                 hooked(MOMENT, "startup", TALK, {}),
                 hooked(minutes(1), "startup", REVIEWER, {"LEM_REVIEW": "1"}),
                 hooked(minutes(2), "compact", REVIEWER, {"LEM_REVIEW": "1"}),
@@ -617,7 +628,7 @@ def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reac
     """`lem session list SLUG` (`harness`, `agent_session`) and `live.session_of` name one session,
     the task's own: in an open of its launch, the newest line with the mark in its pane; in a here
     open, its own id, the owner's clear or his resume of an earlier one; in an open of 0.4.37, or
-    on an older hook's lines, its first line, its id, and a clear, a resume or a non-child startup.
+    on an older hook's lines, its first non-child line, its id, a clear, a resume or such a startup.
     Never a probe, an expert, a reviewer or a worker, a fork, or the old pane after a hand-over."""
     here = workspace(tmp_path, Panes(shape="left", other=SHELL))
     made(here, SLUG, status="shaping")

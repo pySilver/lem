@@ -7,7 +7,7 @@ open's agterm session, as the hook hides the mark from a probe, an expert, a rev
 while no line there has the key, an older hook wrote them, and the release before's rule holds.
 A here open (false): its first line in the owner's pane, then a line of the same id, a `clear`
 there, or a `resume` there of an id that was the line earlier in the open. An open of the release
-before (None): its first line in its pane, then a line of the same id, or there a `clear`, a
+before (None): its first line in its pane that is no child, then its id, or there a `clear`, a
 `resume` or a `startup` of no child (`restarted`). A fork starts a thread the reply does not wake.
 The hook writes a line's moment in whole seconds, so the open's moment is cut to them.
 
@@ -81,10 +81,11 @@ def here_line(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
 
 def before(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
     """The line of an open of the release before, or of a marked one that an older hook wrote:
-    its first line of `lines` in the agterm session `pane`, then the newest after it that
+    its first line of `lines` in the agterm session `pane` that is no child, so that a reviewer or
+    a worker is never the first when the lead's first line is lost, then the newest after it that
     `restarted` takes (`restarts_of`)."""
     for at, line in enumerate(lines):
-        if opens(line, pane):
+        if opens(line, pane) and not line.child:
             return restarts_of(line, lines[at + 1 :])
     return None
 
