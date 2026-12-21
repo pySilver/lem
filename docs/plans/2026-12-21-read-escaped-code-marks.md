@@ -13,13 +13,13 @@ Size: full, because the change touches the reader of the hook that guards a buil
    - no test: loud: on the base, a builder's `lem task move SLUG building --line "\$(git push) is the next step"` in the main checkout is refused as a git change, and after the change it runs
 
 3. Shell code inside double quotes still counts as shell code, even when the same argument also has an escaped backtick, so the hook finds the `git push` in ``echo "names \`x\` and $(git push)"`` and in ``echo "names \`x\` and `git push`"``, and refuses a builder that runs either one in the main checkout, as it refuses `echo "$(git push)"` today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_shell_parts.py` in `tests/unit/hooks/test_shell_parts.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`, rows of `test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` (task 1 names them)
 
 4. A run of backslashes before a backtick or a dollar sign works as it does in Bash (an even number leaves the mark live, an odd number makes it plain text), so the hook finds `git push` in ``echo "\\`git push`"`` and finds no command in ``echo "\\\`git push\`"``.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_shell_parts.py` in `tests/unit/hooks/test_shell_parts.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`, a row of `test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` (task 1 names it)
 
 5. Single quotes and an unclosed quote work as they do before this change: ``echo 'names \`x\`'`` holds no code, and `` lem task move SLUG building --line "names \`x\` `` (no closing quote) is still refused with the message that Lem cannot read the command.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_shell_parts.py` in `tests/unit/hooks/test_shell_parts.py`
+   - no test: loud: the change reads only a double-quoted word (`QUOTED_CODE`, `code_of` and the double-quoted part of `value_of`), so a single-quoted word keeps its reading, and an unclosed quote stays a ValueError that the hook refuses with "Lem cannot read the line"; both give the base's result, so no row can fail before the change (rule 5 of the tester's rules)
 
 6. The backlog no longer holds `docs/backlog/lem-s-command-hook-refuses-an-escaped-backtick-inside-double-quotes.md`, which this change fixes.
    - no test: loud: `git ls-files docs/backlog` does not list the file
@@ -33,28 +33,47 @@ flowchart TD
   A["A backtick or a dollar sign before an open bracket, inside double quotes"] --> B{"How many backslashes stand right before it?"}
   B -->|"none, or an even number"| C["The mark is live: the text is shell code, read as a line of its own"]
   B -->|"an odd number"| D["The mark is plain text: no shell code"]
+  C --> E["Every live mark of the word gives its code: each live backtick span, and the text from the first live $( to the last )"]
+  D --> F["The word's value has the mark without the one backslash, as Bash gives it to the command"]
+  F --> G["A second shell (bash -c, eval) reads that value, so a backtick that was plain here is live there"]
 ```
 
 ## Rules and their places
 
 **Inside a double-quoted word, a backtick or a `$(` is shell code only when no odd run of backslashes stands right before it, as Bash reads it.**
 
-The search: `QUOTED_CODE`, `code_of`, `OPENED`, `"$("` and `` "`" `` in `src/lem/hooks/`, and the readers one layer up. Places:
+**A double-quoted word gives its command what Bash gives: a `\$` or a `` \` `` inside double quotes becomes `$` or `` ` ``, with no backslash.** (Added in the talk, question 2.)
+
+The search: `QUOTED_CODE`, `code_of`, `OPENED`, `"$("`, `` "`" ``, `value_of`, `unquoted` and `shlex` in `src/lem/hooks/`, and the readers one layer up. Places:
 
 - `src/lem/hooks/shell_parts.py`, `QUOTED_CODE` and `code_of` (with `closed`): the one place that finds shell code inside a double-quoted word. Task 1.
+- `src/lem/hooks/shell_parts.py`, `value_of`: the one place that unquotes a word, for `unquoted` (every word of a part) and `end_line` (the end word of a here-document). Task 1, for the second rule.
 - `src/lem/hooks/reach_bash.py`, `commands`: reads the code lines `read` gives; no change.
+- `src/lem/hooks/reach_bash.py`, `inner` and `shell_code`: read the value of the word after `bash -c` and the words after `eval` as a line of their own, so they take the second rule from `value_of`; no change.
 - `src/lem/hooks/test_runs.py`, `test_start` through `shell_parts.parts`: takes no parts from a line whose quoted word holds code; it takes the parts of a line with only escaped marks after the change, as it does for any plain line; no change.
+- `src/lem/hooks/reach_owner.py`, `in_his_name` and `matched`: read words such as `--by owner`, `--typed` and `--reply`, and no text of a quoted value; no change.
 
-No other reader of double-quoted shell code is in `src/lem/hooks/` (the other backtick handling in `src/lem` reads Markdown, not shell).
+No other reader of double-quoted shell code is in `src/lem/hooks/` (the other backtick handling in `src/lem` reads Markdown, not shell; `shlex` in `test_runs.py` splits the settings' test entries, and the `shlex` of `src/lem` outside the hooks quotes Lem's own commands, no agent's line).
 
 ## Tasks
 
-1. `shell_parts` finds shell code inside a double-quoted word only at a backtick or a `$(` with no odd run of backslashes right before it: the start of the code, the end of a backtick span and the word's test for code all follow that one rule, for criteria 1 to 5. Tests first: the table of criteria 3 to 5 is a list of lines and the code each gives, which a red row tells the builder to make. Files: `src/lem/hooks/shell_parts.py`, the new `tests/unit/hooks/test_shell_parts.py` (the tester's), and the removal of the backlog item (criterion 6). The builder runs the decision text of the report, a criterion's text (`lem decisions criterion SLUG --changed 1 --was "..." --now "..." --why "..."`) and a state line, each with escaped marks and with inert words, through `shell_parts.read` and the hook's dispatcher, and quotes the results in its report.
+1. `shell_parts` finds shell code inside a double-quoted word only at a backtick or a `$(` with no odd run of backslashes right before it: the start of the code, the end of a backtick span and the word's test for code all follow that one rule, for criteria 1 to 5. `code_of` gives the code of every live mark of the word: each live backtick span as a line, and, when the word has a live `$(`, the text from the first live `$(` to the last `)`, as `closed` takes it today; a word with both no longer drops its backtick spans. `value_of` gives a double-quoted `\$` and `` \` `` as `$` and `` ` ``, as Bash gives them to the command, so that `bash -c` and `eval` (`reach_bash.inner`) read the live mark the next shell reads.
+
+   Tests first, with no new test function (the suite is at `BUDGET`, 1,181 of 1,181 at 48c732737, by `tests/budget.py`): the tester adds rows to the `refused` list of `test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` in `tests/unit/hooks/test_reach.py` (rule 4 of the tester's rules, an existing case first), each a builder's line in the main checkout that the hook must refuse as a git change, with the task's worktree in its reason. Each row fails on the base:
+   - ``echo "names \`x\` and `git commit -m x`"`` (criterion 3): the base reads `xgit commit -m x` and lets it run.
+   - ``echo "`git commit -m x` and $(true)"`` (criterion 3, the word with both): the base reads only `true` and lets it run.
+   - ``echo "\\\`a\` and \\`git commit -m x`"`` (criterion 4, an odd run and an even run in one word): the base reads `agit commit -m x` and lets it run; a rule that takes any backslash as an escape lets it run too.
+   - ``bash -c "echo \`git commit -m x\`"`` and ``eval "echo \`git commit -m x\`"`` (criterion 3, the code a second shell reads): the base refuses them as a line it cannot read, with no worktree in the reason; a change of `code_of` alone lets them run.
+
+   The examples of criteria 3 and 4 that the base already reads right (``echo "names \`x\` and $(git push)"``, ``echo "\\`git push`"``) and criterion 5 get no row: no row can fail on the base (rule 5 of the tester's rules).
+
+   Files: `src/lem/hooks/shell_parts.py`, `tests/unit/hooks/test_reach.py` (the tester's), and the removal of the backlog item (criterion 6). The builder runs, through `shell_parts.read` and the hook's dispatcher with a builder's event in the main checkout, each with escaped marks and inert words, and quotes the results in its report: the decision of the report, `lem decisions log SLUG --what W --chose "names \`codex resume\`" --why W --by lead`; a criterion's text, `lem decisions criterion SLUG --changed 1 --was "names \`x\`" --now "names \`y\`" --why W --by lead`; and a state line, `lem task move SLUG building --line "the cost line reads \$(5) now"`. It runs none of them as a `lem` call, which would write a record; it shows the value each argument has with Bash's own `printf '%s\n'` of the same quoted word, and with `value_of`.
 
 ## Decisions
 
-- The change stays inside `shell_parts`'s search for code. `value_of`, which unquotes a word with `shlex.split`, keeps a backslash before a backtick inside double quotes (`names \`x\`` comes out with its backslashes), unlike Bash. No rule of the hook reads the text of such a word (the owner-word rule reads words like `--by owner` and `--typed`), so the ask's "keep the change local to that cause" holds, and that difference stays.
+- The change stays inside `shell_parts`, and `value_of` is a part of it: it unquotes a double-quoted `\$` and `` \` `` as Bash does, and `shlex.split` keeps the rest of its work (`\\` and `\"`, which it already unquotes). Its value is what `reach_bash.inner` reads after `bash -c` and `eval`; with the backslash kept, a backtick that the outer read finds plain is plain in the inner read too, while the next shell runs it (the talk, question 2). A `\` before a new line inside double quotes keeps its reading of today.
 - A backtick span inside double quotes keeps its reading of today: the text between two live backticks is one line of code. Bash's own escapes inside the span are not followed, as they are not today.
+- An escaped `\$(` after a live `$(` stays inside the code that `closed` takes to the last `)`: ``"$(printf one) and \$(printf two)"`` reads both `printf` calls, where Bash runs one. That over-read only refuses more, and the hook says why; the read of today stays (the talk, question 3).
 
 ## What it will not verify
 
