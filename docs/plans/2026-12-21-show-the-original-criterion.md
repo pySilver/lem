@@ -143,3 +143,61 @@ flowchart TD
 
 - A real autonomous task with a flagged rewrite: the first one after the merge shows it.
 - The night's shape path of `ladder.md`, which this task leaves as it is.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra at high, as its pane's status line showed them (seat
+  `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`). The seat opened twice in the same
+  pane: the first Codex ended after its brief, before it read the plan, with no error of a known
+  kind on its screen, and the same seat opened again; the second one argued the whole talk.
+- The defender: Claude Code, Opus 5.5 at high, as its pane's status line showed them.
+- Different families.
+
+The list, numbered as the reviewer gave it (no question 1: both paragraphs of the say-back
+agreed with the criteria and the code):
+
+2. The example of criteria 1 and 2 narrows its rule, so it may be no rewrite that keeps the rule:
+   which case shows the lead's direct take? Settled: refuted first (the plan rests on the lead's
+   judgment of each flag, not on the example), held for the evidence of criterion 1, then
+   repaired: the proof of criterion 1 gets a throwaway plan whose outcome holds the condition
+   (c8dc28b2e). Settled by the two, not checked by the review.
+3. A criterion that the read of the changed text flags again would get a second decision, and one
+   flagged for the first time had no path. Settled: the re-read sentence keeps the decision a
+   criterion has and sends a new flag down the same two paths (660b45d53). Settled by the two, not
+   checked by the review.
+4. Criteria in groups keep the old sentence in `criteria.md`, which the split reads after the
+   freeze (`part_criteria.unlike`, `split-differs`). Settled: the lead writes the new sentence into
+   `criteria.md` too for criteria in groups (660b45d53). Settled by the two, not checked by the
+   review.
+5. The lead's `--why` cited Lem's own rulings file, which another project does not have. Settled:
+   the project's rulings file through `places.rulings` when it holds the rule, else
+   `stages/interview.md, step 6`, with the path from the repository's root, which the proof of
+   criterion 2 pins word for word (660b45d53; the absolute path held once, refuted by that
+   proof). Settled by the two, not checked by the review.
+6. Criterion 5's line for each removed item cannot come from a commit message. Settled: the lead
+   logs one decision for each removed item, which the pull request prints under "Decided without a
+   person" (660b45d53). Settled by the two, not checked by the review.
+7. The proof of criterion 4 could not reach the mark: a disposable task with only a `criteria.md`
+   refuses the rewrite (`rewrite_taken.unread`). Repaired once (660b45d53: the unchanged wait path
+   and `marks_of` in memory on a task with the `Rewrite` record alone); it held, since
+   `rewrites.binding` needs a finished read before the rewrite and gives no mark otherwise, and the
+   defender had no refutation. It held a second time and closed as a design choice: the plan's
+   in-memory case against the reviewer's case (the hold and the finished read of "A doubt" of
+   `plan-criteria.md`, then `lem criteria rewrite`, through `app/criteria/rewrite.py`, `making`,
+   then `model/asks/criteria_pairs.py`, `marks_of`). `stages/plan.md`, step 5, takes it after the
+   talk.
+
+Mechanisms the repairs added, each with the decision it sits on and the reviewer's word:
+
+- the decision of each removed backlog item (question 6), on criterion 5: at the cause;
+- the sentence in `criteria.md` for criteria in groups (question 4), on the approval of the plan
+  with a separate file for the split (`stages/plan.md`, step 1; `stages/feature.md`, "The split";
+  `part_criteria.approval_of`): a layer over that cited decision, which stays.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, all in task 1: the `plan-criteria.md` bullet (questions 3, 4 and 5), the
+Decisions bullet of the `--why` (question 5), the proof of criterion 1 (question 2), the proof of
+criterion 4 (question 7), and the removal of the two items with a decision for each (question 6).
