@@ -2,15 +2,16 @@
 who acts, its newest state's line, what its investigation found, where the owner answers, the
 call to a breaker's document, the ways to the session and the Inbox, and the foot. A queued task
 that waits for another task or its turn has for its head what the header's "Waits for" says, and
-no newest state's line; a task queued behind others shows no first line of its read, since both
-lines can name a task that ended."""
+a task queued behind others shows no newest state's line, and in the first line of its read only
+the tasks that still run before it (`waiting.opening_of`), since both stored lines can name a
+task that ended."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.now import Now
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
-from lem.board.views.panel.waiting import queued_behind, queued_words
+from lem.board.views.panel.waiting import opening_of, queued_behind, queued_words
 from lem.board.views.where import fixed_of, recovery
 from lem.model.landing import review_owed
 from lem.records.holds import BreakerHold, OwnerHold, Parked
@@ -29,13 +30,13 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
     task = seen.record.task
     breaker = isinstance(task.hold, BreakerHold)
     queued = queued_words(world, seen, rows)
-    line = None if breaker or queued else shown.shown(seen.record) or None
+    line = None if breaker else stored_line(seen)
     offered = () if breaker else ways_of(world, seen, rows, standing)
     return Now(
         look=standing.look,
         icon=standing.icon,
         live=standing.live,
-        opening=None if queued_behind(task) else shown.opening(seen.record),
+        opening=opening_of(world, seen),
         who=now_parts.who_acts(standing, parked=isinstance(task.hold, Parked)),
         head=queued or heads.now_head(seen, dropped_before(rows)),
         shown=line,
@@ -47,6 +48,14 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
         ways=offered,
         foot=now_parts.foot(world, seen, standing),
     )
+
+
+def stored_line(seen: Seen) -> str | None:
+    """The newest state's line; none for a task queued behind others, whose stored line can
+    name a task that ended, also once the server gave it its turn."""
+    if queued_behind(seen.record.task):
+        return None
+    return shown.shown(seen.record) or None
 
 
 def more_of(seen: Seen) -> str | None:

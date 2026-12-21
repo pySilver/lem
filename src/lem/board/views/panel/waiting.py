@@ -9,16 +9,18 @@ card and large card too (`queued_words`)."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
+from msgspec.structs import replace
+
 from lem.app.owner import sessions
 from lem.board.inputs.names import title_of
 from lem.board.views import telling, words
-from lem.board.views.panel import pulls
+from lem.board.views.panel import pulls, shown
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.panel.common import closed, pull_of
 from lem.board.views.panel.opening import after_ready
 from lem.board.views.where import fixed_of, recovery, where
 from lem.model.owner import verbs
-from lem.model.task import behind
+from lem.model.task import behind, first_line, first_words
 
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
@@ -84,6 +86,40 @@ def queued_behind(task: Task) -> bool:
     """Whether `task` is queued behind other tasks with no hold, its turn given or not: its
     read's first line then names tasks that may have ended since."""
     return task.status == "queued" and bool(task.after) and task.hold is None
+
+
+def opening_of(world: World, seen: Seen) -> str | None:
+    """The read's first line of the task of `seen`. For a task queued behind others, its wait
+    sentence names only the tasks that still run before it, with the rest of the line kept,
+    and goes once none does, so the line names no task that ended."""
+    stored = shown.opening(seen.record)
+    task = seen.record.task
+    if stored is None or not queued_behind(task):
+        return stored
+    line = first_line.line_of(task, first_line.Read())
+    running = still_running(world, task)
+    if line is None or running == task.after:
+        return stored
+    return rewaited(stored, line, running)
+
+
+def still_running(world: World, task: Task) -> tuple[str, ...]:
+    """The tasks that hold the queued `task` by the queue's rule, a dropped one left out."""
+    records = tuple(each.record for each in world.tasks)
+    holds = behind.holding(task, records)
+    return tuple(slug for slug, status in holds if status != behind.DROPPED)
+
+
+def rewaited(stored: str, line: first_line.Line, running: tuple[str, ...]) -> str:
+    """The stored first line made of `line`, its wait sentence for `running` alone."""
+    still = replace(line, task=replace(line.task, after=running))
+    told = stored.replace(wait_of(line), wait_of(still))
+    return " ".join(told.split())
+
+
+def wait_of(line: first_line.Line) -> str:
+    """The wait sentence of a first line made of `line`, as its task's session says it."""
+    return " ".join(word for word in first_words.waits(line, None) if word)
 
 
 def starts_after(world: World, seen: Seen) -> str:
