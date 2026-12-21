@@ -50,8 +50,10 @@ lem seat prompt SLUG reviewer --pane-id TOKEN --said "WORDS"
 of its screen shows them, such as `Hooks need review`. The command reads that pane's visible
 screen and its program by the token, and writes nothing into any pane. While the words show, it
 holds the task for the owner's step: the row in "Waits for you", and his Inbox's note when the
-Inbox is on, names the task, the pane and the prompt, and is the one notice. Its `end` wakes the
-defender, which takes it by `prompts/defender.md`, step 5. Never type into that pane, answer,
+Inbox is on, names the task, the pane and the prompt, and is the one notice. The defender takes
+its `end` by `prompts/defender.md`, step 5: the end wakes a defender whose agent hears of a
+command's end, and one whose agent hears of none, as on Codex, keeps its turn until the command
+ends. Never type into that pane, answer,
 hide or go around the prompt, replace the reviewer, or change a trust or a setting of the agent,
 in any file. The three cases stay apart:
 
@@ -98,7 +100,8 @@ for the seat that failed. The report says "same family" when it is.
    - first the task's hold: when `hold_line` of `lem task show SLUG` opens with "waits for the
      owner's step: the reviewer's agent waits at its prompt", a defender before you left the
      reviewer at its prompt. Run `lem seat prompt` with the words in that line's first quotes and
-     the token, whatever the pane shows, and take its end by `prompts/defender.md`, step 5;
+     the token, whatever the pane shows (`--pane-id none` when the session has no split, so no
+     token), and take its end by `prompts/defender.md`, step 5;
    - then its screen, `agtermctl session text --pane-id TOKEN --target "$AGTERM_SESSION_ID"
      --socket "$AGTERM_SOCKET"`, and its program in `agtermctl tree --json`: of the session's
      `surfaces`, the one whose `paneID` is TOKEN gives its side by its `kind`, and its program is
