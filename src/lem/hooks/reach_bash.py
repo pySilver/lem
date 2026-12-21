@@ -2,11 +2,13 @@
 wrappers of `wrapper_words` and the shell's own words before a command (`if`, `then`, `do`, `!`,
 `{` and the like), with the folder it runs in.
 
-The folder is the event's `cwd`, moved by each `cd` before the command on the line. A double-quoted
-word that holds shell code is one word of its command, and its code is read as a line of its own
-(`shell_parts.read`) from the folder its command starts in, as is the code of `sh -c`, `bash -c`,
-`zsh -c` and `eval`. A line the reading cannot split (a quote that does not close) that names
-`git`, `gh` or `lem` is refused as not known.
+The folder is the event's `cwd`, moved by each `cd` before the command in its own shell: a group,
+an unquoted `$(` and a backtick span start in their parent's folder and give it back at their end.
+A folder it cannot tell is None (`Folders`), which `reach_git` refuses for a change. A
+double-quoted word that holds shell code is one word of its command, and its code is read as a
+line of its own (`shell_parts.runs`) from the folder its command starts in, as is the code of
+`sh -c`, `bash -c`, `zsh -c` and `eval`. A line the reading cannot split (a quote that does not
+close) that names `git`, `gh` or `lem` is refused as not known.
 """
 
 import re
@@ -19,6 +21,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
 
 type Command = tuple[list[str], str | None]
+# The program words of a command, none for a `cd`, with the code of its double-quoted words and
+# the folder it starts in.
+type Placed = tuple[list[str], list[str], str | None]
 
 SHELLS = ("sh", "bash", "zsh", "dash")
 COMMAND_OPTION = re.compile(r"-[a-zA-Z]*c[a-zA-Z]*\Z")
@@ -84,16 +89,65 @@ def one(
 
 def commands(line: str, place: str | None) -> Iterator[Command]:
     """Each simple command of `line` with the folder it runs in, starting from `place` and
-    moved by each `cd` on the line; ValueError when the line does not split."""
-    for part, codes in shell_parts.read(line):
+    moved by each `cd` of its own shell (`Folders`); ValueError when the line does not split."""
+    for words, codes, here in Folders(place).placed(line):
         for code in codes:
-            yield from commands(code, place)
-        words = program_words(part)
-        if runs(words, MOVES):
-            place = reach_place.folder(place, after(words, words[0]) or HOME)
-        elif words:
-            yield words, place
-            yield from inner(words, place)
+            yield from commands(code, here)
+        if words:
+            yield words, here
+            yield from inner(words, here)
+
+
+class Folders:
+    """The folder of a line's own shell and of each of its child shells (`shell_parts.Scope`): a
+    child starts in its parent's folder, and a `cd` moves its own shell's only. A `cd` that a
+    substitution ends moves to that substitution's output, so its shell has no folder once the
+    substitution ends. Where the shells do not pair, a `cd` from the command that the line's
+    first mark ends on leaves every later command with no folder."""
+
+    def __init__(self, place: str | None) -> None:
+        self.of: dict[int, str | None] = {0: place}
+        self.waits: dict[int, int] = {}
+        self.doubt = False
+
+    def placed(self, line: str) -> Iterator[Placed]:
+        """The program words of each command of `line`, none for a `cd`, which moves its shell,
+        with the code of its double-quoted words and the folder it starts in."""
+        for part, codes, scope in shell_parts.runs(line):
+            here = self.enter(scope)
+            words = program_words(part)
+            if runs(words, MOVES):
+                self.move(scope, after(words, words[0]))
+                words = []
+            yield words, codes, here
+
+    def enter(self, scope: shell_parts.Scope) -> str | None:
+        """The folder of the innermost shell of `scope`, past each substitution that ended."""
+        shells, _ = scope
+        if shells is None:
+            return None if self.doubt else self.of[0]
+        for ended in self.waits.keys() - set(shells):
+            own = self.waits.pop(ended)
+            self.of[own] = None
+        parent = 0
+        for shell in shells:
+            self.of.setdefault(shell, self.of[parent])
+            parent = shell
+        return self.of[parent]
+
+    def move(self, scope: shell_parts.Scope, named: str) -> None:
+        """Move the folder of the shell of `scope` to the folder `named`, the home folder for
+        none, or to the output of the substitution that ends the `cd`'s words."""
+        shells, opens = scope
+        if shells is None:
+            self.doubt = True
+            return
+        own = shells[-1] if shells else 0
+        if opens:
+            self.waits[opens] = own
+        else:
+            base = self.of[own]
+            self.of[own] = reach_place.folder(base, named or HOME)
 
 
 def inner(words: Sequence[str], place: str | None) -> Iterator[Command]:

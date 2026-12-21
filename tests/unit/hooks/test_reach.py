@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from lem.hooks import main, reach, reach_owner
+from lem.hooks import main, reach, reach_bash, reach_owner
 from unit.hooks.reach_world import (
     BUILDER,
     OTHER,
@@ -462,6 +462,63 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         assert expected == DENY or str(made.worktree) in reason(shown), (line, shown)
 
 
+# The folder that `reach_bash.commands` gives each `pwd` of a line run from `/sample`, None where
+# it cannot tell it: a `cd` moves the folder of its own shell only, a child shell starts in its
+# parent's folder, and a line whose child shells do not pair up has no folder after its first `cd`
+# at or past its first mark (`docs/plans/2026-12-21-keep-the-subshell-folder-local.md`,
+# criteria 1, 2, 3 and 6, and task 1).
+SAMPLE = "/sample"
+DOCS = f"{SAMPLE}/docs"
+PLANS = f"{DOCS}/plans"
+
+
+@pytest.mark.parametrize(
+    ("line", "folders"),
+    [
+        pytest.param(
+            "cd docs && (cd plans && pwd) && pwd",
+            [PLANS, DOCS],
+            id="cd-in-a-group",
+        ),
+        pytest.param(
+            "cd docs && echo $(cd plans && pwd) && pwd",
+            [PLANS, DOCS],
+            id="cd-in-an-unquoted-substitution",
+        ),
+        pytest.param(
+            "cd docs && echo `cd plans && pwd` && pwd",
+            [PLANS, DOCS],
+            id="cd-in-backticks",
+        ),
+        pytest.param(
+            "cd docs && (cd plans) && (pwd)",
+            [DOCS],
+            id="sibling-groups",
+        ),
+        pytest.param(
+            "cd docs && cd $(pwd) && pwd",
+            [DOCS, None],
+            id="cd-to-a-substitution",
+        ),
+        pytest.param(
+            "cd docs && cd `pwd` && pwd",
+            [DOCS, None],
+            id="cd-to-backticks",
+        ),
+        pytest.param(
+            "(case x in a) cd plans;; esac); pwd",
+            [None],
+            id="unpaired-after-a-cd-in-a-mark",
+        ),
+    ],
+)
+def test_a_cd_moves_the_folder_of_its_own_shell_only(
+    line: str, folders: list[str | None]
+) -> None:
+    found = reach_bash.commands(line, SAMPLE)
+    assert [place for words, place in found if words == ["pwd"]] == folders, line
+
+
 def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -517,23 +574,13 @@ def test_criterion_1_no_agent_the_session_starts_runs_his_word(
 ) -> None:
     made = session(tmp_path, monkeypatch)
     merge = f'lem land merge {SLUG} --by owner --tip 4f2a91c --typed "Yes."'
-    for agent in HELPERS:
+    # Criterion 2 too: an agent Lem never heard of, a project's own, is refused alike.
+    for agent in (*HELPERS, PROJECTS_OWN):
         for command in (merge, *his_commands(made)):
             for cwd in (made.main, made.worktree):
                 shown = answered(monkeypatch, made, bash(command, cwd, agent))
                 assert decision(shown) == "deny", (agent, command, shown)
                 assert reason(shown) == reach.OWNER, (agent, command, shown)
-
-
-def test_criterion_2_an_agent_lem_never_heard_of_is_refused_too(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    made = session(tmp_path, monkeypatch)
-    answer = f'lem land answer {SLUG} --round 3 merge --typed "Yes."'
-    for cwd in (made.main, made.worktree):
-        shown = answered(monkeypatch, made, bash(answer, cwd, PROJECTS_OWN))
-        assert decision(shown) == "deny", (cwd, shown)
-        assert reason(shown) == reach.OWNER, (cwd, shown)
 
 
 def test_criterion_4_the_text_match_of_a_fault_takes_every_helper(
