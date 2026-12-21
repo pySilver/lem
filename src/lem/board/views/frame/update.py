@@ -46,7 +46,7 @@ NO_KEG = (
     f"{BY_HAND}"
 )
 NO_STEP = "The update has no step to run: each install behind is left as it is."
-UNREAD = "The board cannot read every install of Lem, so it runs no step. These did not read:"
+UNREAD = "The board could not read all the plugin lists."
 
 
 def offered(offer: Offer | Unknown | None) -> Offered:

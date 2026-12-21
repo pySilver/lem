@@ -8,16 +8,16 @@
 // number, which a read of the body, the confirm and a full load move on, and only a reply of the newest
 // number writes the body: a late answer or error of an earlier open changes nothing. While a confirm's
 // POST waits, an open reads nothing and keeps the confirm's body: no second confirm can start, and the
-// POST's answer or failure shows on the body in view. A failure stays in view until the overlay closes,
-// and the first open after it, also after a failure that came while the overlay was closed, reads the
-// offer as it is now with the failure's words over it once; an open whose read loses or ends in an
-// error leaves them to the next one. The body holds one copy of those words: a failed retry takes the
-// place of the earlier one.
+// POST's answer or failure shows on the body in view. A failure stays in view until the overlay closes.
+// The next offer the owner sees carries those words once, also when the failure came while the overlay
+// was closed. A read that loses, fails or ends while the overlay is closed keeps the words for the next
+// open. A failed retry takes the place of the earlier failure.
 //
-// The confirm POSTs the release and the plan's digest the body showed, and the server answers with the
-// attempt of the update it started, or of the update that runs (one runs at a time). The overlay then
-// reads GET /api/update/state every POLL_MS and shows the update's record only when its attempt is
-// that one, and "The update starts." until the record first names it: the id can come before the
+// The confirm POSTs the release and the plan's digest the body showed. A lost reply leaves the start
+// uncertain. The server names the attempt it started or the one that already runs. The overlay asks
+// GET /api/update/state every POLL_MS. If the server could not name the other run, the overlay takes
+// the active one or stops on the first answer with none. For a known id, it shows the update's record
+// only for that id, and "The update starts." until the record first names it: the id can come before the
 // record. Once the overlay saw its attempt, a record that names another one, or none (an update started
 // in a terminal took its place), ends the reads: the overlay follows no attempt, says that it cannot
 // show how its update ended and that the board's notice shows where each install stands now (the
@@ -63,8 +63,8 @@ const ENSURE = 'lem serve ensure'
 // the key of the followed attempt in the tab's session storage: the page of the next release reads it at
 // the full load after the board restarted, so its form is kept from one release to the next
 const KEPT = 'lem:update'
-// the class of the words of a confirm that did not start, of which the body shows one at most
-const UNSTARTED = 'up-unstarted'
+// The body shows one message from the last confirm.
+const PROBLEM = 'up-problem'
 
 // a step's state: the record leaves out a state at its default, `waits` (app/update/record.py)
 function stateOf (step) {
@@ -116,6 +116,8 @@ export default class extends Controller {
     }
     document.addEventListener('click', this.onOpen)
     window.addEventListener('keydown', this.onKey, true)
+    // The run ended. Keep its advice until the owner closes the overlay.
+    if (this.reloads) return
     // after a visit, the reads of the attempt it follows go on, under a new number so that a read still
     // on its way from before the visit starts no second chain of reads; on a full load, the tab's storage
     if (!this.attempt) return this.resume()
@@ -134,7 +136,7 @@ export default class extends Controller {
     this.restored = true
     this.seen = false
     this.answeredAt = Date.now()
-    this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Reading the state of the update.'))
+    this.waitForRun()
     if (kept.open) this.open()
     this.poll()
   }
@@ -162,10 +164,8 @@ export default class extends Controller {
   open () {
     this.element.setAttribute('data-js-open', '')
     this.closeTarget.focus({ preventScroll: true })
-    // a followed attempt, and the body of a confirm whose POST waits, stay in view; the words of a
-    // confirm that failed show once, over the offer as it is now, and `load` drops them only when its
-    // read writes the body with them
-    if (!this.attempt && !this.held) this.load(this.failed ?? undefined, Boolean(this.failed))
+    // Keep a followed attempt and the offer whose confirm still waits for an answer.
+    if (!this.attempt && !this.held) this.load()
     this.keep()
   }
 
@@ -181,11 +181,9 @@ export default class extends Controller {
     if (ev.target === this.element) this.close()
   }
 
-  // the body of the overlay, as the server renders it now; `note` is a line over it, the words of a
-  // confirm that did not start when `unstarted`. Only the newest read writes it: a reply that ends
-  // after a later read, a confirm or a full load changes nothing. Those words of a failed confirm go
-  // only once a body shows them: a read that loses or ends in an error keeps them for the next open.
-  async load (note, unstarted = false) {
+  // Only the newest read writes the offer. Keep the reason for a failed or refused confirm
+  // until the owner can see it above that offer.
+  async load () {
     const read = ++this.read
     this.held = false
     this.bodyTarget.replaceChildren(made('p', 'up-said', 'Reading what the update takes.'))
@@ -203,8 +201,10 @@ export default class extends Controller {
     if (read !== this.read) return
     // the server's own markup, every text in it escaped by its template
     this.bodyTarget.innerHTML = body
-    if (note) this.bodyTarget.prepend(made('p', unstarted ? `up-said up-bad ${UNSTARTED}` : 'up-said up-bad', note))
-    if (unstarted && this.failed === note) this.failed = null
+    if (this.failed) {
+      this.bodyTarget.prepend(made('p', `up-said up-bad ${PROBLEM}`, this.failed))
+      if (this.isOpen) this.failed = null
+    }
   }
 
   async confirm (ev) {
@@ -217,7 +217,8 @@ export default class extends Controller {
     this.read += 1
     this.held = true
     const to = offer.dataset.updateTo
-    let answer = null
+    let attempt
+    let reason
     try {
       const reply = await fetch('/api/update', {
         method: 'POST',
@@ -225,29 +226,38 @@ export default class extends Controller {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ to, plan: offer.dataset.updatePlan })
       })
-      try { answer = await reply.json() } catch { /* the server said no JSON */ }
-      if (!reply.ok) throw new Error(answer?.said ?? `the server answered ${reply.status}`)
-    } catch (err) {
-      // the failure stays on the body in view, in place of an earlier one, and the next open shows it
-      // over the offer as it is then
-      const said = `The update did not start: ${err?.message ?? err}`
-      this.held = false
-      this.failed = said
+      if (!reply.ok) reason = `The server answered HTTP ${reply.status}.`
+      const answer = await reply.json()
+      if (reply.ok) attempt = answer?.attempt
+      if (answer?.said) reason = answer.said
+    } catch { /* the server may have started the update before the reply was lost */ }
+    this.held = false
+    if (typeof attempt !== 'string' || !attempt.trim()) {
+      const note = 'The board could not confirm whether the update started.'
+      this.failed = reason ? `${note} ${reason}` : note
       at.disabled = false
-      this.bodyTarget.querySelector(`.${UNSTARTED}`)?.remove()
-      at.after(made('p', `up-said up-bad ${UNSTARTED}`, said))
+      this.bodyTarget.querySelector(`.${PROBLEM}`)?.remove()
+      at.after(made('p', `up-said up-bad ${PROBLEM}`, this.failed))
       return
     }
-    this.held = false
     this.failed = null
-    this.attempt = answer.attempt
+    this.attempt = attempt
     this.target = to
+    this.advised = false
     this.seen = false
     this.restartsFrom = null
     this.answeredAt = Date.now()
     this.keep()
-    this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${to}`), made('p', 'up-said', 'The update starts.'))
+    this.waitForRun()
     this.poll()
+  }
+
+  // An unnamed run holds the lock. It may have a different target from the one the owner chose.
+  waitForRun () {
+    const unknown = this.attempt === 'unknown'
+    const title = unknown ? 'Another update was in progress' : `Updating to Lem ${this.target}`
+    const status = unknown || this.restored ? 'Reading the state of the update.' : 'The update starts.'
+    this.bodyTarget.replaceChildren(made('h2', 'up-title', title), made('p', 'up-said', status))
   }
 
   // one read of the update's state, then the next one, until the update ended in a way that needs none
@@ -288,18 +298,21 @@ export default class extends Controller {
         this.element.removeAttribute('data-js-open')
         return false
       }
-      if (this.seen) {
-        // another update took the place of the one the overlay showed, and its record went with it: the
-        // overlay follows none, shows nothing of the other one and reads no more
+      if (this.seen || this.attempt === 'unknown') {
+        // A replaced run and an unnamed one with no active run both have no record to follow.
+        const words = this.seen
+          ? 'Another update took the place of the one this panel showed, so the panel cannot show how that one ended.'
+          : 'This update did not start. The board could not identify the other update.'
+        const title = this.seen ? `Updating to Lem ${this.target}` : 'Another update was in progress'
         this.attempt = null
         this.seen = false
         this.reloads = false
         this.forget()
-        this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Another update took the place of the one this panel showed, so the panel cannot show how that one ended. The board\'s notice shows where each install stands now.'))
+        this.bodyTarget.replaceChildren(made('h2', 'up-title', title), made('p', 'up-said', `${words} The board's notice shows where each install stands now.`))
         return false
       }
       // the record does not name the attempt yet
-      this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'The update starts.'))
+      this.waitForRun()
       return true
     }
     this.restored = false
@@ -307,7 +320,8 @@ export default class extends Controller {
     if (run.refusal && run.refusal.code === 'update-changed') {
       this.attempt = null
       this.forget()
-      this.load(`The update did not run: ${run.refusal.why}. Here is the update as it stands now.`)
+      this.failed = `The update did not run: ${run.refusal.why}. Here is the update as it stands now.`
+      this.load()
       return false
     }
     const steps = run.steps ?? []
