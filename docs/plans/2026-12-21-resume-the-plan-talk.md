@@ -100,6 +100,36 @@ So the wait stopped at the defender, which waited for a word of the owner's that
    - `skills/lem/stages/night.md`, step 4: `step` joins the night's `--until`.
    - `docs/backlog/the-plan-talk-s-codex-reviewer-waits-for-hours-at-codex-s-prompt-on-new-or-changed-hooks.md`: removed with `git rm`.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra at high (its pane's status line), the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml`. It was the one reviewer that sat.
+- The defender: Claude Code, Opus 5.5 at high (its pane's status line). Two families.
+
+The talk had six turns for seven questions (bound 30). Both say-back paragraphs agreed with the criteria and the code, so there was no question 1. Each question below was repaired once in commit edc4f32ed, which changed Task 1, Task 2, "Rules and their places" and "Decisions".
+
+2. **A second launch into a live prompt** (second-opinion.md, steps 1 and 2). Settled, closed at the cause: the defender reads the pane by its token before any open, type or restart, also at a start again. A prompt goes to `lem seat prompt`, a running agent with no prompt is a slow start, and only a shell or no split is opened. Settled by the two, not checked by the review.
+3. **The reviewer's pane through a swap** (`adapters/agterm_tree.Node.slot`, `app/sessions/seen.side_of`). A design choice. The repair, a root change of the decision "The defender waits, by a read of the pane's visible screen", reads the prompt's pane by its stable token. The reviewer: after a swap during the wait and an answer that closes Codex, `gone` sends the defender to the "once more" of second-opinion.md step 2, whose launch types into `--pane right`, now the defender's own pane; criterion 4 asks for the same pane. The defender: that launch and `waiting.gone_companion`'s left read are base behavior. It held twice, so it goes to `stages/plan.md`, step 5.
+4. **One notice in one place with a live lead** (`addons/inbox/source.wait_of`, `board/views/panel/answer.turn`, `app/owner/said.held_where`, `model/owner/verbs.held_step`). A design choice. The repair: a prompt form of the step hold (`waits_for.prompt_of`) whose row is a note naming the pane, and no mark or line from the defender. The reviewer: the `why` names "pane TOKEN", while criterion 1, case 3 names "the right pane of" the pair's session, and `held_step` prints `why` and `fix` as written. The defender refuted the part about the text that ends the turn (sent nowhere), and not the part about the side. Decision named: "The notice is the hold of the owner's step" (cite: `lem ask put` refuses every ask in an autonomous task; `held.blocked_rows`, `source.kept`).
+5. **The ends of the prompt's wait** (`app/sessions/agents.agent_runs`, second-opinion.md steps 2 and 3). A design choice. The repair: one end per look in the order cleared, gone, ready, and a first look with no prompt ends with no hold. The reviewer: after `ready`, task 2 sends the first message on any screen but another prompt, a shell too, which skips criterion 4.2's "once more"; and "cleared first" wins on a look before any put. Not refuted.
+6. **The lead's quiet after a long hold** (`app/sessions/wait_ends.quiet_end`, `app/sessions/waits.looked`). Settled, closed at the cause: each look that sees a step hold moves the quiet's start to that look. talk.md's 45 minutes join the places. Settled by the two, not checked by the review.
+7. **Who owns the hold after a start again or a drop** (`model/task/holds.moved`, `store/tasks.applied`, `waits_for.put`). A design choice, on the same decision as 4. The repair: only `lem seat prompt` puts and lifts its own hold under the task's lock, never on an ended task, and adopts a prompt hold of its token. The reviewer: after a move clears the first hold and a new defender puts one of the same token, an older command takes the new hold as its own.
+8. **Tests first** (`docs/rulings/rulings.md`, "The plan, the build and the tests"; `agents/lem-tester.md`, rule 1). A design choice. The repair marked the wait tests first and the new command tests after. The reviewer: the ruling "Protect their tests before the code" and rule 1's import failure of a new unit cover the command's acceptance cases too. Not refuted.
+
+Mechanisms the repairs added:
+
+- The prompt form of the step hold and its three surfaces (question 4): a layer over "The notice is the hold of the owner's step", cited above, whose question closed as a design choice.
+- The put and lift under the lock, by the command alone, with adoption (question 7): a layer over the same decision, a design choice.
+- The quiet's start moved by each look that sees a step hold (question 6): at the cause, on "No quiet end while the step hold stands".
+- The order of the ends (question 5): at the cause, on the plan's three ends, a design choice.
+
+Raised, not argued: task 2 ends the defender's turn for a background command, and `skills/lem/harness/codex.md`, "run-in-background", gives a Codex defender no completion notice (its place: task 2 and `defender.md`, step 5). "What it will not verify" keeps a defender on Codex as not run yet.
+
+Refused as unpriced: none.
+
+What changed in the plan, by question and by task: Task 1 took the stable token (3), the prompt form and its surfaces (4), the end order and the first look (5), the quiet's start (6), the owner of the hold (7), and its marks and named stand-in cases with criterion 6 (8). Task 2 took the open order (2), the defender's ends and no mark or line (4, 5, 7), talk.md's 45 minutes (6), and ask-owner.md "Who sends" (4). "Rules and their places" took four rules (3, 4, 5, 7) and talk.md (6). "Decisions" took the token read (3), the quiet from the lift (6) and the prompt form (4).
+
 ## Decisions
 
 - **The notice is the hold of the owner's step, not an ask.** `lem ask put` refuses every ask in an autonomous task, and the hold's row and Inbox note already reach him in one place in every task (`model/owner/held.blocked_rows`, `addons/inbox/source.kept`). A hold also keeps Lem's guard from the task (`SKILL.md`, "The board's server"), which removes the five status wakes of keep-each-merge-issue.
