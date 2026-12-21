@@ -352,7 +352,8 @@ def test_the_overview_of_criteria_reads_each_change_as_the_pull_request_does(
     end: End,
 ) -> None:
     """The verdict names the answer that waits for the owner next: his Yes or No on a change, or
-    Lem's question after his No, by the number of the change back; the flags and the fold's rows
+    Lem's question after his No, by the number of the change back, in the owner's look while it
+    waits; the flags and the fold's rows
     say not green of exactly the changes green gives a reason."""
     made = full(decisions=(STOP, HELP, *end.changes), asks=end.asks)
     seen = Seen(record=made, session=live())
@@ -366,7 +367,8 @@ def test_the_overview_of_criteria_reads_each_change_as_the_pull_request_does(
         )
         named = re.findall(r"criterion (\d+)", glance.verdict, re.IGNORECASE)
         assert set(named) == {str(end.verdict)}, "the follow question is not named"
-        assert glance.look == "you"
+    if end.verdict != ANSWERED_SAID:
+        assert glance.look == "you", "the answer that waits is not in the owner's look"
     reasons = green.changed(made)
     # A flag of a change opens no row; a breaker's and a decision's open theirs.
     changes = [flag for flag in glance.flags if flag.link is None]
