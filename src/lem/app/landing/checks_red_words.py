@@ -107,14 +107,15 @@ class End(msgspec.Struct, frozen=True, kw_only=True):
         ends = (end for end in (self, self.whole, self.kept) if end is not None)
         for end in ends:
             target = folder / end.name
-            if not target.exists():
-                end.make(target)
+            if end.made(target):
                 yield target
 
-    def make(self, target: Path) -> None:
-        """Write this end alone, whole or not at all, as the file `target`."""
+    def made(self, target: Path) -> bool:
+        """Write this end alone, whole, as the file `target` while no file has that name, and
+        say whether it did. The name is taken by a link (`files.write_new`), never after a
+        `Path.exists`, which takes a stop inside its `stat` for no file."""
         target.parent.mkdir(parents=True, exist_ok=True)
-        files.write_whole(target, self.words)
+        return files.write_new(target, self.words)
 
 
 def place_of(tests: Tests, index: int) -> int:

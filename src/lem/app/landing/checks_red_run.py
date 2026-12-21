@@ -201,12 +201,10 @@ class Side(msgspec.Struct, frozen=True, kw_only=True):
 
     def keep(self) -> None:
         """Write the file of each test that failed on this side with all it printed, as its
-        refusal names it, unless that file is there (`checks_red_words.End.written`)."""
+        refusal names it, unless that file is there (`checks_red_words.End.made`)."""
         failed = (end.kept for end in self.ends if end.kept is not None)
         for output in failed:
-            target = Path(output.name)
-            if not target.exists():
-                output.make(target)
+            output.made(Path(output.name))
 
     def heard(self, tests: Tests) -> Tests:
         """Each test with the file that keeps the end of what it printed on this side."""
