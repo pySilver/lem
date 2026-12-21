@@ -23,6 +23,7 @@ from lem.model.task import behind
 if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
+    from lem.records.task import Task
 
 
 class Waiting(NamedTuple):
@@ -71,13 +72,18 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
 
 def queued_words(world: World, seen: Seen, rows: Rows) -> str | None:
     """What a queued task with dependencies and no hold waits for, as `waits_for` says it,
-    for its card and its large card in place of the stored line, which can name a dependency
-    that landed since; None for any other task, or one whose turn was given."""
-    task = seen.record.task
-    if task.status != "queued" or not task.after or task.hold is not None:
+    for its card's line and its large card's head in place of the stored lines, which can name
+    a dependency that landed since; None for any other task, or one whose turn was given."""
+    if not queued_behind(seen.record.task):
         return None
     waiting = waits_for(world, seen, rows)
     return None if waiting is None else waiting.text
+
+
+def queued_behind(task: Task) -> bool:
+    """Whether `task` is queued behind other tasks with no hold, its turn given or not: its
+    read's first line then names tasks that may have ended since."""
+    return task.status == "queued" and bool(task.after) and task.hold is None
 
 
 def starts_after(world: World, seen: Seen) -> str:

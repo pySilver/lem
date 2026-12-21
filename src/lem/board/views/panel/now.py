@@ -1,14 +1,16 @@
 """The large card of a task's Overview (`board_task.now_card` on `main`): what it does now and
-who acts, its newest state's line (for a queued task, what it waits for as the header says it),
-what its investigation found, where the owner answers, the call to a breaker's document, the
-ways to the session and the Inbox, and the foot."""
+who acts, its newest state's line, what its investigation found, where the owner answers, the
+call to a breaker's document, the ways to the session and the Inbox, and the foot. A queued task
+that waits for another task or its turn has for its head what the header's "Waits for" says, and
+no newest state's line; a task queued behind others shows no first line of its read, since both
+lines can name a task that ended."""
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.now import Now
 from lem.board.views.panel import heads, lines, now_parts, shown, ways
 from lem.board.views.panel.answer import answer, dropped_before
-from lem.board.views.panel.waiting import queued_words
+from lem.board.views.panel.waiting import queued_behind, queued_words
 from lem.board.views.where import fixed_of, recovery
 from lem.model.landing import review_owed
 from lem.records.holds import BreakerHold, OwnerHold, Parked
@@ -26,16 +28,16 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
     """The large card of the task of `seen`, with its rows of what waits for the owner."""
     task = seen.record.task
     breaker = isinstance(task.hold, BreakerHold)
-    head = heads.now_head(seen, dropped_before(rows))
-    line = None if breaker else line_of(world, seen, rows, head)
+    queued = queued_words(world, seen, rows)
+    line = None if breaker or queued else shown.shown(seen.record) or None
     offered = () if breaker else ways_of(world, seen, rows, standing)
     return Now(
         look=standing.look,
         icon=standing.icon,
         live=standing.live,
-        opening=shown.opening(seen.record),
+        opening=None if queued_behind(task) else shown.opening(seen.record),
         who=now_parts.who_acts(standing, parked=isinstance(task.hold, Parked)),
-        head=head,
+        head=queued or heads.now_head(seen, dropped_before(rows)),
         shown=line,
         more=more_of(seen),
         found=now_parts.found(task.investigation),
@@ -45,15 +47,6 @@ def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
         ways=offered,
         foot=now_parts.foot(world, seen, standing),
     )
-
-
-def line_of(world: World, seen: Seen, rows: Rows, head: str) -> str | None:
-    """The large card's line: for a queued task, what it waits for as the header says it, left out
-    where the head says it already; else the newest state's line."""
-    queued = queued_words(world, seen, rows)
-    if queued is None:
-        return shown.shown(seen.record) or None
-    return None if queued == head else queued
 
 
 def more_of(seen: Seen) -> str | None:
