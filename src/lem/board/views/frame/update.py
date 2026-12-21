@@ -6,8 +6,9 @@ plugin is behind, one line for each such install; then the commands of the plan 
 the installs it leaves, and the confirm "Update to NUMBER", which names the release and the
 plan's digest that `lem update` checks at its start. With an app that is no Homebrew keg, or a
 list of installs that does not read, the board runs no step: the body gives the commands to run
-by hand and no confirm. When no install that read is behind and a list did not read, the body
-says that Lem cannot tell, and names each list, why, and the owner's next step.
+by hand and no confirm. Each list that did not read is named with why and the owner's next step,
+above the steps by hand; when no install that read is behind, the body says that Lem cannot
+tell.
 """
 
 from typing import TYPE_CHECKING
@@ -45,6 +46,7 @@ NO_KEG = (
     f"{BY_HAND}"
 )
 NO_STEP = "The update has no step to run: each install behind is left as it is."
+UNREAD = "The board cannot read every install of Lem, so it runs no step. These did not read:"
 
 
 def offered(offer: Offer | Unknown | None) -> Offered:
@@ -59,7 +61,7 @@ def offered(offer: Offer | Unknown | None) -> Offered:
 
 def ready(offer: Offer) -> Offered:
     """The overlay's body for an install behind: the notes, then the confirm, or the steps by
-    hand when the board runs no step."""
+    hand when the board runs no step, under each list that did not read."""
     plan = offer.plan
     target = plan.target
     head = Offered(
@@ -73,14 +75,12 @@ def ready(offer: Offer) -> Offered:
             Kept(name=one.name, why=one.why, command=one.command) for one in plan.left
         ),
     )
+    if offer.unread:
+        unread = tuple(map(unread_of, offer.unread))
+        listed = replace(head, said=UNREAD, unread=unread)
+        return by_hand(listed, plan, NO_KEG if plan.hand else BY_HAND)
     if plan.hand:
         return by_hand(head, plan, NO_KEG)
-    if offer.unread is not None:
-        unread = offer.unread
-        said = (
-            f"The update cannot read every install of Lem: {unread.why}; {unread.fix}."
-        )
-        return by_hand(head, plan, f"{said} {BY_HAND}")
     if not plan.steps:
         return replace(head, said=NO_STEP)
     return replace(
