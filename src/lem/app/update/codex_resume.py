@@ -19,15 +19,16 @@ RAN = frozenset(("done", "failed"))
 SYMPTOM = '"Hook failed" and "No such file or directory (os error 2)"'
 REMOVED = (
     "Codex removed the folder of Lem's old plugin, and a Codex conversation that was open "
-    f"during the update still runs its hooks from there: each of its turns shows {SYMPTOM}."
+    "during the update still runs its hooks from there."
 )
 MAY_HAVE = (
-    "Codex may have removed the folder of Lem's old plugin, and a Codex conversation that was "
-    f"open during the update may then show {SYMPTOM} at each of its turns. The owner brings "
-    "Lem in Codex right first, by the failed step's words or with lem update again."
+    "Codex may have removed the folder of Lem's old plugin, from which a Codex conversation "
+    "that was open during the update still runs its hooks. The owner brings Lem in Codex right "
+    "first, by the failed step's words or with lem update again."
 )
 FIX = (
-    "The fix: the owner quits that conversation, then runs `codex resume` in the folder where "
+    "If a Codex conversation that was open during the update shows "
+    f"{SYMPTOM} on every turn, the owner quits it, then runs `codex resume` in the folder where "
     "it was started, which lists the conversations of that folder, or `codex resume --last` "
     "for the newest one."
 )
@@ -41,7 +42,7 @@ def reinstall(target: str) -> str:
 
 def advice(run: Run) -> tuple[str, ...]:
     """The advice's lines for the run `run`: none when its step `codex plugin add lem@lem`
-    did not run, else the symptom, for a failed step the install first, and the fix."""
+    did not run, else why, for a failed step the install first, and the fix on its symptom."""
     command = reinstall(run.target or "")
     step = next(
         (one for one in run.steps if one.name == CODEX and one.command == command),

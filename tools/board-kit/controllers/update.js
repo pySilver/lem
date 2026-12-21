@@ -17,9 +17,13 @@
 // release already, and the old board waits for its merges), the board restarts on the new release
 // once its merges end, and the overlay says so while the old board answers with merges. The page
 // reloads only once every step ended done, a board answers as the new release and its notice rests
-// on the installs after the update (`noticed`). When no board answers for WAIT_MS, or the old board
-// still answers WAIT_MS after the overlay first saw it due to restart with no merge of its own, the
-// overlay says that the board did not restart and gives the command that starts it.
+// on the installs after the update (`noticed`). Once the run ended, the state's `advice` (what
+// `lem update` says of a Codex conversation that was open during it, app/update/codex_resume.py) shows
+// under the steps, after a failed step's words and the line of the stop; at a done end with advice the
+// page does not reload: the overlay keeps the advice in view and reloads the page when it closes. When
+// no board answers for WAIT_MS, or the old board still answers WAIT_MS after the overlay first saw it
+// due to restart with no merge of its own, the overlay says that the board did not restart and gives
+// the command that starts it.
 //
 // The overlay is permanent (data-turbo-permanent), so a push or a refresh of the page, which an
 // update's record moves, keeps what it shows. Its open state is data-js-open. While it is open, Escape
@@ -56,12 +60,14 @@ export default class extends Controller {
 
   connect () {
     // the attempt the overlay follows, the release it updates to, when it first saw the old board due
-    // to restart on that release, when a board last answered, and the timer of its next read
+    // to restart on that release, when a board last answered, the timer of its next read, and whether
+    // the page reloads when the overlay closes
     this.attempt = null
     this.target = null
     this.restartsFrom = null
     this.answeredAt = null
     this.timer = null
+    this.reloads = false
     this.onOpen = ev => {
       const button = ev.target instanceof Element ? ev.target.closest('[data-update-open]') : null
       if (button) { ev.preventDefault(); this.open() }
@@ -93,6 +99,7 @@ export default class extends Controller {
 
   close () {
     this.element.removeAttribute('data-js-open')
+    if (this.reloads) window.location.reload()
   }
 
   // a click beside the box closes it
@@ -180,12 +187,14 @@ export default class extends Controller {
       return false
     }
     const steps = run.steps ?? []
+    const advice = run.ended ? (state.advice ?? []) : []
     const failed = steps.some(step => stateOf(step) === 'failed')
     this.draw(run, steps)
     if (run.refusal) {
       // the update stopped: a click on Update again reads the body anew, with its confirm
       this.attempt = null
       this.line(failed ? 'The update stopped at the failed step. Update runs the steps of the installs still behind.' : `The update did not run: ${run.refusal.why}; ${run.refusal.fix}.`, true)
+      this.advise(advice)
       return false
     }
     const done = Boolean(run.ended) && steps.every(step => stateOf(step) === 'done')
@@ -194,7 +203,15 @@ export default class extends Controller {
     if (done && moved) {
       if (!state.noticed) {
         this.line(`Lem ${target} is in each place the update takes. The board reads them again.`)
+        this.advise(advice)
         return true
+      }
+      if (advice.length) {
+        // the advice stays in view: the page reloads when the overlay closes
+        this.line(`Lem ${target} is in each place the update takes. The page reloads when this panel closes.`)
+        this.advise(advice)
+        this.reloads = true
+        return false
       }
       this.line(`Lem ${target} is in each place the update takes. The page reloads.`)
       window.location.reload()
@@ -208,6 +225,7 @@ export default class extends Controller {
       else if (now - this.restartsFrom >= WAIT_MS) this.stalled()
       else this.line(`The board restarts on Lem ${target}.`)
     }
+    this.advise(advice)
     return true
   }
 
@@ -249,6 +267,16 @@ export default class extends Controller {
   // a line under the steps
   line (text, bad = false) {
     this.bodyTarget.append(made('p', bad ? 'up-said up-bad' : 'up-said', text))
+  }
+
+  // the lines of the advice on a Codex conversation under the steps, each a paragraph whose `NAME` parts
+  // are code
+  advise (lines) {
+    for (const text of lines) {
+      const said = made('p', 'up-said')
+      text.split('`').forEach((part, at) => said.append(at % 2 ? made('code', '', part) : part))
+      this.bodyTarget.append(said)
+    }
   }
 
   // no board answers, or the old one still does after the step of Lem's app with no merge

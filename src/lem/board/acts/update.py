@@ -7,8 +7,9 @@ release and digest shown, and return the attempt that started or holds the lock,
 start failed.
 
 The state read gives the last attempt, this server's release and the merges its hand-over waits
-for. Tell the overlay when the app step ended and when the sidebar knows the installs after the
-update (`release_look.Looker.caught_up`), so a reload shows the right notice.
+for. Tell the overlay when the app step ended, what `lem update` says of an open Codex
+conversation (`codex_resume.advice`), and when the sidebar knows the installs after the update
+(`release_look.Looker.caught_up`), so a reload shows the right notice.
 """
 
 from http import HTTPStatus
@@ -18,7 +19,7 @@ import msgspec
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import HTMLResponse, JSONResponse, Response
 
-from lem.app.update import offer, record
+from lem.app.update import codex_resume, offer, record
 from lem.board import listener, release_look
 from lem.board.acts import update_start
 from lem.board.duties.memory import MEMORY
@@ -51,6 +52,7 @@ class State(msgspec.Struct, frozen=True, kw_only=True):
     release: str
     merges: tuple[str, ...]
     brewed: bool
+    advice: tuple[str, ...]
     noticed: bool
 
 
@@ -83,7 +85,8 @@ async def confirmed(request: Request) -> Response:
 
 async def state_of(request: Request) -> Response:
     """The update's state: its record, this server's release, its merges, whether the step
-    of Lem's app ended done, and whether the notice rests on the installs after its end."""
+    of Lem's app ended done, the advice on Codex of its end, and whether the notice rests on
+    the installs after its end."""
     state = request.app.state
     run = await run_in_threadpool(record.read, state.home)
     noticed = False
@@ -95,6 +98,7 @@ async def state_of(request: Request) -> Response:
         release=release.running(),
         merges=tuple(sorted(MEMORY.merges())),
         brewed=brewed(run),
+        advice=() if run is None else codex_resume.advice(run),
         noticed=noticed,
     )
     return Response(msgspec.json.encode(found), media_type=JSON, headers=render.HEADERS)
