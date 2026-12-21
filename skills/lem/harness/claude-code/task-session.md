@@ -54,8 +54,9 @@ that root, each below a line `===== PATH =====`. It names no task and no time, s
 of one release and one root shares its bytes and one cache entry; Claude Code puts it at the end of
 the system prompt, and `--exclude-dynamic-system-prompt-sections` keeps the working folder, the
 environment, the memory paths and the git status out of it, so a commit between two launches keeps
-the cached prefix. The two flags come after `--model`, `--effort` and `--plugin-dir` (below), and
-the first prompt stays the transcript's first `user` record whole, as `claude_transcript.LAUNCH`
+the cached prefix. The two flags come after `--model`, `--effort` and `--plugin-dir` (below) and
+the `--allowedTools` reads of Lem's texts, which the example leaves out
+(`adapters/claude_checkouts.py:brief_reads`), and the first prompt stays the transcript's first `user` record whole, as `claude_transcript.LAUNCH`
 reads it (the probe of 2026-12-11, Claude Code 2.1.346, print mode).
 
 A launch writes the file only when
