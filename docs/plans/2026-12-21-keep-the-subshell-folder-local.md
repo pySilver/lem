@@ -16,10 +16,10 @@ Size: full, because the change touches the reader of the hook that guards where 
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
 
 4. A `cd` at the top level of the line, and one inside a double-quoted substitution, still give the same folders as before: from `/sample`, `cd docs && pwd` reads `pwd` in `/sample/docs`, and `cd docs && echo "$(cd plans && pwd)" && pwd` reads the inner `pwd` in `/sample/docs/plans` and the last `pwd` in `/sample/docs`.
-   - no test: the tester fills this line after its break check, as rule 2 of its rules says
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
 
 5. Every part of Lem that splits a line into commands still gets the same commands in the same order (`cd docs`, `cd plans`, `pwd`, `pwd` for `cd docs && (cd plans && pwd) && pwd`), and an escaped backtick or dollar sign inside double quotes stays plain text.
-   - no test: the tester fills this line after its break check, as rule 2 of its rules says
+   - no test: caught by test_lem_fence_runs_a_codex_workers_command_in_its_profile in `tests/contract/test_worker_profile.py`, run with `.venv/bin/python -I -B tests --level contract tests/contract/test_worker_profile.py`
 
 6. When the guard cannot tell which `(` a `)` closes, as in `(case x in a) cd plans;; esac); pwd`, it gives the `pwd` no folder and refuses a git change there with the existing fix, `git -C WORKTREE ...` (WORKTREE is the task's own worktree); a `case` in a line with no `( … )`, `$( … )` or backticks reads as before (`case x in a) pwd;; esac; cd docs; pwd` gives `/sample` and then `/sample/docs`).
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
