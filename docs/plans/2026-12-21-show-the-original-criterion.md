@@ -99,13 +99,14 @@ flowchart TD
    - The proof of criterion 4, whose code this task does not change: the diff shows that the wait
      path's sentences (the doubt paragraph of `plan-criteria.md`, step 6 of `stages/interview.md`
      and the `lem-panel` sentence while the criteria wait for the first approval) still name `lem
-     criteria rewrite` and its mark. Then the lines that draw the mark, in memory and with no
-     `.lem` state: a `Task` whose criteria hold the `Rewrite` record that
-     `model/criteria/rewrite_taken.py`, `taken`, writes, given to
-     `model/asks/rewrite_marks.py`, `marks_of`, with the rewritten criteria; quote the mark it
-     returns, `changed` with `Original: OLD SENTENCE` under it. A real `lem criteria rewrite` needs
-     the hold of the wait and a finished read of the text (`rewrite_taken.unread`), which only an
-     interview's path makes, so the proof does not run the command (question 7 of the plan talk).
+     criteria rewrite` and its mark. Then, in the throwaway repository, the task reaches the wait
+     as "A doubt" of `plan-criteria.md` makes it: the criteria in `criteria.md`, a finished read
+     of that text by the personas, and the hold of the wait for his yes. Then `lem criteria rewrite
+     SLUG --number N --was TEXT --now TEXT --by PERSONA`, which `app/criteria/rewrite.py`,
+     `making`, takes, and the page's marks, through `model/asks/criteria_pairs.py`, `marks_of`, or
+     the page itself; quote the mark, `changed` with `Original: OLD SENTENCE` under it. A task
+     with the `Rewrite` record alone shows no mark: `model/criteria/rewrites.py`, `binding`, needs
+     a read that ended before the rewrite (question 7 of the plan talk; decision 10, the gate).
    - Remove the two backlog files. `in-a-worker-s-seat-...-workspaces-write.md` is fixed on main
      by a84ea6d7d, which the ask's author checked; confirm that the commit is an ancestor of the
      branch. The commit that removes each file says in its message why it goes (this change, or
@@ -186,8 +187,8 @@ agreed with the criteria and the code):
    defender had no refutation. It held a second time and closed as a design choice: the plan's
    in-memory case against the reviewer's case (the hold and the finished read of "A doubt" of
    `plan-criteria.md`, then `lem criteria rewrite`, through `app/criteria/rewrite.py`, `making`,
-   then `model/asks/criteria_pairs.py`, `marks_of`). `stages/plan.md`, step 5, takes it after the
-   talk.
+   then `model/asks/criteria_pairs.py`, `marks_of`). After the talk the gate settled it as
+   checkable (`rewrites.binding`) and took the reviewer's case, decision 10, which task 1 now holds.
 
 Mechanisms the repairs added, each with the decision it sits on and the reviewer's word:
 
@@ -200,4 +201,4 @@ No question was raised after the first turn. No addition was refused as unpriced
 
 What changed in the plan, all in task 1: the `plan-criteria.md` bullet (questions 3, 4 and 5), the
 Decisions bullet of the `--why` (question 5), the proof of criterion 1 (question 2), the proof of
-criterion 4 (question 7), and the removal of the two items with a decision for each (question 6).
+criterion 4 (question 7, then decision 10), and the removal of the two items with a decision for each (question 6).
