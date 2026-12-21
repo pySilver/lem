@@ -26,8 +26,9 @@ type Part = list[Word]
 # A simple command, with the shell code inside each of its double-quoted words that holds some.
 type Coded = tuple[Part, list[str]]
 # Where a command runs: the number of each child shell open around it, outermost first (none in
-# the line's own shell), or None in a line whose child shells do not pair; and the number of the
-# substitution that a `$(` or a backtick right after its words opens, 0 for none.
+# the line's own shell), or None from the command that the first mark of a line whose child
+# shells do not pair ends on; and the number of the substitution that a `$(` or a backtick right
+# after its words opens, 0 for none.
 type Scope = tuple[tuple[int, ...] | None, int]
 # A simple command of `Scan`, with its code in double quotes and its `Scope`.
 type Run = tuple[Part, list[str], Scope]
