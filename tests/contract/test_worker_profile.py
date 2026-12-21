@@ -7,6 +7,7 @@ repository with two linked worktrees under `.lem/worktrees/`, as Lem makes them.
 runs no model. A case skips where no `codex` is on the PATH.
 """
 
+import os
 import shlex
 import shutil
 import subprocess
@@ -18,7 +19,7 @@ import pytest
 
 from fakes.command import lem
 from fakes.repo import RealRepo, git_env, run_git
-from lem.adapters import seat_profile
+from lem.adapters import seat_profile, tool_versions
 from lem.cli.seat import run as seat_cli
 from lem.kernel.errors import Refusal
 from lem.store import places
@@ -140,6 +141,35 @@ class Tool(NamedTuple):
     own: str
     folders: tuple[int, int] | None = None
     line: str = "cd a && {word} test && cd ../b && {word} test"
+
+
+# Where a fake manager's versions keep the commands it names.
+VERSION = "home/versions/1/bin"
+MISE = "home/.local/share/mise/shims"
+PYENV = "home/.pyenv/shims"
+VENV = "tree/.venv/bin"
+PLACED = "its own command"
+PATH_NAMED = ".venv/bin/pytest"
+
+
+class Lookup(NamedTuple):
+    """A worker's test line that the session's lookup reads in this process, before any run:
+    the PATH's folders under the case's folder, in order, each with its commands; the manager of
+    their shims, the commands it names in `VERSION`, and its shell code for any other; the line;
+    and a text of the `worker-tool` refusal, or, for a line that runs, the file each word gets."""
+
+    path: tuple[tuple[str, str], ...]
+    manager: str
+    names: str
+    line: str
+    refused: str | None
+    gets: tuple[tuple[str, str], ...] = ()
+    says: str = 'echo "$2 is not installed" >&2; exit 1'
+
+
+def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup:
+    """A line refused before its lookup, with mise's shims giving `npm`."""
+    return Lookup((*path, (MISE, "npm")), "mise", "npm", line, refused)
 
 
 @pytest.mark.parametrize(
@@ -315,11 +345,163 @@ class Tool(NamedTuple):
             ),
             id="and-on-next-line-after-cd",
         ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((VENV, "python"), (PYENV, "python pytest")),
+                "pyenv",
+                "python pytest",
+                "python -m unittest && pytest",
+                ".venv/bin/python",
+            ),
+            id="venv-before-shims",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((VENV, "python"), (PYENV, "python pytest")),
+                "pyenv",
+                "python pytest",
+                "pytest && python -m unittest",
+                ".venv/bin/python",
+            ),
+            id="venv-before-shims-other-order",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((PYENV, "python"), (VENV, "python pytest")),
+                "pyenv",
+                "python",
+                "python -m unittest && pytest",
+                None,
+                (("python", VERSION), ("pytest", VENV)),
+            ),
+            id="shims-before-venv",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((MISE, "npm"),),
+                "mise",
+                "npm",
+                "cd a && npm test",
+                None,
+                (("npm", VERSION),),
+            ),
+            id="plain-cd",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((MISE, "pnpm"),),
+                "mise",
+                "",
+                "npm test",
+                "are not trusted",
+                says="echo 'mise ERROR Config files in .mise.toml are not trusted.' >&2; exit 1",
+            ),
+            id="lookup-not-trusted",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((MISE, "npm"),),
+                "mise",
+                "",
+                "npm test",
+                "no answer in 1 s",
+                says="exec sleep 5",
+            ),
+            id="lookup-timed-out",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                (("home/.volta/bin", "npm"),),
+                "volta",
+                "",
+                "npm test",
+                "Lem does not ask it",
+                says="touch fetched; exit 1",
+            ),
+            id="volta-not-asked",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                (("home/.cargo/bin", "rustup cargo"),),
+                "rustup",
+                "",
+                "cargo test",
+                "could not download",
+                says=(
+                    'if [ "$RUSTUP_AUTO_INSTALL$RUSTUP_DIST_SERVER" = 0http://127.0.0.1:9 ]; '
+                    'then echo "error: could not download the toolchain" >&2; exit 1; fi; '
+                    "touch fetched; exit 1"
+                ),
+            ),
+            id="rustup-no-download",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "cd -- a && npm test", PLACED),
+            id="cd-double-dash",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "cd a >/dev/null && npm test", PLACED),
+            id="cd-redirected",
+        ),
+        pytest.param(
+            "fence", True, lookup((), "cd gone && npm test", PLACED), id="cd-missing"
+        ),
+        pytest.param(
+            "fence", True, lookup((), "pushd a && npm test", PLACED), id="pushd"
+        ),
+        pytest.param("fence", True, lookup((), "popd; npm test", PLACED), id="popd"),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "bash -c 'source .venv/bin/activate && pytest -q'", PATH_NAMED),
+            id="source-activate",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), ". .venv/bin/activate && pytest -q", PATH_NAMED),
+            id="dot-activate",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "export PATH=$PWD/.venv/bin:$PATH && pytest -q", PATH_NAMED),
+            id="export-path",
+        ),
     ],
 )
 def test_lem_fence_runs_a_codex_workers_command_in_its_profile(
-    tmp_path: Path, gate: str, tool: Tool | None, *, handed_over: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    gate: str,
+    tool: Tool | Lookup | None,
+    *,
+    handed_over: bool,
 ) -> None:
+    if isinstance(tool, Lookup):
+        monkeypatch.setattr(tool_versions, "LIMIT", 1)
+        looks_up(tmp_path, tool)
+        return
     if tool is not None:
         runs_only_the_named_version(tmp_path, gate, tool)
         return
@@ -495,3 +677,47 @@ def runs_each_folder_on_its_version(
     assert refusal["code"] == "worker-tool", refusal
     assert word in f"{refusal['why']} {refusal['fix']}", refusal
     assert not (tree / "ran.txt").exists()
+
+
+def looks_up(tmp_path: Path, case: Lookup) -> None:
+    """The session's lookup of `case` in a throwaway tree, with stand-ins for each command and
+    the manager: each word gets the file of `gets`, or the line is refused with `worker-tool`
+    and a fix that offers no install; no manager downloads (`fetched`)."""
+    tree = tmp_path / "tree"
+    (tree / "a").mkdir(parents=True)
+    tools = tmp_path / "tools"
+    held = [folder for folder, words in case.path if case.manager in words.split()]
+    script = tmp_path / (held[0] if held else "tools") / case.manager
+    for folder, words in case.path:
+        for word in words.split():
+            command = tmp_path / folder / word
+            if held and folder == held[0] and word != case.manager:
+                command.parent.mkdir(parents=True, exist_ok=True)
+                command.symlink_to(script)
+            elif word != case.manager:
+                fake(command, f"printf '%s\\n' {shlex.quote(str(command.parent))}")
+    version = tmp_path / VERSION
+    for word in case.names.split():
+        fake(version / word, "true")
+    arms = "|".join(case.names.split()) or "''"
+    fake(
+        script,
+        f'if [ "$1" = which ]; then case "$2" in {arms}) '
+        f"printf '%s\\n' {shlex.quote(str(version))}/\"$2\"; exit 0 ;; esac; fi\n{case.says}",
+    )
+    folders = [str(tmp_path / folder) for folder, _ in case.path]
+    search = os.pathsep.join((*folders, str(tools), "/usr/bin", "/bin"))
+    environ = {"PATH": search, "HOME": str(tmp_path / "home")}
+    if case.refused is None:
+        final = tool_versions.search_path([case.line], environ, tree, tree)
+        for word, folder in case.gets:
+            assert shutil.which(word, path=final) == str(tmp_path / folder / word), (
+                final
+            )
+    else:
+        with pytest.raises(Refusal) as refused:
+            tool_versions.search_path([case.line], environ, tree, tree)
+        said = f"{refused.value.why} {refused.value.fix}"
+        assert refused.value.code == "worker-tool", said
+        assert case.refused in said and "install" not in refused.value.fix, said
+    assert not (tree / "fetched").exists()

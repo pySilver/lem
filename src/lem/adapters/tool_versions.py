@@ -3,26 +3,27 @@
 A PATH that gives a manager's shims or proxies (mise, pyenv, rbenv, Volta, rustup) leaves the
 version to the shim, which reads the manager's own folder and settings; the sandbox of the test
 grants neither (`test_sandbox`). So the session asks the manager, outside the sandbox, with the
-developer's environment and in the folder where the part runs, which file it runs for each
-command word of the test, and puts that file's folder first on the test's PATH, whose versions
-the sandbox grants. `part_folders` gives the words and their folders, and refuses a line whose
-`cd` it cannot place. A word that only a shim folder could give and that no manager names
-refuses the test before it waits, so nothing runs; so does a line whose one PATH gives a word
-the file of another version than its folder's manager named (`cd a && npm test && cd ../b &&
-npm test` with two Node versions), since the shell runs that file in every part.
+developer's environment and in the folder where the part runs (`part_folders`), which file it
+runs for each command word, and puts that file's folder first on the test's PATH, whose versions
+the sandbox grants. One rule then holds for every word: on that PATH it gets the file that the
+developer's PATH gives it, or its manager's answer when that file is a shim; else the test is
+refused before it waits. A lookup only reads: Volta's `which` may fetch a version, so Volta is
+never asked, and rustup is asked with its downloads off. A lookup that fails is named with its
+cause, and the fix offers an install only where the manager says the version is not installed.
 """
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from lem.adapters import part_folders
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
 type Asked = part_folders.Asked
 type Shim = tuple[Path, str]
@@ -37,8 +38,33 @@ SHIMS = (
     (".cargo/bin", "rustup"),
 )
 RUSTUP = "rustup"
+VOLTA = "volta"
+CODE = "worker-tool"
+# rustup's settings for a lookup with no download: no install of a missing toolchain, and a
+# server that refuses each connection, for a rustup that predates the first (from rustup's
+# documented settings; no rustup runs on the Mac this was built on, 2026-12-21).
+NO_DOWNLOAD = (
+    ("RUSTUP_AUTO_INSTALL", "0"),
+    ("RUSTUP_DIST_SERVER", "http://127.0.0.1:9"),
+    ("RUSTUP_UPDATE_ROOT", "http://127.0.0.1:9"),
+)
 # A manager's answer in seconds, at most: a guess, since a `which` reads files only.
 LIMIT = 30
+# What a manager's lookup says when no installed version gives the word: mise's answer, for a
+# configured version that is not installed too (mise 2026.9.11, 2026-12-21), and the answer of
+# pyenv, rbenv and rustup for a version that is not installed (from their sources, not run here).
+NONE = re.compile(r"is not a mise bin|is not installed")
+ERROR = re.compile("error", re.IGNORECASE)
+
+
+class Wanted(NamedTuple):
+    """A command word, the folder its part runs in, the file the developer's shell would run
+    for it there, and whether a manager named that file."""
+
+    word: str
+    folder: Path
+    runs: Path
+    named: bool
 
 
 def search_path(
@@ -46,47 +72,50 @@ def search_path(
 ) -> str:
     """The test's PATH: the folder of each version a manager names for a word of `command`
     run from `start` in the tree `root`, then the PATH of `environ`; Refusal `worker-tool`
-    when a word reaches only shims whose managers name no installed version, when the PATH
-    would give a part another version than the one named for it, or for an unplaced `cd`."""
+    when a lookup names no version or fails, when that PATH would give a word another file
+    than the developer's shell, or for a `cd` or a change of the PATH it cannot place."""
     search = environ.get("PATH", "")
     shims = shims_of(search)
     if not shims:
         return search
-    words = part_folders.asked(command, start, root.resolve())
-    return os.pathsep.join((*named(words, shims, environ), search))
+    asked = part_folders.asked(command, start, root.resolve())
+    wanted = wanted_in(asked, shims, environ)
+    final = os.pathsep.join((*named_folders(wanted), search))
+    same_files(wanted, final)
+    return final
 
 
-def named(
-    words: Iterator[Asked], shims: list[Shim], environ: Mapping[str, str]
-) -> dict[str, None]:
-    """The folder of each version that a manager names for `words`, once each, in order;
-    Refusal `worker-tool` when one PATH cannot give each word the version named for it."""
-    found = [(*each, version_of(*each, shims, environ)) for each in words]
-    first: dict[str, Asked] = {}
-    for word, folder, version in found:
-        if version:
-            first.setdefault(version, (word, folder))
-    for word, folder, version in found:
-        if version:
-            one_version((word, folder), version, first)
-    return dict.fromkeys(first)
+def wanted_in(
+    asked: Iterable[Asked], shims: list[Shim], environ: Mapping[str, str]
+) -> list[Wanted]:
+    """The file that the developer's shell runs for each word of `asked` that it runs a file
+    for, in order."""
+    found = (wanted_of(word, folder, shims, environ) for word, folder in asked)
+    return [each for each in found if each is not None]
 
 
-def one_version(asked_for: Asked, version: str, first: dict[str, Asked]) -> None:
-    """Refusal `worker-tool` when the folder that the PATH of `first` gives the word of
-    `asked_for` first is not `version`, the one its manager named: the shell runs one file for
-    a word in the whole line, so a part that needs another version would run the wrong one."""
-    word, folder = asked_for
-    taken = shutil.which(word, path=os.pathsep.join(first))
-    if taken is None or str(Path(taken).parent) == version:
-        return
-    other, there = first[str(Path(taken).parent)]
-    raise Refusal(
-        "worker-tool",
-        f"{word} in {folder} needs {version}, and the one PATH of the command gives "
-        f"{taken} first, which was named for {other} in {there}",
-        f"run the part in {there} and the part in {folder} each as its own command",
-    )
+def named_folders(wanted: list[Wanted]) -> list[str]:
+    """The folder of each file of `wanted` that a manager named, once each, in order."""
+    folders = (each.runs.parent for each in wanted if each.named)
+    return list(dict.fromkeys(map(str, folders)))
+
+
+def same_files(wanted: list[Wanted], final: str) -> None:
+    """Refusal `worker-tool` when the PATH `final` gives a word of `wanted` another file than
+    the one its shell would run: a folder named for another word comes first."""
+    for each in wanted:
+        taken = shutil.which(each.word, path=final)
+        if taken is not None and Path(taken) == each.runs:
+            continue
+        shown = each.runs
+        if shown.is_relative_to(each.folder):
+            shown = shown.relative_to(each.folder)
+        raise Refusal(
+            CODE,
+            f"{each.word} in {each.folder} would run {taken}, not {each.runs}, since the PATH "
+            "of the test puts first the version folders that the line's other commands need",
+            f"name {each.word} by its path, as {shown}, or run each command as its own test",
+        )
 
 
 def shims_of(search: str) -> list[Shim]:
@@ -108,91 +137,138 @@ def manager_of(folder: Path) -> str | None:
     return None
 
 
-def version_of(
+def wanted_of(
     word: str, folder: Path, shims: list[Shim], environ: Mapping[str, str]
-) -> str | None:
-    """The folder of the file that a manager names for `word` in `folder`; None when the
-    word reaches no shim: a path, the shell's own word, or a file outside a shim folder."""
+) -> Wanted | None:
+    """The file the developer's shell runs for `word` in `folder`: the one its PATH gives, or
+    a manager's answer for a shim, or for a word the PATH does not find while shims are on it;
+    None for a path, the shell's own word, or a word the shell would not find either."""
     if "/" in word:
         return None
-    managers = managers_of(word, folder, shims, environ)
+    found = shutil.which(word, path=environ.get("PATH", ""))
+    if found is None:
+        if shell_word(word, folder, environ):
+            return None
+        managers = list(dict.fromkeys(name for _, name in shims))
+        return Wanted(word, folder, answer(word, folder, managers, environ), named=True)
+    located = Path(found)
+    managers = [name for shim, name in shims if proxied(located, shim, name)]
+    if managers:
+        return Wanted(word, folder, answer(word, folder, managers, environ), named=True)
+    return Wanted(word, folder, located, named=False)
+
+
+def proxied(located: Path, shim: Path, name: str) -> bool:
+    """Whether the file `located` is a shim of `name` in the shim folder `shim`: not the
+    manager itself, and in Cargo's bin one of rustup's proxies, which are rustup's own file."""
+    if located.parent != shim or located.name == name:
+        return False
+    return name != RUSTUP or located.samefile(shim / RUSTUP)
+
+
+def answer(
+    word: str, folder: Path, managers: list[str], environ: Mapping[str, str]
+) -> Path:
+    """The file that the first of `managers` to name one runs for `word` in `folder`; Refusal
+    `worker-tool` with the first lookup that failed, else with the first manager's fix."""
+    failed: list[Refusal] = []
     for name in managers:
-        answer = which(name, word, folder, environ)
-        if answer:
-            return str(answer.parent)
-    if not managers:
-        return None
+        looked = which(name, word, folder, environ)
+        if isinstance(looked, Path):
+            return looked
+        if looked is not None:
+            failed.append(looked)
+    if failed:
+        raise failed[0]
     first = managers[0]
     raise Refusal(
-        "worker-tool",
+        CODE,
         f"{first} names no installed version for {word} in {folder}",
         f"set the tool that gives {word} in the project's or your own {first} settings, "
         f"then run {first} install there",
     )
 
 
-def managers_of(
-    word: str, folder: Path, shims: list[Shim], environ: Mapping[str, str]
-) -> list[str]:
-    """The managers to ask for `word`: the one of the shim folder where the PATH finds it,
-    or, when the PATH finds no file and the shell has no word of its own by that name, the
-    manager of each shim folder, in the PATH's order."""
-    found = shutil.which(word, path=environ.get("PATH", ""))
-    if found is None:
-        if shell_word(word, folder, environ):
-            return []
-        return list(dict.fromkeys(name for _, name in shims))
-    located = Path(found)
-    return [
-        name
-        for shim, name in shims
-        if shim == located.parent and proxied(located, shim, name)
-    ]
-
-
-def proxied(located: Path, shim: Path, name: str) -> bool:
-    """Whether the file `located` in the shim folder `shim` is a shim of `name`: not the
-    manager itself, and in Cargo's bin one of rustup's proxies, which are rustup's own file."""
-    if located.name == name:
-        return False
-    return name != RUSTUP or located.samefile(shim / RUSTUP)
-
-
 def shell_word(word: str, folder: Path, environ: Mapping[str, str]) -> bool:
     """Whether the shell names `word` as its own, a builtin such as `cd` or a keyword."""
-    ran = subprocess.run(
-        ["/bin/sh", "-c", 'command -v "$1"', "sh", word],
-        cwd=folder,
-        env=dict(environ),
-        capture_output=True,
-        check=False,
-        timeout=LIMIT,
-    )
+    asked = ["/bin/sh", "-c", 'command -v "$1"', "sh", word]
+    try:
+        ran = subprocess.run(
+            asked,
+            cwd=folder,
+            env=dict(environ),
+            capture_output=True,
+            check=False,
+            timeout=LIMIT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise failure(f"command -v {word}", folder, cause_of(error)) from error
     return ran.returncode == 0
 
 
 def which(
     name: str, word: str, folder: Path, environ: Mapping[str, str]
-) -> Path | None:
-    """The file that the manager `name` runs for `word` in `folder` (`mise which npm`), which
-    installs nothing and writes no file; None when it names none or is not on the PATH."""
+) -> Path | Refusal | None:
+    """The file that the manager `name` runs for `word` in `folder` (`mise which npm`); None
+    when the manager says no installed version gives it, or is not on the PATH; the refusal
+    that names the lookup and its cause when it fails, or cannot read with no download."""
+    said = f"{name} which {word}"
+    if name == VOLTA:
+        return Refusal(
+            CODE,
+            f"Volta's lookup `{said}` in {folder} may fetch and install a version, and Volta "
+            "has no lookup that only reads, so Lem does not ask it",
+            f"run `{said}` in {folder} yourself, then put the folder it prints first on the "
+            "PATH of the call",
+        )
     program = shutil.which(name, path=environ.get("PATH", ""))
     if program is None:
         return None
+    quiet = dict(NO_DOWNLOAD) if name == RUSTUP else {}
     try:
         ran = subprocess.run(
             [program, "which", word],
             cwd=folder,
-            env=dict(environ),
+            env={**environ, **quiet},
             capture_output=True,
             text=True,
+            errors="replace",
             check=False,
             timeout=LIMIT,
         )
-    except subprocess.TimeoutExpired:
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return failure(said, folder, cause_of(error))
+    return answered(ran, said, folder)
+
+
+def answered(
+    ran: subprocess.CompletedProcess[str], said: str, folder: Path
+) -> Path | Refusal | None:
+    """The file a lookup's output names; None when it says no installed version gives the
+    word; else the refusal that names the lookup and the first error line it printed."""
+    if ran.returncode and NONE.search(ran.stderr):
         return None
     lines = ran.stdout.strip().splitlines()
-    if ran.returncode or not lines:
-        return None
-    answer = Path(lines[-1])
-    return answer if answer.is_absolute() and answer.is_file() else None
+    named = Path(lines[-1]) if lines else None
+    if not ran.returncode and named and named.is_absolute() and named.is_file():
+        return named
+    said_back = ran.stderr.strip().splitlines() + lines
+    said_back.append(f"exit {ran.returncode} with no file named")
+    cause = next(filter(ERROR.search, said_back), said_back[0])
+    return failure(said, folder, cause)
+
+
+def cause_of(error: OSError | subprocess.TimeoutExpired) -> str:
+    """What stopped a lookup: no answer in its time, or the system's error."""
+    if isinstance(error, subprocess.TimeoutExpired):
+        return f"no answer in {LIMIT} s"
+    return str(error)
+
+
+def failure(said: str, folder: Path, cause: str) -> Refusal:
+    """The refusal of a lookup `said` in `folder` that failed for `cause`."""
+    return Refusal(
+        CODE,
+        f"the lookup `{said}` in {folder} failed: {cause}",
+        f"run `{said}` in {folder}, set right what it says, then hand the test over again",
+    )

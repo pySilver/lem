@@ -431,10 +431,11 @@ last run that passed.
 
    `## Looked at`, on both tracks and only when `report.md` has such a line: its lines `Looked at
    by the session` and `Pictures taken by the session`, each check you found blocked with its
-   reason, and a refusal `worker-tool` whose version manager names no installed version, with its
-   fix (`prompts/session.md`, "When a worker cannot read its brief or run a check"); never the
-   refusal of a command that needs two versions of one tool or holds a `cd` that Lem cannot
-   place, whose fix went back to the worker. A
+   reason, and a refusal `worker-tool` whose version manager names no installed version, or whose
+   lookup failed or would fetch, with its fix (`prompts/session.md`, "When a worker cannot read
+   its brief or run a check"); never the refusal of a command that would run another file for a
+   word, or holds a `cd` or a change of the PATH that Lem cannot place, whose fix went back to the
+   worker. A
    task with none of these lines, as a task that changes no page and has no such refusal, writes no
    such heading.
 

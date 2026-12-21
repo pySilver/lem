@@ -1,17 +1,18 @@
 """The folder that the shell runs each command of a test's line in, for the manager's question.
 
 The words are those of each part of the line and of a literal shell wrapper's text
-(`test_runs.runs`). A part after a literal `cd DIR` inside the tree runs in DIR, but only in the
-shell that ran the `cd`: a subshell `( ... )`, `$( ... )` or between backquotes gives back the
-folder it started in at its end, and a wrapper's text starts in the wrapper's folder and moves no
-part after it. A `cd` that this reading cannot place for certain refuses the line: one beside a
-pipe or after `||`, one in a line with a compound command (`if`, `{`, `case`, a loop) or a `&`,
-and one after `&&` that a part follows once its list ended, in its shell or in a subshell opened
-after that, since only the commands before it tell whether the shell ran it. A newline right after
-`&&`, `||` or `|` goes on with the list, as the shell reads it.
+(`test_runs.runs`). A part after a plain `cd DIR`, one word to a folder inside the tree, runs in
+DIR, but only in the shell that ran the `cd`: a subshell gives back its folder at its end, and a
+wrapper's text moves no part after it. A `cd` that this reading cannot place for certain refuses
+the line: any other `cd`, `pushd` or `popd`, one beside a pipe or after `||`, one in a line with a
+compound command or a `&`, and one after `&&` that a part follows once its list ended. So does a
+part that changes the PATH (`source`, `.`, a word `PATH=`), since the shell alone can tell which
+file a later word then runs. A newline right after `&&`, `||` or `|` goes on with the list.
 """
 
 import itertools
+import os
+import re
 import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -25,8 +26,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
 type Asked = tuple[str, Path]
-# Where the test starts and the tree under test, which a `cd` may not leave.
-type Tree = tuple[Path, Path]
 # Where a cut of a line starts (`&&`, `|`, `(` and the rest of `shell_parts.TOKEN`), and its text.
 type Cut = tuple[int, str]
 # Where the part before a part starts, and where that part starts.
@@ -73,6 +72,10 @@ COMPOUNDS = frozenset(
 )
 # What makes the folder of a `cd` unknown before the shell runs it.
 UNKNOWN = frozenset("$`")
+# The words besides `cd` that move the folder of their shell, and those that may change its PATH.
+MOVES = frozenset(("pushd", "popd"))
+SOURCES = frozenset(("source", "."))
+SETS_PATH = re.compile(r"PATH\+?=")
 
 
 class Opened(msgspec.Struct):
@@ -89,11 +92,11 @@ class Shell:
     """The folder of the line's shell and of each subshell open at a point of the line; with
     `loose`, the line holds a compound command or a `&`, and no `cd` in it can be placed."""
 
-    def __init__(self, line: str, here: Path, tree: Tree, *, loose: bool) -> None:
+    def __init__(self, line: str, here: Path, root: Path, *, loose: bool) -> None:
         self.line = line
         self.start = here
         self.opened = [Opened("", here)]
-        self.tree = tree
+        self.root = root
         self.loose = loose
 
     @property
@@ -103,15 +106,16 @@ class Shell:
 
     def place(self, row: Placed) -> Path | None:
         """The folder the part of `row` runs in; None for a `cd`, which moves the folder of
-        its shell; Refusal `worker-tool` where this reading cannot place it."""
+        its shell; Refusal `worker-tool` where this reading cannot place it, or for a part that
+        may change the PATH."""
         part, before, after = row
         for cut in before:
             self.cut(cut)
         self.unended()
-        args = cd_args(test_runs.program(test_runs.words_of(part)))
-        if args is None:
+        run = moving(test_runs.words_of(part), self)
+        if run[:1] != [CD]:
             return self.here
-        self.cd(args, before[-1:], after)
+        self.cd(run[1:], before[-1:], after)
         return None
 
     def unended(self) -> None:
@@ -138,9 +142,12 @@ class Shell:
         if self.loose or LOOSE.intersection(before) or after == PIPE:
             raise self.unplaced(said)
         top = self.opened[-1]
+        folder = moved(args, top.here, self.root)
+        if folder is None:
+            raise self.unplaced(said)
         if before == [AND]:
             top.maybe = said
-        top.here = moved(args, top.here, self.tree)
+        top.here = folder
 
     def unplaced(self, cd: str) -> Refusal:
         """The refusal of a line whose `cd` moves the parts after it into a folder that only the
@@ -153,35 +160,53 @@ class Shell:
         )
 
 
+def moving(words: list[str], shell: Shell) -> list[str]:
+    """`words` from the command they run on, past a compound command's words; Refusal
+    `worker-tool` for `pushd` or `popd`, and for a part that may change the PATH of the shell."""
+    run = list(itertools.dropwhile(COMPOUNDS.__contains__, test_runs.program(words)))
+    if MOVES.intersection(run[:1]):
+        raise shell.unplaced(shlex.join(run))
+    sets_path = any(map(SETS_PATH.match, words))
+    if SOURCES.isdisjoint(run[:1]) and not sets_path:
+        return run
+    raise Refusal(
+        "worker-tool",
+        f"`{shlex.join(words)}` in `{shell.line}`, run in {shell.start}, may change the PATH "
+        "of the parts after it, and only the shell can tell which file their words then run",
+        "name each command by its path, such as `.venv/bin/pytest` for the project's "
+        "virtual environment, in place of a change of the PATH in the line",
+    )
+
+
 def asked(command: Sequence[str], start: Path, root: Path) -> Iterator[Asked]:
     """Each command word of `command`, with the folder its part runs in. One word is a line for
     the shell, as the run gives it to `/bin/sh -c`; more are the program's own words."""
     single = len(command) == 1
     line = command[0] if single else shlex.join(command)
-    return iter(walked(line, start, (start, root), outer=True))
+    return iter(walked(line, start, root, outer=True))
 
 
-def walked(line: str, here: Path, tree: Tree, *, outer: bool) -> list[Asked]:
+def walked(line: str, here: Path, root: Path, *, outer: bool) -> list[Asked]:
     """The command word of each part of `line` that is no `cd`, with its folder from `here`;
     with `outer`, also those of a literal shell wrapper's text, from the wrapper's folder."""
     words: list[Asked] = []
-    for part, folder in folders(line, here, tree):
+    for part, folder in folders(line, here, root):
         run = test_runs.program(test_runs.words_of(part))
         if run:
             words.append((run[0], folder))
         text = wrapped(line, part) if outer else None
         if text is not None:
-            words.extend(walked(text, folder, tree, outer=False))
+            words.extend(walked(text, folder, root, outer=False))
     return words
 
 
 def folders(
-    line: str, here: Path, tree: Tree
+    line: str, here: Path, root: Path
 ) -> Iterator[tuple[shell_parts.Part, Path]]:
     """Each part of `line` that is no `cd`, with the folder the shell runs it in from `here`;
-    Refusal `worker-tool` for a `cd` that this reading cannot place."""
+    Refusal `worker-tool` for a `cd` that this reading cannot place, or a change of the PATH."""
     rows = placed(line)
-    shell = Shell(line, here, tree, loose=compound(line, rows))
+    shell = Shell(line, here, root, loose=compound(line, rows))
     for row in rows:
         folder = shell.place(row)
         if folder is not None:
@@ -249,13 +274,6 @@ def compound(line: str, rows: list[Placed]) -> bool:
     return BACKGROUND in cuts or not COMPOUNDS.isdisjoint(heads)
 
 
-def cd_args(run: list[str]) -> list[str] | None:
-    """The words after `cd` when `run` is a `cd`, past `{`, `if`, `then` and the other words of
-    a compound command; None for another command."""
-    rest = list(itertools.dropwhile(COMPOUNDS.__contains__, run))
-    return rest[1:] if rest[:1] == [CD] else None
-
-
 def wrapped(line: str, part: shell_parts.Part) -> str | None:
     """The command text of the literal shell wrapper that `part` of `line` runs; None when it
     runs none, or its text is opaque (`test_runs.text_parts`)."""
@@ -265,11 +283,15 @@ def wrapped(line: str, part: shell_parts.Part) -> str | None:
     return None if text is None or test_runs.OPAQUE.search(text) else text
 
 
-def moved(args: list[str], here: Path, tree: Tree) -> Path:
-    """The folder `cd ARGS` moves to from `here`; the start when the shell alone can tell it,
-    or when it is outside the tree."""
-    start, root = tree
-    if len(args) != 1 or UNKNOWN.intersection(args[0]):
-        return start
-    target = (here / args[0]).resolve()
-    return target if target.is_dir() and target.is_relative_to(root) else start
+def moved(args: list[str], here: Path, root: Path) -> Path | None:
+    """The folder a plain `cd DIR` moves to from `here`, by the path as the shell keeps it (`..`
+    takes back a link's own name); None for any other `cd`, or a DIR that is no folder inside the
+    tree `root`, where only the shell can tell the folder."""
+    if len(args) != 1:
+        return None
+    named = args[0]
+    if named.startswith("-") or UNKNOWN.intersection(named):
+        return None
+    target = Path(os.path.normpath(here / named))
+    inside = target.resolve().is_relative_to(root)
+    return target if target.is_dir() and inside else None
