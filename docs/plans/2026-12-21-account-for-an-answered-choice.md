@@ -86,3 +86,32 @@ flowchart TD
 
 - A real Plannotator Inbox: the cases use the test Inbox (`tests/fakes/plannotator.py`) and disposable records, as the ask asks.
 - A free-text answer with no option after the session is gone: the take does not record it (`took_inbox.held_of` keeps it for a session), the row goes on asking for a pick, and his words stay in the Inbox; no case checks a reader of such words, since this task adds none.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model GPT 6.3 Astra, effort high, as its pane's status line showed them; the seat `codex/gpt-6.3-astra:high` from `.lem/settings.local.toml` (this machine's choice), no stand-in. Another family than the defender's.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The say-back agreed with the criteria and the code (`asks.needs`, `waiting.choice_rows`, `where.CHOICE`): no question 1. The list, as the reviewer gave it:
+
+2. What proves that the session ended. **Design choice.** The repair (commit 7ddad2ca6) added the rule "a session is gone only when Lem no longer counts it as the carrier" with `Session.gone`, at the cause; the reviewer then showed that its formula, `entry is None or not entry.live`, reads pane presence alone (`src/lem/app/sessions/listing.py:218`), so a listed shell whose agent ended stays not gone. Positions: the formula as written; against gone = `entry is None`, or not `entry.live`, or `entry.agent is False` past `agents.STARTING` (`src/lem/app/sessions/agents.py:82-89`). Step 5 takes it; its decision is logged below.
+3. The order of the note and the write. **Design choice**, shared with 4. The repair corrected one false sentence (an answer from the Inbox owes no withdrawal, `src/lem/model/asks/answer_owes.py:withdrawal_of`); the race with `lem ask close` was refuted (a session's command, `skills/lem/harness/claude-code/ask-owner.md:479`) and the reviewer withdrew it. It held on the order: the note goes before the write, so after a failed write the owner holds the note while `choice_rows` still asks for his pick, against criterion 3 ("After that take") and the chart. Fact from 5: `took_inbox.one_ask` writes in `questions_of` before it returns.
+4. The note's key and body. **Design choice**, shared with 3. The repair keyed the note `ASK_ID:taken` and quoted his own words of the take; the reviewer replayed it on the test Inbox: a note of his sent between a failed write and the retry changes the body under the same key, the Inbox refuses it (`plannotator-idempotency_key_reused`), and every retry fails before the write. Positions for 3 and 4 together: the note before the write with a fixed key, as the plan stands; against the write first and the note after it, with a way to owe the note again that the two-release rule allows.
+5. The take through the server's port. Settled: the take reads each receipt's thread through `ServerInbox.thread` and builds the same `ThreadsRead` from a split of `inbox_thread.read` (commit 7ddad2ca6). Settled by the two, not checked by the review.
+6. A failure while the Inbox does not run. Settled: `Delivery.run` writes one problem line when the door does not run and a task waits for the take (commit 7ddad2ca6); the condition is the take's own, not `asks.needs`, which takes unrelated effects. Settled by the two, not checked by the review.
+7. The order and the deadline of the look. **Design choice.** Refuted twice (`door.py:17`, the `LATE` line of `effects.py:37-43`, today's sends starve the same way); the reviewer showed on a simulated clock (each read half of `door.SECONDS`, latency unmeasured) that the new reads of two answered tasks take each look before a live task's wake that succeeds today. Positions: the new reads share the folder order and the deadline; against the new reads after the existing work of each look.
+8. The Overview's way to answer. Settled: `panel/ways.py:asked_way` says no session for a gone one (commit 7ddad2ca6); a session not known falls under 2. Settled by the two, not checked by the review.
+9. "Or write your answer" for a gone session. Settled: the row asks only for an option, and his own words stay untaken in the Inbox (commit 7ddad2ca6). Settled by the two, not checked by the review.
+10. Tests after. Settled: tasks 1 and 2 are tests first, with the cases named, the loss of the session after the pick among them (commit 7ddad2ca6). Settled by the two, not checked by the review.
+11. The pull request's line on the backlog item. Settled: the lead logs a decision that the branch deletes the item, and `report.md` says so (commit 7ddad2ca6). Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- `Session.gone` (question 2): sits on the decision "The server takes his pick", cited by criteria 2 and 4; the reviewer's word: at the cause; its formula is the design choice of 2.
+- The problem line of `Delivery.run` for an Inbox that does not run (question 6): a layer over the existing look's problem lines, cited by criterion 6.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none from either side; the race of question 3 was refuted as unrealistic, and a rotation or priority for question 7 was named as an addition that would need its four things and not proposed.
+
+What changed in the plan: "Rules and their places" got the second rule and its places (2, 8); task 1 got the gone test, the take's restriction to asks with no criteria and no mockup version, the split of `inbox_thread.read` (5), the no-withdrawal sentence (3), his words not taken (9), the note's key and quoted words (4), the problem line of `Delivery.run` (6), the decision and report line on the backlog item (11), tests first with its cases (10); task 2 got the words for a gone and an unknown session, `asked_way` (8, 9) and tests first (10); "Decisions of the plan" and "What it will not verify" got one line each (2, 9).
