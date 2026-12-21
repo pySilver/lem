@@ -127,6 +127,18 @@ case in your normal test run. Keep the case blocked until you get its result.
   Check the seat against the current limits before you resume the worker's step. The
   builder's seat covers the scout and the investigator too, and each starts again in its
   own role. A reviewer, planner or merger seat in `seat_blocks` takes its block's route below.
+- **A block of the breaker's page**: `blocked`, and `hold_line` opens with "the page of the
+  breaker's stop cannot be made". A lead or a plan talk's defender tripped the breaker with the
+  skill of its page not installed: the block names no seat, and `breaker.md` and `handoff.md`
+  stay in the task directory. Mark this session as waiting for the owner (`mark-waiting`), and
+  say the block's line with the step of its fix, that `lem doctor` names the skill's install line,
+  the last text of your turn. Never run `lem seat
+  again` for it: it refuses with `no-seat-block`. On his "go on", run the command that the
+  block's fix names (`lem task move SLUG STATUS --line "go on"`), which clears the hold. Then, as
+  the lead, trip the breaker again from `handoff.md` and `breaker.md`: steps 4 and 5 of
+  `SKILL_DIR/stages/breaker.md`, the page made by `load-skill` of plannotator-visual-explainer,
+  and `--cause` as `breaker.md` gives the case. When the skill still does not load, step 4 blocks
+  the task again: say its line and wait.
 - **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
   `the request waits for the owner`: "The request" of `SKILL_DIR/stages/request.md`, whose one
   question is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the
@@ -180,9 +192,9 @@ case in your normal test run. Keep the case blocked until you get its result.
   where a queued fast task goes in ("A queued task", step 3): `SKILL_DIR/stages/start.md`, whose
   step 4 finds his answer on record, asks nothing, and starts the one builder; never the fast
   track's step 1 or step 7 of "The request" (`SKILL_DIR/stages/request.md`) again.
-- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat,
-  the review's stop, and a hold for the owner in `ready`, `landing` or `open`, all the landing's,
-  below), or a breaker's hold: read `brief.md` in the task directory and follow it; it names
+- **The build**: `building` or `planned`, a block of the task (but for the block of the
+  breaker's page, above, and for one of the merger's seat, the review's stop, and a hold for the
+  owner in `ready`, `landing` or `open`, all the landing's, below), or a breaker's hold: read `brief.md` in the task directory and follow it; it names
   `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is `investigation`
   takes `SKILL_DIR/stages/investigate.md`, from step 3 only with the investigator's final
   report. Read an `Unfinished` draft of `investigation.md` for its facts and take the

@@ -94,7 +94,8 @@ def landed(state: Path, slug: str = ENDED) -> Record:
 
 
 def panel(state: Path, name: str) -> Path:
-    """The panel folder `panels/NAME`, as `lem cast run-dir` makes it, with one answer."""
+    """The panel folder `panels/NAME` with one answer, as `lem cast run-dir` makes it for a
+    panel of no task, and as the release before made it for a task too."""
     folder = state / "panels" / name
     written(folder / "answers.md", "the panel's answers\n")
     return folder

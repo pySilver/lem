@@ -2,9 +2,11 @@
 
 lem cast run-dir SLUG
 
-It prints the folder, `dir`, and the family a read on the session's own family runs on: the
-`family`, the agent of the task's newest session line (`claude` when it has none), and that
-line's `seat`, the model and effort a Codex lead's launch named (null for Claude Code).
+It prints the folder, `dir`: `panels/DAY` in the task's own folder, which the task's agents may
+edit, or `panels/DAY-SLUG` in Lem's state folder for a slug of no task. It also prints the
+family a read on the session's own family runs on: the `family`, the agent of the task's newest
+session line (`claude` when it has none), and that line's `seat`, the model and effort a Codex
+lead's launch named (null for Claude Code).
 """
 
 import click

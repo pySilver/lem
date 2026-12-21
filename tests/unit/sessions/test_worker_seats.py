@@ -13,10 +13,11 @@ from lem.app.tasks import listing
 from lem.cli import lazy
 from lem.kernel import paths
 from lem.records.holds import Blocked, OwnerHold
+from lem.records.sessions import SessionLine
 from lem.records.task import Task
 from lem.records.work import StandIn
 from lem.settings.places import DEFAULT
-from lem.store import tasks
+from lem.store import sessions, tasks
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
@@ -27,6 +28,12 @@ if TYPE_CHECKING:
 AT = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 CODEX = "codex/gpt-6.2-sol:high"
 TEAM = ".lem/settings.toml"
+FILE = "the project's agent file"
+# The session lines of a lead, each its agent and its seat, all in one pane: a Codex lead's
+# launch names its seat, and a Codex reviewer of a round, in its Claude Code lead's pane, none.
+CLAUDE_LEAD = ("claude", None)
+CODEX_LEAD = ("codex", "codex/gpt-6.3-astra:high")
+REVIEW_CHILD = ("codex", None)
 
 
 class OldStandIn(msgspec.Struct, frozen=True, kw_only=True):
@@ -48,21 +55,84 @@ def builder_failed(here: Here) -> None:
     seats.failed(here, SLUG, failure)
 
 
-def test_a_default_worker_seat_shows_the_projects_agent_file_and_refuses_none_of_its_fields(
+@pytest.mark.parametrize(
+    ("lines", "front", "seat", "effort_from"),
+    (
+        pytest.param(
+            (CLAUDE_LEAD,),
+            "effort: low\ntools: Read, Bash\n",
+            "claude/sonnet:low",
+            FILE,
+            id="claude-code-lead-the-files-effort",
+        ),
+        pytest.param(
+            (CLAUDE_LEAD,),
+            "",
+            "claude/sonnet",
+            "Claude Code",
+            id="claude-code-lead-chooses-the-effort",
+        ),
+        pytest.param(
+            (CODEX_LEAD,),
+            "",
+            "claude/sonnet:high",
+            DEFAULT,
+            id="codex-lead-lems-default-effort",
+        ),
+        pytest.param(
+            (CLAUDE_LEAD, REVIEW_CHILD),
+            "tools: Read, Bash\n",
+            "claude/sonnet",
+            "Claude Code",
+            id="claude-code-lead-after-a-codex-reviewers-line",
+        ),
+        pytest.param(
+            (),
+            "",
+            "claude/sonnet",
+            "Claude Code",
+            id="no-session-line-claude-code",
+        ),
+    ),
+)
+def test_a_default_worker_seat_shows_the_seat_its_lead_starts_and_where_its_parts_come_from(
     tmp_path: Path,
+    lines: tuple[tuple[str, str | None], ...],
+    front: str,
+    seat: str,
+    effort_from: str,
 ) -> None:
+    """A Codex lead's builder starts through `lem seat run` at Lem's default effort when the
+    project's file names none; a Claude Code lead's Agent tool reads the file and every field
+    of it, and chooses an effort the file leaves out. A Codex reviewer's line in the lead's
+    pane, or no line at all, leaves Claude Code's values."""
     here = here_of(tmp_path)
     made(here)
+    for number, (agent, lead_seat) in enumerate(lines):
+        line = SessionLine(
+            at=AT,
+            source="startup",
+            claude=f"thread-{number}",
+            transcript="t.jsonl",
+            pane="pane-1",
+            task=SLUG,
+            agent=agent,
+            seat=lead_seat,
+        )
+        sessions.append(here.folder(SLUG), line)
     agents = tmp_path / ".claude" / "agents"
     agents.mkdir(parents=True)
     own = agents / "lem-builder.md"
-    own.write_text(
-        "---\nname: lem-builder\nmodel: sonnet\neffort: low\ntools: Read, Bash\n---\nOur rules.\n"
-    )
-    shown = seats.worker_seat(here, SLUG, "builder")
-    assert (shown.agent, shown.model, shown.effort) == ("claude", "sonnet", "low")
-    assert (shown.seat, shown.source) == ("claude/sonnet:low", DEFAULT)
-    assert shown.definition == str(own.resolve())
+    own.write_text(f"---\nname: lem-builder\nmodel: sonnet\n{front}---\nOur rules.\n")
+    printed = msgspec.to_builtins(seats.worker_seat(here, SLUG, "builder"))
+    parts = (printed["agent"], printed["model"], printed["effort"])
+    assert parts == ("claude", "sonnet", seat.partition(":")[2] or None)
+    assert (printed["seat"], printed["source"]) == (seat, DEFAULT)
+    path = str(own.resolve())
+    assert printed["definition"] == path
+    origin = printed.get("origin") or {}
+    assert origin.get("model") == path
+    assert (path if effort_from == FILE else effort_from) in origin.get("effort", "")
     plugin = seats.worker_seat(here, SLUG, "tester")
     assert plugin.definition == str(paths.root() / "agents" / "lem-tester.md")
     assert (plugin.model, plugin.effort) == ("opus", "high")

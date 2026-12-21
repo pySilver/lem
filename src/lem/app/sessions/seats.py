@@ -19,7 +19,7 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.adapters import builder_definition, codex_launch
-from lem.app.sessions import seat_lines, seating
+from lem.app.sessions import seat_lines, seating, worker_start
 from lem.kernel.errors import Refusal
 from lem.records.journal.task import StateNoted
 from lem.records.work import WORKER_SEATS, FirstStandIn
@@ -101,30 +101,36 @@ def codex_line(seat: seating.Shown, brief: Path) -> str | None:
 
 
 class WorkerShown(seating.Shown, frozen=True, kw_only=True, omit_defaults=False):
-    """A worker's seat in use, and the agent file Claude Code's Agent tool starts for it while
-    the seat is Lem's default; None when a file of the settings or a stand-in names it, and
-    `lem seat run` starts it."""
+    """A worker's seat in use, the agent file whose rules it takes while the seat is Lem's
+    default (None when a file of the settings or a stand-in names it), and where its model and
+    its effort come from."""
 
     definition: str | None
+    origin: worker_start.Origin
 
 
 def worker_seat(here: Here, slug: str, role: seating.Role) -> WorkerShown:
-    """The worker's seat in the task; at Lem's default, the model and the effort of the agent
-    file the Agent tool starts, which decides them there."""
+    """The worker's seat in the task. At Lem's default, a Codex lead's is the seat `lem seat
+    run` starts, and a Claude Code lead's the model and the effort of the agent file its Agent
+    tool starts, which chooses an effort the file leaves out."""
     seat = shown(here, slug, role)
     if seat.agent != "claude" or seat.source != DEFAULT:
-        return WorkerShown(**msgspec.structs.asdict(seat), definition=None)
-    path = builder_definition.definition(
-        here.worktree(slug) or here.where.checkout, role
-    )
-    model, effort = builder_definition.named(path)
+        return WorkerShown(
+            **msgspec.structs.asdict(seat),
+            definition=None,
+            origin=worker_start.placed(seat),
+        )
+    tree = here.worktree(slug) or here.where.checkout
+    lead = worker_start.lead_agent(here.folder(slug))
+    took, origin = worker_start.on_default(seat, role, tree, lead)
     return WorkerShown(
-        agent=seat.agent,
-        model=model,
-        effort=effort,
-        seat=joined(seat.agent, model, effort),
+        agent=took.agent,
+        model=took.model,
+        effort=took.effort,
+        seat=joined(took.agent, took.model, took.effort),
         source=seat.source,
-        definition=str(path),
+        definition=str(builder_definition.definition(tree, role)),
+        origin=origin,
     )
 
 

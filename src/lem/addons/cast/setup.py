@@ -6,11 +6,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from lem.addons.cast import project, refs, source
+from lem.app.sessions import worker_start
 from lem.kernel.errors import Refusal
 from lem.kernel.paths import root
-from lem.store import sessions
 from lem.store.guard import writable
 from lem.store.places import STATE, checkout_of, task_folder
+from lem.store.task_file import RECORD
 
 
 def init(folder: Path) -> dict[str, str]:
@@ -64,36 +65,43 @@ def occupied(target: Path) -> bool:
 
 
 def run_dir(folder: Path, slug: str) -> str:
-    """Make the dated directory in the main checkout's untracked state: `DAY-SLUG`, and
-    `DAY-SLUG-2`, `DAY-SLUG-3` and on for each further panel of the task that day, so that a
-    second read names the task by its own slug and `family` reads that task's session."""
+    """Make the dated directory of a panel in the main checkout's untracked state, and
+    `NAME-2`, `NAME-3` and on for each further panel that day: `tasks/SLUG/panels/DAY` for a
+    task with a record, whose folder its own agents may edit, and `panels/DAY-SLUG` for a slug
+    of no task, since a task folder with no record stops every read of all tasks."""
     state = checkout_of(folder) / STATE
-    task_folder(state, slug)
+    panels, name = place(state, slug)
     writable(state)
-    day = datetime.now().astimezone().date()
-    panels = state / "panels"
     panels.mkdir(parents=True, exist_ok=True)
-    target = panels / f"{day}-{slug}"
+    target = panels / name
     count = 1
     while True:
         try:
             target.mkdir()
         except FileExistsError:
             count += 1
-            target = panels / f"{day}-{slug}-{count}"
+            target = panels / f"{name}-{count}"
         else:
             return str(target)
 
 
+def place(state: Path, slug: str) -> tuple[Path, str]:
+    """The folder that holds today's panels of `slug` in `state`, and the first panel's name."""
+    task = task_folder(state, slug)
+    day = datetime.now().astimezone().date()
+    if (task / RECORD).is_file():
+        return task / "panels", str(day)
+    return state / "panels", f"{day}-{slug}"
+
+
 def family(folder: Path, slug: str) -> tuple[str, str | None]:
-    """The agent the task's session runs on now, and its seat: those of the task's newest
-    session line, which its session-start hook wrote; Claude Code and no seat for a task with
-    no line, or a line of the release before. A read on the session's own family (the criteria
-    read of `lem-panel`) runs on it, never on the settings' seat, which may have changed since
-    the session started."""
+    """The agent the task's session runs on now, and its seat: those of the newest session line
+    a lead wrote, never a review child's (`worker_start.lead_line`); Claude Code and no seat for
+    a task with no line, and no seat for a line of the release before. A read on the session's
+    own family (the criteria read of `lem-panel`) runs on it, never on the settings' seat, which
+    may have changed since the session started."""
     state = checkout_of(folder) / STATE
-    lines = sessions.read(task_folder(state, slug))
-    if not lines:
+    newest = worker_start.lead_line(task_folder(state, slug))
+    if newest is None:
         return "claude", None
-    newest = lines[-1]
     return newest.agent, newest.seat

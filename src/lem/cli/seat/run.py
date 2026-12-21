@@ -22,9 +22,9 @@ from typing import TYPE_CHECKING, Literal
 import click
 import msgspec
 
-from lem.adapters import builder_definition, seat_process, seat_profile, seat_reply
+from lem.adapters import seat_process, seat_profile, seat_reply
 from lem.adapters.seat_command import Access
-from lem.app.sessions import here, seating, seats
+from lem.app.sessions import here, seating, seats, worker_start
 from lem.cli import place
 from lem.cli.words import choice
 from lem.hooks import probe
@@ -219,11 +219,10 @@ def reported(
 
 def seat_of(bound: here.Here, call: Call, tree: Path) -> tuple[Seat, Path | None]:
     """The seat the role sits on, and the project's own agent file of a default Claude worker,
-    whose model and effort that seat takes."""
+    whose model and effort that seat takes: the seat a Codex lead's `lem seat show` prints."""
     role = seat_role(call.role)
     configured = seats.shown(bound, call.slug, role)
-    own = builder_definition.own(tree, role, configured.agent, configured.source)
-    return builder_definition.selection(own, configured.selected()), own
+    return worker_start.started(configured, role, tree)
 
 
 def run(call: Call) -> seat_reply.Reply:
