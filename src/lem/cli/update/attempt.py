@@ -151,7 +151,8 @@ def advised(line: str, run: record.Run) -> str:
 
 def outcome_of(home: Path, run: record.Run, plan: Plan) -> Envelope:
     """The end of a run whose steps ran: the first failed step's refusal, or done, each with
-    the advice on an open Codex conversation when Lem was installed in Codex again."""
+    the advice on an open Codex conversation when the step that installs Lem in Codex again
+    ran, done or failed."""
     failed = next((one for one in run.steps if one.state == "failed"), None)
     if failed is None:
         line = f"Lem {plan.target}: each step ended done."
