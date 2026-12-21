@@ -40,6 +40,7 @@ SHIMS = (
 )
 RUSTUP = "rustup"
 CODE = "worker-tool"
+PATH_KEY = "PATH"
 # The managers whose lookup may write or fetch, which Lem never asks, each with its reason. An
 # older rustup reads no `RUSTUP_AUTO_INSTALL`, makes its update folder and installs a missing
 # toolchain in its `which` (rustup 1.27.1's sources, read 2026-12-21), and only a run of rustup,
@@ -80,7 +81,7 @@ def search_path(
     run from `start` in the tree `root`, then the PATH of `environ`; Refusal `worker-tool`
     when a lookup names no version or fails, when that PATH would give a word another file
     than the developer's shell, or for a `cd` or a change of the PATH it cannot place."""
-    search = environ.get("PATH", "")
+    search = environ.get(PATH_KEY, "")
     shims = shims_of(search)
     if not shims:
         return search
@@ -151,7 +152,7 @@ def wanted_of(
     None for a path, the shell's own word, or a word the shell would not find either."""
     if "/" in word:
         return None
-    found = shutil.which(word, path=environ.get("PATH", ""))
+    found = shutil.which(word, path=environ.get(PATH_KEY, ""))
     if found is None:
         if shell_word(word, folder, environ):
             return None
@@ -176,9 +177,17 @@ def answer(
     word: str, folder: Path, managers: list[str], environ: Mapping[str, str]
 ) -> Path:
     """The file that the first of `managers` to name one runs for `word` in `folder`; Refusal
-    `worker-tool` with the first lookup that failed, else with the first manager's fix."""
+    `worker-tool` with the first lookup that failed, else with the fix of the first manager
+    asked. Lem asks only a manager on the PATH that only reads: one it cannot ask refuses only
+    when no other is asked, since another's "not installed" names the step that helps."""
     failed: list[Refusal] = []
-    for name in managers:
+    asked = [
+        name
+        for name in managers
+        if name not in dict(FETCHES)
+        and shutil.which(name, path=environ.get(PATH_KEY, ""))
+    ]
+    for name in asked or managers[:1]:
         looked = which(name, word, folder, environ)
         if isinstance(looked, Path):
             return looked
@@ -186,7 +195,7 @@ def answer(
             failed.append(looked)
     if failed:
         raise failed[0]
-    first = managers[0]
+    first = asked[0]
     raise Refusal(
         CODE,
         f"{first} names no installed version for {word} in {folder}",
@@ -227,7 +236,7 @@ def which(
             f"run `{said}` in {folder} yourself, then put the folder it prints first on the "
             "PATH of the call",
         )
-    program = shutil.which(name, path=environ.get("PATH", ""))
+    program = shutil.which(name, path=environ.get(PATH_KEY, ""))
     if program is None:
         return failure(said, folder, f"{name} is not on the PATH")
     try:

@@ -450,6 +450,19 @@ def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup
         pytest.param(
             "fence",
             True,
+            Lookup(
+                (("home/.cargo/bin", "rustup"), (MISE, "pnpm")),
+                "mise",
+                "",
+                "npm test",
+                "mise names no installed version for npm",
+                says='echo "$2 is not a mise bin" >&2; exit 1',
+            ),
+            id="mise-none-beside-rustup",
+        ),
+        pytest.param(
+            "fence",
+            True,
             lookup((), "cd -- a && npm test", PLACED),
             id="cd-double-dash",
         ),
@@ -489,6 +502,18 @@ def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup
             True,
             lookup((), "CDPATH=. cd a && npm test", PLACED),
             id="assigned-cd",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "export CDPATH=x && cd a && npm test", PLACED),
+            id="exported-cdpath",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "CDPATH=x; cd a && npm test", PLACED),
+            id="assigned-cdpath",
         ),
         pytest.param(
             "fence",
@@ -708,7 +733,8 @@ def runs_each_folder_on_its_version(
 def looks_up(tmp_path: Path, case: Lookup) -> None:
     """The session's lookup of `case` in a throwaway tree, with stand-ins for each command and
     the manager: each word gets the file of `gets`, or the line is refused with `worker-tool`
-    and a fix that offers no install; no manager downloads (`fetched`)."""
+    and a fix that offers an install only where the manager names no installed version; no
+    manager downloads (`fetched`)."""
     # Imported here, so that the rows of units the base has still collect on the base.
     from lem.adapters import tool_versions
 
@@ -748,5 +774,7 @@ def looks_up(tmp_path: Path, case: Lookup) -> None:
             tool_versions.search_path([case.line], environ, tree, tree)
         said = f"{refused.value.why} {refused.value.fix}"
         assert refused.value.code == "worker-tool", said
-        assert case.refused in said and "install" not in refused.value.fix, said
+        assert case.refused in said, said
+        offered = "install" in refused.value.fix
+        assert offered == ("no installed version" in case.refused), said
     assert not (tree / "fetched").exists()
