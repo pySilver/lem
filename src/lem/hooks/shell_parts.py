@@ -59,9 +59,13 @@ OPENS = MappingProxyType({OPENED: BRACKET, BRACKET: BRACKET, TICK: TICK})
 ENDS = MappingProxyType({")": BRACKET, TICK: TICK})
 # In the code after a `$(`, the tokens that may hide a `)` the line's tokens take for its end:
 # a `case`, whose patterns end in a `)`, a `$'...'`, whose backslash escapes a quote, and a
-# `${...}` with more than plain text, such as `${x:-)}`. Lem does not follow them.
-CASE = "case"
-DOUBTED = re.compile(r"\$(?:'|\{(?![^{}()'\"`\\$\s]*\}))")
+# `${...}` with more than plain text, such as `${x:-)}`. Lem does not follow them. A backslash
+# before a new line, which the shell takes away before it reads the word, may split each of them.
+DOUBTED = re.compile(
+    r"c(?:\\\n)*a(?:\\\n)*s(?:\\\n)*e(?![^\s'\"\\;&|()`$#<>])"
+    r"|\$(?:\\\n)*(?:'|\{(?![^{}()'\"`\\$\s]*\}))"
+)
+UNENDED = "a $(...) inside double quotes whose end Lem cannot tell"
 CUT = "cut"
 # A piece of a word: a single-quoted text, a double-quoted text, a backslash with its
 # character, or other text.
@@ -141,7 +145,7 @@ def ended(inner: str, mark: re.Match[str]) -> int:
 def closing(code: str) -> int:
     """Where the `)` that closes the `$(` before `code` stands in it, as Bash finds it: past
     quotes, comments, here-document bodies, backquote spans and inner brackets; the end of
-    `code` with none, so that a text Lem cannot end is all read as code."""
+    `code` with none, all read as code; ValueError as `followed` says."""
     opened: list[str] = []
     for match in tokens(code):
         if match.lastgroup == CUT and match.group() == ")" and not opened:
@@ -152,11 +156,11 @@ def closing(code: str) -> int:
 
 def followed(opened: list[str], match: re.Match[str]) -> None:
     """Follow the token `match` of the code after a `$(` in `opened`, what is open at it, the
-    last opened last; inside a backquote span only its end counts. ValueError at a `case` or a
-    token of `DOUBTED`, since Lem cannot tell where that code ends."""
+    last opened last; inside a backquote span only its end counts. ValueError at a token where
+    `DOUBTED` starts, since Lem cannot tell where that code ends."""
     text = match.group()
-    if text == CASE or DOUBTED.match(match.string, match.start()):
-        raise ValueError("a $(...) inside double quotes whose end Lem cannot tell")
+    if DOUBTED.match(match.string, match.start()):
+        raise ValueError(UNENDED)
     top = opened[-1] if opened else ""
     if ENDS.get(text) == top:
         opened.pop()
