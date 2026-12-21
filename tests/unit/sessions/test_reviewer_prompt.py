@@ -1,0 +1,326 @@
+"""`lem seat prompt SLUG reviewer --pane-id TOKEN --said WORDS` on stand-ins
+(`docs/plans/2026-12-21-resume-the-plan-talk.md`, task 1, cases (a); criteria 1 to 4).
+
+The command runs in the pair's session of a stand-in terminal, whose new read-only verb
+`text(session, pane)` gives the visible screen of the pane that holds the stable token `pane`.
+Its result carries the end, `ready`, `gone` or `cleared`, as `end`. Between two looks it pauses
+with `time.sleep`, which the stand-in takes: each pause takes the next step of the row (the
+owner's answer, a swap of the panes, a drop of the task), and reads the record as the owner's
+row of "Waits for you" reads it. Nothing it does reaches a real terminal, setting or trust.
+"""
+
+from dataclasses import dataclass, field
+from datetime import timedelta
+from typing import TYPE_CHECKING, NamedTuple
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from fakes.records import MOMENT
+from lem.app.sessions import here
+from lem.cli.seat import prompt
+from lem.kernel import clock
+from lem.kernel.envelope import Envelope
+from lem.model.landing.waits_for import prompt_of, step_of
+from lem.model.owner import waiting
+from lem.model.owner.looks import Look
+from lem.ports.terminal import Pane, Unreadable
+from lem.store import tasks
+from unit.sessions.terminal import LookingTerminal
+from unit.sessions.world import here_of, made
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from datetime import datetime
+    from pathlib import Path
+
+    from lem.app.sessions.here import Here
+    from lem.ports.terminal import Foreground
+    from lem.records.holds import Hold
+    from lem.records.record import Record
+
+SLUG = "keep-the-experts-answers"
+PAIR = Pane(id="S-PAIR", name=f"{SLUG} · plan talk", workspace="W-1")
+# The stable tokens of the pair's panes: the reviewer's on the right, the defender's on the left.
+REVIEWER = "B5E0F1C2-7A3D-4E59-9C10-REVIEWER0001"
+DEFENDER = "A1D4E7F0-2B6C-4D88-8E21-DEFENDER0001"
+WORDS = "Hooks need review"
+CODEX: Foreground = ("/opt/homebrew/bin/codex", "--model", "gpt-6.3-astra")
+CLAUDE: Foreground = ("/opt/homebrew/bin/claude",)
+SHELL: Foreground = ()
+ASKING = (
+    "Hooks need review: 4 hooks are new or changed\n\n"
+    "› 1. Review hooks\n  2. Trust all and continue\n  3. Quit\n"
+)
+READY = "› Ask Codex to do anything\n\n  gpt-6.3-astra high · 100% left\n"
+PROMPT_OF_SHELL = "~/Projects/shop main % \n"
+# Looks with no step left before the stand-in stops a command that never ends.
+SPARE = 8
+
+
+@dataclass
+class PromptTerminal(LookingTerminal):
+    """The pair's session, with the visible screen of each pane by its stable token."""
+
+    screens: dict[str, str] = field(default_factory=dict)
+
+    def text(self, session: str, pane: str) -> str | Unreadable:
+        """The visible screen of the pane of `session` that holds `pane` now."""
+        self.known(session)
+        if pane not in self.slots:
+            return ""
+        return self.screens.get(pane, "")
+
+    def holds_program(self, token: str, ground: Foreground) -> None:
+        """The pane that holds `token` now runs `ground`."""
+        programs = self.grounds if self.slots[token] == "left" else self.splits
+        programs[PAIR.id] = ground
+
+
+@dataclass
+class World:
+    """The workspace, the stand-in terminal, the clock, and what each pause saw and did."""
+
+    place: Here
+    terminal: PromptTerminal
+    steps: list[Callable[[World], None]]
+    now: datetime = MOMENT
+    seen: list[Record] = field(default_factory=list)
+    # The record as the last step of the row wrote it, when one wrote it.
+    written: Record | None = None
+
+    def tick(self) -> datetime:
+        """The stand-in clock."""
+        return self.now
+
+    def pause(self, _seconds: float) -> None:
+        """One pause of the command: the record as the row reads it, then the row's next step."""
+        if len(self.seen) >= len(self.steps) + SPARE:
+            raise AssertionError("the command did not end after the row's last step")
+        self.seen.append(tasks.read(self.place.where.state, SLUG))
+        self.now = self.now + timedelta(seconds=10)
+        if len(self.seen) <= len(self.steps):
+            self.steps[len(self.seen) - 1](self)
+
+
+def answered(world: World) -> None:
+    """The owner picks an option: the prompt's words leave the screen and Codex is ready."""
+    world.terminal.screens[REVIEWER] = READY
+
+
+def closed_agent(world: World) -> None:
+    """The reviewer's agent ends at his answer, and its pane shows a shell."""
+    world.terminal.holds_program(REVIEWER, SHELL)
+    world.terminal.screens[REVIEWER] = PROMPT_OF_SHELL
+
+
+def closed_pane(world: World) -> None:
+    """The reviewer's pane closes: no pane of the session holds its token."""
+    del world.terminal.slots[REVIEWER]
+
+
+def swapped(world: World) -> None:
+    """The owner swaps the pair's panes: each token, and its program, moves to the other side."""
+    terminal = world.terminal
+    terminal.slots = {REVIEWER: "left", DEFENDER: "right"}
+    left, right = terminal.grounds[PAIR.id], terminal.splits[PAIR.id]
+    terminal.grounds[PAIR.id], terminal.splits[PAIR.id] = right, left
+
+
+def waits(_world: World) -> None:
+    """The prompt still waits for him."""
+
+
+def dropped(world: World) -> None:
+    """The owner drops the task during the wait, which clears its hold."""
+    world.written = tasks.applied(
+        world.place.where.state,
+        SLUG,
+        lambda record: replace(
+            record, task=replace(record.task, status="dropped", hold=None)
+        ),
+    )
+
+
+def newer(world: World) -> None:
+    """A move clears the command's hold, and a defender that starts again puts the same prompt's
+    hold anew, an hour later."""
+    state = world.place.where.state
+    hold = world.seen[-1].task.hold
+    assert hold is not None
+    cleared = tasks.applied(
+        state,
+        SLUG,
+        lambda record: replace(record, task=replace(record.task, hold=None)),
+    )
+    assert cleared.task.hold is None
+    again = replace(hold, since=hold.since + timedelta(hours=1))
+    world.written = tasks.applied(
+        state,
+        SLUG,
+        lambda record: replace(record, task=replace(record.task, hold=again)),
+    )
+
+
+class Case(NamedTuple):
+    """A row: the reviewer's program and screen at the first look, the step of each pause, the
+    command's end, and the record it leaves: `lifted`, `untouched` or `left` (a write of the
+    row's own after the command's last)."""
+
+    ground: Foreground
+    screen: str
+    steps: tuple[Callable[[World], None], ...]
+    end: str
+    after: str
+
+
+CASES = [
+    pytest.param(
+        Case(CODEX, ASKING, (answered,), "ready", "lifted"),
+        id="answered-ready",
+    ),
+    pytest.param(
+        Case(
+            CODEX,
+            ASKING,
+            (waits, waits, waits, waits, waits, answered),
+            "ready",
+            "lifted",
+        ),
+        id="waits-keeps-its-row",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (closed_agent,), "gone", "lifted"),
+        id="agent-ended-gone-not-ready",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (closed_pane,), "gone", "lifted"),
+        id="pane-closed-gone",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (swapped, answered), "ready", "lifted"),
+        id="swap-then-ready-by-token",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (swapped, closed_agent), "gone", "lifted"),
+        id="swap-then-gone-by-token",
+    ),
+    pytest.param(
+        Case(SHELL, PROMPT_OF_SHELL, (), "gone", "untouched"),
+        id="first-look-shell-no-hold",
+    ),
+    pytest.param(
+        Case(CODEX, READY, (), "ready", "untouched"),
+        id="first-look-no-prompt-no-hold",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (dropped,), "cleared", "left"),
+        id="dropped-cleared-no-write",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (newer,), "cleared", "left"),
+        id="newer-hold-cleared-and-kept",
+    ),
+]
+
+
+def world_of(tmp_path: Path, case: Case) -> World:
+    """The pair's session of `SLUG` in its plan talk: the defender's Claude Code on the left, the
+    reviewer's pane on the right with the row's program and screen."""
+    terminal = PromptTerminal(panes={PAIR.id: PAIR}, caller=PAIR.id)
+    terminal.slots = {DEFENDER: "left", REVIEWER: "right"}
+    terminal.grounds[PAIR.id] = CLAUDE
+    terminal.splits[PAIR.id] = case.ground
+    terminal.screens = {REVIEWER: case.screen, DEFENDER: "› the defender's turn\n"}
+    place = here_of(tmp_path / "checkout", terminal)
+    made(place, SLUG, status="building", lead="session")
+    return World(place=place, terminal=terminal, steps=list(case.steps))
+
+
+def settings_of(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[Path, bytes]:
+    """Stand-ins of the agents' settings and trust, in the repository and in the owner's home,
+    which the command must leave as they are; each file by its bytes."""
+    home = tmp_path / "owner"
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("CODEX_HOME", str(home / ".codex"))
+    checkout = tmp_path / "checkout"
+    files = {
+        home
+        / ".codex"
+        / "config.toml": b'[projects."/shop"]\ntrust_level = "trusted"\n',
+        home / ".claude" / "settings.json": b"{}\n",
+        checkout / ".codex" / "config.toml": b"[features]\n",
+        checkout / ".claude" / "settings.json": b"{}\n",
+    }
+    for path, body in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+    return files
+
+
+def end_of(result: object) -> str:
+    """The end the command's result carries, as `end`."""
+    if isinstance(result, Envelope):
+        assert result.outcome is not None
+        outcome = msgspec.json.decode(result.outcome)
+    else:
+        outcome = msgspec.to_builtins(result)
+    return outcome["end"]
+
+
+def held_rows(record: Record) -> list[str]:
+    """The kinds of the rows of "Waits for you" that a hold of the task gives."""
+    found = waiting.rows((Look(record=record),), now=MOMENT + timedelta(minutes=1))
+    return [row.kind for row in found if row.kind == "blocked"]
+
+
+def the_prompts_hold(hold: Hold | None) -> None:
+    """The hold names the prompt, the side it was on at the put and the pair's session, never
+    the token."""
+    assert hold is not None
+    why = getattr(hold, "why", "")
+    assert WORDS in why
+    assert PAIR.name in why
+    assert "right" in why
+    assert REVIEWER not in why
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_lem_types_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case
+) -> None:
+    files = settings_of(tmp_path, monkeypatch)
+    world = world_of(tmp_path, case)
+    monkeypatch.setattr(here, "local", lambda _folder: world.place)
+    monkeypatch.setattr(clock, "now", world.tick)
+    monkeypatch.setattr("time.sleep", world.pause)
+    state = world.place.where.state
+    before = tasks.read(state, SLUG)
+    call = prompt.Call(slug=SLUG, role="reviewer", pane_id=REVIEWER, said=WORDS)
+    ended = end_of(prompt.run(call))
+    after = tasks.read(state, SLUG)
+    assert ended == case.end
+    held = world.seen[: len(case.steps)]
+    for seen in held:
+        assert step_of(seen.task) is not None
+        assert prompt_of(seen.task) is not None
+        assert held_rows(seen) == ["blocked"]
+        assert seen.task.hold == held[0].task.hold
+    if held:
+        the_prompts_hold(held[0].task.hold)
+    if case.after == "untouched":
+        assert after.revision == before.revision
+    elif case.after == "lifted":
+        assert (after.task.status, after.task.hold) == ("building", None)
+        assert len(after.journal) > len(held[0].journal)
+    else:
+        assert world.written is not None
+        assert after.revision == world.written.revision
+        assert after.task.hold == world.written.task.hold
+    terminal = world.terminal
+    assert (terminal.sent, terminal.openings, terminal.close_calls) == ([], [], [])
+    assert (terminal.marks, terminal.renamed) == ({}, [])
+    assert {path: path.read_bytes() for path in files} == files
+    for folder in {path.parent for path in files}:
+        assert set(folder.iterdir()) <= set(files)
