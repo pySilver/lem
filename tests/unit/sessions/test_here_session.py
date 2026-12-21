@@ -79,7 +79,7 @@ def hand_over(here: Here) -> None:
         workspace="W-1",
     )
     handing.handed(here, opened, CALLER.id, "shape")
-    guard_steps.tell_replaced(here, SLUG, CALLER.id)
+    guard_steps.renamed_old(here, SLUG, CALLER.id)
 
 
 def never_waits(seconds: float) -> None:
