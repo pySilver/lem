@@ -193,9 +193,13 @@ as the call's result: one line, the agent's own with `lem fence -- ` before each
 `cd DIR && TEST | tail -5` comes back as `cd DIR && lem fence -- TEST | tail -5`, and
 `timeout 900 TEST` as `lem fence -- timeout 900 TEST`. With `slots = 0` the hook holds no
 command. The hook reads no load average and no `[load] start`. With no list, any other line or
-any failure of the fence, it holds nothing, and the command runs. A test behind `bash -c`, a
-script or a command the list does not name goes past the hook; each take of a place counts such
-runs in `places.log` (`outside`).
+any failure of the fence, it holds nothing, and the command runs. A test behind one literal
+`bash -c`, `sh -c` or `zsh -c` (a command text with no `$`, no backquote and no here-document)
+takes its place: the hook reads the text as a line of its own, and `bash -c 'TEST' 2>&1` comes
+back as `lem fence -- bash -c 'TEST' 2>&1`. A command the list names as written (`make test`,
+`./run-tests.sh`) takes its place too. A script, a wrapper with a file in place of `-c`, a text
+with a `$` and a command the list does not name go past the hook, which opens no file; each take
+of a place counts such runs in `places.log` (`outside`).
 Each Bash call of a task's agent pays the hook's read of the team's file, usually two runs of git
 that start together, `for-each-ref` and `cat-file --batch`. These cases start more, each after
 the one before (`src/lem/hooks/git_files.py`): a `merge-base` for each branch it reads, origin's

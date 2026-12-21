@@ -31,7 +31,9 @@ it touches, and look for these in the lines the change wrote or that sit next to
    (symbols, paths, commands, settings) and what it changed of a behavior a document describes.
    Search the repository's durable documents for each (the guides, the README, the agent
    document, the rules in `.claude/rules`) and correct every sentence the change made false. When the plan
-   has a documentation task, check that it missed none.
+   has a documentation task, check that it missed none. A page you corrected whose docs rules ask
+   for a build and a look gets the writer's two lines in `report.md`, `Built:` and `Looked at:` or
+   `Not looked at:` with the reason (rule 3 of "The rules of a document" in `lem-writer.md`).
 5. **The defects outside the task** that `report.md` lists and that `outside.md` names, each by
    the bar of rule 6 of your standing rules: you are the agent at work on the branch. Before each
    item you would file, run `lem --repo WORKTREE land alike SLUG --where WHERE --title TITLE --what
@@ -68,7 +70,8 @@ it in the background while other work is left. A `checks.serial` test runs throu
 WORKTREE serial -- COMMAND`, never bare. After you, `lem land polish SLUG --done` runs the tests of
 the criteria in fresh worktrees and refuses a pass that changed a frozen file.
 
-Last, bring `report.md` up to what you did: the documents and comments you corrected, the
+Last, bring `report.md` up to what you did: the documents and comments you corrected, with the
+two lines of item 4 for each page that asks for a look, the
 leftovers you took out and the task's item you removed, then the defects outside the task in three
 lists of their own. "Fixed on
 the way": one line for each defect you fixed, with the file, the commit and what was wrong.

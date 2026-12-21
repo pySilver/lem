@@ -110,7 +110,11 @@ builder (`prompts/session.md`, "A queued task").
    `report.md` in the task directory from it word for word, but for its line of pictures: each
    picture it names goes in as a paragraph of its own, its link and its caption under it
    (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
-   `No picture:` line stays as the builder wrote it. The bullets, each
+   `No picture:` line because no browser could start where the builder runs is yours to take
+   (`prompts/session.md`, "When a worker cannot read its brief or run a check"): your pictures and
+   the line `Pictures taken by the session` take its place, and it stays, with your reason beside
+   the builder's, only when you could not take them either. Another `No picture:` line stays as
+   the builder wrote it. The bullets, each
    `` - `PLACE`: TITLE; under: REASON ``, go word for word under `## Seen, not filed` at the end
    of `report.md`, where the review's read asks the Jev model about each. When the reply names a
    fix's test, which on this track is one for a compatibility rule (a fix that reaches a topic

@@ -79,6 +79,9 @@ For every builder, unless its job above says otherwise:
    did not run. Never run it bare.
    If the sandbox denies a local server or a runtime, report the denied operation to the
    session with the same details. The test is blocked. A code repair needs a test result.
+   A picture or a look at a built page that your seat cannot take (no browser can start where you
+   run) is blocked the same way: report it as `No picture: REASON` or `Not looked at: PAGE,
+   REASON`, and the session takes it. Never describe as seen a page that no browser opened.
 3. **A criterion, and a bug's fix, gets a test only by rule 2 of "The rules of a test"** in the
    tester's file,
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
