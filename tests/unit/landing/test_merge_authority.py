@@ -10,6 +10,7 @@ The cases through the app run on a workspace in the case's folder, `ModelGit` an
 (`wiring.bound` replaced), with the record of export-notes written over the shas the fake git
 made."""
 
+import dataclasses
 import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -21,6 +22,9 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.records import MOMENT
+from lem.addons.inbox import body, merge_reasons
+from lem.addons.inbox import merges as inbox_merges
+from lem.addons.inbox.source import RowFacts
 from lem.app import wiring
 from lem.app.landing import frame
 from lem.app.landing import merge as merge_app
@@ -28,19 +32,41 @@ from lem.app.landing.world import gather, rules
 from lem.app.tasks import where
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
-from lem.model.landing import checks, feature, merge, merge_call, merge_gap, mergeread
+from lem.model.landing import (
+    checks,
+    feature,
+    merge,
+    merge_call,
+    merge_gap,
+    mergeread,
+    repair_offer,
+)
 from lem.model.landing.feature_seen import Feature, Targeting
 from lem.model.landing.world import Rules
+from lem.model.owner import merges as owner_merges
+from lem.model.owner.looks import Look, MergeBasis
+from lem.records.criterion import Criterion
 from lem.records.landing.propose import GapRound
 from lem.records.landing.record import Landing
 from lem.settings import places as setting_places
 from lem.store import tasks
 from unit.landing.export_notes import SLUG, export_notes
-from unit.landing.merges import BY_MERGER, BY_OWNER, SUBJECT, alone, facing, opened
+from unit.landing.merges import (
+    BY_MERGER,
+    BY_OWNER,
+    MOVED,
+    MOVED_TREE,
+    SUBJECT,
+    alone,
+    facing,
+    opened,
+)
 from unit.landing.worlds import (
+    BASE,
     BASED,
     BRANCH,
     CHECKED,
+    CRITERION,
     PROPOSED,
     PULL,
     READ,
@@ -56,6 +82,7 @@ if TYPE_CHECKING:
     from lem.model.landing.merge_asked import Asked
     from lem.model.landing.world import World
     from lem.records.base import Moment
+    from lem.records.landing.propose import MergeRead
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -127,32 +154,144 @@ def test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words(
     assert (found.code, words in found.why) == ("merger-rule", True)
 
 
+@dataclass(frozen=True)
+class Told:
+    """What the owner's merge question of a call on export-notes with two criteria must carry,
+    on a base that did not move or on one that `moved` and the reply calls safe: each issue
+    on the line of the merge agent's reason, each part of the offer's check, and whether his
+    bare Repair sends the merge agent's fix."""
+
+    issues: tuple[str, ...]
+    check: tuple[str, ...]
+    sends_fix: bool
+    moved: bool = False
+
+
+# Export-notes with two criteria (criteria 1 and 2 of
+# `docs/plans/2026-12-21-keep-each-merge-issue.md`): the merge agent's rows, its call on a moved
+# base, its lines under the rows, and each issue as the owner must read it.
+NOTE_ASKS = "Owner: 1. notes.py:12 The note format needs a decision."
+NOTE_CUT = "Defect: 1. notes.py:12 The note is cut at 40 characters."
+NO_CSV = "Unknown: 2. export.py:40 No run shows the CSV."
+SAFE = "Base: safe. The commits that moved main touch neither notes.py nor export.py."
+PICKS = "Check: The owner picks the note format."
+WHOLE = "Fix: Keep the whole note in notes.py."
+ASKS_ISSUE = "1. notes.py:12 The note format needs a decision."
+CUT_ISSUE = "1. notes.py:12 The note is cut at 40 characters."
+CSV_ISSUE = "2. export.py:40 No run shows the CSV."
+ASKED = Told(
+    issues=(ASKS_ISSUE, CSV_ISSUE),
+    check=("The owner picks the note format.",),
+    sends_fix=False,
+)
+FIXED = Told(issues=(CUT_ISSUE, CSV_ISSUE), check=(CSV_ISSUE,), sends_fix=False)
+
+
+def on_moved(told: Told) -> Told:
+    """`told` on a base that moved after the checks, which the reply calls safe."""
+    return dataclasses.replace(told, moved=True)
+
+
+def lines(*said: str) -> str:
+    """The merge agent's reply of the lines `said`, one to a line."""
+    return "\n".join(said)
+
+
+def two_criteria(record: Record) -> Record:
+    """`record` with two criteria, so that a reply of two rows covers each of them."""
+    second = Criterion(number=2, text="The notes export.", no_test="it keeps behavior")
+    criteria = replace(record.task.criteria, criteria=(CRITERION, second))
+    return replace(record, task=replace(record.task, criteria=criteria))
+
+
+def owner_reads(read: MergeRead, told: Told) -> None:
+    """The merge question that the owner's Inbox asks of `read`: the line of the merge agent's
+    reason names each issue of `told`, the offer's `Check:` line each part of its check, and
+    his bare Repair sends the fix only as `told` says."""
+    base, tree = (MOVED, MOVED_TREE) if told.moved else (BASE, TREE)
+    look = Look(
+        record=opened(reads=(read,)),
+        basis=MergeBasis(tree=tree, base=base, land="agent"),
+    )
+    row = next(row for row in owner_merges.merge_rows(look) if row.kind == "merge")
+    facts = RowFacts(row=row, look=look, claude=None, now=row.since)
+    shown = inbox_merges.review_of(facts)
+    assert shown is not None, row
+    reason = merge_reasons.reason(shown, (shown,))
+    assert [one for one in told.issues if one not in reason] == [], reason
+    check = [
+        one for one in body.offered(shown).splitlines() if one.startswith("Check:")
+    ]
+    assert len(check) == 1, body.offered(shown)
+    assert [one for one in told.check if one not in check[0]] == [], check
+    sends = (
+        repair_offer.fix_of(shown) is not None,
+        body.FIX_REPAIR in body.choices_of(facts),
+    )
+    assert sends == (told.sends_fix, told.sends_fix), shown.offer
+
+
 @pytest.mark.parametrize(
-    ("reply", "step"),
+    ("reply", "step", "told"),
     [
-        ("Verified: 1. login.py:42 A fresh user can sign in.", "merge"),
-        ("Defect: 1. login.py:42 A new user cannot sign in.", "gap"),
-        ("Owner: 1. login.py:42 A new account needs a decision.", "owner"),
-        ("Unknown: 1. login.py:42 The provider is unavailable.", "owner"),
-        ("Verified: 1. login.py:42 Sign-in works.\nCheck: No data loss.", "owner"),
-        ("Verified: 2. login.py:42 Other criterion.", "merge-review"),
-        ("Verdict: merge.", "merge-review"),
-        ("Verified: 1. No location.", "merge-review"),
-        (None, "merge-review"),
+        ("Verified: 1. login.py:42 A fresh user can sign in.", "merge", None),
+        ("Defect: 1. login.py:42 A new user cannot sign in.", "gap", None),
+        ("Owner: 1. login.py:42 A new account needs a decision.", "owner", None),
+        ("Unknown: 1. login.py:42 The provider is unavailable.", "owner", None),
+        (
+            "Verified: 1. login.py:42 Sign-in works.\nCheck: No data loss.",
+            "owner",
+            None,
+        ),
+        ("Verified: 2. login.py:42 Other criterion.", "merge-review", None),
+        ("Verdict: merge.", "merge-review", None),
+        ("Verified: 1. No location.", "merge-review", None),
+        (None, "merge-review", None),
+        pytest.param(
+            lines(NOTE_ASKS, NO_CSV, PICKS),
+            "owner",
+            ASKED,
+            id="owner-unknown-check",
+        ),
+        pytest.param(
+            lines(NOTE_ASKS, NO_CSV, SAFE, PICKS),
+            "owner",
+            on_moved(ASKED),
+            id="owner-unknown-check-moved",
+        ),
+        pytest.param(
+            lines(NOTE_CUT, NO_CSV, WHOLE),
+            "owner",
+            FIXED,
+            id="defect-unknown-fix",
+        ),
+        pytest.param(
+            lines(NOTE_CUT, NO_CSV, SAFE, WHOLE),
+            "owner",
+            on_moved(FIXED),
+            id="defect-unknown-fix-moved",
+        ),
     ],
 )
 def test_merge_authority_with_no_reason_the_merge_agent_merges(
-    reply: str | None, step: str
+    reply: str | None, step: str, told: Told | None
 ) -> None:
+    """Each row's reply as the merge agent's read, and the step it gives; a row with `told`
+    reads two criteria, and the merge question the owner reads of it (`owner_reads`)."""
+    moved_base = told is not None and told.moved
     record, world = opened(reads=()), facing()
+    if moved_base:
+        world = facing(base=MOVED, base_tree=MOVED_TREE)
     brief = mergeread.Briefed(
         tip=TIP,
         base=world.base,
         base_tree=world.base_tree,
-        moved=False,
+        moved=moved_base,
         brief="merge-brief-evidence-one.md",
         by="claude/opus:high",
     )
+    if told is not None:
+        record = two_criteria(record)
     read = mergeread.decide(record, brief, reply, MOMENT)
     assert not isinstance(read, Refusal)
     if step == "merge-review":
@@ -162,6 +301,8 @@ def test_merge_authority_with_no_reason_the_merge_agent_merges(
     due = merge.lined(record, world)
     if step == "owner":
         assert due.by == "owner"
+        if told is not None:
+            owner_reads(read, told)
         return
     assert due.step == step
     if step == "gap":
