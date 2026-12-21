@@ -57,10 +57,16 @@ FETCHES = (
 )
 # A manager's answer in seconds, at most: a guess, since a `which` reads files only.
 LIMIT = 30
-# What a manager's lookup says when no installed version gives the word: mise's answer, for a
-# configured version that is not installed too (mise 2026.9.11, 2026-12-21), and the answer of
-# pyenv, rbenv and rustup for a version that is not installed (from their sources, not run here).
-NONE = re.compile(r"is not a mise bin|is not installed")
+MISE = "mise"
+# What the exit of a lookup that names no file says. pyenv and rbenv exit 127 when no version of
+# theirs gives the word, and 1 when the version they are set to is not installed (rbenv 1.3.2's
+# `rbenv-which`, read on this Mac 2026-12-21; pyenv's `pyenv-which` by the owner's reading, not
+# run here). mise exits 1 for that answer and for a fault alike (an untrusted `.mise.toml`, mise
+# 2026.9.11, 2026-12-21), so its answer is read by its words, the same for a configured version
+# that is not installed and for a word that no tool of it gives.
+ABSENT = 127
+MISSING = 1
+NONE = "is not a mise bin"
 ERROR = re.compile("error", re.IGNORECASE)
 
 
@@ -177,10 +183,11 @@ def answer(
     word: str, folder: Path, managers: list[str], environ: Mapping[str, str]
 ) -> Path:
     """The file that the first of `managers` to name one runs for `word` in `folder`; Refusal
-    `worker-tool` with the first lookup that failed, else with the fix of the first manager
-    asked. Lem asks only a manager on the PATH that only reads: one it cannot ask refuses only
-    when no other is asked, since another's "not installed" names the step that helps."""
-    failed: list[Refusal] = []
+    `worker-tool` with the first lookup that failed, else with the install fix of the first
+    manager whose version is not installed, else with no manager that gives the word. Lem asks
+    only a manager on the PATH that only reads: one it cannot ask refuses only when no other is
+    asked, since another's "not installed" names the step that helps."""
+    said: list[Refusal | str] = []
     asked = [
         name
         for name in managers
@@ -192,10 +199,19 @@ def answer(
         if isinstance(looked, Path):
             return looked
         if looked is not None:
-            failed.append(looked)
-    if failed:
-        raise failed[0]
-    first = asked[0]
+            said.append(looked)
+    if not said:
+        raise Refusal(
+            CODE,
+            f"no manager that Lem asks names a version that gives {word} in {folder}",
+            f"put the folder of the {word} the test needs first on the PATH of the call, "
+            f"or name {word} by its path",
+        )
+    # A failed lookup comes first, whatever the PATH's order: it is the cause to set right.
+    said.sort(key=lambda looked: isinstance(looked, str))
+    first = said[0]
+    if isinstance(first, Refusal):
+        raise first
     raise Refusal(
         CODE,
         f"{first} names no installed version for {word} in {folder}",
@@ -223,10 +239,10 @@ def shell_word(word: str, folder: Path, environ: Mapping[str, str]) -> bool:
 
 def which(
     name: str, word: str, folder: Path, environ: Mapping[str, str]
-) -> Path | Refusal | None:
-    """The file that the manager `name` runs for `word` in `folder` (`mise which npm`); None
-    when the manager says no installed version gives it; the refusal that names the lookup and
-    its cause when it fails, when the manager is not on the PATH, or when it may write or fetch."""
+) -> Path | Refusal | str | None:
+    """The file that the manager `name` runs for `word` in `folder` (`mise which npm`), or its
+    other answer (`answered`); the refusal that names the lookup and its cause when it fails,
+    when the manager is not on the PATH, or when it may write or fetch."""
     said = f"{name} which {word}"
     fetches = dict(FETCHES).get(name)
     if fetches is not None:
@@ -252,16 +268,19 @@ def which(
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         return failure(said, folder, cause_of(error))
-    return answered(ran, said, folder)
+    return answered(ran, name, said, folder)
 
 
 def answered(
-    ran: subprocess.CompletedProcess[str], said: str, folder: Path
-) -> Path | Refusal | None:
-    """The file a lookup's output names; None when it says no installed version gives the
-    word; else the refusal that names the lookup and the first error line it printed."""
-    if ran.returncode and NONE.search(ran.stderr):
-        return None
+    ran: subprocess.CompletedProcess[str], name: str, said: str, folder: Path
+) -> Path | Refusal | str | None:
+    """The file the lookup of the manager `name` names; by its exit (`MISSING`, `ABSENT`), its
+    name when the version it is set to is not installed and None when no version of it gives
+    the word; else the refusal that names the lookup and the first error line it printed."""
+    if name == MISE and ran.returncode == MISSING and NONE in ran.stderr:
+        return name
+    if name != MISE and ran.returncode in {MISSING, ABSENT}:
+        return name if ran.returncode == MISSING else None
     lines = ran.stdout.strip().splitlines()
     named = Path(lines[-1]) if lines else None
     if not ran.returncode and named and named.is_absolute() and named.is_file():

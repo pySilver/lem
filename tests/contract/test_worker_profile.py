@@ -147,6 +147,9 @@ class Tool(NamedTuple):
 VERSION = "home/versions/1/bin"
 MISE = "home/.local/share/mise/shims"
 PYENV = "home/.pyenv/shims"
+RBENV = "home/.rbenv/shims"
+# What pyenv and rbenv answer for a word that no version of theirs gives (`rbenv-which`).
+NOT_FOUND = 'echo "$0: $2: command not found" >&2; exit 127'
 VENV = "tree/.venv/bin"
 PLACED = "its own command"
 PATH_NAMED = ".venv/bin/pytest"
@@ -156,7 +159,8 @@ class Lookup(NamedTuple):
     """A worker's test line that the session's lookup reads in this process, before any run:
     the PATH's folders under the case's folder, in order, each with its commands; the manager of
     their shims, the commands it names in `VERSION`, and its shell code for any other; the line;
-    and a text of the `worker-tool` refusal, or, for a line that runs, the file each word gets."""
+    a text of the `worker-tool` refusal, or, for a line that runs, the file each word gets; and
+    a second manager on the PATH, by its name and its shell code."""
 
     path: tuple[tuple[str, str], ...]
     manager: str
@@ -165,11 +169,23 @@ class Lookup(NamedTuple):
     refused: str | None
     gets: tuple[tuple[str, str], ...] = ()
     says: str = 'echo "$2 is not installed" >&2; exit 1'
+    beside: tuple[str, str] | None = None
 
 
 def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup:
     """A line refused before its lookup, with mise's shims giving `npm`."""
     return Lookup((*path, (MISE, "npm")), "mise", "npm", line, refused)
+
+
+def mise_beside(
+    path: tuple[tuple[str, str], ...],
+    beside: tuple[str, str],
+    refused: str = "mise names no installed version for npm",
+) -> Lookup:
+    """`npm test` with mise's shims, which give no `npm`, and the manager `beside` on the
+    PATH: mise says that npm is not a mise bin."""
+    says = 'echo "$2 is not a mise bin" >&2; exit 1'
+    return Lookup(path, "mise", "", "npm test", refused, says=says, beside=beside)
 
 
 @pytest.mark.parametrize(
@@ -459,6 +475,40 @@ def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup
                 says='echo "$2 is not a mise bin" >&2; exit 1',
             ),
             id="mise-none-beside-rustup",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(((RBENV, ""), (MISE, "pnpm")), ("rbenv", NOT_FOUND)),
+            id="rbenv-before-mise",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(((MISE, "pnpm"), (RBENV, "")), ("rbenv", NOT_FOUND)),
+            id="mise-before-rbenv",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(((PYENV, ""), (MISE, "pnpm")), ("pyenv", NOT_FOUND)),
+            id="pyenv-before-mise",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(((MISE, "pnpm"), (PYENV, "")), ("pyenv", NOT_FOUND)),
+            id="mise-before-pyenv",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(
+                ((MISE, "pnpm"), (RBENV, "")),
+                ("rbenv", 'echo "rbenv: cannot read .ruby-version" >&2; exit 2'),
+                "rbenv: cannot read .ruby-version",
+            ),
+            id="rbenv-fault-beside-mise",
         ),
         pytest.param(
             "fence",
@@ -760,6 +810,8 @@ def looks_up(tmp_path: Path, case: Lookup) -> None:
         f'if [ "$1" = which ]; then case "$2" in {arms}) '
         f"printf '%s\\n' {shlex.quote(str(version))}/\"$2\"; exit 0 ;; esac; fi\n{case.says}",
     )
+    if case.beside is not None:
+        fake(tools / case.beside[0], case.beside[1])
     folders = [str(tmp_path / folder) for folder, _ in case.path]
     search = os.pathsep.join((*folders, str(tools), "/usr/bin", "/bin"))
     environ = {"PATH": search, "HOME": str(tmp_path / "home")}
