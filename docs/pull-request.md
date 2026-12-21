@@ -28,9 +28,6 @@ The `autonomous` label means the task ran without you. The first line tells you 
   The line gives the builder’s reason and the review’s verdict.
   When more than 20 files lost a test, the fold shows 20 lines and the count of the other files.
   The details show each file.
-- **Looked at**. If an agent could not look at a changed page or take its pictures, the task session did it.
-  This part names the widths and pictures, or why no look was possible.
-  If your version manager names no installed version of a test tool in the worktree, the line gives the fix.
 - **Decided without a person**. See who chose what for you and why.
 - **Decided with the owner**. Check your answers about the track, review, plan and brainstorm.
   Run `lem decisions list <task>` for the story of each decision.
@@ -43,6 +40,9 @@ A comment shows a picture of the page. **In a public repository, everyone can se
 
 On [the board](board.md#the-views), open the task’s **Artifacts** → **All files** → **Working files**.
 Read the details there for your request, criteria, checks, decisions, obstacles and build notes.
+If an agent could not look at a changed page or take its pictures, the task session did it.
+The details then have the part **Looked at**, with the widths and pictures, or why no look was possible.
+If your version manager names no installed version of a test tool in the worktree, a line there gives the fix.
 Each criterion gives its test or the reason for no test.
 The [merge review](merge.md#the-merge-review) and the board’s **Timeline** show the time and tokens.
 
