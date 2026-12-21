@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_threads import Thread, ThreadMessage
 
 # The replies no note lists: those Lem 0.4.26 took as his word, and the messages of the questions
-# of the start again, whose answers only `lem task again` takes.
+# of the start again, whose replies only its own path carries (`app/tasks/again_picks.py`).
 type Skips = tuple[replies.Heard, replies.Again]
 # A task's folder and its name.
 type Where = tuple[Path, str]
