@@ -237,6 +237,7 @@ def test_a_sent_answer_that_answers_nothing_records_nothing_and_the_version_is_p
     assert len(told.unread) == 1
     assert why in told.unread[0]
     assert "--mockup mockup-1.html" in told.unread[0]
+    assert mockup_end.NOTE_LINE in told.unread[0]
     assert reply in left.questions[0].late
     assert reply in left.handled
     # Criterion 1: the new session waits on no card the Inbox closed.
@@ -245,6 +246,7 @@ def test_a_sent_answer_that_answers_nothing_records_nothing_and_the_version_is_p
     [line] = [one.say for one in shown.asks]
     assert line is not None
     assert "--mockup mockup-1.html" in line
+    assert mockup_end.NOTE_LINE in line
     assert [one.again for one in shown.asks] == ["mockup-1.html"]
 
     again = version_put(checkout, fake)
