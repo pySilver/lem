@@ -4,12 +4,17 @@
 // notes of each newer release, the commands of the update and the confirm "Update to NUMBER". That read
 // waits longer than the server may take for it (data-update-wait-value, the server's read of the
 // installs, which runs Codex's lists), so the server's own words come, never the browser's. Nothing
-// installs before the confirm: an overlay closed with no confirm started nothing.
+// installs before the confirm: an overlay closed with no confirm started nothing. Each read takes a
+// number, which a read of the body, the confirm and a full load move on, and only a reply of the newest
+// number writes the body: a late answer or error of an earlier open changes nothing.
 //
 // The confirm POSTs the release and the plan's digest the body showed, and the server answers with the
 // attempt of the update it started, or of the update that runs (one runs at a time). The overlay then
 // reads GET /api/update/state every POLL_MS and shows the update's record only when its attempt is
-// that one, and "The update starts." until then. Each step shows its command and its state; a failed
+// that one, and "The update starts." until the record first names it: the id can come before the
+// record. Once the overlay saw its attempt, a record that names another one, or none (an update started
+// in a terminal took its place), ends the reads: the overlay follows no attempt, says that it cannot
+// show how its update ended, and a click on Update reads the body anew. Each step shows its command and its state; a failed
 // step shows the words its command printed, the steps after it are "not run", and the overlay stays
 // there, whatever release a board answers with. A refusal shows in its words; on `update-changed` the
 // body is read again, with its own confirm. After the step of Lem's app, or after a run with no such
@@ -69,8 +74,9 @@ export default class extends Controller {
   connect () {
     // the attempt the overlay follows, the release it updates to, when it first saw the old board due
     // to restart on that release, when a board last answered, the timer of its next read, whether the
-    // page reloads when the overlay closes, whether the open overlay showed the advice, and whether the
-    // attempt came from the tab's storage and no state named it yet
+    // page reloads when the overlay closes, whether the open overlay showed the advice, whether the
+    // attempt came from the tab's storage and no state named it yet, whether a state named the attempt,
+    // and the number of the newest read
     this.attempt = null
     this.target = null
     this.restartsFrom = null
@@ -79,6 +85,8 @@ export default class extends Controller {
     this.reloads = false
     this.advised = false
     this.restored = false
+    this.seen = false
+    this.read = 0
     this.onOpen = ev => {
       const button = ev.target instanceof Element ? ev.target.closest('[data-update-open]') : null
       if (button) { ev.preventDefault(); this.open() }
@@ -97,10 +105,12 @@ export default class extends Controller {
   resume () {
     const kept = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null')
     if (!kept?.attempt) return
+    this.read += 1
     this.attempt = kept.attempt
     this.target = kept.target
     this.advised = Boolean(kept.advised)
     this.restored = true
+    this.seen = false
     this.answeredAt = Date.now()
     this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Reading the state of the update.'))
     if (kept.open) this.open()
@@ -146,19 +156,26 @@ export default class extends Controller {
     if (ev.target === this.element) this.close()
   }
 
-  // the body of the overlay, as the server renders it now; `note` is a line over it
+  // the body of the overlay, as the server renders it now; `note` is a line over it. Only the newest
+  // read writes it: a reply that ends after a later read, a confirm or a full load changes nothing.
   async load (note) {
+    const read = ++this.read
     this.bodyTarget.replaceChildren(made('p', 'up-said', 'Reading what the update takes.'))
+    let body
     try {
       const wait = this.waitValue * 1000 + MARGIN_MS
       const reply = await fetch('/api/update', { cache: 'no-store', signal: AbortSignal.timeout(wait) })
-      if (!reply.ok) throw new Error(await reply.text() || `the server answered ${reply.status}`)
-      // the server's own markup, every text in it escaped by its template
-      this.bodyTarget.innerHTML = await reply.text()
-      if (note) this.bodyTarget.prepend(made('p', 'up-said up-bad', note))
+      const text = await reply.text()
+      if (!reply.ok) throw new Error(text || `the server answered ${reply.status}`)
+      body = text
     } catch (err) {
-      this.bodyTarget.replaceChildren(made('p', 'up-said up-bad', `The board did not answer: ${err?.message ?? err}`))
+      if (read === this.read) this.bodyTarget.replaceChildren(made('p', 'up-said up-bad', `The board did not answer: ${err?.message ?? err}`))
+      return
     }
+    if (read !== this.read) return
+    // the server's own markup, every text in it escaped by its template
+    this.bodyTarget.innerHTML = body
+    if (note) this.bodyTarget.prepend(made('p', 'up-said up-bad', note))
   }
 
   async confirm (ev) {
@@ -166,6 +183,8 @@ export default class extends Controller {
     const offer = this.bodyTarget.querySelector('[data-update-to]')
     if (!offer || at.disabled) return
     at.disabled = true
+    // a read of the body that is still on its way writes nothing over the body the owner confirmed
+    this.read += 1
     const to = offer.dataset.updateTo
     let answer = null
     try {
@@ -182,8 +201,11 @@ export default class extends Controller {
       at.after(made('p', 'up-said up-bad', `The update did not start: ${err?.message ?? err}`))
       return
     }
+    // nor does a read that an open started while the POST was on its way
+    this.read += 1
     this.attempt = answer.attempt
     this.target = to
+    this.seen = false
     this.restartsFrom = null
     this.answeredAt = Date.now()
     this.keep()
@@ -194,6 +216,7 @@ export default class extends Controller {
   // one read of the update's state, then the next one, until the update ended in a way that needs none
   async poll () {
     clearTimeout(this.timer)
+    const read = this.read
     let state = null
     try {
       const reply = await fetch('/api/update/state', { cache: 'no-store', signal: AbortSignal.timeout(ASK_MS) })
@@ -201,6 +224,8 @@ export default class extends Controller {
     } catch {
       // no board answers now: the board restarts, or it is down
     }
+    // a later read took the body: this one shows nothing and reads no more
+    if (read !== this.read) return
     const now = Date.now()
     let again = true
     if (state) {
@@ -226,10 +251,22 @@ export default class extends Controller {
         this.element.removeAttribute('data-js-open')
         return false
       }
+      if (this.seen) {
+        // another update took the place of the one the overlay showed, and its record went with it: the
+        // overlay follows none, shows nothing of the other one and reads no more
+        this.attempt = null
+        this.seen = false
+        this.reloads = false
+        this.forget()
+        this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'Another update took the place of the one this panel showed, so the panel cannot show how that one ended. A click on Update shows where each install stands now.'))
+        return false
+      }
+      // the record does not name the attempt yet
       this.bodyTarget.replaceChildren(made('h2', 'up-title', `Updating to Lem ${this.target}`), made('p', 'up-said', 'The update starts.'))
       return true
     }
     this.restored = false
+    this.seen = true
     if (run.refusal && run.refusal.code === 'update-changed') {
       this.attempt = null
       this.forget()
