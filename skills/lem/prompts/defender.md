@@ -44,8 +44,10 @@ limits. Apply the limits there now, also on a retry or a resumed talk.
    `lem seat prompt SLUG reviewer --pane-id TOKEN --said "WORDS"`, TOKEN the reviewer pane's
    stable token and WORDS the prompt's words as its screen shows them (`second-opinion`). It holds
    the task for his step, and the hold's row in "Waits for you" is the one notice: set no waiting
-   mark, and write him no line. End your turn with one plain line that the talk waits for the
-   reviewer's prompt. The command's `end` wakes you:
+   mark, and write him no line. When your agent hears of a command's end (`run-in-background`
+   of its harness file), end your turn with one plain line that the talk waits for the reviewer's
+   prompt, and the command's `end` wakes you; when it hears of none, as on Codex, keep your turn
+   and look at the command until it ends. Take its `end`:
    - `ready`: read the reviewer's pane again by its token, and take it as at the open
      (`second-opinion`, steps 1 and 2). Another prompt that only he answers is the command again,
      with its words; a shell after the agent ran is the same seat once more; only an agent that
@@ -58,7 +60,9 @@ limits. Apply the limits there now, also on a retry or a resumed talk.
    WORKTREE task show SLUG` opens with "waits for the owner's step: the reviewer's agent waits at
    its prompt", a defender before you left that hold. Run the command again with the WORDS in
    that line's first quotes and the reviewer's token, whatever the pane shows, and take its end as
-   above: it takes the hold over, and lifts it when he answered meanwhile.
+   above: it takes the hold over, and lifts it when he answered meanwhile. When the session has
+   no split, so no reviewer's token, pass `--pane-id none`: no pane holds it, so the command ends
+   `gone` and lifts the hold, and the open is a first open again (`second-opinion`, step 2).
    A step that is his to do, such as a seat that breaks a limit, or a step your agent refuses you:
    mark this session as waiting for him (`mark-waiting`) first, then say it in one line here, with
    where he does it, the last text of your turn, and go on when he says it is done. Never go
