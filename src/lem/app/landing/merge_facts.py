@@ -96,7 +96,9 @@ class StopMerge(Frozen, frozen=True, kw_only=True):
 
 
 class Facts(msgspec.Struct, frozen=True, kw_only=True):
-    """The facts of the task as the brief gives them, by the keys of the standing text."""
+    """The facts of the task as the brief gives them, by the keys of the standing text.
+    `jev_raised` explains each item of `filed` that Jev raised (`merge_artifacts.raised_of`),
+    and is left out of the brief when there is none."""
 
     task: str
     ask: str
@@ -126,6 +128,7 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     time: merge_time.Time
     pictures: tuple[str, ...]
     filed: tuple[str, ...]
+    jev_raised: tuple[merge_artifacts.Raised, ...] | msgspec.UnsetType = msgspec.UNSET
     stand_ins: tuple[str, ...]
     try_it: dict[str, str] = msgspec.field(name="try")
     base: Sha
@@ -190,15 +193,16 @@ def bar_of(checkout: Path) -> Path:
 def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) -> Facts:
     """The facts of the proposed tip (`read`: its pull request and proposal) on origin's base
     now; `range` starts at the base the checks ran on."""
-    pull, proposed = read
+    proposed = read[1]
     ran = landing.checked.base if landing.checked else context.world.base
     worktree, task = str(context.worktree), context.record.task
+    filed = merge_artifacts.items_of(context, proposed)
     return Facts(
         task=task.slug,
         ask=task.ask,
         worktree=worktree,
         task_directory=str(context.folder),
-        pull_request=pull,
+        pull_request=read[0],
         tip=proposed.tip,
         range=f"{ran}..{proposed.tip}",
         diff=f"git -C {shlex.quote(worktree)} diff {ran}..{proposed.tip}",
@@ -225,9 +229,10 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         gap_round=landing.gap_round,
         time=merge_compared.compared(context.record, context.workspace.state),
         pictures=merge_artifacts.pictures_of(context.folder),
-        filed=merge_artifacts.items_of(context, proposed),
+        filed=filed,
+        jev_raised=merge_artifacts.raised_of(landing, filed) or msgspec.UNSET,
         stand_ins=stand_ins.finals(task.every_stand_in),
-        try_it={"worktree": worktree, "checkout": f"gh pr checkout {pull.number}"},
+        try_it={"worktree": worktree, "checkout": f"gh pr checkout {read[0].number}"},
         base=context.world.base,
         moved=moved_of(context, proposed.tip),
         load=merge_artifacts.load_of(task),
