@@ -1,23 +1,18 @@
 """`FakeTerminal`: the `Terminal` port over sessions a test holds, with every act recorded.
 
-A session Lem opens never takes the focus: only `select`, the owner's act, changes the selected
-session. `unreadable` makes the list unreadable, as an agterm that does not answer. A line told
-waits in the mailbox of the session's pane it went to (`sent`) until a test marks it `read`; a
-session's foreground is its opening's command until a test sets another, and the program of its
-split pane on the right is the one a test sets in `splits`, else a shell's; a pane's stable
-token is in the pane `slots` names; `caller` is the session the command runs in. A page shown in
-a session's overlay is listed there by its page id (`overlaid`) until it closes; a test closes
-it as the owner does by taking it off that list, and `presenting` names the sessions another Mac
-presents. `panes` are the sessions of the command's window; `elsewhere` holds the
-programs of the sessions of this Mac's other windows, which only `everywhere` and `held` read.
-`held` gives each session of `panes` with its name and, for each token of `slots`, the program
-of the pane that token is in (its foreground on the left, its split's on the right), and each
-session of `elsewhere` with no name, its program on each token `slots` puts on the left and the
-program `splits` gives it, else a shell's, on each token `slots` puts on the right.
-`select_calls` and `close_calls` hold each call of `select` and of `close` as it comes, before any
-check of its session, while `closed` holds only the sessions a close removed: a close of a
-selected session with `when_unselected` is a call and no removal, and so is one of a session
-with no selected mark (`selected=None`), as the agterm adapter keeps it.
+Only `select`, the owner's act, changes the selected session: one Lem opens never takes the focus.
+`unreadable` makes the list unreadable, as an agterm that does not answer. A line told waits in
+the mailbox of its session's pane (`sent`) until a test marks it `read`. A session's foreground is
+its opening's command until a test sets another, its right split's program is in `splits`, else a
+shell's, `slots` puts each stable pane token in a pane, and `caller` is the command's session. A
+page in a session's overlay stays in `overlaid` by its page id until a test takes it off, as the
+owner closes it; `presenting` names the sessions another Mac presents. `panes` are the sessions of
+the command's window, `elsewhere` the programs of the other windows' sessions, which only
+`everywhere` and `held` read. `held` gives each token of `slots` the program of the pane it is in
+(the foreground on the left, the split's on the right), and no name to a session of `elsewhere`.
+`select_calls` and `close_calls` hold each call as it comes, before any check of its session;
+`closed` only the sessions a close removed: a close of a selected session with `when_unselected`,
+or of one with no selected mark (`selected=None`), as the agterm adapter keeps it, removes nothing.
 """
 
 from dataclasses import dataclass, field
