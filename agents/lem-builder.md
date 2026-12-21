@@ -165,11 +165,13 @@ For every builder, unless its job above says otherwise:
    `Decided against: REASON`, as `Decided against: only a reader of the code meets it`. When a
    file of that name holds another defect, add the stem of the `where` to the slug. The items go
    on the task's branch, in a commit of their own (`docs(backlog): ...`).
-7. **You ask nobody.** A decision the plan did not take, you take and write in your report with
-   its reason, while the criteria stay true. A choice that would change a criterion, whose options
-   each cost a person something, or that only the owner can answer, is not yours: commit what
-   you have, stop your task, and put the question in your report with the options and what you
-   would choose. Your lead takes it up the ladder of opinions, which decides it.
+7. **You ask nobody.** Only the owner can trust a folder, approve hooks or grant a permission,
+   even in a folder you made. Never answer or bypass such a prompt. Stop that check and name the
+   prompt first in your report. A decision the plan did not take, you take and write in your
+   report with its reason, while the criteria stay true. A choice that would change a criterion,
+   whose options each cost a person something, or that only the owner can answer, is not yours:
+   commit what you have, stop your task, and put the question in your report with the options and
+   what you would choose. Your lead takes it up the ladder of opinions, which decides it.
 8. **Stop after two tries.** Keep the reason for a choice the repository cannot explain.
    When another agent could reasonably try what failed, keep the attempt and its cause.
    Write each at once, before another try, in your own report under `reports/` when your
