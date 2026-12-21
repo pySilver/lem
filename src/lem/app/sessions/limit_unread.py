@@ -5,7 +5,7 @@ card's chip says "wake unread" (`marks.next_step`) and the header's chip names t
 
 It reads only for a session that waits for the plan limit and has a `tried` act after the 429 it
 waits with. The board's server sends no second line while the line of an earlier try still waits
-in the mailbox of the pane the session's open names (`limit_step.delivered`), and keeps the try on
+in the mailbox of the pane its agent runs in now (`limit_step.delivered`), and keeps the try on
 record all the same; so the line is unread while it waits there, with no age. The read is the one
 `unheard.unheard_of` makes for a wake: `Terminal.waiting`, in the pane of the open's agent as
 the list's read of every open window of this Mac placed it (`Seen.side`), with the session as
