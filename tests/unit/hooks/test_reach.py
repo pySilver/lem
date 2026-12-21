@@ -421,6 +421,14 @@ THROUGH = "through"
             THROUGH,
             id="odd-run-of-backslashes",
         ),
+        # An even run of backslashes leaves the backtick live, so the git change in it is
+        # refused (criterion 4).
+        pytest.param(
+            r'echo "\\`git commit -m x`"',
+            "main",
+            DENY,
+            id="even-run-of-backslashes",
+        ),
     ],
 )
 def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs(
