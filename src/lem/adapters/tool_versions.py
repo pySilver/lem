@@ -5,33 +5,27 @@ version to the shim, which reads the manager's own folder and settings; the sand
 grants neither (`test_sandbox`). So the session asks the manager, outside the sandbox, with the
 developer's environment and in the folder where the part runs, which file it runs for each
 command word of the test, and puts that file's folder first on the test's PATH, whose versions
-the sandbox grants. The words are those of each part of the line and of a literal shell
-wrapper's text (`test_runs.runs`); a part after a literal `cd DIR` inside the tree is asked in
-DIR. A word that only a shim folder could give and that no manager names refuses the test
-before it waits, so nothing runs; so does a line whose one PATH gives a word the file of
+the sandbox grants. `part_folders` gives the words and their folders. A word that only a shim
+folder could give and that no manager names refuses the test before it waits, so nothing
+runs; so does a line whose one PATH gives a word the file of
 another version than its folder's manager named (`cd a && npm test && cd ../b && npm test`
 with two Node versions), since the shell runs that file in every part.
 """
 
 import os
-import shlex
 import shutil
 import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.hooks import shell_parts, test_runs
+from lem.adapters import part_folders
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
 
-type Asked = tuple[str, Path]
+type Asked = part_folders.Asked
 type Shim = tuple[Path, str]
-# The commands of one part of a line, each from its program on (`test_runs.runs`).
-type Runs = list[list[str]]
-# Where the test starts and the tree under test, which a `cd` may not leave.
-type Tree = tuple[Path, Path]
 
 # A folder of a manager's shims or proxies, and the manager that names their version. Cargo's
 # bin holds rustup's proxies beside the commands `cargo install` put there.
@@ -45,8 +39,6 @@ SHIMS = (
 RUSTUP = "rustup"
 # A manager's answer in seconds, at most: a guess, since a `which` reads files only.
 LIMIT = 30
-# What makes the folder of a `cd` unknown before the shell runs it.
-UNKNOWN = frozenset("$`")
 
 
 def search_path(
@@ -60,7 +52,7 @@ def search_path(
     shims = shims_of(search)
     if not shims:
         return search
-    words = asked(command, start, root.resolve())
+    words = part_folders.asked(command, start, root.resolve())
     return os.pathsep.join((*named(words, shims, environ), search))
 
 
@@ -114,49 +106,6 @@ def manager_of(folder: Path) -> str | None:
         if folder.is_absolute() and folder.match(pattern) and proxies:
             return name
     return None
-
-
-def asked(command: Sequence[str], start: Path, root: Path) -> Iterator[Asked]:
-    """Each command word of `command`, with the folder its part runs in; a `cd` inside a
-    shell wrapper's text moves only the parts of that text."""
-    here = start
-    for outer, *inner in runs_of(command):
-        here, words = walked([outer], here, (start, root))
-        yield from words
-        yield from walked(inner, here, (start, root))[1]
-
-
-def runs_of(command: Sequence[str]) -> list[Runs]:
-    """The commands of each part of `command` (`test_runs.runs`). One word is a line for the
-    shell, as the run gives it to `/bin/sh -c`; more are the program's own words."""
-    single = len(command) == 1
-    line = command[0] if single else shlex.join(command)
-    try:
-        return [test_runs.runs(line, part) for part in shell_parts.parts(line)]
-    except ValueError:
-        return []
-
-
-def walked(runs: Runs, here: Path, tree: Tree) -> tuple[Path, list[Asked]]:
-    """The command word of each of `runs` with its folder, and the folder after them: a
-    literal `cd` inside the tree moves it, any other `cd` puts it back at the start."""
-    words: list[Asked] = []
-    for run in runs:
-        if run[:1] == ["cd"]:
-            here = moved(run[1:], here, tree)
-        elif run:
-            words.append((run[0], here))
-    return here, words
-
-
-def moved(args: list[str], here: Path, tree: Tree) -> Path:
-    """The folder `cd ARGS` moves to from `here`; the start when the shell alone can tell it,
-    or when it is outside the tree."""
-    start, root = tree
-    if len(args) != 1 or UNKNOWN.intersection(args[0]):
-        return start
-    target = (here / args[0]).resolve()
-    return target if target.is_dir() and target.is_relative_to(root) else start
 
 
 def version_of(
