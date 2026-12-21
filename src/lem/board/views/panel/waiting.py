@@ -119,6 +119,7 @@ def answered(seen: Seen, rows: Rows) -> str:
 
 
 def elsewhere(seen: Seen, rows: Rows) -> str:
-    """Where he answers his rows but a session's: their own place when their kind gives it
-    (an answered task's choice), else where the task says."""
+    """Where he answers his rows but a session's: their own place in his Inbox's thread when
+    they have one (the question of what his repair should change, an answered task's
+    choice), else where the task says."""
     return fixed_of(rows) or answer(seen.record.task, dropped_before(rows))

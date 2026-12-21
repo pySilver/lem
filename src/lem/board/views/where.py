@@ -89,11 +89,12 @@ def fixed_where(row: Row) -> str | None:
 
 
 def fixed_of(rows: Rows) -> str | None:
-    """Where he answers `rows` but a session's when each is of a kind whose words follow from
-    it alone (an answered task's choice): those words; None when another row is among them,
-    which the task's own words then answer."""
-    others = [row.kind for row in rows if row.kind not in SESSIONS]
-    found = [FIXED[kind] for kind in others if kind in FIXED]
+    """Where he answers `rows` but a session's when each has its one place in his Inbox's
+    thread (`fixed_where`: the question of what his repair should change, an answered task's
+    choice): those words; None when another row is among them, which the task's own words
+    then answer."""
+    others = [row for row in rows if row.kind not in SESSIONS]
+    found = [place for place in map(fixed_where, others) if place is not None]
     if not others or len(found) < len(others):
         return None
     return " ".join(dict.fromkeys(found))
