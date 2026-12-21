@@ -150,6 +150,13 @@ PYENV = "home/.pyenv/shims"
 RBENV = "home/.rbenv/shims"
 # What pyenv and rbenv answer for a word that no version of theirs gives (`rbenv-which`).
 NOT_FOUND = 'echo "$0: $2: command not found" >&2; exit 127'
+# What pyenv answers when the version it is set to is not installed: both lines, then exit 127
+# (pyenv-which at b132edb3c, lines 131-151); and a fault of its, which exits 1 under `set -e`.
+PYENV_MISSING = (
+    'echo "pyenv: version 3.12.8 is not installed (set by .python-version)" >&2; '
+    'echo "pyenv: $2: command not found" >&2; exit 127'
+)
+PYENV_FAULT = 'echo "pyenv: cannot read .python-version" >&2; exit 1'
 VENV = "tree/.venv/bin"
 PLACED = "its own command"
 PATH_NAMED = ".venv/bin/pytest"
@@ -509,6 +516,55 @@ def mise_beside(
                 "rbenv: cannot read .ruby-version",
             ),
             id="rbenv-fault-beside-mise",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Lookup(
+                ((PYENV, "python"),),
+                "pyenv",
+                "",
+                "python -m pytest",
+                "pyenv names no installed version for python",
+                says=PYENV_MISSING,
+            ),
+            id="lone-pyenv-not-installed",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(
+                ((PYENV, ""), (MISE, "pnpm")),
+                ("pyenv", PYENV_MISSING),
+                "pyenv names no installed version for npm",
+            ),
+            id="pyenv-not-installed-before-mise",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(((MISE, "pnpm"), (PYENV, "")), ("pyenv", PYENV_MISSING)),
+            id="mise-before-pyenv-not-installed",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(
+                ((PYENV, ""), (MISE, "pnpm")),
+                ("pyenv", PYENV_FAULT),
+                "pyenv: cannot read .python-version",
+            ),
+            id="pyenv-fault-before-mise",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            mise_beside(
+                ((MISE, "pnpm"), (PYENV, "")),
+                ("pyenv", PYENV_FAULT),
+                "pyenv: cannot read .python-version",
+            ),
+            id="mise-before-pyenv-fault",
         ),
         pytest.param(
             "fence",

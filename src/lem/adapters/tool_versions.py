@@ -58,15 +58,19 @@ FETCHES = (
 # A manager's answer in seconds, at most: a guess, since a `which` reads files only.
 LIMIT = 30
 MISE = "mise"
-# What the exit of a lookup that names no file says. pyenv and rbenv exit 127 when no version of
-# theirs gives the word, and 1 when the version they are set to is not installed (rbenv 1.3.2's
-# `rbenv-which`, read on this Mac 2026-12-21; pyenv's `pyenv-which` by the owner's reading, not
-# run here). mise exits 1 for that answer and for a fault alike (an untrusted `.mise.toml`, mise
-# 2026.9.11, 2026-12-21), so its answer is read by its words, the same for a configured version
-# that is not installed and for a word that no tool of it gives.
+# What a lookup that names no file says. pyenv and rbenv print "version `X' is not installed"
+# for the version they are set to that is not installed; then rbenv exits 1 and pyenv 127, the
+# exit both give for a word that no version of theirs gives, with "command not found" alone
+# (pyenv-which at b132edb3c, lines 96-98 and 131-151; rbenv 1.3.2's `rbenv-which`, lines 58-73,
+# read on this Mac 2026-12-21). Both exit 1 for any other fault too, under `set -e`. So their
+# answer is that line on an exit of 1 or 127, and a plain 127 drops the manager out. mise exits
+# 1 for its answer and for a fault alike (an untrusted `.mise.toml`, mise 2026.9.11,
+# 2026-12-21), so its answer is read by its words, the same for a configured version that is
+# not installed and for a word that no tool of it gives.
 ABSENT = 127
 MISSING = 1
 NONE = "is not a mise bin"
+NOT_INSTALLED = "is not installed"
 ERROR = re.compile("error", re.IGNORECASE)
 
 
@@ -274,13 +278,17 @@ def which(
 def answered(
     ran: subprocess.CompletedProcess[str], name: str, said: str, folder: Path
 ) -> Path | Refusal | str | None:
-    """The file the lookup of the manager `name` names; by its exit (`MISSING`, `ABSENT`), its
-    name when the version it is set to is not installed and None when no version of it gives
-    the word; else the refusal that names the lookup and the first error line it printed."""
-    if name == MISE and ran.returncode == MISSING and NONE in ran.stderr:
+    """The file the lookup of the manager `name` names; its name when it says that the version
+    it is set to is not installed (`NONE` for mise, `NOT_INSTALLED` for pyenv and rbenv); None
+    for a plain exit 127 of pyenv or rbenv, since no version of theirs gives the word; else the
+    refusal that names the lookup and the first error line it printed."""
+    code = ran.returncode
+    if name == MISE and code == MISSING and NONE in ran.stderr:
         return name
-    if name != MISE and ran.returncode in {MISSING, ABSENT}:
-        return name if ran.returncode == MISSING else None
+    if name != MISE and code in {MISSING, ABSENT} and NOT_INSTALLED in ran.stderr:
+        return name
+    if name != MISE and code == ABSENT:
+        return None
     lines = ran.stdout.strip().splitlines()
     named = Path(lines[-1]) if lines else None
     if not ran.returncode and named and named.is_absolute() and named.is_file():
