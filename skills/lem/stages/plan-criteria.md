@@ -79,8 +79,8 @@ criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 
   take is `--by lead --why 'PATH, HEADING: When the personas flag a criterion and give a rewrite
   that keeps its rule, the rewrite is taken.'`, PATH being `paths.rulings` of `lem settings show`
   and HEADING the heading over the rule there, or `--why 'stages/interview.md, step 6: ...'`
-  when that file does not hold it. A level logs with that level and this `--what`, as "A flagged
-  criterion without him" of `stages/ladder.md` says; the experts' log, level 4's, takes its
+  when that file does not hold it. A level logs with that level, as "A flagged criterion without
+  him" of `stages/ladder.md` says, but with this `--what` and these options in place of its `--what "criterion N"` and its options; the experts' log, level 4's, takes its
   `--what` and options from their brief, so ask them `criterion N, which read "ORIGINAL"` with
   the options `kept as written` and the new sentence. In a task off the night's path (the key
   opened it), when a pick or your take changed the text of a criterion, run the read again on
