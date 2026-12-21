@@ -295,6 +295,18 @@ def right_pane_ended_in_another_window(tmp_path: Path) -> None:
     assert entry["counted_live"] is False
 
 
+def unplaced_in_another_window(tmp_path: Path) -> None:
+    """Criterion 3: the owner's session in W2 is listed, and none of its panes holds the token
+    of the here open that carries the task: the read cannot place the agent, so the board
+    gives the task no session facts, and offers no open beside a session that may be live."""
+    node = his_split(
+        {"pane": "P-MAIN", "ground": []}, {"pane": "P-OTHER", "ground": AGENT}
+    )
+    _, here, _ = shaped_in(tmp_path, node)
+    assert listed(here)["unplaced"] is True
+    assert session_on_board(here) is None
+
+
 def window_tree_fails(tmp_path: Path) -> None:
     """Criterion 4: the tree of W2, which holds the task's session, fails while W1 answers.
     The board says that it could not check the sessions, the task is no task with no session,
@@ -431,6 +443,7 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "right-pane-in-another-window": right_pane_in_another_window,
     "right-pane-swapped-in-another-window": right_pane_swapped_in_another_window,
     "right-pane-ended-in-another-window": right_pane_ended_in_another_window,
+    "unplaced-in-another-window": unplaced_in_another_window,
     "window-tree-fails": window_tree_fails,
     "closed-shown-again": closed_shown_again,
     "close-in-another-window": close_in_another_window,

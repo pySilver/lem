@@ -37,9 +37,7 @@ OPENED = MappingProxyType(
         "sync": "the base moved: the feature takes it in by a merge",
         "night": "for the night",
         "owner": "on your word",
-        "stopped": (
-            "beside the one that stopped, whose name in agterm now ends in “replaced”"
-        ),
+        "stopped": "beside the one that stopped",
     }
 )
 WOKEN = MappingProxyType(

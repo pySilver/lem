@@ -50,7 +50,4 @@ def beside(bound: Here, slug: str, now: datetime) -> str | None:
         raise Refusal(code, why, "read the task's page again")
     if acted.problem is not None:
         return f"A session of the task opened in agterm. {GOES_ON} {acted.problem}"
-    return (
-        f"A session of the task opened in agterm beside the one that stopped, which "
-        f"agterm now names “{slug} · replaced”. {GOES_ON}"
-    )
+    return f"A session of the task opened in agterm. {GOES_ON}"

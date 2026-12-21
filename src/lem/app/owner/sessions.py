@@ -86,11 +86,14 @@ def session_of(
     known: bool,
     now: datetime,
 ) -> Session | None:
-    """No facts when the terminal could not say, and no turn for the session that asks."""
+    """No facts when the terminal could not say or its read could not place the session's
+    agent (`unplaced`), and no turn for the session that asks."""
     if not known:
         return None
     if entry is None:
         return Session(live=False, since=opened, gone=True)
+    if entry.unplaced:
+        return None
     live = entry.counted_live
     return Session(
         live=live,
@@ -108,15 +111,13 @@ def session_of(
     )
 
 
-def gone_of(entry: listing.Listed, now: datetime) -> bool | None:
+def gone_of(entry: listing.Listed, now: datetime) -> bool:
     """Whether Lem no longer counts the session `entry` as its task's carrier at `now`, the
     inverse of `agents.live` in every open window of this Mac: no window lists it, Lem closed
     it, or no agent runs in its task's pane once it opened `agents.STARTING` seconds ago. A
-    pane not drawn yet is not gone; a session the read cannot place (`unplaced`) is None."""
+    pane not drawn yet is not gone."""
     if not entry.live:
         return True
-    if entry.unplaced:
-        return None
     started = (now - entry.since).total_seconds() >= agents.STARTING
     return entry.agent is False and started
 
