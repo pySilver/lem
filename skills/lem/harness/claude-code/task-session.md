@@ -15,16 +15,16 @@ that runs with `already: true`. It writes `session.md` into the task directory a
 agterm's own words:
 
 ```bash
-agtermctl session new --after LAST --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude --append-system-prompt-file FILE --exclude-dynamic-system-prompt-sections \"Read TASK_DIR/session.md and follow it.\"'" --json
+agtermctl session new --after LAST --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG LEM_LAUNCH=1 claude --append-system-prompt-file FILE --exclude-dynamic-system-prompt-sections \"Read TASK_DIR/session.md and follow it.\"'" --json
 ```
 
 and never `agtermctl session select`. `LAST` is the last session of the task's workspace in
 `agtermctl tree`, and `--workspace WS` takes the place of `--after LAST` when the workspace has
 none (`adapters/terminal_agterm.py`, `AgtermTerminal.place_of`), so the session the owner keeps
-first stays first, and the new one never takes the focus. `DIR` is the
-main checkout, also for a task with a worktree, which the session reaches by its path
-(`owner-steps.md`, "A folder's trust"). A trial on 2026-11-21 (agterm 0.41.1 serving and 0.43.0
-installed, Claude Code 2.1.330) showed:
+first stays first, and the new one never takes the focus. `DIR` is the main checkout, also for a
+task with a worktree, which the session reaches by its path (`owner-steps.md`, "A folder's
+trust"). A trial on 2026-11-21 (agterm 0.41.1 serving and 0.43.0 installed, Claude Code 2.1.330)
+showed:
 
 - The session opened at the top level of the workspace, and the selection stayed where it was.
 - A probe on 2026-11-23 (agterm 0.41.1 serving) put `move --to bottom` after the workspace's last
@@ -40,8 +40,12 @@ installed, Claude Code 2.1.330) showed:
   first. Nothing of Lem answers it ("What the owner does himself", `owner-steps.md`).
 - A session opened with a command leaves no shell when its agent ends: after `/exit` the session
   left agterm's tree at once. A task whose agent ended has no session, and the board says so.
-- Each idle session posts agterm's "Claude is waiting for your input". One of the trial's two
-  sessions closed 1.3 s after such a notice with no command of the trial's, most likely by a hand.
+- Each idle session posts agterm's "Claude is waiting for your input".
+
+`LEM_LAUNCH=1` marks the launch's start. The session-start hook hides it from the session's and
+its subagents' commands (`export LEM_LAUNCH=''` in `CLAUDE_ENV_FILE`), so a probe they start never
+takes the owner's Inbox reply (`hooks/session.py:exports`, `app/sessions/reply_line.py`; Claude
+Code 2.1.353, 2026-12-21).
 
 `FILE` is `system-prompts/RELEASE-DIGEST.md` in Lem's home folder, which `adapters/claude_texts.py`
 writes: the header of `system-prompt.md` beside this file, filled with the release and the root of
@@ -50,9 +54,10 @@ that root, each below a line `===== PATH =====`. It names no task and no time, s
 of one release and one root shares its bytes and one cache entry; Claude Code puts it at the end of
 the system prompt, and `--exclude-dynamic-system-prompt-sections` keeps the working folder, the
 environment, the memory paths and the git status out of it, so a commit between two launches keeps
-the cached prefix. The two flags come after `--model`, `--effort` and `--plugin-dir` (below), and
-the first prompt stays the transcript's first `user` record whole, as `claude_transcript.LAUNCH`
-reads it (the probe of 2026-12-11, Claude Code 2.1.346, print mode).
+the cached prefix. The two flags come after `--model`, `--effort`, `--plugin-dir` (below) and the
+`--allowedTools` reads of Lem's texts (`adapters/claude_checkouts.py:brief_reads`), and the first
+prompt stays the transcript's first `user` record whole, as `claude_transcript.LAUNCH` reads it
+(the probe of 2026-12-11, Claude Code 2.1.346, print mode).
 
 A launch writes the file only when
 no file has that name (`kernel.files.publish`, a link one writer wins), and nothing of Lem removes

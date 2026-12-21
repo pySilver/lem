@@ -110,6 +110,7 @@ def launched(here: Here, task: Task, phase: Phase, why: str, now: datetime) -> O
         phase=phase,
         why=why,
         workspace=made.workspace,
+        launch=True,
     )
     log.reached(here.folder(task.slug), noted)
     return Opened(

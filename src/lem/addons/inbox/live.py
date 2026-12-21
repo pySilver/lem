@@ -11,18 +11,21 @@ if TYPE_CHECKING:
 
 
 def session_of(here: Here, look: Look) -> str | None:
-    """The session a reply reaches (`reply_line.reached`), by the open that carries the task
-    (with none, by the session's moment in any pane), while the task's session is live and its
-    newest wake was answered."""
+    """The session a reply reaches (`reply_line.reached`), by the open that carries the task and
+    its rule (with none, by the session's moment in any pane, on the rule of the release before),
+    while the task's session is live and its newest wake was answered."""
     if look.session is None or not look.session.live or look.session.unanswered:
         return None
     slug = look.record.task.slug
     folder = here.folder(slug)
     opened = log.carrier(log.read(folder))
     if opened is None:
-        line = reply_line.reached(folder, slug, look.session.since, None)
+        since = look.session.since
+        line = reply_line.reached(folder, slug, since, None, launch=None)
     else:
-        line = reply_line.reached(folder, slug, opened.at, opened.session)
+        line = reply_line.reached(
+            folder, slug, opened.at, opened.session, launch=opened.launch
+        )
     return None if line is None else identity.named(line.agent, line.session_id)
 
 

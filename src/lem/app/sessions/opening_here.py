@@ -270,6 +270,7 @@ def put_on_record(
         pane=caller.session,
         task=slug,
         agent=caller.agent,
+        launch=False,
     )
     sessions.append(folder, line)
     act = Open(
@@ -281,6 +282,7 @@ def put_on_record(
         workspace=caller.workspace,
         pane=caller.pane,
         pane_id=caller.pane_id,
+        launch=False,
     )
     log.reached(folder, act)
 

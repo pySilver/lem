@@ -96,6 +96,7 @@ def launched(here: Here, asked: Asked, phase: Phase, now: datetime) -> opening.O
         phase=phase,
         why=asked.why,
         workspace=made.workspace,
+        launch=True,
     )
     log.append(here.folder(slug), act)
     return opening.Opened(

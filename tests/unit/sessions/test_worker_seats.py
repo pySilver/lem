@@ -2,7 +2,7 @@
 it, and the stand-in of one whose agent gave an error, in a list of the task that the release
 before still reads."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
 import msgspec
@@ -13,11 +13,11 @@ from lem.app.tasks import listing
 from lem.cli import lazy
 from lem.kernel import paths
 from lem.records.holds import Blocked, OwnerHold
-from lem.records.sessions import SessionLine
 from lem.records.task import Task
 from lem.records.work import StandIn
 from lem.settings.places import DEFAULT
-from lem.store import sessions, tasks
+from lem.store import tasks
+from unit.sessions.here_world import framed
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
@@ -29,11 +29,16 @@ AT = datetime(2026, 12, 10, 12, 0, tzinfo=UTC)
 CODEX = "codex/gpt-6.2-sol:high"
 TEAM = ".lem/settings.toml"
 FILE = "the project's agent file"
-# The session lines of a lead, each its agent and its seat, all in one pane: a Codex lead's
-# launch names its seat, and a Codex reviewer of a round, in its Claude Code lead's pane, none.
+# The session lines of a lead, each its agent and its seat, a `startup` in one pane: a Codex
+# lead's launch names its seat, and a Codex reviewer of a round, in its Claude Code lead's pane,
+# none, as a Codex thread the owner took for a here shape names none.
 CLAUDE_LEAD = ("claude", None)
 CODEX_LEAD = ("codex", "codex/gpt-6.3-astra:high")
 REVIEW_CHILD = ("codex", None)
+HERE_THREAD = ("codex", None)
+# The agterm session of the task's first open, and that of a fresh lead after a hand-over.
+PANE = "pane-1"
+NEXT = "pane-2"
 
 
 class OldStandIn(msgspec.Struct, frozen=True, kw_only=True):
@@ -49,6 +54,22 @@ class OldTask(msgspec.Struct, frozen=True, kw_only=True):
     hold: dict[str, object] | None = None
 
 
+def keyed(
+    lead: tuple[str, str | None], *, launch: bool, **keys: object
+) -> tuple[str, str | None, dict[str, object]]:
+    """A line of the agent and seat `lead` that a hook of this release wrote, with `launch`,
+    whether its start saw the launch mark, and `keys` (`child`, `source`, `pane`, `claude`)."""
+    return (*lead, {"launch": launch, **keys})
+
+
+def opened(minute: int, pane: str, why: str, **marks: bool) -> dict[str, object]:
+    """An open of the agterm session `pane`, `minute` minutes after AT, as Lem writes it in
+    `session-acts.jsonl`: with `launch` of this release in `marks`, or none, as Lem 0.4.37."""
+    at = AT + timedelta(minutes=minute)
+    act = {"kind": "open", "at": at, "session": pane, "name": SLUG, "phase": "build"}
+    return {**act, "why": why, **marks}
+
+
 def builder_failed(here: Here) -> None:
     """The Codex builder the team's file names gave the error `missing`."""
     failure = StandIn(seat="builder", failed=CODEX, error="missing", at=AT)
@@ -56,9 +77,10 @@ def builder_failed(here: Here) -> None:
 
 
 @pytest.mark.parametrize(
-    ("lines", "front", "seat", "effort_from"),
+    ("opens", "lines", "front", "seat", "effort_from"),
     (
         pytest.param(
+            (),
             (CLAUDE_LEAD,),
             "effort: low\ntools: Read, Bash\n",
             "claude/sonnet:low",
@@ -66,6 +88,7 @@ def builder_failed(here: Here) -> None:
             id="claude-code-lead-the-files-effort",
         ),
         pytest.param(
+            (),
             (CLAUDE_LEAD,),
             "",
             "claude/sonnet",
@@ -73,6 +96,7 @@ def builder_failed(here: Here) -> None:
             id="claude-code-lead-chooses-the-effort",
         ),
         pytest.param(
+            (),
             (CODEX_LEAD,),
             "",
             "claude/sonnet:high",
@@ -80,6 +104,7 @@ def builder_failed(here: Here) -> None:
             id="codex-lead-lems-default-effort",
         ),
         pytest.param(
+            (),
             (CLAUDE_LEAD, REVIEW_CHILD),
             "tools: Read, Bash\n",
             "claude/sonnet",
@@ -88,38 +113,114 @@ def builder_failed(here: Here) -> None:
         ),
         pytest.param(
             (),
+            (),
             "",
             "claude/sonnet",
             "Claude Code",
             id="no-session-line-claude-code",
         ),
+        pytest.param(
+            (opened(0, PANE, "new", launch=True),),
+            (
+                keyed(CODEX_LEAD, launch=True, child=False),
+                keyed(REVIEW_CHILD, launch=False, child=True),
+                keyed(CLAUDE_LEAD, launch=False, child=False),
+            ),
+            "",
+            "claude/sonnet:high",
+            DEFAULT,
+            id="a-marked-open-a-codex-lead-then-a-codex-reviewer-and-a-claude-probe",
+        ),
+        pytest.param(
+            (
+                opened(0, PANE, "new", launch=True),
+                opened(1, NEXT, "handoff", launch=True),
+            ),
+            (
+                keyed(CLAUDE_LEAD, launch=True, child=False),
+                keyed(CODEX_LEAD, launch=True, child=False, pane=NEXT),
+                keyed(
+                    CLAUDE_LEAD,
+                    launch=True,
+                    child=False,
+                    source="compact",
+                    claude="thread-0",
+                ),
+            ),
+            "",
+            "claude/sonnet:high",
+            DEFAULT,
+            id="a-hand-over-from-a-claude-lead-to-a-codex-lead-and-the-old-panes-compact",
+        ),
+        pytest.param(
+            (opened(0, PANE, "here", launch=False),),
+            (
+                keyed(HERE_THREAD, launch=False),
+                keyed(CLAUDE_LEAD, launch=False, child=False),
+            ),
+            "",
+            "claude/sonnet:high",
+            DEFAULT,
+            id="a-here-open-of-a-codex-thread-then-a-claude-probe-in-its-pane",
+        ),
+        pytest.param(
+            (opened(0, PANE, "new"),),
+            (CLAUDE_LEAD, REVIEW_CHILD),
+            "",
+            "claude/sonnet",
+            "Claude Code",
+            id="release-before-a-claude-lead-then-a-codex-reviewer-in-its-pane",
+        ),
+        pytest.param(
+            (opened(0, PANE, "new", launch=True),),
+            (CLAUDE_LEAD, REVIEW_CHILD),
+            "",
+            "claude/sonnet",
+            "Claude Code",
+            id="a-marked-open-under-an-old-hook-a-claude-lead-then-a-codex-reviewer",
+        ),
+        pytest.param(
+            (opened(0, PANE, "new", launch=True),),
+            (keyed(CODEX_LEAD, launch=True, child=False), CLAUDE_LEAD),
+            "",
+            "claude/sonnet:high",
+            DEFAULT,
+            id="a-marked-open-a-keyed-codex-lead-then-a-keyless-claude-probe",
+        ),
     ),
 )
 def test_a_default_worker_seat_shows_the_seat_its_lead_starts_and_where_its_parts_come_from(
     tmp_path: Path,
-    lines: tuple[tuple[str, str | None], ...],
+    opens: tuple[dict[str, object], ...],
+    lines: tuple[tuple[str, str | None, *tuple[dict[str, object], ...]], ...],
     front: str,
     seat: str,
     effort_from: str,
 ) -> None:
     """A Codex lead's builder starts through `lem seat run` at Lem's default effort when the
     project's file names none; a Claude Code lead's Agent tool reads the file and every field
-    of it, and chooses an effort the file leaves out. A Codex reviewer's line in the lead's
-    pane, or no line at all, leaves Claude Code's values."""
+    of it, and chooses an effort the file leaves out. The lead is the line the open's rule names
+    (`opens`), and a helper in its pane, an old pane after a hand-over, or no line at all never
+    gives its agent; lines and opens are raw, as each release writes them."""
     here = here_of(tmp_path)
     made(here)
-    for number, (agent, lead_seat) in enumerate(lines):
-        line = SessionLine(
-            at=AT,
-            source="startup",
-            claude=f"thread-{number}",
-            transcript="t.jsonl",
-            pane="pane-1",
-            task=SLUG,
-            agent=agent,
-            seat=lead_seat,
-        )
-        sessions.append(here.folder(SLUG), line)
+    folder = here.folder(SLUG)
+    for number, (agent, lead_seat, *keys) in enumerate(lines):
+        line = {
+            "v": 1,
+            "at": AT + timedelta(minutes=number),
+            "source": "startup",
+            "claude": f"thread-{number}",
+            "transcript": "t.jsonl",
+            "pane": PANE,
+            "task": SLUG,
+            "agent": agent,
+            **({"seat": lead_seat} if lead_seat else {}),
+            **(keys[0] if keys else {}),
+        }
+        framed(folder / "sessions.jsonl", line)
+    for act in opens:
+        framed(folder / "session-acts.jsonl", act)
     agents = tmp_path / ".claude" / "agents"
     agents.mkdir(parents=True)
     own = agents / "lem-builder.md"

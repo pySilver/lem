@@ -54,8 +54,12 @@ default unless the session names another profile. Check every lens, model and ef
 agterm tab of the main checkout:
 
 ```
-LEM_HOOK_BIN=HOOK LEM_PLUGIN_ROOT=PLUGIN LEM_AGENT=codex LEM_TASK=SLUG LEM_SEAT=SEAT codex --no-daemon --cd MAIN --model MODEL -c model_reasoning_effort=EFFORT "Read BRIEF and follow it."
+LEM_HOOK_BIN=HOOK LEM_PLUGIN_ROOT=PLUGIN LEM_AGENT=codex LEM_TASK=SLUG LEM_SEAT=SEAT LEM_LAUNCH=1 codex --no-daemon --cd MAIN --model MODEL -c model_reasoning_effort=EFFORT -c 'shell_environment_policy.set.LEM_LAUNCH=""' "Read BRIEF and follow it."
 ```
+
+`LEM_LAUNCH=1` marks the start for Lem's SessionStart hook, and the policy sets it empty for the
+session's shell commands, so no helper they start takes the owner's Inbox reply (a `codex exec`
+probe, codex-cli 0.179.0, 2026-12-21).
 
 `--no-daemon` keeps the session off Codex's shared daemon: the mailbox recipe refuses a Codex the
 daemon runs (`is_codex_daemon` in its `mailbox-chat.py`), so that session would get none of Lem's

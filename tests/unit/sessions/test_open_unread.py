@@ -51,12 +51,13 @@ def test_an_unread_record_gets_its_session_in_the_phase_of_its_newest_open(
     assert (found.phase, found.already, found.workspace) == ("land", False, "W-1")
     newest = log.newest_open(log.read(folder))
     assert newest is not None
-    assert (newest.session, newest.why, newest.phase, newest.after_end) == (
-        found.session,
-        "record",
-        "land",
-        False,
-    )
+    assert (
+        newest.session,
+        newest.why,
+        newest.phase,
+        newest.after_end,
+        newest.launch,
+    ) == (found.session, "record", "land", False, True)
     text = (folder / brief.BRIEF).read_text(encoding="utf-8")
     assert "`skills/lem/stages/record.md`" in text
     assert "Invalid enum value 'together' - at `$.task.mode`" in text

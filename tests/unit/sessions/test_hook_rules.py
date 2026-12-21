@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
-import msgspec
 import pytest
 
 from fakes.trips import tripped
@@ -21,6 +20,7 @@ from lem.hooks import (
     handoff,
     marker,
     other,
+    raw,
     serve,
     session,
     where,
@@ -28,6 +28,7 @@ from lem.hooks import (
 from lem.hooks import fence as hook_fence
 from lem.kernel import fence, folders
 from lem.store import sessions
+from unit.sessions.tag_reads import read_by_tag, tag_src
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -252,63 +253,147 @@ def test_a_codex_session_judges_the_path_of_the_agents_shell_not_the_hooks(
     assert started(old_first, own_first, 'exclude = ["SOME_NAME"]\n') == ""
 
 
-def test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it() -> None:
-    found: dict[str, object] = {
+TASK = "gift-note"
+SOL = "codex/gpt-6.2-sol:high"
+# The keys of a session line that the release before reads, and the line `export LEM_LAUNCH=''`
+# that the hook of a marked start puts in `CLAUDE_ENV_FILE`, so that its commands see no mark.
+OLD_KEYS = {
+    "v",
+    "at",
+    "source",
+    "claude",
+    "transcript",
+    "pane",
+    "task",
+    "agent",
+    "child",
+}
+HIDE = "export LEM_LAUNCH=''"
+
+
+@pytest.fixture(scope="module")
+def tag(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The `src` of the tag of Lem 0.4.37, extracted once for the module."""
+    return tag_src(tmp_path_factory.mktemp("tag"))
+
+
+def warning_of(said: str) -> str | None:
+    """The `systemMessage` of what the hook printed, None when it printed none."""
+    try:
+        shown = json.loads(said)
+    except json.JSONDecodeError:
+        return None
+    return shown.get("systemMessage") if isinstance(shown, dict) else None
+
+
+@pytest.mark.parametrize(
+    ("marks", "launch", "warned"),
+    [
+        pytest.param(
+            {"LEM_LAUNCH": "1", "CLAUDE_ENV_FILE": "env"},
+            True,
+            False,
+            id="a-claude-code-launch-with-the-mark",
+        ),
+        pytest.param(
+            {"LEM_LAUNCH": "", "CLAUDE_ENV_FILE": "env"},
+            False,
+            False,
+            id="a-claude-code-probe-under-the-hidden-mark",
+        ),
+        pytest.param(
+            {"CLAUDE_ENV_FILE": "env"},
+            False,
+            False,
+            id="a-claude-code-start-with-no-mark",
+        ),
+        pytest.param(
+            {"LEM_LAUNCH": "1", "CLAUDE_ENV_FILE": "gone/env"},
+            False,
+            True,
+            id="a-claude-code-launch-whose-hide-fails",
+        ),
+        pytest.param(
+            {"LEM_AGENT": "codex", "LEM_SEAT": SOL, "LEM_LAUNCH": "1"},
+            True,
+            False,
+            id="a-codex-lead-with-the-mark-and-its-seat",
+        ),
+        pytest.param(
+            {"LEM_AGENT": "codex", "LEM_LAUNCH": ""},
+            False,
+            False,
+            id="a-codex-helper-under-the-launch-lines-policy",
+        ),
+    ],
+)
+def test_a_session_line_says_whether_its_start_saw_the_mark_and_the_release_before_reads_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    tag: Path,
+    marks: dict[str, str],
+    *,
+    launch: bool,
+    warned: bool,
+) -> None:
+    """The `session-start` hook writes `launch` true only for a start that saw `LEM_LAUNCH=1` and,
+    on Claude Code, hid it from its commands in `CLAUDE_ENV_FILE`; a hide that fails writes false
+    and warns the owner. The line keeps each key of the release before, a Codex lead's seat, and
+    Lem 0.4.37's reader reads it; this release reads a line of no `agent` as Claude Code's."""
+    checkout = tmp_path / "repo"
+    (checkout / ".git").mkdir(parents=True)
+    folder = checkout / ".lem" / "state" / "tasks" / TASK
+    folder.mkdir(parents=True)
+    (checkout / ".lem" / "settings.toml").write_text("")
+    (checkout / ".lem" / "state" / folders.MARKER).write_bytes(folders.FORM)
+    event = {
         "session_id": "thread",
         "transcript_path": "/t",
         "source": "startup",
+        "cwd": str(checkout),
+        "hook_event_name": "SessionStart",
     }
-    environ = {"LEM_AGENT": "codex", "AGTERM_SESSION_ID": "pane-1"}
-    encoded = session.framed(found, "/s/tasks/gift-note", environ)
-    assert encoded is not None
-    wire = json.loads(encoded)
-    assert (wire["claude"], wire["pane"]) == ("thread", "pane-1")
-    old_keys = {"v", "at", "source", "claude", "transcript", "pane", "task"}
-    assert old_keys <= set(wire)
-    line = sessions.decoded(json.dumps(wire).encode())
-    assert line is not None
-    assert (line.agent, line.session_id) == ("codex", "thread")
-    assert wire.pop("agent") == "codex"
-    old = sessions.decoded(json.dumps(wire).encode())
-    assert old is not None
-    assert (old.agent, old.session_id) == ("claude", "thread")
-    claude = session.framed(found, "/s/tasks/gift-note", {"AGTERM_SESSION_ID": "p"})
-    assert claude is not None
-    assert json.loads(claude)["agent"] == "claude"
-
-
-class OldSessionLine(msgspec.Struct, frozen=True, kw_only=True):
-    """A session line as Lem 0.4.27 reads it: no `agent` and no `seat`, and every other key
-    of a line read past."""
-
-    version: int = msgspec.field(name="v")
-    at: str
-    source: str
-    claude: str
-    transcript: str
-    pane: str | None = None
-    task: str
-
-
-def test_a_codex_leads_line_keeps_its_seat_and_a_claude_line_names_none() -> None:
-    """The criteria read runs on the session's own family with the model of its line's seat;
-    the release before reads the line past the new key, and Claude Code's line is as before."""
-    found: dict[str, object] = {
-        "session_id": "thread",
-        "transcript_path": "/t",
-        "source": "startup",
+    monkeypatch.setattr(raw, "event", lambda: event)
+    # the `lem` first on this machine's PATH is no part of the case
+    monkeypatch.setattr(session, "another_lem", lambda _environ: None)
+    monkeypatch.chdir(tmp_path)
+    environ = {
+        "LEM_TASK": TASK,
+        "AGTERM_SESSION_ID": "pane-1",
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(tmp_path),
+        "XDG_CONFIG_HOME": str(tmp_path / "config"),
+        **marks,
     }
-    environ = {"LEM_AGENT": "codex", "LEM_SEAT": "codex/gpt-6.2-sol:high"}
-    encoded = session.framed(found, "/s/tasks/gift-note", environ)
-    assert encoded is not None
-    line = sessions.decoded(encoded.strip())
-    assert line is not None
-    assert (line.agent, line.seat) == ("codex", "codex/gpt-6.2-sol:high")
-    old = msgspec.json.decode(encoded.strip(), type=OldSessionLine)
-    assert (old.claude, old.task) == ("thread", "gift-note")
-    claude = session.framed(found, "/s/tasks/gift-note", {})
-    assert claude is not None
-    assert "seat" not in json.loads(claude)
-    read = sessions.decoded(claude.strip())
-    assert read is not None
-    assert read.seat is None
+    if "CLAUDE_ENV_FILE" in marks:
+        environ["CLAUDE_ENV_FILE"] = str(tmp_path / marks["CLAUDE_ENV_FILE"])
+    said = session.answer(environ, None)
+    (raw_line,) = filter(None, (folder / "sessions.jsonl").read_text().splitlines())
+    wire = json.loads(raw_line)
+    seat = marks.get("LEM_SEAT")
+    assert (wire.get("launch"), warning_of(said) is not None) == (launch, warned), said
+    if launch and "CLAUDE_ENV_FILE" in marks:
+        hidden = Path(environ["CLAUDE_ENV_FILE"]).read_text().splitlines()
+        assert HIDE in hidden
+    assert (wire["v"], wire.get("seat"), "seat" in wire) == (1, seat, seat is not None)
+    assert OLD_KEYS | ({"seat"} if seat else set()) <= set(wire)
+    agent = marks.get("LEM_AGENT", "claude")
+    (line,) = sessions.read(folder)
+    assert (line.agent, line.session_id, line.pane, line.seat) == (
+        agent,
+        "thread",
+        "pane-1",
+        seat,
+    )
+    (old,) = read_by_tag(tag, folder)["lines"]
+    assert (old["agent"], old["claude"], old["pane"], old["seat"], old["task"]) == (
+        agent,
+        "thread",
+        "pane-1",
+        seat,
+        TASK,
+    )
+    keyless = {key: value for key, value in wire.items() if key != "agent"}
+    before = sessions.decoded(json.dumps(keyless).encode())
+    assert before is not None
+    assert (before.agent, before.session_id) == ("claude", "thread")

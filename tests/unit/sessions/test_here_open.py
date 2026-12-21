@@ -286,13 +286,14 @@ def test_a_codex_thread_takes_the_shape_here_and_keeps_its_name(
     ] == [("codex", THREAD, rollout, CALLER.id, "startup", None)]
     newest = log.newest_open(log.read(folder))
     assert newest is not None
-    assert (newest.session, newest.why, newest.phase, newest.pane, newest.pane_id) == (
-        CALLER.id,
-        "here",
-        "shape",
-        "right",
-        SHAPE_PANE,
-    )
+    assert (
+        newest.session,
+        newest.why,
+        newest.phase,
+        newest.pane,
+        newest.pane_id,
+        newest.launch,
+    ) == (CALLER.id, "here", "shape", "right", SHAPE_PANE, False)
     terminal = here.ports.terminal
     assert isinstance(terminal, LookingTerminal)
     assert (terminal.openings, terminal.renamed) == ([], [])
