@@ -82,3 +82,28 @@ flowchart TD
 ## What it will not verify
 
 - A real autonomous task with an interview whose personas flag a criterion: the disposable run logs the decisions by hand, so the session's reading of the new text is proved only by the next such task.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.3 Astra at high effort, as its pane's status line showed (seat `codex/gpt-6.3-astra:high`, from `.lem/settings.local.toml`). Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+Four turns. The reviewer's say-back agreed with the criteria and the worktree's code, so there is no question 1. The list, as the reviewer gave it:
+
+2. **How the chart ends a read with several flags.** Settled: each new flag of a read gets its decision before the read runs again, and a read with no new flag goes to the freeze ("How it works", its chart), at the cause. Settled by the two, not checked by the review.
+3. **Who accepts a rewrite on the fast track, which has no lead.** Settled: the take is `--by lem` in the shape and the fast track and `--by lead` in a plan, as "The split" of `skills/lem/stages/feature.md` gives the two roles; `--unsettled` stays `--by lead` (`src/lem/model/decisions/log.py`, line 80). It changed the plan's decision on the role, at the cause. Settled by the two, not checked by the review.
+4. **Which option the dialectic tests when the personas cast no vote on options.** A design choice. The repair (326bf10ac) counts each persona that answered the criterion with no flag for "kept as written" and each that flagged it for the persona's sentence, over the cite of `skills/lem/stages/ladder.md`, level 3, and `skills/lem-dialectic/SKILL.md`, "In the ladder" ("the option the personas voted for most"). The reviewer held it as a layer over that rule: two personas can flag one criterion for different rewrites (`criteria-read.md` of this task, read 1, criterion 5), so a flag is no vote for one sentence, and "no break" can take as a majority a sentence that one flagging persona rejects; `skills/lem-panel/SKILL.md`, "In the ladder", counts the option each persona wants. The defender had no refutation. `stages/plan.md`, step 5, takes it up the ladder.
+5. **What makes a flag a repeat when a fast-track task grows and its criteria are numbered again.** A design choice. The repair (326bf10ac) changed the plan's identity of a criterion from its number to its sentence, at the cause of the renumbering of `skills/lem/stages/fast.md`, step 3. The reviewer held it on the repair's own text: `src/lem/model/criteria/read.py:sheet_of` accepts two criteria of one sentence under two group headings (`skills/lem/stages/feature.md`, "The criteria in groups"), and a match by sentence then skips the second one's fresh flag. The defender had no refutation. `stages/plan.md`, step 5, takes it up the ladder: identity by sentence with that flaw, against identity by number (f82893742) with the renumbering flaw.
+6. **How the rule reaches a feature, whose personas "read the whole set once".** Settled: `feature.md`, "The criteria in groups", joins task 1 and says that each read, a read again too, reads the whole set. Settled by the two, not checked by the review.
+7. **Criterion 8 at the last level of a line.** Settled: no `--why` and no `--level` answer ends with a quote, since `pr_decisions.after` adds a period after the last level; the check names the sequence period, quote, period. Settled by the two, not checked by the review.
+8. **Where the experts' brief holds both sentences.** Settled: criterion 3 reads the question and the brief together, as `src/lem/addons/experts/brief.py:render` puts both in one file; task 1's check opens that file. Settled by the two, not checked by the review.
+9. **The N + 1 bound and a read nobody answered.** Settled: the bound counts answered reads, and a read nobody answered is outside it. Settled by the two, not checked by the review.
+10. **The claim that no code reads a decision's `--what`.** Settled: narrowed to a `--what` that starts with "criterion", with the fixed-word readers of `marks.py` and `split_word.py` named. Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: none. The repair of question 4 adds a rule of counting, over the cited rule of level 3; it closed as a design choice, not as a layer that stays.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by question and by task (all in 326bf10ac): "How it works" and its chart (2, 5, 9); "Rules and their places", its bullet, search and places (3, 4, 5, 6, 10); task 1's files gain `feature.md` (6), its bullets gain the role of the take (3), the dialectic's option (4), the repeat by sentence (5), the period rule for `--why` and `--level` (7), and its check gains both roles, the level, the brief file and the right sequence (3, 7, 8); "Decisions", the line on the role (3).
