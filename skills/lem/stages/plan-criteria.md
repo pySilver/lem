@@ -80,13 +80,14 @@ criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 
   that keeps its rule, the rewrite is taken.'`, PATH being `paths.rulings` of `lem settings show`
   and HEADING the heading over the rule there, or `--why 'stages/interview.md, step 6: ...'`
   when that file does not hold it. A level logs with that level, as "A flagged criterion without
-  him" of `stages/ladder.md` says, but with this `--what` and these options in place of its `--what "criterion N"` and its options; the experts' log, level 4's, takes its
-  `--what` and options from their brief, so ask them `criterion N, which read "ORIGINAL"` with
-  the options `kept as written` and the new sentence. In a task off the night's path (the key
-  opened it), when a pick or your take changed the text of a criterion, run the read again on
-  the changed text and write its record before the freeze: `--alone` approves only the criteria
-  whose digest the newest read recorded. A criterion that this read flags and that neither your
-  take nor the ladder has settled yet takes the same two paths, a rewrite that keeps its rule
-  first; one they settled keeps its pick. Then freeze the criteria with
+  him" of `stages/ladder.md` says, but with this `--what` and these options in place of its
+  `--what "criterion N"` and its options; the experts' log, level 4's, takes its `--what` and
+  options from their brief, so ask them `criterion N, which read "ORIGINAL"` with the options
+  `kept as written` and the new sentence. In a task off the night's path (the key opened it),
+  when a pick or your take changed the text of a criterion, run the read again on the changed
+  text and write its record before the freeze: `--alone` approves only the criteria whose digest
+  the newest read recorded. A criterion that this read flags and that neither your take nor the
+  ladder has settled yet takes the same two paths, a rewrite that keeps its rule first; one they
+  settled keeps its pick. Then freeze the criteria with
   `lem --repo WORKTREE criteria approve SLUG --file PLAN --alone`, and build. The pull request
   is not green for it.
