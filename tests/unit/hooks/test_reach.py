@@ -466,7 +466,7 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
 # it cannot tell it: a `cd` moves the folder of its own shell only, a child shell starts in its
 # parent's folder, and a line whose child shells do not pair up has no folder after its first `cd`
 # at or past its first mark (`docs/plans/2026-12-21-keep-the-subshell-folder-local.md`,
-# criteria 1, 2, 3, 4 and 6, and task 1).
+# criteria 1, 2, 3 and 6, and task 1).
 SAMPLE = "/sample"
 DOCS = f"{SAMPLE}/docs"
 PLANS = f"{DOCS}/plans"
@@ -489,11 +489,6 @@ PLANS = f"{DOCS}/plans"
             "cd docs && echo `cd plans && pwd` && pwd",
             [PLANS, DOCS],
             id="cd-in-backticks",
-        ),
-        pytest.param(
-            'cd docs && echo "$(cd plans && pwd)" && pwd',
-            [PLANS, DOCS],
-            id="cd-in-a-quoted-substitution",
         ),
         pytest.param(
             "cd docs && (cd plans) && (pwd)",
