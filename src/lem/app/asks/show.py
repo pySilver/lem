@@ -209,9 +209,9 @@ def picked_now(
     state: Path, slug: str, inbox: Plannotator, claude: str | None
 ) -> tuple[again_picks.Pick, ...]:
     """His replies to the start again's questions: each pick of Start again on the newest
-    question, and each other reply that the session `claude` did not hear
-    (`again_picks.heard`); each noted as heard by `claude` in the task's record. None once the
-    start again holds an intent or the task ended."""
+    question, each replaced pick that the session `claude` did not hear, and his other words
+    that no session heard (`again_picks.heard`); each noted as heard by `claude` in the task's
+    record. None once the start again holds an intent or the task ended."""
     task = tasks.read(state, slug).task
     if not again_picks.waits(task, again_file.read_in(state, slug)):
         return ()
