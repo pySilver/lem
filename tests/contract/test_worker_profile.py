@@ -276,6 +276,45 @@ class Tool(NamedTuple):
             ),
             id="cd-after-and",
         ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 0),
+                "test -f a/x && cd a; ({word} test)",
+            ),
+            id="cd-after-and-then-subshell",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 0),
+                "test -f a/x &&\ncd a\n{word} test",
+            ),
+            id="cd-after-and-on-next-line",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 1),
+                "cd a &&\n{word} test && cd ../b && {word} test",
+            ),
+            id="and-on-next-line-after-cd",
+        ),
     ],
 )
 def test_lem_fence_runs_a_codex_workers_command_in_its_profile(
@@ -436,7 +475,7 @@ def runs_each_folder_on_its_version(
     version: when `a` and `b` name one version it runs that version twice; when they name two,
     it is refused with `worker-tool` and runs nothing, since one PATH gives one version, or a
     `cd` there that only the shell can place (before a `&`, in a piped group or a branch, after
-    `&&` that a `;` ends) leaves the word's folder unknown."""
+    `&&` whose list ended) leaves the word's folder unknown."""
     call, environ = run
     kind, word, versions, _, folders, text = tool
     assert versions and folders
