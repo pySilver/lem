@@ -131,7 +131,7 @@ An agent’s test run waits for a slot when it starts with a command from [`chec
 This also applies inside `bash -c`, `sh -c` or `zsh -c` when the command text has no `$`, backtick or `<<`.
 Other commands and scripts take no slot, unless `checks.tests` lists them as written (such as `"make test"`).
 A run through `lem fence` or `lem serial` also takes a slot.
-Lem stops each run through `lem fence` or `lem serial` at 30 minutes, also when `load.slots` is 0.
+Lem stops each agent’s run through `lem fence` or `lem serial` at 30 minutes, also when `load.slots` is 0.
 A queued task’s panel says “It starts when no checks or test runs wait on this Mac.”
 
 ## What the agents of a task can do
