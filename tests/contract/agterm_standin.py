@@ -139,6 +139,9 @@ with open(os.path.join(state, "tree.json")) as read:
     tree = json.load(read)
 if args[:1] == [tree.get("fail", "")]:
     sys.exit("agterm does not answer")
+# The tree of one named window fails, while the trees of the other windows answer.
+if args[:1] == ["tree"] and window is not None and window == tree.get("fail_window"):
+    sys.exit("agterm does not answer for the window " + window)
 if args[:1] == [tree.get("stall", "")]:
     import time
     with open(os.path.join(state, "stalled.pid"), "w") as written:
@@ -417,7 +420,8 @@ class Standin:
         return json.loads((self.folder / "tree.json").read_text())["sessions"]
 
     def change(self, **fields: object) -> None:
-        """Set fields of the tree: `fail="tree"` makes `tree` fail."""
+        """Set fields of the tree: `fail="tree"` makes `tree` fail, and `fail_window="W2"`
+        makes `tree --window W2` alone fail."""
         path = self.folder / "tree.json"
         path.write_text(json.dumps({**json.loads(path.read_text()), **fields}))
 

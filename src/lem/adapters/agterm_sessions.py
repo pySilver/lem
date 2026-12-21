@@ -1,10 +1,10 @@
 """The sessions of agterm for the `Terminal` port on agterm (`terminal_agterm`): the list, a close,
 a line, a mark, a name, and what the tree says of each session's panes and mailbox. Each reads
-the window of the command, but `everywhere` and `held`, which read every open window of this Mac's
-own sessions (agterm's `window list --json` and `tree --json --window ID`), and a line, the
-read of a mailbox or a screen and a select (`tell`, `waiting`, `text`, and `located` for
-`AgtermTerminal.select`), which find a session the command's window does not hold in every such
-window, so that the board server reaches a session in a second window.
+the window of the command, but `listing`, `everywhere` and `held`, which read every open window of
+this Mac's own sessions (agterm's `window list --json` and `tree --json --window ID`), and a line,
+the read of a mailbox or a screen and a select (`tell`, `tell_pane`, `waiting`, `text`, and
+`located` for `AgtermTerminal.select`), which reach a session the command's window does not hold
+in every such window, so that the board server reaches a session in a second window.
 
 A list agterm does not give is `Unreadable`, never an empty list; any other call it refuses is
 `Unanswered`. A session is found by its id in no regard to case, as agterm prints ids in capitals
@@ -48,7 +48,7 @@ GLYPHS = (
 
 
 class AgtermSessions:
-    """The sessions: list, the list with their programs, close."""
+    """The sessions of the command's window: list, close."""
 
     def __init__(self, environ: Mapping[str, str]) -> None:
         """Keep the environment the command started with: its PATH, socket and window."""
@@ -66,17 +66,6 @@ class AgtermSessions:
         if known is None:
             raise Unanswered(TOOL, f"no session {session}")
         return known
-
-    def listing(self) -> Listing | Unreadable:
-        """Every session of the command's window with the program in its main pane, from
-        one `tree`, as `sessions` and `AgtermLooks.foregrounds` read them; why, when it
-        could not be read."""
-        try:
-            nodes = self.nodes()
-        except Unanswered as unanswered:
-            return Unreadable(why=unanswered.said)
-        grounds = {node.id: node.ground() for node in nodes}
-        return Listing(panes=tuple(node.pane() for node in nodes), grounds=grounds)
 
     def sessions(self) -> tuple[Pane, ...] | Unreadable:
         """Every session of agterm, or why it could not be read."""
@@ -111,9 +100,10 @@ class AgtermMarks(AgtermSessions):
 
 
 class AgtermWindows(AgtermMarks):
-    """What the trees of every open window of this Mac's own sessions say: each session's
-    program in its main pane, each session with its name and the programs of its panes by their
-    stable tokens, and one session found in any window."""
+    """What the trees of every open window of this Mac's own sessions say: each session with
+    the programs of its panes (`listing`), each session's program in its main pane, each session
+    with its name and the programs of its panes by their stable tokens, and one session found
+    in any window."""
 
     def placed(self) -> tuple[tuple[str, Node], ...]:
         """Every session of every open window of this Mac's own sessions, each with the id of
@@ -133,6 +123,20 @@ class AgtermWindows(AgtermMarks):
     def windowed(self) -> tuple[Node, ...]:
         """Every session of every open window of this Mac's own sessions (`placed`)."""
         return tuple(node for _, node in self.placed())
+
+    def listing(self) -> Listing | Unreadable:
+        """Every session of every open window of this Mac's own sessions (`placed`), with the
+        ids of its panes and the program in its main and its right pane, from one read; why,
+        when the list of windows or the tree of one of them does not read."""
+        try:
+            nodes = self.windowed()
+        except Unanswered as unanswered:
+            return Unreadable(why=unanswered.said)
+        return Listing(
+            panes=tuple(node.pane() for node in nodes),
+            grounds={node.id: node.ground() for node in nodes},
+            splits={node.id: node.ground("right") for node in nodes},
+        )
 
     def everywhere(self) -> dict[str, Foreground] | Unreadable:
         """The foreground of each session of every open window of this Mac's own sessions;
@@ -179,8 +183,9 @@ class AgtermWindows(AgtermMarks):
 
 class AgtermLooks(AgtermWindows):
     """What the tree says of each session beside the port's list: the program in a pane of it
-    (the main one unless named), the pane that holds a stable token now and its visible screen,
-    a line to a pane of it and a line still in a pane's mailbox, found in any window."""
+    (the main one unless named) in the command's window, the visible screen of the pane that
+    holds a stable token, a line to a pane of it and a line still in a pane's mailbox, found in
+    any window."""
 
     def foregrounds(self, side: Side = LEFT) -> dict[str, Foreground]:
         """Each session's foreground: the words of the program in its pane `side`, empty for
@@ -194,13 +199,11 @@ class AgtermLooks(AgtermWindows):
         pane = f"{target}:{side}"
         said(self.environ, "msg", "send", line, "--to", pane, window=False)
 
-    def slot(self, session: str, pane: str) -> Side | None:
-        """The pane of the session `session` that holds the stable token `pane` now; None
-        when none of its panes does, and for a session agterm does not list."""
-        wanted = session.upper()
-        found = (node for node in self.nodes() if node.id.upper() == wanted)
-        node = next(found, None)
-        return None if node is None else node.slot(pane)
+    def tell_pane(self, pane: str, line: str) -> None:
+        """Send `line` to the pane `pane`, `SESSION:PANE` as a look named it, as mail that
+        waits for its turn's end: agterm finds the pane, in any window, when it sends, so a
+        stable token reaches its terminal after a swap, and no tree is read for it."""
+        said(self.environ, "msg", "send", line, "--to", pane, window=False)
 
     def text(self, session: str, pane: str) -> str | Unreadable:
         """The visible screen of the pane of `session` that holds the stable token `pane`, in
@@ -233,8 +236,8 @@ class AgtermLooks(AgtermWindows):
     ) -> bool:
         """Whether `line` still waits in the mailbox of the session's pane `side`, in any
         window: `msg read`, which removes nothing. `seen` is the session as a read of the
-        tree just gave it, whose left pane needs no `tree` again; with none, one that names
-        no left pane, or the pane on the right, the session is found in any window."""
+        tree just gave it, whose panes need no `tree` again; with none, or one that names no
+        such pane, the session is found in any window."""
         pane = target_of(seen, side) or surface_of(self, session, side)
         printed = said(
             self.environ, "msg", "read", "--as", pane, "--json", window=False
@@ -249,8 +252,9 @@ def surface_of(looks: AgtermLooks, session: str, side: Side) -> str:
 
 
 def target_of(seen: Pane | None, side: Side) -> str | None:
-    """The left pane of a session as a read of the tree gave it, `ID:PANE`; None when the read
-    named no left pane, and for the pane on the right."""
-    if seen is None or seen.left is None or side != LEFT:
+    """The pane `side` of a session as a read of the tree gave it, `ID:PANE`; None when the
+    read named no such pane."""
+    if seen is None:
         return None
-    return f"{seen.id}:{seen.left}"
+    pane = seen.left if side == LEFT else seen.right
+    return None if pane is None else f"{seen.id}:{pane}"

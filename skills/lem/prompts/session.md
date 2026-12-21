@@ -427,7 +427,8 @@ Before you act on any wake-up, this line or a subagent's reply, run `lem session
 that this is still the session that carries the task. When it is not, do as "First" says, and no
 step more. `lem: SLUG replaced` is always such a wake-up: Lem's guard, or the owner's click on the
 stopped task's row, opened a fresh session beside this one after it stopped, and renamed this one
-`SLUG · replaced` (one that opened because `here` keeps its name). A turn that the owner went on
+`SLUG · replaced` (one that opened because `here`, or that runs in another window than the
+board's, keeps its name). A turn that the owner went on
 with here after that ran to its end beside the fresh session; now this session closes, or, opened
 because `here`, lets the task go and stays his.
 

@@ -78,11 +78,12 @@ def marked(kind: str) -> bytes:
 def gone_session(here: Here, slug: str, now: datetime) -> str | None:
     """The session that carries the task (`log.carrier`) when it no longer lives; None while
     it does, while none is on record, or when the terminal did not answer."""
-    newest = log.carrier(log.read(here.folder(slug)))
+    acts = log.read(here.folder(slug))
+    newest = log.carrier(acts)
     if newest is None:
         return None
     try:
-        carried = seen.look(here).carries(newest, now)
+        carried = seen.look(here).carried(newest, acts, now)
     except Refusal, Unanswered:
         return None
     return None if carried else newest.session
@@ -122,12 +123,11 @@ def holding(
 ) -> tuple[Side | None, Foreground]:
     """The pane of the companion `companion` that holds the stable token `pane` now (the left
     one with no token: agterm moves the right pane's terminal into the left one when the left
-    one's program exits), and the program in it; None and None when the terminal does not list
-    the companion, or no pane of it holds the token."""
+    one's program exits), and the program in it, both from one look; None and None when the
+    terminal does not list the companion, or no pane of it holds the token."""
     shown = seen.look(here)
     listed = shown.pane(companion)
     if listed is None:
         return None, None
-    left = pane is None or listed.left == pane
-    side = LEFT if left else here.ports.terminal.slot(companion, pane)
+    side = LEFT if pane is None else seen.slot_of(listed, pane)
     return side, None if side is None else shown.ground(companion, side)

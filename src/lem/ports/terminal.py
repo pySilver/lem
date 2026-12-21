@@ -8,6 +8,8 @@ apart.
 
 from typing import TYPE_CHECKING, Literal, Protocol
 
+import msgspec
+
 from lem.ports.terminal_pages import TerminalPages
 from lem.records.base import Frozen
 
@@ -17,8 +19,9 @@ if TYPE_CHECKING:
 
 class Pane(Frozen, frozen=True, kw_only=True):
     """A session of the terminal: its id, name, folder, workspace, whether it is the one
-    the owner looks at, None when the terminal gave no mark for it, and the id of its left pane,
-    which a line reaches (None when the read did not give it)."""
+    the owner looks at, None when the terminal gave no mark for it, and the ids of its left and
+    right panes, each the stable token that pane holds now, which a line reaches (None when the
+    read did not give it)."""
 
     id: str
     name: str
@@ -26,6 +29,7 @@ class Pane(Frozen, frozen=True, kw_only=True):
     workspace: str | None = None
     selected: bool | None = False
     left: str | None = None
+    right: str | None = None
 
 
 class Unreadable(Frozen, frozen=True, kw_only=True):
@@ -35,21 +39,26 @@ class Unreadable(Frozen, frozen=True, kw_only=True):
 
 
 class Listing(Frozen, frozen=True, kw_only=True):
-    """The sessions and the program in each one's main pane by its id, from one read of the
-    terminal, so that the two say the same moment."""
+    """Every session of every open window of this Mac's own sessions, with the program in its
+    main pane (`grounds`) and in its right one (`splits`) by its id, from one read of the
+    terminal, so that all say the same moment. A pane's side is where its stable token is now
+    (`Pane.left`, `Pane.right`), so no reader asks the terminal again."""
 
     panes: tuple[Pane, ...]
     grounds: dict[str, Foreground]
+    splits: dict[str, Foreground] = msgspec.field(default_factory=dict)
 
 
 class Held(Frozen, frozen=True, kw_only=True):
     """A session of any open window of this Mac's own sessions: its id, its name (None when the
     terminal gave none), and the program in each of its panes, left and right, by the stable
-    token that pane holds now (`AGTERM_PANE_ID`), as `Listing.grounds` gives a main pane's."""
+    token that pane holds now (`AGTERM_PANE_ID`), as `Listing.grounds` gives a main pane's, and
+    the side each token is in now (`sides`)."""
 
     id: str
     name: str | None = None
     tokens: dict[str, Foreground]
+    sides: dict[str, Side] = msgspec.field(default_factory=dict)
 
 
 class Opening(Frozen, frozen=True, kw_only=True):
@@ -93,9 +102,10 @@ class TerminalSessions(Protocol):
 
 
 class TerminalScreens(TerminalPages, Protocol):
-    """A session's pages and panes. Selection is the owner's alone. `everywhere` looks across this
-    Mac's windows, `held` names the program at each stable token and `slot` finds the pane that
-    holds one now, if any. Outside the terminal the command has no session.
+    """A session's pages and panes. Selection is the owner's alone. `foregrounds` reads the
+    command's window, `everywhere` looks across this Mac's windows, and `held` names the program
+    at each stable token and the side it is in now. Outside the terminal the command has no
+    session.
     """
 
     def show(self, session: str, url: str, mode: ShowMode) -> None: ...
@@ -103,14 +113,16 @@ class TerminalScreens(TerminalPages, Protocol):
     def foregrounds(self, side: Side = LEFT) -> Mapping[str, Foreground]: ...
     def everywhere(self) -> Mapping[str, Foreground] | Unreadable: ...
     def held(self) -> tuple[Held, ...] | Unreadable: ...
-    def slot(self, session: str, pane: str) -> Side | None: ...
     def here(self) -> str | None: ...
 
 
 class Terminal(TerminalSessions, TerminalScreens, Protocol):
-    """The whole port, the one read that gives the sessions and their programs together
-    (`listing`), for a look that needs both, and the visible screen of the pane of a session
-    that holds a stable token (`text`), a read that writes nothing into the pane."""
+    """The whole port, the one read that gives the sessions of every open window of this Mac
+    and the programs of their panes together (`listing`), for a look, a line to the pane
+    `SESSION:PANE` a look named (`tell_pane`, PANE a side or a stable token, which the terminal
+    finds when it sends), and the visible screen of the pane of a session that holds a stable
+    token (`text`), a read that writes nothing into the pane."""
 
     def listing(self) -> Listing | Unreadable: ...
+    def tell_pane(self, pane: str, line: str) -> None: ...
     def text(self, session: str, pane: str) -> str | Unreadable: ...

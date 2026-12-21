@@ -23,7 +23,7 @@ import msgspec
 
 from lem.app import task_reads
 from lem.app.sessions import agents, limit_unread, log, reply_line, seen, signs
-from lem.app.sessions.acts import Close
+from lem.app.sessions.acts import Act, Close, Open
 from lem.app.sessions.phase import Phase
 from lem.app.sessions.unheard import Unheard, unheard_of
 from lem.kernel.errors import Refusal
@@ -36,9 +36,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from datetime import datetime
 
-    from lem.app.sessions.acts import Act, Open
     from lem.app.sessions.here import Here
     from lem.ports.harness import Transcript
+    from lem.ports.terminal import Pane
     from lem.records.record import Record
 
 type Counted = Callable[[], dict[str, tuple[Transcript, ...]]]
@@ -55,8 +55,15 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     why: str
     since: Moment
     workspace: str | None
+    # Whether a window of this Mac lists the session, and Lem did not close it after its open.
     live: bool
     agent: bool | None
+    # The board's count of the session as live: listed, with an agent in the pane of the task's
+    # agent (`owner/sessions.session_of`).
+    counted_live: bool
+    # Whether the read lists the session but cannot place the pane of its task's agent
+    # (`seen.Unplaced`): neither live nor gone.
+    unplaced: bool
     selected: bool
     closed: str | None
     unanswered: bool
@@ -74,12 +81,6 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     wake_unread: bool = False
     harness: str | None = None
     agent_session: str | None = None
-    # For a session the command's window does not hold: whether another open window of this
-    # Mac's own sessions holds it while it carries its task there (`agents.live`), in the pane
-    # its open names, as the look at the tasks' sessions reads them (`owner/windows.across`, only
-    # for an answered task whose pick the board's server may take); None when no window was read
-    # for it, their read failed, or the pane cannot be told.
-    elsewhere: bool | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +90,15 @@ class Look:
 
     shown: seen.Seen
     counted: Counted
+
+    def agent(self, opened: Open, pane: Pane | None) -> bool | None:
+        """Whether an agent runs in the pane of the task's agent of the session `opened`, as
+        the read listed it (`pane`): False for one it does not list, None while it cannot
+        tell."""
+        if pane is None:
+            return False
+        shown = self.shown
+        return agents.agent_runs(shown.ground(opened.session, shown.side(opened)))
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +114,16 @@ class Opened:
     def slug(self) -> str:
         """The task's name."""
         return self.record.task.slug
+
+    def carried(self, shown: seen.Seen, now: datetime) -> seen.Carried:
+        """What the read `shown` says of the session at `now` (`Seen.carried`)."""
+        return shown.carried(self.opened, self.acts, now)
+
+    def listed_in(self, shown: seen.Seen) -> Pane | None:
+        """The session as the read `shown` lists it; None when it does not, and for one that
+        Lem closed after its open, whatever window shows it (`log.let_go`)."""
+        session = self.opened.session
+        return None if log.let_go(self.acts, session) else shown.pane(session)
 
 
 def look_of(here: Here) -> Look:
@@ -206,10 +226,11 @@ def opened_of(record: Record, acts: tuple[Act, ...]) -> Opened | None:
 
 
 def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
-    """The entry of the task `found`, from its acts as `found` read them."""
+    """The entry of the task `found`, from its acts as `found` read them; a session that Lem
+    closed after its open is not listed, whatever window shows it (`log.let_go`)."""
     opened = found.opened
-    pane = look.shown.pane(opened.session)
-    read = read_now(here, look, found.slug, opened, now)
+    pane = found.listed_in(look.shown)
+    read = read_now(here, look, found, now)
     heard = unheard_of(here, found.slug, pane, read, now) if pane else None
     reached = reply_line.reached(
         here.folder(found.slug),
@@ -228,11 +249,9 @@ def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
         since=opened.at,
         workspace=opened.workspace,
         live=pane is not None,
-        agent=agents.agent_runs(
-            look.shown.ground(opened.session, look.shown.side(opened))
-        )
-        if pane
-        else False,
+        agent=look.agent(opened, pane),
+        counted_live=look.agent(opened, pane) is True,
+        unplaced=isinstance(found.carried(look.shown, now), seen.Unplaced),
         selected=bool(pane and pane.selected),
         closed=closed_in(found.acts, opened.session),
         unanswered=heard is not None,
@@ -243,14 +262,13 @@ def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
     )
 
 
-def read_now(
-    here: Here, look: Look, slug: str, opened: Open, now: datetime
-) -> signs.Read:
-    """The signs of the session while it carries its task, else none."""
-    if look.shown.carries(opened, now) is None:
+def read_now(here: Here, look: Look, found: Opened, now: datetime) -> signs.Read:
+    """The signs of the session of `found` while it carries its task, else none."""
+    if found.carried(look.shown, now) is None:
         return signs.Read()
+    slug = found.slug
     counted = look.counted().get(slug, ())
-    return signs.read_signs(here, slug, opened.session, now, counted)
+    return signs.read_signs(here, slug, found.opened.session, now, counted)
 
 
 def closed_in(acts: tuple[Act, ...], session: str) -> str | None:

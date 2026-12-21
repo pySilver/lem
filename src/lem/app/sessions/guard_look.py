@@ -4,15 +4,17 @@
 
 The guard's tick reads the terminal and the transcripts of every task once, and judges each task
 it watches from that read; nothing of it is kept for the next tick. The step it picks looks again
-in the task's lock, with a read of its own (`guard_steps.stepped`), so the tick's read only picks
-which steps to try."""
+in the task's lock, with one read of its own (`guard_steps.stepped`), so the tick's read only picks
+which steps to try. The pane a step's line goes to comes from the same read (`Looked.to`); a
+session whose pane the read cannot place is not alive, so the guard takes no step for it."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import agents, log, seen, signs
+from lem.app.sessions import log, seen, signs
 from lem.app.sessions.acts import Close, Missed, Open, Stopped, Tried, Wake, Worked
 from lem.app.sessions.guard_rule import OPEN, Event, Facts, Timeline, watched
-from lem.ports.terminal import Side
+from lem.app.sessions.listing import Look
+from lem.ports.terminal import Pane
 from lem.records.base import Frozen
 from lem.records.journal.task import OwnerAct
 from lem.store import tasks
@@ -23,7 +25,6 @@ if TYPE_CHECKING:
     from lem.app.sessions.acts import Act
     from lem.app.sessions.guard_rule import Kind
     from lem.app.sessions.here import Here
-    from lem.app.sessions.listing import Look
     from lem.records.record import Record
 
 
@@ -33,50 +34,56 @@ LIFTED = "lifted"
 
 class Looked(Frozen, frozen=True, kw_only=True):
     """The task's timeline, the facts of the session that carries it, that session, and the
-    pane of it the task's agent runs in."""
+    pane a line to its task's agent goes to (`Seen.to`), None when the read cannot place it."""
 
     line: Timeline
     facts: Facts
     session: str | None
-    pane: Side = "left"
+    to: str | None = None
 
 
 def looked(here: Here, slug: str, now: datetime, look: Look | None = None) -> Looked:
     """The guard's look at the task `slug` now: its record and its acts read now, and the
     terminal and the transcripts of every task as the guard's tick read them once (`look`),
-    or read now with none, as the step in the task's lock reads them (`guard_steps`)."""
+    or, with none, one read of the terminal now and the task's own transcripts, as the step in
+    the task's lock reads them (`guard_steps`)."""
     record = tasks.read(here.where.state, slug)
     acts = log.read(here.folder(slug))
     newest = log.carrier(acts)
+    sight = own_look(here, slug) if look is None else look
     return Looked(
         line=timeline(record, acts),
-        facts=facts_of(here, record, newest, now, look),
+        facts=facts_of(here, record, acts, now, sight),
         session=newest.session if newest else None,
-        pane=seen.side_of(here.ports.terminal, newest),
+        to=sight.shown.to(newest),
+    )
+
+
+def own_look(here: Here, slug: str) -> Look:
+    """One read of the terminal now, and the transcripts of the task `slug` alone, which the
+    harness reads when the facts ask for them."""
+    harness = here.ports.harness
+    return Look(
+        shown=seen.look(here), counted=lambda: {slug: harness.transcripts(slug)}
     )
 
 
 def facts_of(
-    here: Here,
-    record: Record,
-    newest: Open | None,
-    now: datetime,
-    look: Look | None = None,
+    here: Here, record: Record, acts: tuple[Act, ...], now: datetime, look: Look
 ) -> Facts:
-    """The facts of the session that carries the task: it lives with an agent in the pane its
-    open names, and its signs, each transcript's process read now and its end again when its
-    stamp moved. The terminal and
-    the transcripts of every task come from `look`, the read of the guard's tick, or are read
-    now with none."""
-    slug = record.task.slug
+    """The facts of the session that carries the task by its acts `acts`: it lives with an
+    agent in the pane its open names, and its signs, each transcript's process read now and its
+    end again when its stamp moved. The terminal and the transcripts come from `look`. A
+    session whose pane the read cannot place, or that Lem closed, is not alive."""
     guarded = watched(record.task)
-    shown = seen.look(here) if look is None else look.shown
-    pane = shown.carries(newest, now)
-    if newest is None or pane is None:
+    newest = log.carrier(acts)
+    pane = look.shown.carried(newest, acts, now)
+    if newest is None or not isinstance(pane, Pane):
         return Facts(guarded=guarded, alive=False)
-    if not agents.agent_runs(shown.ground(pane.id, shown.side(newest))):
+    if not look.agent(newest, pane):
         return Facts(guarded=guarded, alive=False)
-    read = signs.read_signs(here, slug, pane.id, now, counted_of(look, slug))
+    task = record.task.slug
+    read = signs.read_signs(here, task, pane.id, now, counted_of(look, task))
     return Facts(
         guarded=guarded,
         alive=True,
@@ -88,11 +95,8 @@ def facts_of(
     )
 
 
-def counted_of(look: Look | None, slug: str) -> signs.Counted | None:
-    """The transcripts of the task `slug` as the tick's read `look` gave them; None with no
-    such read, for the harness to read them now."""
-    if look is None:
-        return None
+def counted_of(look: Look, slug: str) -> signs.Counted:
+    """The transcripts of the task `slug` as the read `look` gave them."""
     return look.counted().get(slug, ())
 
 

@@ -1,11 +1,12 @@
-"""`lem session close`: log the close of a session, then close it.
+"""`lem session close`: close a session, then log its close.
 
     lem session close SLUG --why handoff|ended|owner [--session ID] [--when-unselected]
 
-It puts the close on record, then closes the session, never one the owner has selected, and
-for a handoff only once a session of the task opened after it, or while the task waits in the
-queue (`app/sessions/closing.py`). The owner's own session of a here shape it never closes: the
-close is on record at once, and the outcome says the session stays (`kept`).
+It closes the session in the command's window, then puts the close on record, never one the
+owner has selected, and for a handoff only once a session of the task opened after it, or while
+the task waits in the queue (`app/sessions/closing.py`). The owner's own session of a here shape
+it never closes: the close is on record at once, and the outcome says the session stays (`kept`);
+so does a session in another window of this Mac, with nothing on record.
 """
 
 import time
@@ -65,7 +66,7 @@ COMMAND = click.Command(
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
-        "Log the close of a session, then close it; the owner's own session,"
-        " opened with --why here, stays open."
+        "Close a session in this window, then log its close; the owner's own"
+        " session, opened with --why here, and one in another window stay open."
     ),
 )

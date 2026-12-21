@@ -35,6 +35,7 @@ from lem.records.journal.task import OwnerAct
 from lem.records.sessions import SessionLine
 from lem.store import tasks
 from unit.board.duties.world import duty_of
+from unit.sessions import other_window
 from unit.sessions.harness import SigningHarness
 from unit.sessions.terminal import LookingTerminal, with_caller
 from unit.sessions.world import SLUG, here_of, made
@@ -387,6 +388,7 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "X100": row_x100,
     "C2-task": row_c2_task,
     "C2-job": row_c2_job,
+    **other_window.ROWS,
 }
 
 

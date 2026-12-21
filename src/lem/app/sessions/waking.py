@@ -1,6 +1,9 @@
 """`lem session wake`: a line `lem: SLUG WHY` to the pane of the task's live session that its open
 names, the left one unless it is the owner's own session of a here shape, or a new session when
-none carries it (`log.carrier`; `session.cmd_wake` on `main`).
+none carries it (`log.carrier`; `session.cmd_wake` on `main`). The session, in any open window of
+this Mac, and its pane come from one look (`seen.look`), and the line goes to the open's stable
+token when it names one (`Seen.to`); a session whose pane the look cannot place is refused, and
+nothing opens beside it.
 
 The agent reads the task's files, never the line. A wake keeps the pull request's head it was
 for, so that a conflict is woken once for each head, and a wake of the merge line keeps the
@@ -18,6 +21,7 @@ import msgspec
 from lem.app.landing import clean_taken
 from lem.app.sessions import log, opening, seen
 from lem.app.sessions.acts import Wake, WakeWhy
+from lem.ports.terminal import Pane
 from lem.records.base import Frozen, Moment
 from lem.store import tasks
 
@@ -67,6 +71,10 @@ class Aim(Frozen, frozen=True, kw_only=True):
             base=self.base,
         )
 
+    def line(self, slug: str) -> str:
+        """The line of this wake to the session of the task `slug`."""
+        return f"lem: {slug} {self.why}"
+
     def counted_from(self, moment: Moment) -> Aim:
         """This aim, with only the wakes on record at `moment` or after counted for it."""
         return msgspec.structs.replace(self, since=moment)
@@ -74,10 +82,9 @@ class Aim(Frozen, frozen=True, kw_only=True):
 
 def carried(here: Here, slug: str, now: datetime, shown: seen.Seen) -> bool:
     """Whether a live session carries the task now, by its acts read now and the terminal as
-    the read `shown` gave it."""
-    newest = log.carrier(log.read(here.folder(slug)))
-    pane = shown.carries(newest, now)
-    return newest is not None and pane is not None
+    the read `shown` gave it; not for a session whose pane the read cannot place."""
+    acts = log.read(here.folder(slug))
+    return isinstance(shown.carried(log.carrier(acts), acts, now), Pane)
 
 
 def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -> Woken:
@@ -87,23 +94,25 @@ def wake(here: Here, slug: str, why: WakeWhy, head: str | None, now: datetime) -
 
 def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     """Send the line for `aim` to the task's live session, or open one; the act on record
-    names its head and its base."""
-    why = aim.why
-    newest = log.carrier(log.read(here.folder(slug)))
-    pane = seen.look(here).carries(newest, now)
-    if newest is None or pane is None:
+    names its head and its base. Refused for a session whose pane the look cannot place."""
+    acts = log.read(here.folder(slug))
+    newest = log.carrier(acts)
+    shown = seen.look(here)
+    pane = shown.carried(newest, acts, now)
+    if isinstance(pane, seen.Unplaced):
+        raise pane.refused(slug)
+    to = shown.to(newest)
+    if newest is None or pane is None or to is None:
         return opened(here, slug, aim, now)
-    line = f"lem: {slug} {why}"
-    side = seen.side_of(here.ports.terminal, newest)
-    here.ports.terminal.tell(newest.session, line, side)
+    here.ports.terminal.tell_pane(to, aim.line(slug))
     log.reached(here.folder(slug), aim.act(newest.session, now))
     return Woken(
         task=slug,
         session=newest.session,
-        why=why,
+        why=aim.why,
         woke=True,
         opened=False,
-        say=f"the session `{pane.name}` of {slug} got `{line}`",
+        say=f"the session `{pane.name}` of {slug} got `{aim.line(slug)}`",
     )
 
 

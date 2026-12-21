@@ -35,6 +35,9 @@ CLAUDE: Foreground = ("/opt/homebrew/bin/claude",)
 SHELL: Foreground = ()
 WOKEN = MOMENT + timedelta(minutes=10)
 GONE = MOMENT + timedelta(minutes=20)
+# The stable token agterm gives the pane the shape runs in (`AGTERM_PANE_ID`), which the here
+# open records.
+SHAPED_PANE_ID = "4D8B2F61-3C7E-4A90-B5D2-7E1F0A6C9B38"
 
 
 class Panes(NamedTuple):
@@ -63,8 +66,12 @@ def workspace(tmp_path: Path, panes: Panes, harness: FakeHarness | None = None) 
 def shaped(here: Here, slug: str, pane: Side) -> None:
     """The records of a here open of `S-MINE` in `pane` at MOMENT, as raw lines: the file of the
     session in Lem's home, the line of his Claude Code session in `sessions.jsonl`, and the open
-    act in `session-acts.jsonl`."""
+    act in `session-acts.jsonl` with the token `SHAPED_PANE_ID`, which the terminal holds in
+    `pane`."""
     assert here.home is not None
+    terminal = here.ports.terminal
+    assert isinstance(terminal, LookingTerminal)
+    terminal.slots[SHAPED_PANE_ID] = pane
     files = folders.home_marked(here.home) / "here"
     files.mkdir(exist_ok=True)
     (files / CALLER.id).write_bytes(b"")
@@ -87,6 +94,7 @@ def shaped(here: Here, slug: str, pane: Side) -> None:
         "why": "here",
         "workspace": CALLER.workspace,
         "pane": pane,
+        "pane_id": SHAPED_PANE_ID,
     }
     framed(folder / "sessions.jsonl", line)
     framed(folder / "session-acts.jsonl", act)

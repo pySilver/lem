@@ -1,18 +1,17 @@
-"""`lem session close`: put the close of a task's session on record, then close it. Never a
-session the owner has selected: refused, or with `when_unselected` waited for until he has left
-it. Never a session the terminal gives no selected mark for: refused, before any record
-(`seen.Unmarked`). The record comes first, since a session that closes itself ends with this
-command; a session the terminal no longer has is put on record as closed and given as not
-closed by Lem. A close that waits ends with no close and no record when the session is woken
-while it waits (a queued task's `lem: SLUG queue`): it has work again, and the close of its
-next change of phase or of its end is the one that closes it. A close for a handoff is refused,
-before any record, while no session of the task opened after the one it closes and the task
-does not wait in the queue: a refused `lem session next` would leave the task with nobody on it
-(`taken_on.py`). The owner's own session, which a here open (`acts.HERE`) took for a task's
-shape, is never closed and never waited for: its close is put on record at once, whatever its
-`why` and `when_unselected`, the terminal keeps it, the outcome says it stays (`kept`), and the
-file of Lem's home that let the hooks look for the task (`here/AGTERM_SESSION_ID`) goes.
-"""
+"""`lem session close`: close a task's session in the command's window, then put the close on
+record once it took effect: agterm's undoable close keeps the shell through its grace, so a session
+that closes itself still writes it. Never a session the owner has selected: refused, or with
+`when_unselected` waited for until he has left it, with nothing on record. Never a session the
+terminal gives no selected mark for (`seen.Unmarked`). A session in another window of this Mac
+stays open with nothing on record (`kept`); one in no window is put on record, not closed by Lem.
+A close that waits ends with no close and no record when the session is woken while it waits (a
+queued task's `lem: SLUG queue`). A close for a handoff is refused, before any record, while no
+session of the task opened after the one it closes and the task does not wait in the queue: a
+refused `lem session next` would leave the task with nobody on it (`taken_on.py`). The owner's
+own session, which a here open (`acts.HERE`) took for a task's shape, is never closed and never
+waited for: its close is put on record at once, whatever its `why` and `when_unselected`, the
+terminal keeps it, the outcome says it stays (`kept`), and the file of Lem's home that let the
+hooks look for the task (`here/AGTERM_SESSION_ID`) goes."""
 
 from typing import TYPE_CHECKING, Literal
 
@@ -75,8 +74,8 @@ class Closing(Frozen, frozen=True, kw_only=True):
 
 class Closed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The session, why, whether Lem closed it (false: the terminal had it no more, it was
-    woken, or it is the owner's own), whether a wake kept it open, and whether it stays open
-    as the owner's own session (`kept`)."""
+    woken, it is the owner's own, or it runs in another window), whether a wake kept it open,
+    and whether it stays open as the owner's own or in another window of this Mac (`kept`)."""
 
     task: str
     session: str
@@ -92,7 +91,8 @@ def close_session(
     pause: Callable[[float], None],
     clock: Callable[[], datetime],
 ) -> Closed:
-    """Close the task's session once nobody looks at it, and put the close on record first."""
+    """Close the task's session once nobody looks at it, and put the close on record once it
+    took effect."""
     folder = here.folder(closing.slug)
     acts = log.read(folder)
     session = chosen(closing, acts)
@@ -101,12 +101,12 @@ def close_session(
     if log.opened_here(acts, session):
         return released(here, closing, session, clock)
     wakes = woken(folder, session)
-    closed = None
-    while closed is None:
+    outcome = None
+    while outcome is None:
         if closing.when_unselected and woken(folder, session) > wakes:
             return closing.outcome(session, closed=False, woken=True)
-        closed = once(here, closing, session, pause, clock)
-    return closing.outcome(session, closed=closed)
+        outcome = once(here, closing, session, pause, clock)
+    return outcome
 
 
 def once(
@@ -115,19 +115,32 @@ def once(
     session: str,
     pause: Callable[[float], None],
     clock: Callable[[], datetime],
-) -> bool | None:
-    """One look and, when nobody looks at the session, its close: whether Lem closed it, False
-    when the terminal had it no more, None when the owner looks at it and the close waits."""
+) -> Closed | None:
+    """One look at the command's window and, when nobody looks at the session, its close, on
+    record once the window lists it no more: the outcome, or None while the close waits."""
     listed = seen.listed(here).get(session.upper())
     pane = seen.marked(listed, session)
-    if pane is not None and pane.selected:
+    if pane is None:
+        return unlisted(here, closing, session, clock)
+    if pane.selected:
         closing.refuse_or_wait(session, pane.name, pause)
         return None
-    noted(here.folder(closing.slug), session, closing.why, clock)
-    if pane is None:
-        return False
     here.ports.terminal.close(session, when_unselected=True)
-    return None if session.upper() in seen.listed(here) else True
+    if session.upper() in seen.listed(here):
+        return None
+    noted(here.folder(closing.slug), session, closing.why, clock)
+    return closing.outcome(session, closed=True)
+
+
+def unlisted(
+    here: Here, closing: Closing, session: str, clock: Callable[[], datetime]
+) -> Closed:
+    """The close of a session the command's window does not list: kept with nothing on record
+    while another window of this Mac lists it (`seen.look`), else on record, not closed."""
+    if seen.look(here).pane(session) is not None:
+        return closing.outcome(session, closed=False, kept=True)
+    noted(here.folder(closing.slug), session, closing.why, clock)
+    return closing.outcome(session, closed=False)
 
 
 def released(

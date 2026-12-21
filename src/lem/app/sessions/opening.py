@@ -11,7 +11,8 @@ its turn came (`queued.behind`), but a feature for its sync: it takes in its bas
 waits; and the hand-over under `update` of a session that carries its task (`queued.passes`). A
 task whose record this Lem cannot read gets its session from `opening_unread.py`. An open that
 Lem starts by itself waits while a task's session waits for the plan limit
-(`limit_hold.checked`, just before the launch).
+(`limit_hold.checked`, just before the launch). A listed session that the look cannot place is
+refused (`seen.Unplaced`): no second session opens beside one that may run.
 """
 
 from typing import TYPE_CHECKING
@@ -82,11 +83,14 @@ def already(
     here: Here, slug: str, phase: Phase, replacing: str | None, now: datetime
 ) -> Opened | None:
     """The session that carries the task (`log.carrier`) while it still lives, but the one
-    `replacing`."""
-    newest = log.carrier(log.read(here.folder(slug)))
+    `replacing`; refused for one whose pane the look cannot place."""
+    acts = log.read(here.folder(slug))
+    newest = log.carrier(acts)
     if newest is None or log.same(newest.session, replacing):
         return None
-    pane = seen.look(here).carries(newest, now)
+    pane = seen.look(here).carried(newest, acts, now)
+    if isinstance(pane, seen.Unplaced):
+        raise pane.refused(slug)
     if pane is None:
         return None
     return Opened(

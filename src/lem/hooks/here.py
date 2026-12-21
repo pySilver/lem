@@ -9,7 +9,7 @@ then from the acts files of the checkout's state alone (`slug_in`). The file dec
 task is the one whose carrier, by the rule of `log.carrier`, is a here open of this agterm
 session and of this pane, and whose record has not ended. The pane matches by the stable token
 agterm gives it (`AGTERM_PANE_ID`) when the open names one (`pane_id`) and the hook has it, as
-`seen.side_of` follows the shape's terminal; else by the side (`AGTERM_PANE`; an open with no
+`seen.side_in` follows the shape's terminal; else by the side (`AGTERM_PANE`; an open with no
 pane names the left one). A stale file costs a read. A new chat in the same pane finds the task.
 A new pane on the old side of a moved terminal has another token and finds none.
 """

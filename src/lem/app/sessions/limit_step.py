@@ -10,14 +10,15 @@ session acts and the pane's try into the record, and only then sends; so a send 
 is still a try on record, whose next try comes after the wait's time, and the server's log
 keeps agterm's words. A pane whose line of an earlier try still waits in its mailbox gets no
 second line, and its try stays on record. A line of a try that worked takes its pane off the
-record once it went out, so in a burst a pane whose send fails costs only itself.
+record once it went out, so in a burst a pane whose send fails costs only itself. The pane of the
+line and of its mailbox comes from the step's one look at the sessions (`limit_look.Space.shown`).
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.adapters import claude_projects
-from lem.app.sessions import limit_look, log, seen
+from lem.app.sessions import limit_look, log
 from lem.app.sessions.acts import Tried
 from lem.kernel.errors import Fault, Refusal
 from lem.model.owner import limit_record, limit_tries
@@ -103,7 +104,7 @@ def sent(
         return wait
     wait = limit_record.tried(wait, pane, ground.now)
     plan_limit.write(ground.home, wait)
-    if not delivered(ground, space.here, pane) or not burst:
+    if not delivered(ground, space, pane) or not burst:
         return wait
     wait = limit_record.left(wait, pane, ground.now)
     plan_limit.write(ground.home, wait)
@@ -115,15 +116,24 @@ def tried_act(pane: plan_limit.Waiting, now: datetime) -> Tried:
     return Tried(at=now, session=pane.session, limit=pane.limit)
 
 
-def delivered(ground: Ground, here: Here, pane: plan_limit.Waiting) -> bool:
-    """Send the pane its line, in the pane of its session that its open names, unless the line
-    of an earlier try still waits in that pane's mailbox; whether it went out. agterm's refusal
-    is a line of the server's log."""
+def delivered(
+    ground: Ground, space: limit_look.Space, pane: plan_limit.Waiting
+) -> bool:
+    """Send the pane its line, in the pane of its session that its agent runs in now as the
+    step's look placed it, unless the line of an earlier try still waits in that pane's
+    mailbox; whether it went out. agterm's refusal is a line of the server's log."""
     line = limit_record.line_of(pane)
-    terminal = here.ports.terminal
-    side = side_of(here, pane)
+    placed = placed_of(space, pane)
+    if placed is None:
+        ground.say(
+            f"{pane.task}: no line, as the look placed no pane of {pane.session}"
+        )
+        return False
+    side, to = placed
     try:
-        waits = terminal.waiting(pane.session, line, side)
+        waits = space.here.ports.terminal.waiting(
+            pane.session, line, side, seen=space.shown.pane(pane.session)
+        )
     except (Fault, Refusal) as error:
         return refused(ground, pane, line, error)
     if waits:
@@ -133,18 +143,22 @@ def delivered(ground: Ground, here: Here, pane: plan_limit.Waiting) -> bool:
         )
         return False
     try:
-        terminal.tell(pane.session, line, side)
+        space.here.ports.terminal.tell_pane(to, line)
     except (Fault, Refusal) as error:
         return refused(ground, pane, line, error)
     ground.say(f"{pane.task}: the session {pane.session} got `{line}`")
     return True
 
 
-def side_of(here: Here, pane: plan_limit.Waiting) -> Side:
-    """The pane of the session of `pane` that its task's agent runs in now (`seen.side_of`):
-    the left one unless it is the owner's own session of a here shape."""
-    carrier = log.carrier(log.read(here.folder(pane.task)))
-    return seen.side_of(here.ports.terminal, carrier)
+def placed_of(
+    space: limit_look.Space, pane: plan_limit.Waiting
+) -> tuple[Side, str] | None:
+    """The side of the session of `pane` that its task's agent runs in now, and the pane a
+    line to it goes to (`Seen.to`), as the step's look placed them; None when it placed none."""
+    carrier = log.carrier(log.read(space.here.folder(pane.task)))
+    side = space.shown.side(carrier)
+    to = space.shown.to(carrier)
+    return None if side is None or to is None else (side, to)
 
 
 def refused(

@@ -31,9 +31,10 @@ HELD = "plan-limit"
 
 
 def known(duty: Duty) -> bool:
-    """Whether the terminal says which sessions live now; while it cannot, the board shows
-    why, and no duty that reads the sessions acts."""
-    panes = duty.here.ports.terminal.sessions()
+    """Whether the terminal says which sessions live now, in every open window of this Mac
+    (the read of a look, `Terminal.listing`); while it cannot, the board shows why, and no
+    duty that reads the sessions acts."""
+    panes = duty.here.ports.terminal.listing()
     if isinstance(panes, Unreadable):
         return unknown(duty, panes.why)
     duty.kept.problems.pop(SESSIONS, None)
@@ -125,14 +126,15 @@ def turning(duty: Duty, slug: str) -> bool:
     session (`signs.read_signs`). Without a process read, a start can outlive a dead agent.
     Defer the wake only until the session has been quiet for the guard's interval."""
     here = duty.here
-    opened = log.carrier(log.kept(here.folder(slug)))
+    acts = log.kept(here.folder(slug))
+    opened = log.carrier(acts)
     if opened is None:
         return False
     try:
         shown = seen.look(here)
     except seen.Unlisted:
         return False
-    if shown.carries(opened, duty.now) is None:
+    if shown.carried(opened, acts, duty.now) is None:
         return False
     read = signs.read_signs(here, slug, opened.session, duty.now)
     return read.turn == "runs"

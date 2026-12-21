@@ -10,7 +10,6 @@ gives it says (`Session.wake_unread_in`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.owner import windows
 from lem.app.sessions import agents, guard_look, guard_rule, listing, log
 from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Refusal
@@ -60,8 +59,7 @@ def sessions_of(
         found = listing.list_sessions(here, now, records=records)
     except Refusal as refusal:
         return {}, f"the task sessions are not known: {refusal.why}"
-    entries = windows.across(here, found, records, now)
-    return {entry.task: entry for entry in entries}, None
+    return {entry.task: entry for entry in found}, None
 
 
 def for_record(
@@ -93,7 +91,7 @@ def session_of(
         return None
     if entry is None:
         return Session(live=False, since=opened, gone=True)
-    live = agent_is_live(listed=entry.live, agent=entry.agent)
+    live = entry.counted_live
     return Session(
         live=live,
         since=entry.since,
@@ -110,18 +108,15 @@ def session_of(
     )
 
 
-def agent_is_live(*, listed: bool, agent: bool | None) -> bool:
-    """A live task session has a listed pane and a running agent."""
-    return listed and agent is True
-
-
 def gone_of(entry: listing.Listed, now: datetime) -> bool | None:
-    """Whether Lem no longer counts the listed session `entry` as its task's carrier at `now`,
-    the inverse of `agents.live` in every open window: no window holds its pane, or no agent
-    runs in it once it opened `agents.STARTING` seconds ago. A pane the terminal does not
-    draw is not gone; one outside the command's window that no window read tells is None."""
+    """Whether Lem no longer counts the session `entry` as its task's carrier at `now`, the
+    inverse of `agents.live` in every open window of this Mac: no window lists it, Lem closed
+    it, or no agent runs in its task's pane once it opened `agents.STARTING` seconds ago. A
+    pane not drawn yet is not gone; a session the read cannot place (`unplaced`) is None."""
     if not entry.live:
-        return None if entry.elsewhere is None else not entry.elsewhere
+        return True
+    if entry.unplaced:
+        return None
     started = (now - entry.since).total_seconds() >= agents.STARTING
     return entry.agent is False and started
 

@@ -7,14 +7,16 @@ wake: `runs` while its newest turn or a shell command of it runs (Claude Code qu
 comes during a turn), `taken` when neither does (a parked Claude Code process takes the line out of
 its mailbox with no turn, merge-leaves-board-lock, 2026-11-22). A turn in the same second as the
 wake counts as after it. The guard's own status message is never one: the guard ends its wait with
-the restart or the stop.
+the restart or the stop. The pane is the one the list's read placed (`seen.side_in`); a mailbox of
+a pane it could not place is not read.
 """
 
 from typing import TYPE_CHECKING, Literal
 
 from lem.app.sessions import log
 from lem.app.sessions.acts import Wake
-from lem.app.sessions.seen import side_of
+from lem.app.sessions.seen import side_in
+from lem.ports.terminal import LEFT
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -52,12 +54,21 @@ def unheard_of(
         return None
     if (now - wake.at).total_seconds() < UNANSWERED_AFTER:
         return None
-    line = f"lem: {slug} {wake.why}"
-    opened = log.open_of(log.kept(here.folder(slug)), session)
-    side = side_of(here.ports.terminal, opened)
-    if here.ports.terminal.waiting(session, line, side, seen=seen):
+    if waits(here, slug, seen, wake):
         return Unheard(why=wake.why, line="waits")
     return taken(wake, signs)
+
+
+def waits(here: Here, slug: str, seen: Pane, wake: Wake) -> bool:
+    """Whether the line of `wake` still waits in the mailbox of the pane of the session `seen`
+    that its open's agent runs in, as the list's read placed it; False for a pane it could not
+    place."""
+    opened = log.open_of(log.kept(here.folder(slug)), seen.id)
+    side = LEFT if opened is None else side_in(seen, opened)
+    if side is None:
+        return False
+    line = f"lem: {slug} {wake.why}"
+    return here.ports.terminal.waiting(seen.id, line, side, seen=seen)
 
 
 def taken(wake: Wake, signs: Read) -> Unheard | None:
