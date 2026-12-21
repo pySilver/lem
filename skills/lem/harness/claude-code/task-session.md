@@ -111,13 +111,13 @@ carries the task no more, and the next phase opens a session of its own.
 
 `lem session close SLUG [--session ID] --why ...` runs `agtermctl session close --target ID
 --undoable` and, once it took effect, logs the close; a session in another window than the
-command's it leaves open, unlogged (`kept`). An `ID` is refused unless Lem opened it for that task (an older one
+command's stays open, unlogged (`kept`). An `ID` is refused unless Lem opened it for that task (an older one
 counts). With `--why handoff` it refuses (`no-next-session`) while no session of the task
 opened after the one it closes and the task is not `queued`. It refuses
 (`terminal`) a session with no `active` key in `agtermctl tree --json`, whose selection Lem cannot
-tell. It refuses a session the owner has selected; with
+tell, and one the owner has selected; with
 `--when-unselected` it looks every 5 seconds (a guess) and closes it once he left it, so it runs in
-the background; a wake of that session meanwhile ends the wait with no close (`closed: false`,
+the background; a wake of that session ends the wait (`closed: false`,
 `woken: true`). `lem session list` gives the session that carries each task (its newest open, and no entry for a
 task whose here shape let the owner's session go), and `lem session list SLUG` that task's entry
 alone, refused (`no-task`, `no-session`) when there is no such task or no session carries
@@ -305,17 +305,17 @@ reached a session with no split. The line arrived as `[agterm mailbox, not a pee
 from outside agterm:` and its body, marked "NOT user input". So the session reads the files and
 never the line. `lem: SLUG limit` the server's wait for the plan limit sends itself the same way. A wake reaches an agent only through the mailbox chat's waiter, a hook of the
 owner's home settings (`mailbox-chat.py claude-hook`): the mailbox chat is a required tool of Lem,
-and `lem doctor`'s row for it says so. A turn that ended on an API error, the 429 of the plan
-limit too, runs Claude Code's `StopFailure` hooks instead of its `Stop` hooks, so the waiter wakes
+and `lem doctor`'s row for it says so. A turn that an API error ended, the plan limit's 429
+too, runs Claude Code's `StopFailure` hooks, not its `Stop` hooks, so the waiter wakes
 such a pane only with a `StopFailure` entry of `mailbox-chat.py claude-hook` in the owner's
 settings: with it, two mails woke a pane after a 429 within a second each (the probe of
 2026-12-11, Claude Code 2.1.345, task plan-limit-waits-and-wakes-in-place). Lem never writes that
 entry; `lem doctor`'s row names it when it is missing, with the block to add, and fails until it
 is there. A line reaches the agent only when its turn ends, since the
 waiter keeps mail while a turn is busy (`mailbox-chat.py`, `Waiter.loop`, read 2026-11-22): a
-`replaced` line ends no turn that runs, and the old pane closes itself when that turn ends. Mail is kept in memory only,
-so a pane that was restarted has lost it; a wake nobody took shows on the board after 10 minutes,
-except the status message, whose wait the guard itself ends. Not run yet: a wake after an hour idle.
+`replaced` line ends no turn that runs, and the old pane closes itself when that turn ends. Mail lives in memory only,
+so a restarted pane has lost it; a wake nobody took shows on the board after 10 minutes,
+except the status message, whose wait the guard ends. Not run yet: a wake after an hour idle.
 
 ## The session's transcript
 
