@@ -1,6 +1,6 @@
 {
   "name": "lem",
-  "version": "0.4.37",
+  "version": "0.4.38",
   "description": "Lem coordinates a task from its request through its worktree, checks, review and landing.",
   "author": {"name": "Silver"},
   "repository": "https://github.com/pySilver/lem",
