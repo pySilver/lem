@@ -154,6 +154,7 @@ def wait_of(found: RowFacts) -> Wait | None:
         row.kind not in OWN_NOTE
         and not row.say
         and (row.kind != "merge" or review is not None or merges.repairs(found))
+        and not pane_note(found)
     )
     stop = review_hold.review(found) if asks else None
     if asks and stop is None and still_opening(found):
@@ -170,6 +171,13 @@ def wait_of(found: RowFacts) -> Wait | None:
         summary_digest=found.summary_digest,
         stop_round=stop[0].round if stop else None,
     )
+
+
+def pane_note(found: RowFacts) -> bool:
+    """Whether the row is the hold of the reviewer's prompt, which the owner answers in the
+    reviewer's pane, never in a session: a note that names the pane, which asks nothing."""
+    task = found.look.record.task
+    return found.row.kind == "blocked" and waits_for.prompt_of(task) is not None
 
 
 def still_opening(found: RowFacts) -> bool:

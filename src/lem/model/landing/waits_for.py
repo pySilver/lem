@@ -4,7 +4,8 @@ words of `why`, so that Lem 0.4.29 reads both. Neither changes the status: the l
 
 A release hold allows only a drop until `store/release_wait.py` sees a newer Lem, and the server
 then wakes the session (`board/duties/lifted.py`). A hold for the owner's step clears on his
-go-on, a move to the same status (`model/task/holds.py`).
+go-on, a move to the same status (`model/task/holds.py`). Its prompt form (`prompt_of`) holds
+while the reviewer's agent waits at a prompt only he answers, in a pane `lem seat prompt` names.
 
 Any other `Blocked` hold with no `after` stops the task for the owner's word (`stop_of`): the
 board then names the stop where he answers an open task, and offers no merge.
@@ -26,6 +27,8 @@ if TYPE_CHECKING:
 
 # The opening of the `why` of the hold of the owner's step.
 STEP = "waits for the owner's step:"
+# The words after STEP of the hold of the reviewer's prompt, before the prompt's own words.
+PROMPT = "the reviewer's agent waits at its prompt"
 BLOCKED = "blocked"
 
 
@@ -65,6 +68,30 @@ def of_step(task: Task, *, why: str, fix: str, now: Moment) -> Blocked:
         fix=f"{fix}; on the owner's go on, {command} clears the hold",
         since=now,
     )
+
+
+def of_prompt(*, words: str, side: str, session: str, now: Moment) -> Blocked:
+    """The hold of the owner's step while the reviewer's agent waits at its prompt `words` in
+    the pane `side` of the session named `session`: he answers it in that pane, and no go on
+    is asked of him in a session."""
+    return Blocked(
+        why=f'{STEP} {PROMPT} "{words}" in the {side} pane of "{session}"',
+        fix=(
+            "the owner answers the prompt in that pane; the talk goes on by itself, with "
+            "nothing to type in a session"
+        ),
+        since=now,
+    )
+
+
+def prompt_of(task: Task, words: str | None = None) -> Blocked | None:
+    """The task's hold of the reviewer's prompt (`of_prompt`), of the prompt `words` when
+    named; None for another hold or none."""
+    hold = step_of(task)
+    opening = f'{STEP} {PROMPT} "'
+    if words is not None:
+        opening = f'{opening}{words}" in the '
+    return hold if hold is not None and hold.why.startswith(opening) else None
 
 
 def released(record: Record, *, running: str, why: str, now: Moment) -> Record:

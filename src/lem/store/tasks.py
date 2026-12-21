@@ -5,9 +5,10 @@ pure change, and the write, and over nothing else: an effect never runs under it
 revision is refused, so that of two writers that read the same record the second learns of the
 first instead of writing over it. `applied` holds the lock over the read, the change and the
 write, for a writer whose change reads the record it is given: a write of another process since
-that writer's last read is kept beside its own. A change that gives an ended task another status
-is refused here too, whichever command made it: an ended task stays ended, also for a command
-that never asked the table of statuses (`model/task/table.py`).
+that writer's last read is kept beside its own; `applied_if` writes nothing when its change finds
+nothing to write. A change that gives an ended task another status is refused here too,
+whichever command made it: an ended task stays ended, also for a command that never asked the
+table of statuses (`model/task/table.py`).
 """
 
 from collections.abc import Callable
@@ -29,6 +30,8 @@ LOCK = "task.lock"
 ENDED = frozenset(("landed", "answered", "dropped"))
 
 type Change = Callable[[Record], Record]
+# A change that gives None when it finds nothing to write (`applied_if`).
+type Maybe = Callable[[Record], Record | None]
 
 
 def encode(record: Record) -> bytes:
@@ -120,6 +123,21 @@ def applied(state: Path, slug: str, change: Change) -> Record:
         record = read(state, slug)
         writable(record, release.running())
         return update_held(folder, record, change)
+
+
+def applied_if(state: Path, slug: str, change: Maybe) -> tuple[Record, bool]:
+    """As `applied`, for a change that may find nothing to write: the record after the change,
+    and whether it was written; when `change` gives None, nothing is written and the record is
+    the one read under the lock."""
+    folder = places.task_folder(state, slug)
+    guard.writable(state)
+    with locks.held(folder / LOCK):
+        record = read(state, slug)
+        changed = change(record)
+        if changed is None:
+            return record, False
+        writable(record, release.running())
+        return update_held(folder, record, lambda _record: changed), True
 
 
 def update_held(folder: Path, record: Record, change: Change) -> Record:

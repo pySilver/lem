@@ -57,8 +57,9 @@ def run(call: Call) -> waits.waiting.Waited | first_line.FirstLine:
     return waits.wait_for(bound, wanted, clock.now, time.sleep)
 
 
-# The holds `--until` names beside the statuses, as `main`'s states named them.
-HOLDS = ("held", "blocked", "parked", "release")
+# The holds `--until` names beside the statuses, as `main`'s states named them, and `step`, a
+# hold of the owner's step, which `blocked` does not name.
+HOLDS = ("held", "blocked", "step", "parked", "release")
 KNOWN = (*get_args(Status.__value__), *HOLDS)
 
 

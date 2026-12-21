@@ -58,13 +58,19 @@ def blocked_where(task: Task, hold: Blocked) -> str:
 
 def turn(task: Task) -> str:
     """Where he answers a hold that waits for a release of Lem (`model/landing/waits_for.py`):
-    nowhere, as the release lifts it and the board's server wakes the task's session; or for
-    his step: in the task's session, after the step. The row's verb says the step."""
+    nowhere, as the release lifts it and the board's server wakes the task's session; for the
+    reviewer's prompt, in the pane the row's verb names; or for his step: in the task's
+    session, after the step. The row's verb says the step."""
     drop = f"/lem drop {task.slug}"
     if waits_for.release_of(task) is not None:
         return (
             "Nothing to answer until the release lifts the hold. To end the task instead, "
             f"type {drop} in the task’s session."
+        )
+    if waits_for.prompt_of(task) is not None:
+        return (
+            "In the pane the step names: answer the prompt in that pane; the talk goes on "
+            f"by itself. To end the task instead, type {drop} in the task’s session."
         )
     return (
         "In the task’s session, after the step: say go on there, or type "

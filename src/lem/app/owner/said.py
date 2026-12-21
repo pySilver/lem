@@ -109,10 +109,13 @@ def pull_where(row: Row, look: Look, link: Link | None) -> str:
 def held_where(slug: str, look: Look) -> str:
     """Where the owner acts on a hold that waits for a release of Lem or for his own step,
     whose verb already says the step and its fix (`verbs.held_step`): the release lifts the
-    hold with no act in the session, which waits until then; his go on goes to the task's
-    session."""
-    if waits_for.release_of(look.record.task) is not None:
+    hold with no act in the session, which waits until then; the reviewer's prompt is answered
+    in its pane; his go on goes to the task's session."""
+    task = look.record.task
+    if waits_for.release_of(task) is not None:
         return f"The session of {slug} waits until then."
+    if waits_for.prompt_of(task) is not None:
+        return "In that pane, and the talk goes on by itself after the owner's answer."
     return in_session(slug)
 
 

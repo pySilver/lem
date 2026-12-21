@@ -65,11 +65,14 @@ rules:
   together. Name each in the message as `question N` with its result. Put that commit on each
   line. Keep prior commits on a restart. The lead's wait
   watches that file: a talk whose file has not changed for 45 minutes wakes the lead, which reads
-  both screens for an error (`stages/plan.md`, step 4).
+  both screens for an error (`stages/plan.md`, step 4). While the task holds for the owner's step
+  at the reviewer's prompt, no such wake comes, and the 45 minutes count again from the lift of
+  that hold.
 - **A talk that goes on.** When `talk-turns.md` is there as you start, an agent of the talk before
-  you stopped: go on from it, never from a new list. Open the reviewer on the seat `lem seat
-  show` prints, and make its first message name the plan and the rest as above, then the
-  say-back, the list and the turns so far, word for word from the file, and the questions still
+  you stopped: go on from it, never from a new list. First take the read of a start again
+  (`prompts/defender.md`, step 5), which may find the reviewer still at its prompt. Open the
+  reviewer, when that read says so, on the seat `lem seat show` prints, and make its first
+  message name the plan and the rest as above, then the say-back, the list and the turns so far, word for word from the file, and the questions still
   open. That reviewer makes no say-back of its own. Its first turn answers the open questions by
   their numbers; the list stays closed, and a question it raises is "raised, not argued". A line `N: repairing` with no commit: read the branch's log
   for a commit whose message names question N. One there is the repair: write its commit on the
@@ -82,6 +85,11 @@ rules:
   from `talk-turns.md` as above. A block ends the talk: after `lem seat failed` wrote `blocked`, close
   the reviewer's pane and stop, with no completed talk record. The owner's "go on" opens the pair
   again, and its defender goes on from the file.
+- **A prompt of the reviewer's agent that only the owner answers**, such as its trust of a folder
+  or its review of hooks, is no seat that fails: it gets no stand-in, and no seat failure is
+  recorded for it. The defender holds the task for the owner's step while the prompt shows, and
+  the talk goes on by itself once it leaves the pane (`prompts/defender.md`, step 5). Nothing of
+  the talk answers, hides or goes around that prompt.
 - **One repair per question.** Answer the list together. For each number, repair the plan or
   refute the claim with a cite. Check each claim in the code before you answer. The reviewer
   answers each question by its number only:

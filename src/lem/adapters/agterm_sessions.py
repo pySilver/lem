@@ -2,9 +2,9 @@
 a line, a mark, a name, and what the tree says of each session's panes and mailbox. Each reads
 the window of the command, but `everywhere` and `held`, which read every open window of this Mac's
 own sessions (agterm's `window list --json` and `tree --json --window ID`), and a line, the
-read of a mailbox and a select (`tell`, `waiting`, and `located` for `AgtermTerminal.select`),
-which find a session the command's window does not hold in every such window, so that the board
-server reaches a session in a second window.
+read of a mailbox or a screen and a select (`tell`, `waiting`, `text`, and `located` for
+`AgtermTerminal.select`), which find a session the command's window does not hold in every such
+window, so that the board server reaches a session in a second window.
 
 A list agterm does not give is `Unreadable`, never an empty list; any other call it refuses is
 `Unanswered`. A session is found by its id in no regard to case, as agterm prints ids in capitals
@@ -179,8 +179,8 @@ class AgtermWindows(AgtermMarks):
 
 class AgtermLooks(AgtermWindows):
     """What the tree says of each session beside the port's list: the program in a pane of it
-    (the main one unless named), the pane that holds a stable token now, a line to a pane of it
-    and a line still in a pane's mailbox, found in any window."""
+    (the main one unless named), the pane that holds a stable token now and its visible screen,
+    a line to a pane of it and a line still in a pane's mailbox, found in any window."""
 
     def foregrounds(self, side: Side = LEFT) -> dict[str, Foreground]:
         """Each session's foreground: the words of the program in its pane `side`, empty for
@@ -201,6 +201,32 @@ class AgtermLooks(AgtermWindows):
         found = (node for node in self.nodes() if node.id.upper() == wanted)
         node = next(found, None)
         return None if node is None else node.slot(pane)
+
+    def text(self, session: str, pane: str) -> str | Unreadable:
+        """The visible screen of the pane of `session` that holds the stable token `pane`, in
+        any window: `session text` with no `--all`, so the scrollback is left out, and nothing
+        is written into the pane; why, when agterm does not give it."""
+        try:
+            return self.screen(session, pane)
+        except Unanswered as unanswered:
+            return Unreadable(why=unanswered.said)
+
+    def screen(self, session: str, pane: str) -> str:
+        """The visible screen `text` reads: the window that holds the session is named when it
+        is not the command's; `Unanswered` when agterm refuses, as for a token no pane holds."""
+        node, window = self.located(session)
+        placed = () if window is None else (WINDOW, window)
+        return said(
+            self.environ,
+            SESSION,
+            "text",
+            TARGET,
+            node.id,
+            "--pane-id",
+            pane,
+            *placed,
+            window=window is None,
+        )
 
     def waiting(
         self, session: str, line: str, side: Side = LEFT, seen: Pane | None = None
