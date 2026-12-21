@@ -196,10 +196,12 @@ def test_his_pick_on_the_card_is_his_answer_with_his_notes_in_the_same_reply(
 
 # "Change it" with no note, his words with no pick and a skip, sent on the card, answer nothing:
 # the take records nothing, keeps the reply as read and withdraws the card the Inbox closed at his
-# send. A session that stops after the take (criterion 1), or after a `lem ask close` of the
-# release before (criterion 2), is followed by one whose `lem ask show` waits on no closed card and
-# names the version to put again; its put makes the one open card, where his pick is his answer,
-# and a restart after it names nothing to put again (criterion 3).
+# send. A session that stops after the take (criterion 1), or after it also ran the `lem ask close`
+# that the base's line asked for, on the question the take withdrew already (criterion 2), is
+# followed by one whose `lem ask show` waits on no closed card and names the version to put again;
+# its put makes the one open card, where his pick is his answer, and a restart after it names
+# nothing to put again (criterion 3). A record that the release before closed carries no mark, and
+# no row recovers it.
 @pytest.mark.parametrize(
     "closed",
     [
