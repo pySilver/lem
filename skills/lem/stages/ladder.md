@@ -1,8 +1,8 @@
 # A decision in doubt: the ladder
 
-Read by a lead or a plan talk's defender at a decision in doubt, and by a task's session in the
-shape at a criterion the personas flagged in a task of the night ("A flagged criterion without
-him", below). A decision is
+Read by a lead or a plan talk's defender at a decision in doubt, and at a criterion the personas
+flagged in an autonomous task, by its session in the shape and by its lead in a plan ("A flagged
+criterion without him", below). A decision is
 in doubt when it changes a criterion or a direction, or when its options each cost a person
 something and nothing you read answers it. Every other decision is yours: decide it from the
 code, the settings and the rulings, log it with `--by lead` and `--undo`, and go on.
@@ -82,18 +82,67 @@ A question the plan talk left open, and a design choice of it, climb the same wa
 
 ## A flagged criterion without him
 
-In an autonomous task, a night's too (`stages/interview.md`, "Without him"), a
-criterion a persona called
-unexpected, confusing or wrong, or one on which the two families split, is a decision in doubt
-whose personas answered and split. It goes on from the dialectic, level 3, and to the experts,
-level 4, when the dialectic finds a break. Write the criterion into FILE as the level that settled
-it picked, and log it with that level. The dialectic's: `lem decisions log SLUG --what "criterion
-N" --option "AS YOU WROTE IT" --option "AS THE PERSONA EXPECTED IT" --chose OPTION --by dialectic
---level "personas=WHAT THEY SAID" --why WHY`. The experts' is level 4's: their brief asks of
-criterion N, with those two options. Each `--option` of that brief is one short line that names
-its version ("as written", "as the persona expected"), since an expert's saved pick is one line,
-and the two full texts go in the brief's `--context`. When no level settles it, it stays as you wrote it, with
-`--by lead --unsettled`. Nothing waits for him: the pull request is not green in any case, since
-he did not approve the criteria. A pick that changed the text of a criterion needs the personas'
-read of the changed text before the approval, since `lem criteria approve --alone` in a task the
-key opened approves only the criteria whose digest the newest read recorded.
+In an autonomous task (`autonomous` is true in `lem task show SLUG`: the key `--auto` or the
+night opened it), a criterion a persona's read called unexpected, confusing or wrong, or one on
+which the two families split, is settled here, with no question to him: in the shape
+(`stages/interview.md`, "Without him", step 4, and `stages/fast.md`, step 1) and in a lead's plan
+(`stages/plan-criteria.md`). The caller names FILE, the files that hold its criteria, and TAKER:
+`--by lead` for a lead, `--by lem` otherwise, the two roles of "The split" of `stages/feature.md`.
+No `criteria.md` waits for his first yes, and `lem criteria rewrite` reads only that file: it is
+not yours here. Nothing waits for him either: the pull request is not green in any case, since he
+did not approve the criteria.
+
+1. **A repeat keeps its decision.** A flag is a repeat when a decision of `lem decisions list
+   SLUG` names that criterion's sentence, as the original in its `--what` or as the new sentence
+   it took (its `--chose`, or the experts' `--why`), whatever number the criterion has now: a
+   fast-track task that grows numbers its criteria again (`stages/fast.md`, step 3). A repeat, of
+   a decision that left it unsettled too, logs nothing, and its sentence stays as that decision
+   left it. Every other flag is new, also one on a later read.
+2. **A rewrite that keeps its rule**, which a persona gives for a new flag, you take yourself, by
+   the ruling and with no level of the ladder: write the new sentence into FILE, and log it with
+   TAKER and `--why 'PATH, HEADING: When the personas flag a criterion and give a rewrite that
+   keeps its rule, the rewrite is taken.'`, PATH being `paths.rulings` of `lem settings show` and
+   HEADING the heading over the rule there, or `--why 'stages/interview.md, step 6: ...'` when
+   that file does not hold it.
+3. **Each other new flag climbs** as a decision in doubt whose personas split: from the
+   dialectic, level 3, and to the experts, level 4, when the dialectic finds a break. Its options
+   are `kept as written: the criterion keeps its original sentence` and one for each distinct
+   sentence a flagging persona wants: its rewrite, or, when it gave none, one sentence you write
+   of the criterion as that persona expected it. A persona of the read answers a criterion and
+   votes on no option (`lem-panel`, "Criteria read"), so count one vote for each persona that
+   answered criterion N, for the option it wants, as "In the ladder" of `lem-panel` counts: one
+   that did not flag it votes for "kept as written", one that flagged it for its own sentence,
+   never for another persona's. The dialectic tests the option with the most votes, and on a tie
+   your own pick of level 1. Write the criterion into FILE as the level that settled it picked.
+4. **The one decision** of a new flag gives its number and its original sentence, whole and word
+   for word: `--what 'criterion N, which read "ORIGINAL", now reads' --chose 'NEW'` for a sentence
+   that changed, `--what 'criterion N, which read "ORIGINAL"' --chose 'kept as written: the
+   criterion keeps its original sentence'` for one that stayed, and each option of step 3 as an
+   `--option`, so that the board finds the pick among them. The take of step 2 has the same
+   `--what` and the two options of its one sentence. The dialectic logs `--by dialectic --level
+   'personas=WHAT THEY SAID'`. The experts' log, level 4's, takes its `--what` and options from
+   their brief, so ask them `criterion N, which read "ORIGINAL"`, with ORIGINAL and each sentence
+   of step 3 whole in `--context` beside each confirmed break, and with one short line for each
+   option, since an expert's saved pick is one line: `kept as written: the criterion keeps its
+   original sentence` and `changed: the criterion reads the new sentence instead`, or, for two
+   sentences, a `changed:` line for each that names whose it is (`changed: the criterion reads the
+   developer's sentence instead`). Their log takes the option they picked as `--chose`, word for
+   word, and for a change gives NEW in `--why 'Criterion N now reads "NEW" in FILE, because
+   REASON.'`; FILE takes NEW. When no level settles it, it stays as written: `--by lead
+   --unsettled`, for every TAKER, since the log takes `--unsettled` only with `--by lead`, with the
+   brief's question as `--what`, its options as the `--option`s and `--chose 'kept as written: the
+   criterion keeps its original sentence'`. The dialectic's, the experts' and the unsettled
+   decision each carry their story ("The end").
+   Single quotes keep a code mark and let Lem's hook read the line; an apostrophe inside is `'\''`.
+   In a `--why` and a `--level` answer, put no period after a quoted sentence: one that ends with
+   a period would show as `"... resume.".`. End the `--why` with a word and a period, and each
+   `--level` answer with a word alone, never with a quote: the pull request's line puts `Each
+   level:` after the `--why`, and a period after the last answer.
+5. **The read again.** Each new flag of a read gets its decision before anything else. When one
+   of them changed a sentence, run the read again on the whole set, with its record, and take
+   this part again from step 1, in a night's task too; in a task the key opened, `lem criteria
+   approve --alone` approves only the criteria whose digest the newest read recorded. A read
+   whose new flags changed no sentence, or that has no new flag, ends the reads, and the caller
+   freezes the criteria it read. A sentence changes only at its one decision, so N criteria take
+   N + 1 answered reads at most; a read that nobody answered runs once more, as the caller says,
+   and is not in that count.
