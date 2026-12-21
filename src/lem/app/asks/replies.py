@@ -126,7 +126,7 @@ def of_thread(
 ) -> tuple[Reply, ...]:
     """Each reply of the owner in `thread` that one of `asks` has not handled, but those whose
     ids are in `heard`, the task's replies that Lem 0.4.26 took as his word, and his replies to
-    a question of the start again (`again`), which only `lem task again` takes."""
+    a question of the start again (`again`), which only its own path carries (`again_picks`)."""
     skipped = picks_on(thread.messages, again)
     found = []
     for index, message in enumerate(thread.messages):
