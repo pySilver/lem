@@ -8,7 +8,7 @@ scan's run is in a record of its own kind, so it does not move it. A refuted or 
 proposal carries the owner's notes on it that its item keeps (`note_items.py`), and a refuted one
 with no item those of `refuted_notes.py`, which the retro reads. A passed proposal carries its
 review state, harm and why from `review/findings.json` (`review_findings.py`), so the judge reads
-which passes are open, and which kept ones had their item go with the work that landed; a pass an
+which passes are open, and which kept ones had their item go, whoever removed it; a pass an
 earlier release wrote has none there, and none here.
 """
 

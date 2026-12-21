@@ -46,10 +46,14 @@ def options(offered: tuple[str, ...]) -> str:
     """The choices word for word, or the instruction to answer in words."""
     if not offered:
         return "No options were given. Answer the question itself.\n"
+    lines = "\n".join(numbered(offered))
+    return f"## The options, word for word\n\n{lines}\n"
+
+
+def numbered(offered: tuple[str, ...]) -> tuple[str, ...]:
+    """Each option's line as the brief shows it; the record reads a pick against these too."""
     listed = enumerate(offered, 1)
-    lines = (f"{number}. {word}" for number, word in listed)
-    numbered = "\n".join(lines)
-    return f"## The options, word for word\n\n{numbered}\n"
+    return tuple(f"{number}. {word}" for number, word in listed)
 
 
 def listed(paths: tuple[str, ...]) -> str:

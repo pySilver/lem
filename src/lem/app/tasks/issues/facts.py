@@ -1,7 +1,7 @@
 """The parts of a step on an issue that `lem issue` takes one by one, which the `Tracker` port's
 `read` and `step` do not give: who is signed in, the issue's assignees and comments, each write,
 and the check. The GitHub adapter gives them (`lem.adapters.tracker_github`); they go into the
-port when `core` takes them.
+port when it takes them.
 """
 
 from typing import TYPE_CHECKING, Protocol, runtime_checkable

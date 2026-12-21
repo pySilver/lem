@@ -33,8 +33,8 @@ class Text(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """One chosen finding of the scan with its text: its label, `NAME in REPOSITORY`, which the
     page and the question name it by; its proposal's name; the list's name of its repository and
     its checkout's path; the judge's harm and line of why; the proposal's area, move, body,
-    source and place; and the line that says it came back after the work from a finding the
-    owner kept landed, null when it did not come back."""
+    source and place; and the line that says it came back after a finding the owner kept, null
+    when it did not come back."""
 
     label: str
     name: str
