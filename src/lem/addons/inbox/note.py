@@ -72,15 +72,20 @@ def blocked_note(found: RowFacts) -> str:
 
 def lacks(found: RowFacts) -> str | None:
     """That no session of a task held for a release of Lem or for the owner's step runs, and
-    what opens one; None for another task, or while its session runs."""
+    what opens one, beside the pane of the reviewer's prompt; None for another task, or while
+    its session runs."""
     task = found.look.record.task
     session = found.look.session
     if waits_for.held(task) is None or (session is not None and session.live):
         return None
-    if waits_for.release_of(task) is None:
-        opens = "the owner opens one from the board to say go on"
-    else:
+    if waits_for.prompt_of(task) is not None:
+        opens = (
+            "the owner answers the prompt in that pane, and opens one from the board"
+        )
+    elif waits_for.release_of(task) is not None:
         opens = "when a newer Lem lifts the hold, the board's server opens one"
+    else:
+        opens = "the owner opens one from the board to say go on"
     return f"No session of {task.slug} runs now: {opens}."
 
 

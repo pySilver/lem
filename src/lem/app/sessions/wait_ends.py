@@ -60,7 +60,8 @@ def quiet_end(
     asked: Asked, base: waiting.Waited, moments: Moments
 ) -> waiting.Waited | None:
     """The end by a file that has not changed for QUIET_SECONDS since the later of its last
-    change and the wait's start."""
+    change and the wait's start, which a look that sees a hold of the owner's step moves to
+    itself (`waits.looked`): no end while that hold stands."""
     began, now = moments
     if asked.quiet is None:
         return None

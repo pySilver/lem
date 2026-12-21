@@ -108,7 +108,9 @@ class TerminalScreens(TerminalPages, Protocol):
 
 
 class Terminal(TerminalSessions, TerminalScreens, Protocol):
-    """The whole port, and the one read that gives the sessions and their programs together
-    (`listing`), for a look that needs both."""
+    """The whole port, the one read that gives the sessions and their programs together
+    (`listing`), for a look that needs both, and the visible screen of the pane of a session
+    that holds a stable token (`text`), a read that writes nothing into the pane."""
 
     def listing(self) -> Listing | Unreadable: ...
+    def text(self, session: str, pane: str) -> str | Unreadable: ...

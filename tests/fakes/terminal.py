@@ -180,6 +180,12 @@ class FakeTerminal:
     def slot(self, session: str, pane: str) -> Side | None:
         return self.slots.get(pane) if session in self.panes else None
 
+    def text(self, session: str, pane: str) -> str | Unreadable:
+        """An empty visible screen, as for a token no pane holds: a test that reads one sets
+        its own."""
+        self.known(session)
+        return ""
+
     def here(self) -> str | None:
         return self.caller
 
