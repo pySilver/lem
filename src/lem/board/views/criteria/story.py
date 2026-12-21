@@ -17,7 +17,7 @@ from lem.board.views.words import capital
 if TYPE_CHECKING:
     from lem.records.decisions import Taken
 
-MARKS = re.compile("[:'\"\u201c\u201d\u2018\u2019]")
+MARKS = re.compile(r":(?=\s)|['\"\u201c\u201d\u2018\u2019]")
 APOSTROPHE = "'"
 CLOSERS = MappingProxyType(
     {
@@ -30,7 +30,7 @@ CLOSERS = MappingProxyType(
 
 
 def parts_of(option: str) -> tuple[str, str]:
-    """An option's label and what it leads to, cut at its first colon outside a quote."""
+    """An option's label and what it leads to, split at a colon and space outside quotes."""
     cut = delimiter(option)
     if cut is None:
         return "", option
@@ -40,7 +40,7 @@ def parts_of(option: str) -> tuple[str, str]:
 
 
 def delimiter(option: str) -> int | None:
-    """The first colon outside a quotation."""
+    """The first colon outside quotes that a space follows, as in `B: run at 07:19`."""
     closing = None
     for mark in MARKS.finditer(option):
         at = mark.start()
