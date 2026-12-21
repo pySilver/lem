@@ -78,3 +78,33 @@ No other reader of double-quoted shell code is in `src/lem/hooks/` (the other ba
 ## What it will not verify
 
 - A live hook in a running Claude Code session: the builder runs the hook's dispatcher with the event a session sends, which is what the hook runs.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.3 Astra at high, as its pane's status line showed (the seat `codex/gpt-6.3-astra:high`, from `.lem/settings.local.toml`); another family than the defender's.
+- the defender: Claude Code, Opus 5.5 at high, as its pane's status line showed.
+
+The list, as the reviewer gave it (no question 1: both paragraphs of the say-back agreed with the criteria and the code):
+
+2. `value_of` keeps the backslash of a double-quoted `` \` ``, so `reach_bash.inner` misses the live backtick that `bash -c` and `eval` run once `code_of` stops reading the outer one (`src/lem/hooks/reach_bash.py`, `inner`). **Settled**, repaired in a668b8e39 by a changed decision: `value_of` unquotes a double-quoted `\$` and `` \` `` as Bash does; the reviewer's later point (the place line says `reach_owner` reads no quoted text, while `reach.faulted` gives `matched` the raw event) was refuted: `faulted` calls no `shell_parts` function, so the change cannot reach it. Settled by the two, not checked by the review.
+3. A word with live code reads only its first `$(` to its last `)` and drops its backtick spans (`"`git push` and $(true)"` reads only `true`), and an escaped `\$(` after a live `$(` is over-read (`shell_parts.py`, `code_of`, `closed`). **A design choice.** The repair in a668b8e39 (every live backtick span is a line of code) held: the reviewer showed that it reads backticks inside the `$(...)` text, such as `` `printf two` `` in single quotes, and probe5 showed it reads a backticked `git push` in a here-document commit message, `git commit -m "$(cat <<'EOF' ...)"`, which the base skips, so a builder's own commit is refused. Position of the repair: read every live span, which finds the missed code (cite: probe4 on the base). Position of the reviewer: the repair gives false refusals of quoted text inside `$(...)`, and the kept `\$(` over-read goes against criterion 2 when the word has live code (cite: `code_of`, `tokens`, and the here-document case of `test_criterion_13`). It goes to `stages/plan.md`, step 5; the decision it logs is named below.
+4. A new table function puts the suite over `BUDGET`, 1,181 of 1,181 (`tests/budget.py`). **Settled**, repaired in a668b8e39: the tests are rows of the `refused` list of `test_criterion_13`, with no new function. Settled by the two, not checked by the review.
+5. Rows of criteria 4 and 5 cannot fail on the base, and a table of code cannot show the open-quote refusal (`agents/lem-tester.md`, rules 2 and 5). **Settled**, repaired in a668b8e39: task 1 names each row with its failure on the base, and criterion 5 has a loud no-test line. Settled by the two, not checked by the review.
+6. The calls of criterion 1 and task 1 lack required options of `lem decisions log` and `lem decisions criterion`. **A design choice.** The repair in a668b8e39 (complete calls, run through the hook only) closed the options; the reviewer then held that `task.md`'s "Done when" asks for escaped backticks in the state line too, while task 1's state line has only `\$`. Position of the defender: the approved criteria are the contract, and criterion 2 names the state line with `\$(5)` (cite: the lem skill, the criteria are "the contract in plain language"). Position of the reviewer: `skills/lem/stages/plan-criteria.md` takes one example per rule from `task.md`, and `REVIEW.md` checks the acceptance case against the request, so the builder's probe should hold a state line with escaped backticks too. It goes to `stages/plan.md`, step 5; the decision it logs is named below.
+
+Mechanisms the repairs added:
+
+- `value_of` unquotes `\$` and `` \` `` inside double quotes (question 2): it changed decision 1, which rested only on the planner's choice; the reviewer's word: at the cause.
+- `code_of` reads every live backtick span (question 3): it changed task 1's reading of a word with both marks, from existing code; the reviewer's word: at the cause; it then held a second time, so it is the ladder's to keep or reverse.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task (a668b8e39):
+
+- question 2: task 1 and "Decisions", decision 1 (`value_of`); "Rules and their places", a second rule and the places `value_of`, `reach_bash.inner` and `shell_code`, and `reach_owner`; "How it works", the value and the second shell.
+- question 3: task 1 (`code_of` reads each live mark); "Decisions", the kept over-read of `\$(`; "How it works", every live mark.
+- question 4: criteria 3 and 4's test lines and task 1: rows of `test_criterion_13` in `tests/unit/hooks/test_reach.py`.
+- question 5: task 1's rows, each with its failure on the base; criterion 5's no-test line.
+- question 6: task 1's builder check with complete calls, through the hook only.
