@@ -1,6 +1,7 @@
 """The one line a task's header keeps when it folds (`board_task.key_line` on `main`): the pull
 request as a link with green or not green, else what the task waits for, else its newest state's
-line."""
+line. A task queued behind others whose turn the server gave says its large card's head there, as
+its cards do (`waiting.queued_words`), since its stored line can name a task that ended."""
 
 from typing import TYPE_CHECKING
 
@@ -9,7 +10,7 @@ from lem.board.inputs.task.head import KeyLine
 from lem.board.views import words
 from lem.board.views.panel.common import pull_of
 from lem.board.views.panel.shown import shown
-from lem.board.views.panel.waiting import waits_for
+from lem.board.views.panel.waiting import queued_words, waits_for
 from lem.model.landing import review_owed
 
 if TYPE_CHECKING:
@@ -23,7 +24,8 @@ PULL = "code-pull-request"
 
 def key_line(world: World, seen: Seen, rows: Rows) -> KeyLine | None:
     """The pull request with green or not green, else what the task of `seen` in `world`
-    waits for, else its newest state's line."""
+    waits for, else its newest state's line, or for a task queued behind others the words of
+    its cards."""
     record = seen.record
     pull = pull_of(record)
     if pull is not None:
@@ -33,7 +35,7 @@ def key_line(world: World, seen: Seen, rows: Rows) -> KeyLine | None:
         return KeyLine(look="you", icon="circle-question", text=waiting.text)
     if waiting is not None:
         return KeyLine(icon="clock", text=waiting.text)
-    line = shown(record)
+    line = queued_words(world, seen, rows) or shown(record)
     return KeyLine(text=words.capital(line)) if line else None
 
 
