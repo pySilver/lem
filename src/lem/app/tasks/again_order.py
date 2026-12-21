@@ -113,15 +113,25 @@ def earlier(found: Again, places: Places) -> tuple[Put, ...]:
 
 def older(slug: str, reply: str, newest: Put | None) -> Refusal:
     """The refusal of his reply `reply` on a question of the start again of `slug` that a newer
-    question replaced, which names the newest by its message when it has one."""
-    where = (
-        "" if newest is None else f": the question is now message {newest.message_id}"
+    ask replaced: a newer question in his Inbox, `newest`, named by its message; with None, an
+    ask in the session (a talk's line, or a word a refusal spent), which he answers there."""
+    asked = f"the owner's reply {reply} answers an older question of Lem's on the start again"
+    kept = (
+        "Nothing was started: the task, its branch and its worktree stay as they were"
     )
+    if newest is None:
+        return Refusal(
+            OLDER,
+            f"{asked} of {slug}, and a later ask in the session replaced it, a question there "
+            f"or a refusal that spent his word. {kept}",
+            f"tell the owner in the Inbox thread of {slug} that his pick no longer counts, and "
+            "that he answers the newer question in the task's session or says the start again "
+            "there once more",
+        )
     return Refusal(
         OLDER,
-        f"the owner's reply {reply} answers an older question of Lem's on the start again of "
-        f"{slug}, and a newer question replaced it{where}. Nothing was started: the task, its "
-        "branch and its worktree stay as they were",
+        f"{asked} of {slug}, and a newer question replaced it: the question is now message "
+        f"{newest.message_id}. {kept}",
         f"tell the owner in the Inbox thread of {slug} that a newer question replaced the one "
         "he answered, and wait for his answer to the newest one",
     )

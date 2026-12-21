@@ -9,7 +9,7 @@ answer to the question) are carried too, with no line to run: the session reads 
 Nothing waits once `again.json` holds the intent or the task ended (`waits`). A pick on the newest
 question is carried until then; one he sent before a newer ask replaced its question (a new
 question, or the word a refusal spent) is carried no more; one he sent on an older question
-after that is carried for its run to say that a newer question replaced it (`again_newer.py`).
+after that is carried for its run to say that a newer ask replaced it (`again_newer.py`).
 `lem ask show` lists each, a pick with the command that runs it, and Lem's board server wakes
 the task's live session for one that went to no session or to another. Each session hears a
 replaced pick once, and the task hears his other words once, as the task's record notes it.
