@@ -5,10 +5,11 @@ confirm names the release and the digest it rendered (`lem update --to NUMBER --
 which `lem update` checks against its own at its start; `lem update` plans the same way after its
 own ask (`planned`).
 
-A list of installs that does not read is the offer's `unread`, its refusal's code, why and fix:
-the notice still shows from the app and the lists that read, and the overlay shows that refusal's
-words and the steps by hand in place of the confirm. When no install that read is behind and a
-list did not read, the board offers `Unknown`, each refusal, and never says that Lem is current.
+Each list of installs that does not read is a refusal of the offer's `unread`, with its code, why
+and fix: the notice still shows from the app and the lists that read, and the overlay names each
+refusal and shows the steps by hand in place of the confirm. When no install that read is behind
+and a list did not read, the board offers `Unknown`, each refusal, and never says that Lem is
+current.
 """
 
 from typing import TYPE_CHECKING
@@ -31,12 +32,12 @@ if TYPE_CHECKING:
 
 class Offer(msgspec.Struct, frozen=True, kw_only=True):
     """The newer release and what it brings, the plan of the update to it, the plan's digest,
-    and the refusal of a list of installs that did not read, if one did not."""
+    and the refusal of each list of installs that did not read."""
 
     news: News
     plan: Plan
     digest: str
-    unread: Refused | None = None
+    unread: tuple[Refused, ...] = ()
 
 
 class Unknown(msgspec.Struct, frozen=True, kw_only=True):
@@ -54,8 +55,7 @@ def planned(releases: tuple[Release, ...], found: installs.Gathered) -> Offer | 
     if told is None:
         return None
     plan = plan_of(mac, told.newest.number)
-    unread = found.unread[0] if found.unread else None
-    return Offer(news=told, plan=plan, digest=digest(plan), unread=unread)
+    return Offer(news=told, plan=plan, digest=digest(plan), unread=found.unread)
 
 
 def offered(

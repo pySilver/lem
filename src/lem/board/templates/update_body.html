@@ -1,7 +1,7 @@
 {# The body of the update's overlay (GET /api/update): the notes of each newer release, newest first, the
 commands of the update in their order, the installs it leaves, and the confirm, or the steps by hand in
-its place, or each list of installs that did not read when no install that read is behind. The confirm
-names the release and the digest of the plan that this body shows. #}
+its place under each list of installs that did not read, or those lists alone when no install that read
+is behind. The confirm names the release and the digest of the plan that this body shows. #}
 <div class="up-offer" id="update-offer"{% if body.confirm %} data-update-to="{{ body.target }}" data-update-plan="{{ body.plan }}"{% endif %}>
 <h2 class="up-title">{{ body.head }}</h2>
 {% for note in body.notes %}

@@ -1,7 +1,8 @@
 """The body of the update's overlay (`templates/update_body.html`), which the Update button of the
 sidebar's notice opens: the notes of each newer release, the commands of the update in their
-order, the installs it leaves, and the confirm, or the commands to run by hand in its place; or
-the lists of installs that did not read when no install that read is behind."""
+order, the installs it leaves, and the confirm, or the commands to run by hand in its place
+under each list of installs that did not read; or those lists alone when no install that read
+is behind."""
 
 from lem.board.inputs.parts import Input
 from lem.board.inputs.text import Markdown, Plain
