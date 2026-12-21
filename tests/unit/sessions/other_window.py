@@ -1,7 +1,9 @@
 """The rows of the table test `sessions` for a task's session in another agterm window of this
 Mac: `lem session list` and the board count it as live, the owner's Inbox reply wakes it once,
 also in the right half of his own session after a swap, and a window whose tree fails makes
-every session unknown. The rows of `Seen` give the three states of a pane a look cannot place.
+every session unknown. A session Lem closed is not live when a window shows it again, and
+Lem's close of a session in another window closes nothing. The rows of `Seen` give the three
+states of a pane a look cannot place.
 
 Each row binds the agterm adapter over the stand-in (`tests/contract/agterm_standin.py`) with
 `AGTERM_WINDOW_ID="W1"`, the window of the command, and the stand-in's other open window W2 and
@@ -28,8 +30,8 @@ from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.live import live_of
 from lem.app.asks import put, recorded
 from lem.app.owner import looking, merge_bases
-from lem.app.sessions import log, seen, waking
-from lem.app.sessions.acts import HERE, Open
+from lem.app.sessions import closing, log, seen, waking
+from lem.app.sessions.acts import HERE, Close, Open
 from lem.app.sessions.listing import task_session
 from lem.board.duties import wakes
 from lem.board.duties.memory import Kept
@@ -318,6 +320,51 @@ def window_tree_fails(tmp_path: Path) -> None:
     none_opened(standin)
 
 
+def closed_shown_again(tmp_path: Path) -> None:
+    """Criterion 4: Lem's close of the task's session is on record after its newest open, and
+    agterm shows the session in W2 again, as its undoable close can: it is not live in `lem
+    session list` or on the board, an Inbox wake does not reach it, and the owner's reply
+    wakes it not and opens no session."""
+    standin, here = bound(tmp_path, TAKEN)
+    fake = asked(here)
+    opened(here, EXPORT, TAKEN_OPEN)
+    shut = Close(at=MOMENT + timedelta(minutes=1), session="S-2", why="ended")
+    log.append(here.folder(EXPORT), shut)
+    entry = listed(here)
+    assert (entry["live"], entry["counted_live"]) == (False, False)
+    on_board = session_on_board(here)
+    assert on_board is not None
+    assert on_board.live is False
+    assert waking.sent(here, EXPORT, waking.Aim(why="inbox"), LATER).woke is False
+    checked(here, fake)
+    checked(here, fake)
+    assert lines_to(standin) == []
+    none_opened(standin)
+
+
+def no_pause(every: float) -> None:
+    """The pause of a close that must not wait: the row fails when the close waits."""
+    message = f"the close waited {every} s"
+    raise AssertionError(message)
+
+
+def close_in_another_window(tmp_path: Path) -> None:
+    """Criterion 4: `lem session close` in W1 of the task's session, which runs in W2, closes
+    nothing and puts no close on record: its outcome says it stays open, and the session is
+    still live."""
+    standin, here = bound(tmp_path, TAKEN)
+    made(here, EXPORT, status="building", lead="builder")
+    opened(here, EXPORT, TAKEN_OPEN)
+    asked_for = closing.Closing(slug=EXPORT, why="owner", every=0.0)
+    outcome = closing.close_session(here, asked_for, no_pause, lambda: LATER)
+    assert (outcome.closed, outcome.kept) == (False, True)
+    closes = [call for call in standin.calls() if call[:2] == ["session", "close"]]
+    assert closes == []
+    found = log.read(here.folder(EXPORT))
+    assert [act for act in found if isinstance(act, Close)] == []
+    assert listed(here)["counted_live"] is True
+
+
 def look_at(tmp_path: Path, node: Mapping[str, object]) -> seen.Seen:
     """The look of the sessions over the stand-in with the session `node` beside the
     owner's."""
@@ -383,6 +430,8 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "right-pane-swapped-in-another-window": right_pane_swapped_in_another_window,
     "right-pane-ended-in-another-window": right_pane_ended_in_another_window,
     "window-tree-fails": window_tree_fails,
+    "closed-shown-again": closed_shown_again,
+    "close-in-another-window": close_in_another_window,
     "seen-token-lost": token_lost,
     "seen-right-with-no-token": right_with_no_token,
     "seen-not-drawn-yet": not_drawn_yet,
