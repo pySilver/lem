@@ -83,6 +83,15 @@ flowchart TD
    - In `lem-panel`'s "Reading acceptance criteria", the sentence that names `lem criteria rewrite`:
      it holds while the criteria wait for the user's first approval; a caller with no such wait
      takes the rewrite as its own stage says.
+   - The proof of criterion 1: in the throwaway repository below, a plan whose criterion 2 reads
+     "If an open Codex conversation shows Hook failed, the update result names `codex resume`." in
+     its outcome and "The update result names `codex resume`." as the criterion, so that the
+     outcome makes the condition part of the rule and the persona's rewrite says it in the
+     criterion: a rewrite that keeps the rule. The lead's take, as the new text says, edits the
+     plan's criterion with no `lem criteria rewrite` and logs the decision; the report quotes the
+     plan's changed criterion and the decision. A rewrite whose condition drops a case the
+     sentence held (the reviewer's reading of the bare pair) is no such take: it climbs from the
+     dialectic, which the proof of criterion 3 shows (question 2 of the plan talk).
    - The proof of criterion 2: in a disposable `.lem` state (a throwaway repository with a task
      open, never this checkout's state), log a decision as the new text says, and print its line
      with `lem.app.landing.pr_decisions.taken_lines`, the code that writes "Decided without a
