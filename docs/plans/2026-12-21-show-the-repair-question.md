@@ -12,11 +12,11 @@ Size: full, because an autonomous task takes the standard track; the change itse
    3. Lem asks in the task's thread what to change.
    4. The sidebar row, the panel's "Waits for" and the large card each say "Answer the question of what to repair in the task’s thread in your Inbox.", or, when the large card shows the Inbox's way with its link to the thread, the card shows that way alone.
    5. No text of the three says "Merge the pull request on GitHub".
-   - no test: the change reaches no topic of `flow.topics` and no compatibility rule, and is no journey of a main path; the builder checks the three views with disposable records.
+   - no test: the change reaches no topic of `flow.topics` and no compatibility rule, and is no journey of a main path; the builder checks the three views with disposable records. No picture: the landing's sandbox lets no board listen on a loopback port (`bind` fails with `Operation not permitted`) and starts no browser (Playwright's Chromium stops at its Mach port check-in, Google Chrome at its profile's socket folder); the evidence is the run of `.lem/state/tasks/show-the-repair-question/check_views.py`, which prints the words of the sidebar, "Waits for" and the large card at the base and at the tip, with and without a linked thread.
 2. When the task's session has ended and the board shows how to open it again, the panel first says how to open the session, then sends the owner to the question of what to repair in the Inbox thread, and never tells him to merge.
-   - no test: the change reaches no topic of `flow.topics` and no compatibility rule; the builder checks it with a disposable record.
+   - no test: the change reaches no topic of `flow.topics` and no compatibility rule; the builder checks it with a disposable record. No picture: as for criterion 1, no board listens and no browser starts in the landing's sandbox; the evidence is the same run, its cases of a gone session row and of the guard's stop, with and without a linked thread.
 3. An open task with no repair question still tells the owner to merge; a task whose merge call has no reply still tells him to check the pull request on GitHub; an answered investigation whose choice waits still sends him to pick an option in the Inbox thread.
-   - no test: the change keeps these behaviors; the suite holds them, and the builder checks the three views with disposable records.
+   - no test: the change keeps these behaviors; the suite holds them, and the builder checks the three views with disposable records. No picture: as for criterion 1, no board listens and no browser starts in the landing's sandbox; the evidence is the same run, whose five cases of this criterion print the same words at the base and at the tip.
 
 ## The decisions of the plan
 
