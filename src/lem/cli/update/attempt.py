@@ -96,16 +96,14 @@ def releases(home: Path, found: installs.Gathered) -> tuple[Release, ...]:
 
 def bound(asked: Asked, plan: Plan) -> None:
     """Refuse when the newest release or the plan is not the one the owner confirmed."""
-    changed = (asked.to is not None and asked.to != plan.target) or (
-        asked.plan is not None and asked.plan != digest(plan)
-    )
-    if changed:
-        raise Refusal(
-            "update-changed",
-            f"the update now goes to Lem {plan.target} with the plan {digest(plan)}, not the "
-            "one the owner confirmed",
-            "the owner reads the new list and confirms it",
-        )
+    if asked.to is not None and asked.to != plan.target:
+        why = f"the newest release changed to Lem {plan.target}"
+    elif asked.plan is not None and asked.plan != digest(plan):
+        what = "update plan" if asked.to is None else "list of steps and installs"
+        why = f"the {what} for Lem {plan.target} changed"
+    else:
+        return
+    raise Refusal("update-changed", why, "the owner reads the new list and confirms it")
 
 
 def agreed_plan(home: Path, run: record.Run, plan: Plan, news: News | None) -> Plan:
