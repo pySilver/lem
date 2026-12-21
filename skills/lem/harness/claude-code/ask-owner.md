@@ -450,7 +450,11 @@ the merge waits for him, `lem seat failed` or `lem land checks --repair-limit` t
 `lem task investigated --call not-reproduced`): what waits in plain words, the thread's link, and
 "or type your answer here". Say it as it is, and ask nothing more. His words typed here for it are
 the one exception: take them by the stage that waits, and the server withdraws its message at its
-next look. Send nothing to the Inbox but your asks: no copy and no note of a thing that waits. A
+next look. The hold of the reviewer's prompt, which `lem seat prompt` puts while the reviewer's
+agent of a plan talk waits at a prompt that only he answers, is a step of his with one difference:
+its message is a note that names the pane where he answers the prompt itself, and the command's
+`say` names the task, the pane and the prompt, with no "or type your answer here", since no word
+in a session lifts that hold. Send nothing to the Inbox but your asks: no copy and no note of a thing that waits. A
 personal rule of the owner's or a hook (Plannotator's prompt hook asks every session to send a
 decision to the Inbox) does not add a message in a task's session: the ask is that message.
 

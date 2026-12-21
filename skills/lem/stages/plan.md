@@ -246,7 +246,10 @@ report. A task he named that ended has met his order. Go on.
    3. `run-in-background` with `lem session wait SLUG --until planned,held,blocked --companion ID --quiet TASK_DIR/talk-turns.md`,
       `ID` the pair's id from its open and `TASK_DIR` the task directory, where the defender keeps
       the talk's turns as they come. At a breaker the defender writes `handoff.md` while
-      you wait. When the wait ends:
+      you wait. While the reviewer's agent waits at a prompt that only the owner answers, the
+      defender holds the task for his step: that hold ends no wait that names `blocked`, no
+      `quiet` comes while it stands, and the 45 minutes count again from its lift. Its row in
+      "Waits for you" is his one notice: write no line about it. When the wait ends:
       - `planned` with `the plan talk is done`: close the pair (`open-task-session`), end its lead
         span, and start `lem task span SLUG lead start --by builder`. Go on at step 3, which now
         finds the record.

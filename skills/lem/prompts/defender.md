@@ -37,10 +37,32 @@ limits. Apply the limits there now, also on a retry or a resumed talk.
    land, change another branch, or ask the owner. A question in doubt climbs the ladder
    (`stages/ladder.md`), whose pick you take and write into the plan; only the breaker
    (`stages/breaker.md`) takes one to him.
-   A step that is his to do, such as the trust prompt of the reviewer's agent, or a step your agent
-   refuses you: mark this session as waiting for him (`mark-waiting`) first, then say it in one
-   line here, with where he does it, the last text of your turn, and go on when he says it is
-   done. Never go around a refusal.
+   A prompt of the reviewer's agent that only the owner answers, such as its trust of a folder or
+   its review of hooks, is no step that waits for his word in this pane. He answers it in the
+   reviewer's pane himself: never type into that pane, answer, hide or go around the prompt,
+   replace the reviewer, or change a trust or a setting. Run, with `run-in-background`,
+   `lem seat prompt SLUG reviewer --pane-id TOKEN --said "WORDS"`, TOKEN the reviewer pane's
+   stable token and WORDS the prompt's words as its screen shows them (`second-opinion`). It holds
+   the task for his step, and the hold's row in "Waits for you" is the one notice: set no waiting
+   mark, and write him no line. End your turn with one plain line that the talk waits for the
+   reviewer's prompt. The command's `end` wakes you:
+   - `ready`: read the reviewer's pane again by its token, and take it as at the open
+     (`second-opinion`, steps 1 and 2). Another prompt that only he answers is the command again,
+     with its words; a shell after the agent ran is the same seat once more; only an agent that
+     runs with no prompt gets the first message, or in a talk that goes on the message of "A talk
+     that goes on" (`stages/talk.md`).
+   - `gone`: open the same seat once more in the reviewer's pane, by its token (`second-opinion`).
+   - `cleared`, with a task that ended (`landed`, `dropped`, `answered`): stop. `cleared` with
+     another status: read the pane again by its token, and take it as at the open.
+   At a start again, before you read the reviewer's pane: when `hold_line` of `lem --repo
+   WORKTREE task show SLUG` opens with "waits for the owner's step: the reviewer's agent waits at
+   its prompt", a defender before you left that hold. Run the command again with the WORDS in
+   that line's first quotes and the reviewer's token, whatever the pane shows, and take its end as
+   above: it takes the hold over, and lifts it when he answered meanwhile.
+   A step that is his to do, such as a seat that breaks a limit, or a step your agent refuses you:
+   mark this session as waiting for him (`mark-waiting`) first, then say it in one line here, with
+   where he does it, the last text of your turn, and go on when he says it is done. Never go
+   around a refusal.
    A reviewer whose agent gives an error is no step of his: `lem seat failed` decides
    (`stages/talk.md`, "A seat that fails"). When it wrote `blocked`, stop, and wait for nothing
    in this session: the lead closes the pair and takes the owner's "go on".

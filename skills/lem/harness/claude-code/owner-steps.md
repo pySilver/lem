@@ -15,6 +15,13 @@ Some steps are not an agent's, with or without the owner's yes in the conversati
   the main checkout, which he trusts, and works in the task's worktree by its path: a session started
   in the worktree itself has no plugin installed for the project and none of the folder's own
   Claude Code settings (lem-scratch, Claude Code 2.1.330, 2026-11-21).
+- **A review of Codex's hooks.** Codex asks "Hooks need review: N hooks are new or changed" when
+  a hook it runs is new or changed since his last answer, Lem's own hooks after an update of Lem
+  too (`hooks/codex.json`; three plan talks of Lem, 2026-12-21). The answer is kept in his Codex
+  configuration, so it is his. In the reviewer's pane of a plan talk, `lem seat prompt`
+  (`second-opinion.md`) holds the task with one row in "Waits for you" that names the pane, and
+  the talk goes on by itself after his answer. Do not answer the prompt, do not go around it, and
+  change no trust and no setting of Codex.
 - **A read outside the working directories.** Claude Code asks for permission to read outside
   the working directories the first time a session reads a file of Lem's plugin or of its app
   (seen 2026-11-24). The answer goes into his settings, so it is his: say which session waits,

@@ -31,10 +31,33 @@ settings.
 You see it on the pane's screen, `agtermctl session text --pane right --target
 "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"`, at the open of step 2 and whenever you read the
 pane, or in a reply. The words change with each release of Codex and Claude Code, so the KIND is
-your read of them. A slow reviewer is no error: wait for it, however long its turn takes. An
+your read of them. A slow reviewer is no error: wait for it, however long its turn takes, and
+it gets no row in "Waits for you". An
 agent that ended with words of another kind gets no stand-in: open the
 same seat once more at step 2; after a second such end, mark the session as waiting for the
 owner (`mark-waiting`) first, then say it in one line, the last text of your turn.
+
+**When the reviewer's agent waits at a prompt that only the owner answers**, such as Codex's
+"Trust this folder?" or "Hooks need review: N hooks are new or changed", that is no error and no
+step that waits for his word in the defender's pane. Run, with `run-in-background`:
+
+```bash
+lem seat prompt SLUG reviewer --pane-id TOKEN --said "WORDS"
+```
+
+`TOKEN` is the reviewer pane's stable token (step 1), and `WORDS` the prompt's words as one line
+of its screen shows them, such as `Hooks need review`. The command reads that pane's visible
+screen and its program by the token, and writes nothing into any pane. While the words show, it
+holds the task for the owner's step: the row in "Waits for you", and his Inbox's note when the
+Inbox is on, names the task, the pane and the prompt, and is the one notice. Its `end` wakes the
+defender, which takes it by `prompts/defender.md`, step 5. Never type into that pane, answer,
+hide or go around the prompt, replace the reviewer, or change a trust or a setting of the agent,
+in any file. The three cases stay apart:
+
+- a reviewer that works slowly and shows no prompt gets no row, and the talk waits for it;
+- a reviewer whose agent ended at the prompt or after it loses its row (`gone`), and the defender
+  opens the same seat once more, as for any agent that ended;
+- a prompt that still waits keeps its row for as long as it waits: nothing times it out.
 
 **The fallback check.** Before `lem seat failed`, the defender reads `talk-brief.md`
 again for the reviewer's current limits. The task's session takes the limits of the seat
@@ -66,18 +89,38 @@ Every report names the seat and its `from`: a `from` that is the path of `.lem/s
 or of `~/.config/lem/settings.toml` says that the reviewer is this machine's choice, and `stand-in` that it stood in
 for the seat that failed. The report says "same family" when it is.
 
-1. **Is a reviewer there?** `mailbox-chat.py status` names the other pane and what serves it:
-   `claude`, `codex` or `none`.
-2. **Open the seat** when there is no split or nothing serves it. Before each start, a
+1. **Is a reviewer there?** `mailbox-chat.py status` names the other pane's stable token as
+   `peerPane`, and what serves it as `receiver`: `claude`, `codex` or `none`. Keep the token:
+   after the first open, each read of the reviewer's pane and each type into it goes by
+   `--pane-id TOKEN`, never by a side, since a swap of the panes moves the sides. Before any open,
+   type or restart, also at a defender's start again, read that pane:
+   - first the task's hold: when `hold_line` of `lem task show SLUG` opens with "waits for the
+     owner's step: the reviewer's agent waits at its prompt", a defender before you left the
+     reviewer at its prompt. Run `lem seat prompt` with the words in that line's first quotes and
+     the token, whatever the pane shows, and take its end by `prompts/defender.md`, step 5;
+   - then its screen, `agtermctl session text --pane-id TOKEN --target "$AGTERM_SESSION_ID"
+     --socket "$AGTERM_SOCKET"`, and its program, the session's `splitForeground` in `agtermctl
+     tree --json`. A prompt of the agent that only the owner answers is `lem seat prompt`, never
+     an open, a type or a restart. An agent that runs with no prompt while `receiver` says `none`
+     is a slow start: wait for it. An agent that `receiver` names is ready for step 3. A pane
+     gone, or a shell after an agent ran there, is an agent that ended: the same seat once more
+     at step 2, or `lem seat failed` when its screen shows one of the errors above. Only no split,
+     or a shell where no agent ran yet, is opened at step 2.
+2. **Open the seat** when step 1 says so. Before each start, a
    stand-in's too, read `talk-brief.md` again. Check the seat, model and effort that
    `lem seat show SLUG reviewer` now prints against the current `Limits:` there.
    When the seat breaks a limit, leave it closed. Name the seat and the limit as a step
    for the owner (`prompts/defender.md`, step 5). On his word to retry, follow `SKILL.md`
    for an excluded stand-in (`lem seat again SLUG --stand-in reviewer`), then read the
    brief and the seat again. Open only a seat that fits:
-   - `agtermctl session split on --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"`;
+   - `agtermctl session split on --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET"`, when
+     there is no split;
    - write the launch line to a file and type it into the right pane with
      `agtermctl session type --stdin --pane right --target "$AGTERM_SESSION_ID" --socket "$AGTERM_SOCKET" < FILE`.
+     That is the first open, before a token is known. The same seat once more, in a pane that
+     still holds the token, takes `--pane-id TOKEN` in place of `--pane right`, so that a swap of
+     the panes never types into the defender's own pane; when no pane holds the token, the split
+     is gone, and the open is a first open again.
      The line starts the agent with the reviewer's brief, `prompts/reviewer.md` in this skill's
      directory, by absolute path:
      - Codex: `codex --no-daemon -m "MODEL" -c "model_reasoning_effort=EFFORT" -a never -c 'default_permissions="lem_review"' -c "permissions.lem_review.filesystem={\":root\"=\"read\",\"/tmp/mailbox-chat-$AGTERM_PANE_ID.txt\"=\"write\"}" "$(cat "PATH/prompts/reviewer.md")"`.
@@ -125,14 +168,17 @@ for the seat that failed. The report says "same family" when it is.
      status line of the owner's own may hide them), the report says `unread` for each, never the
      seat's value.
    - read `agtermctl tree --json` and confirm the session's `splitForeground` is that agent, then
-     `mailbox-chat.py status` again. A pane whose agent is gone, or whose screen shows one of the
-     errors above, is a seat that failed: run `lem seat failed` as above.
-   - Codex asks "Trust this folder?" the first time it starts in a repository, and it saves the
-     answer in the owner's Codex configuration. That answer is the owner's: tell the owner that
-     the reviewer's pane waits for it, and do not type into the pane. `mailbox-chat.py status`
-     says `codex` once the pane listens.
-   Under agterm's Live sessions mode, `agtermctl session restart --pane-id ID --command LINE` starts
-   the same line without typing; in the other restore modes it is refused.
+     `mailbox-chat.py status` again, and keep its `peerPane` as the token. A pane whose agent is
+     gone, or whose screen shows one of the errors above, is a seat that failed: run `lem seat
+     failed` as above.
+   - Codex asks "Trust this folder?" the first time it starts in a repository, and "Hooks need
+     review: N hooks are new or changed" when a hook it runs is new or changed, Lem's own after an
+     update of Lem too (`hooks/codex.json`). Each prompt that only the owner answers, of Codex or
+     of Claude Code, saves his answer in his own configuration, so it is his: run `lem seat
+     prompt` as above, and never type into the pane. `mailbox-chat.py status` says `codex` once
+     the pane listens.
+   Under agterm's Live sessions mode, `agtermctl session restart --pane-id TOKEN --command LINE`
+   starts the same line without typing; in the other restore modes it is refused.
 3. **Send the request** through the `mailbox-chat` skill: the plan's path, the directory to work
    in, the task it belongs to, the owner's `directions.md` by its absolute path when the task
    directory has it, and the rule files that cover it (`lem rules`, with the plan's files or

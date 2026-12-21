@@ -34,7 +34,9 @@ proposes, read its part below first.
    on both tracks (the fast track's with `lem criteria approve SLUG --file TASK_DIR/criteria.md
    --alone`), and its pull request is not green for them: the merge agent calls the owner.
 4. **Wait until it stops, then the next.** `run-in-background` with `lem session wait SLUG --until
-   open,held,blocked,landed,dropped,answered`; its end wakes this session. When it ends with
+   open,held,blocked,step,landed,dropped,answered`; its end wakes this session. `step` is a hold
+   for a step of the owner's, such as a prompt of a plan talk's reviewer that only he answers:
+   leave that task and its branch as they are, and go on with the next item. When it ends with
    `"gone": true`, open its session again once, `lem session open SLUG --why
    night`, and wait again; when it is gone a second time, name the task in the report and go on
    with the next item. When a `lem session open` of step 3 or of this step refuses with the code
@@ -45,7 +47,7 @@ proposes, read its part below first.
    report names its document. Before each next item, read `lem task list` again: with a task
    `building` with no `hold`, open nothing more and end with the report; the night's own task
    gone twice does not stop it. The
-   night ends when the last one is `open`, `held`, `blocked` or ended.
+   night ends when the last one is `open`, `held`, `blocked`, held for his step, or ended.
 5. **The night report**, `night/YYYY-MM-DD.md` in the folder `lem path state` prints,
    written when the night ends and again at each stop before it:
    - each item that became a task: its path, the task, and its pull request with green or each
