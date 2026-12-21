@@ -93,5 +93,5 @@ def check_of(waiting: list[str], details: list[str]) -> list[str]:
     said = merge_offer.labeled(details)
     if "fix" not in said or "check" in said or not waiting:
         return []
-    named = " ".join(waiting)
-    return [f"Check: {named}"]
+    listed = " ".join(waiting)
+    return [f"Check: {listed}"]
