@@ -4,10 +4,12 @@ The words are those of each part of the line and of a literal shell wrapper's te
 (`test_runs.runs`). A part after a plain `cd DIR`, one word to a folder inside the tree, runs in
 DIR, but only in the shell that ran the `cd`: a subshell gives back its folder at its end, and a
 wrapper's text moves no part after it. A `cd` that this reading cannot place for certain refuses
-the line: any other `cd`, `pushd` or `popd`, one beside a pipe or after `||`, one in a line with a
-compound command or a `&`, and one after `&&` that a part follows once its list ended. So does a
-part that changes the PATH (`source`, `.`, a word `PATH=`), since the shell alone can tell which
-file a later word then runs. A newline right after `&&`, `||` or `|` goes on with the list.
+the line: any other `cd`, `pushd` or `popd`, one after another word (`env cd`, `CDPATH=x cd`) or
+that `command`, `builtin`, `eval` or `exec` runs, one beside a pipe or after `||`, one in a line
+with a compound command or a `&`, and one after `&&` that a part follows once its list ended. So
+does a part that changes the PATH (`source`, `.`, a word `PATH=`, also behind those four words),
+since the shell alone can tell which file a later word then runs. A newline right after `&&`,
+`||` or `|` goes on with the list.
 """
 
 import itertools
@@ -76,6 +78,8 @@ UNKNOWN = frozenset("$`")
 MOVES = frozenset(("pushd", "popd"))
 SOURCES = frozenset(("source", "."))
 SETS_PATH = re.compile(r"PATH\+?=")
+# The shell's words that run the words after them as a command, in the same shell or in place of it.
+RUNNERS = frozenset(("command", "builtin", "eval", "exec"))
 
 
 class Opened(msgspec.Struct):
@@ -162,12 +166,19 @@ class Shell:
 
 def moving(words: list[str], shell: Shell) -> list[str]:
     """`words` from the command they run on, past a compound command's words; Refusal
-    `worker-tool` for `pushd` or `popd`, and for a part that may change the PATH of the shell."""
-    run = list(itertools.dropwhile(COMPOUNDS.__contains__, test_runs.program(words)))
-    if MOVES.intersection(run[:1]):
+    `worker-tool` for `pushd` or `popd`, for a `cd` after another word or handed on by a word
+    of `RUNNERS` (each blank-split word of theirs, `eval`'s quoted text too), and for a part
+    that may change the PATH of the shell."""
+    plain = list(itertools.dropwhile(COMPOUNDS.__contains__, words))
+    run = test_runs.program(plain)
+    named = run[:1]
+    if RUNNERS.intersection(named):
+        named = " ".join(run).split()
+    behind = CD in named and named != plain[:1]
+    if behind or MOVES.intersection(named):
         raise shell.unplaced(shlex.join(run))
-    sets_path = any(map(SETS_PATH.match, words))
-    if SOURCES.isdisjoint(run[:1]) and not sets_path:
+    sets_path = any(map(SETS_PATH.match, (*words, *named)))
+    if SOURCES.isdisjoint(named) and not sets_path:
         return run
     raise Refusal(
         "worker-tool",

@@ -19,7 +19,7 @@ import pytest
 
 from fakes.command import lem
 from fakes.repo import RealRepo, git_env, run_git
-from lem.adapters import seat_profile, tool_versions
+from lem.adapters import seat_profile
 from lem.cli.seat import run as seat_cli
 from lem.kernel.errors import Refusal
 from lem.store import places
@@ -442,14 +442,10 @@ def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup
                 "rustup",
                 "",
                 "cargo test",
-                "could not download",
-                says=(
-                    'if [ "$RUSTUP_AUTO_INSTALL$RUSTUP_DIST_SERVER" = 0http://127.0.0.1:9 ]; '
-                    'then echo "error: could not download the toolchain" >&2; exit 1; fi; '
-                    "touch fetched; exit 1"
-                ),
+                "Lem does not ask it",
+                says="touch fetched; exit 1",
             ),
-            id="rustup-no-download",
+            id="rustup-not-asked",
         ),
         pytest.param(
             "fence",
@@ -470,6 +466,36 @@ def lookup(path: tuple[tuple[str, str], ...], line: str, refused: str) -> Lookup
             "fence", True, lookup((), "pushd a && npm test", PLACED), id="pushd"
         ),
         pytest.param("fence", True, lookup((), "popd; npm test", PLACED), id="popd"),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "command cd a && npm test", PLACED),
+            id="command-cd",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "builtin cd a && npm test", PLACED),
+            id="builtin-cd",
+        ),
+        pytest.param(
+            "fence", True, lookup((), "eval 'cd a' && npm test", PLACED), id="eval-cd"
+        ),
+        pytest.param(
+            "fence", True, lookup((), "env cd a && npm test", PLACED), id="env-cd"
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "CDPATH=. cd a && npm test", PLACED),
+            id="assigned-cd",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            lookup((), "command source .venv/bin/activate && pytest -q", PATH_NAMED),
+            id="command-source",
+        ),
         pytest.param(
             "fence",
             True,
@@ -499,7 +525,7 @@ def test_lem_fence_runs_a_codex_workers_command_in_its_profile(
     handed_over: bool,
 ) -> None:
     if isinstance(tool, Lookup):
-        monkeypatch.setattr(tool_versions, "LIMIT", 1)
+        monkeypatch.setattr("lem.adapters.tool_versions.LIMIT", 1)
         looks_up(tmp_path, tool)
         return
     if tool is not None:
@@ -683,6 +709,9 @@ def looks_up(tmp_path: Path, case: Lookup) -> None:
     """The session's lookup of `case` in a throwaway tree, with stand-ins for each command and
     the manager: each word gets the file of `gets`, or the line is refused with `worker-tool`
     and a fix that offers no install; no manager downloads (`fetched`)."""
+    # Imported here, so that the rows of units the base has still collect on the base.
+    from lem.adapters import tool_versions
+
     tree = tmp_path / "tree"
     (tree / "a").mkdir(parents=True)
     tools = tmp_path / "tools"

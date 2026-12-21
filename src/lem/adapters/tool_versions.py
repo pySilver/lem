@@ -7,9 +7,10 @@ developer's environment and in the folder where the part runs (`part_folders`), 
 runs for each command word, and puts that file's folder first on the test's PATH, whose versions
 the sandbox grants. One rule then holds for every word: on that PATH it gets the file that the
 developer's PATH gives it, or its manager's answer when that file is a shim; else the test is
-refused before it waits. A lookup only reads: Volta's `which` may fetch a version, so Volta is
-never asked, and rustup is asked with its downloads off. A lookup that fails is named with its
-cause, and the fix offers an install only where the manager says the version is not installed.
+refused before it waits. A lookup only reads: Volta's `which` may fetch a version and an older
+rustup's may install one, so neither is asked. A lookup that fails, or a manager that is not on
+the PATH, is named with its cause, and the fix offers an install only where the manager says the
+version is not installed.
 """
 
 import os
@@ -38,15 +39,20 @@ SHIMS = (
     (".cargo/bin", "rustup"),
 )
 RUSTUP = "rustup"
-VOLTA = "volta"
 CODE = "worker-tool"
-# rustup's settings for a lookup with no download: no install of a missing toolchain, and a
-# server that refuses each connection, for a rustup that predates the first (from rustup's
-# documented settings; no rustup runs on the Mac this was built on, 2026-12-21).
-NO_DOWNLOAD = (
-    ("RUSTUP_AUTO_INSTALL", "0"),
-    ("RUSTUP_DIST_SERVER", "http://127.0.0.1:9"),
-    ("RUSTUP_UPDATE_ROOT", "http://127.0.0.1:9"),
+# The managers whose lookup may write or fetch, which Lem never asks, each with its reason. An
+# older rustup reads no `RUSTUP_AUTO_INSTALL`, makes its update folder and installs a missing
+# toolchain in its `which` (rustup 1.27.1's sources, read 2026-12-21), and only a run of rustup,
+# which may start a toolchain, tells its version.
+FETCHES = (
+    (
+        "volta",
+        "may fetch and install a version, and Volta has no lookup that only reads",
+    ),
+    (
+        RUSTUP,
+        "may install a toolchain, and only a run of rustup tells if this one does",
+    ),
 )
 # A manager's answer in seconds, at most: a guess, since a `which` reads files only.
 LIMIT = 30
@@ -210,26 +216,25 @@ def which(
     name: str, word: str, folder: Path, environ: Mapping[str, str]
 ) -> Path | Refusal | None:
     """The file that the manager `name` runs for `word` in `folder` (`mise which npm`); None
-    when the manager says no installed version gives it, or is not on the PATH; the refusal
-    that names the lookup and its cause when it fails, or cannot read with no download."""
+    when the manager says no installed version gives it; the refusal that names the lookup and
+    its cause when it fails, when the manager is not on the PATH, or when it may write or fetch."""
     said = f"{name} which {word}"
-    if name == VOLTA:
+    fetches = dict(FETCHES).get(name)
+    if fetches is not None:
         return Refusal(
             CODE,
-            f"Volta's lookup `{said}` in {folder} may fetch and install a version, and Volta "
-            "has no lookup that only reads, so Lem does not ask it",
+            f"the lookup `{said}` in {folder} {fetches}, so Lem does not ask it",
             f"run `{said}` in {folder} yourself, then put the folder it prints first on the "
             "PATH of the call",
         )
     program = shutil.which(name, path=environ.get("PATH", ""))
     if program is None:
-        return None
-    quiet = dict(NO_DOWNLOAD) if name == RUSTUP else {}
+        return failure(said, folder, f"{name} is not on the PATH")
     try:
         ran = subprocess.run(
             [program, "which", word],
             cwd=folder,
-            env={**environ, **quiet},
+            env=dict(environ),
             capture_output=True,
             text=True,
             errors="replace",
