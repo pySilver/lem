@@ -39,9 +39,10 @@ def repair_key(slug: str) -> str:
 
 
 def merge_rows(look: Look) -> Rows:
-    """The merge review that calls the owner, and the merge that waits for him, but while a
-    block stops the task (`waits_for.stop_of`) and no merge call waits for its reply; in their
-    place, the question of what to repair while his repair of the proposed tip waits for it."""
+    """The merge review that calls the owner, and the merge that waits for him, but no merge
+    while a block stops the task (`waits_for.stop_of`) and no merge call waits for its reply;
+    in their place, the question of what to repair while his repair of the proposed tip waits
+    for it."""
     record = look.record
     repair = merging.repairing(look)
     if repair is not None:
