@@ -134,31 +134,45 @@ def answered(checkout: Path, index: int = -1) -> tuple[tuple[str, ...], str | No
 
 # The one way: his pick on the card is his answer, with his notes in the same reply, the answer's
 # box first, then his note on the attached version; the Inbox closed the card at his send. A pick
-# with no note is his answer with none, but "Change it". No valid answer makes a restart's `lem ask
-# show` name the version to put again (criterion 4).
+# with no note is his answer with none, but "Change it". No ask then names its version to put
+# again (`mockup_end.again`): not his valid answer (criterion 4), nor, in the last row, the version
+# whose card a take withdrew, once the version is put again (criterion 3).
 @pytest.mark.parametrize(
-    ("pick", "note"),
+    ("pick", "note", "void"),
     [
-        pytest.param(mockup_end.CHANGE, NOTE, id="change-it-with-a-note"),
+        pytest.param(mockup_end.CHANGE, NOTE, None, id="change-it-with-a-note"),
         pytest.param(
-            mockup_end.RIGHT, "but make the button red", id="it-is-right-with-a-note"
+            mockup_end.RIGHT,
+            "but make the button red",
+            None,
+            id="it-is-right-with-a-note",
         ),
-        pytest.param(mockup_end.RIGHT, None, id="it-is-right-with-no-note"),
+        pytest.param(mockup_end.RIGHT, None, None, id="it-is-right-with-no-note"),
         pytest.param(
-            mockup_end.CANCEL, "the old one was fine", id="cancel-with-a-note"
+            mockup_end.CANCEL, "the old one was fine", None, id="cancel-with-a-note"
         ),
-        pytest.param(mockup_end.CANCEL, None, id="cancel-with-no-note"),
+        pytest.param(mockup_end.CANCEL, None, None, id="cancel-with-no-note"),
+        pytest.param(
+            mockup_end.RIGHT,
+            None,
+            ThreadAnswer(selected=(mockup_end.CHANGE,)),
+            id="it-is-right-on-the-version-put-again",
+        ),
     ],
 )
 def test_his_pick_on_the_card_is_his_answer_with_his_notes_in_the_same_reply(
-    tmp_path: Path, pick: str, note: str | None
+    tmp_path: Path, pick: str, note: str | None, void: ThreadAnswer | None
 ) -> None:
     checkout, fake, version = started(tmp_path)
+    if void is not None:
+        took_inbox.took(checkout, world.SLUG, answers(fake, version, void), fake)
+        # The close that the base's line asked for, so that the base puts the version again too.
+        close.close(checkout, world.SLUG, (version.id, "no answer on the card"), fake)
+        version = version_put(checkout, fake)
     body = FEEDBACK if note else ""
     reply = answers(fake, version, ThreadAnswer(selected=(pick,), note=note), body)
 
     took = took_inbox.took(checkout, world.SLUG, reply, fake)
-    shown = world.show_asks(checkout, fake)
 
     picked_now, said = answered(checkout)
     assert [one.number for one in took.recorded] == [1]
@@ -172,7 +186,12 @@ def test_his_pick_on_the_card_is_his_answer_with_his_notes_in_the_same_reply(
     assert fake.states[card_of(version)[1]] == "sent"
     assert world.ask_of(checkout).due == ()
     assert reply in world.ask_of(checkout).handled
-    assert [one.again for one in shown.asks] == [None]
+    # Imported here, the unit the change adds, so that the base runs every check above first.
+    from lem.model.asks.mockup_end import again
+
+    asks = world.read(checkout).task.asks
+    named = [again(one, asks[at + 1 :]) for at, one in enumerate(asks)]
+    assert named == [None] * len(asks)
 
 
 # "Change it" with no note, his words with no pick and a skip, sent on the card, answer nothing:
@@ -220,7 +239,10 @@ def test_a_sent_answer_that_answers_nothing_records_nothing_and_the_version_is_p
     assert reply in left.handled
     # Criterion 1: the new session waits on no card the Inbox closed.
     assert [one.open for one in shown.asks] == [()]
-    # Criteria 1 and 2: it is told to put the version again.
+    # Criteria 1 and 2: it is told to put the version again, in its line and by name.
+    [line] = [one.say for one in shown.asks]
+    assert line is not None
+    assert "--mockup mockup-1.html" in line
     assert [one.again for one in shown.asks] == ["mockup-1.html"]
 
     again = version_put(checkout, fake)
