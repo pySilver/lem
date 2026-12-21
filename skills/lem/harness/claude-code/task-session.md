@@ -109,10 +109,11 @@ nothing and moves nothing. That session has no `LEM_TASK` and runs on its own mo
 whatever its `--why` and `--when-unselected`, and its result says `kept`; from then on the session
 carries the task no more, and the next phase opens a session of its own.
 
-`lem session close SLUG [--session ID] --why ...` logs the close and then runs `agtermctl session
-close --target ID --undoable`. An `ID` is refused unless Lem opened it for that task (an older one
+`lem session close SLUG [--session ID] --why ...` runs `agtermctl session close --target ID
+--undoable` and, once it took effect, logs the close; a session in another window than the
+command's it leaves open, unlogged (`kept`). An `ID` is refused unless Lem opened it for that task (an older one
 counts). With `--why handoff` it refuses (`no-next-session`) while no session of the task
-opened after the one it closes and the task is not `queued`. Before any record, it refuses
+opened after the one it closes and the task is not `queued`. It refuses
 (`terminal`) a session with no `active` key in `agtermctl tree --json`, whose selection Lem cannot
 tell. It refuses a session the owner has selected; with
 `--when-unselected` it looks every 5 seconds (a guess) and closes it once he left it, so it runs in
@@ -296,14 +297,13 @@ Nothing of a task's session watches GitHub or another task. The board's server r
 wake SLUG --why merged|conflict|refused|queue|owner|inbox|status` (`owner` after his approval on
 the board, `inbox` after his reply in an Inbox thread whose session is gone,
 `status` the guard's status message after 45 minutes with no sign of work, or with no event of the task when the signs do not read), which sends `agtermctl msg send "lem: SLUG WHY" --to
-ID:left` (`ID:right` for a here shape typed in the right pane) to the task's live session, or opens one when none lives (never for `inbox` or `status`). `replaced`
+ID:left` (`ID:TOKEN` for a here shape, its pane's `AGTERM_PANE_ID`, followed across a swap; refused (`unplaced`) while no pane holds it) to the task's live session in any window of this Mac, or opens one when none lives (never for `inbox` or `status`). `replaced`
 is sent only by `lem session open SLUG --why stopped`, to the old session beside the fresh one. In the trial of 2026-11-21 the
 idle agent took a turn within 15 s each time, five sends in two sessions, two of them after about
 two minutes idle, with no `--socket` too (`agtermctl` finds the app's socket itself), and `ID:left`
 reached a session with no split. The line arrived as `[agterm mailbox, not a peer chat message]
 from outside agterm:` and its body, marked "NOT user input". So the session reads the files and
-never the line. `lem: SLUG limit` the server's wait for the plan limit sends itself, with the same
-`msg send` to `ID:left`, to a session in any window of this Mac's own sessions. A wake reaches an agent only through the mailbox chat's waiter, a hook of the
+never the line. `lem: SLUG limit` the server's wait for the plan limit sends itself the same way. A wake reaches an agent only through the mailbox chat's waiter, a hook of the
 owner's home settings (`mailbox-chat.py claude-hook`): the mailbox chat is a required tool of Lem,
 and `lem doctor`'s row for it says so. A turn that ended on an API error, the 429 of the plan
 limit too, runs Claude Code's `StopFailure` hooks instead of its `Stop` hooks, so the waiter wakes
