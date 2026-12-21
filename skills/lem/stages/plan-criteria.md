@@ -69,8 +69,8 @@ criteria (step 1 of `stages/plan.md`); after it, take the next bullet of step 1 
   groups, `criteria.md` in the task directory too, which "The split" of `stages/feature.md`
   reads after the freeze. Each other flagged criterion is a decision in doubt whose personas
   split: it climbs `stages/ladder.md` from the dialectic, level 3, and you write it as the level
-  that settled it picked. Each flagged criterion gets one decision, and one only, which gives its
-  number and its original sentence, whole and word for word:
+  that settled it picked, into the same files. Each flagged criterion gets one decision, and one
+  only, which gives its number and its original sentence, whole and word for word:
   `--what 'criterion N, which read "ORIGINAL", now reads' --chose 'NEW'` for a sentence that
   changed, `--what 'criterion N, which read "ORIGINAL"' --chose 'kept as written'` for one that
   stays, with the options `--option 'kept as written'` and `--option` the persona's sentence,
