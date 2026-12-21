@@ -208,17 +208,19 @@ def noted(record: Record, picks: tuple[HeardPick, ...]) -> Record:
 def picked_now(
     state: Path, slug: str, inbox: Plannotator, claude: str | None
 ) -> tuple[again_picks.Pick, ...]:
-    """His replies to the start again's questions: each pick of Start again, and his other words
-    that no session of the task heard (`again_picks.heard`); each noted as heard by the session
-    `claude` in the task's record. None once the start again holds an intent."""
-    if not again_picks.asking(again_file.read_in(state, slug)):
+    """His replies to the start again's questions: each pick of Start again on the newest
+    question, and each other reply that the session `claude` did not hear
+    (`again_picks.heard`); each noted as heard by `claude` in the task's record. None once the
+    start again holds an intent or the task ended."""
+    task = tasks.read(state, slug).task
+    if not again_picks.waits(task, again_file.read_in(state, slug)):
         return ()
     inboxes.running(inbox)
-    notes = tasks.read(state, slug).task.again_heard
     picks = tuple(
         pick
         for pick in again_picks.read(state, slug, inbox)
-        if pick.run is not None or not again_picks.heard(pick, notes, claude)
+        if (pick.run and not pick.replaced)
+        or not again_picks.heard(pick, task.again_heard, claude)
     )
     if picks and claude:
         heard = tuple(HeardPick(reply=pick.reply, session=claude) for pick in picks)

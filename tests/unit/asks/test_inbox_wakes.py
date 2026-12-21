@@ -401,31 +401,47 @@ def clear_and_resume_wakes_each_session_once(tmp_path: Path) -> None:
     assert woken == [f"{EXPORT} {LIVE}", f"{EXPORT} {CLEARED}"]
 
 
+def again_task(tmp_path: Path) -> tuple[Here, FakePlannotator]:
+    """A building task with no start again yet: its workspace and the fake Inbox."""
+    here = here_of(tmp_path / "shop", with_caller())
+    made(here, EXPORT, status="building", lead="builder")
+    return here, FakePlannotator(session=world.SESSION)
+
+
+def again_asked(here: Here, fake: FakePlannotator, ask: dict[str, object]) -> None:
+    """`again.json` of the task with one more ask, `ask` as its JSON, which the code before
+    the change reads too, its moment the fake Inbox's clock unless `ask` names one."""
+    path = here.folder(EXPORT) / "again.json"
+    found = json.loads(path.read_text()) if path.is_file() else {"asks": []}
+    at = fake.clock.strftime("%Y-%m-%dT%H:%M:%SZ")
+    found["asks"].append({"at": at, **ask})
+    path.write_text(json.dumps(found), encoding="utf-8")
+
+
+def again_question(
+    here: Here, fake: FakePlannotator, to: str | None
+) -> tuple[str, str]:
+    """Lem's question of the task's start again, sent in its Inbox thread as the session `to`
+    (None: as nobody) and written as an ask of `again.json`: the thread and the question's
+    block, `MESSAGE/KEY`."""
+    body = f":::question\nStart {EXPORT} again?\n\n- [ ] Start again\n:::\n"
+    name = f"again-{len(fake.messages)}"
+    sent = fake.send(InboxMessage(thread=EXPORT, body=body, idempotency_key=name))
+    key = sent.questions[0].key
+    ask = {"thread_id": sent.thread_id, "message_id": sent.message_id, "key": key}
+    again_asked(here, fake, {**ask, "to": to})
+    return sent.thread_id, f"{sent.message_id}/{key}"
+
+
 def again_picked(
     tmp_path: Path, to: str | None, answer: ThreadAnswer = PICKED, said: str = PICK
 ) -> tuple[Here, FakePlannotator, str]:
     """A building task whose start again was asked in its Inbox thread as the session `to`
     (None: as nobody), with no intent, and the owner's reply `said` that sends `answer` on it,
-    his pick of Start again unless named: its workspace, the fake Inbox and the reply's id.
-    `again.json` is written as its JSON, which the code before the change reads too."""
-    here = here_of(tmp_path / "shop", with_caller())
-    made(here, EXPORT, status="building", lead="builder")
-    fake = FakePlannotator(session=world.SESSION)
-    body = f":::question\nStart {EXPORT} again?\n\n- [ ] Start again\n:::\n"
-    sent = fake.send(InboxMessage(thread=EXPORT, body=body, idempotency_key="again"))
-    key = sent.questions[0].key
-    ask = {
-        "at": MOMENT.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "thread_id": sent.thread_id,
-        "message_id": sent.message_id,
-        "key": key,
-        "to": to,
-    }
-    path = here.folder(EXPORT) / "again.json"
-    path.write_text(json.dumps({"asks": [ask]}), encoding="utf-8")
-    reply = fake.owner_answers(
-        sent.thread_id, {f"{sent.message_id}/{key}": answer}, said
-    )
+    his pick of Start again unless named: its workspace, the fake Inbox and the reply's id."""
+    here, fake = again_task(tmp_path)
+    thread, block = again_question(here, fake, to)
+    reply = fake.owner_answers(thread, {block: answer}, said)
     return here, fake, reply
 
 
@@ -525,6 +541,42 @@ def again_words_are_listed_once(tmp_path: Path) -> None:
     assert later == [(), ()]
 
 
+def listed_runs(here: Here, fake: FakePlannotator, session: str) -> list[object]:
+    """What `lem ask show` of `session` lists under `again`: each reply's id and its line."""
+    shown = show.show(here.where.checkout, EXPORT, fake, session)
+    return [(one.reply, one.run) for one in shown.again]
+
+
+def again_pick_a_refusal_spent_is_listed_no_more(tmp_path: Path) -> None:
+    """Review 3, must-fix 1: once a refusal of its run spent his pick (an ask with no question
+    after it), `lem ask show` lists it no more, and after a new question only his pick on
+    that one, so no run of the old pick tells him that a newer question replaced it."""
+    here, fake, first = again_picked(tmp_path, None)
+    assert listed_runs(here, fake, LIVE) == [
+        (first, f"lem task again {EXPORT} --reply {first}")
+    ]
+    again_asked(here, fake, {"at": (fake.clock + timedelta(seconds=30)).isoformat()})
+    assert listed_runs(here, fake, LIVE) == []
+    thread, block = again_question(here, fake, None)
+    second = fake.owner_answers(thread, {block: PICKED}, PICK)
+    assert listed_runs(here, fake, LIVE) == [
+        (second, f"lem task again {EXPORT} --reply {second}")
+    ]
+
+
+def again_pick_on_a_replaced_question_is_listed_once(tmp_path: Path) -> None:
+    """Review 3, must-fix 1, and criterion 5: his pick on the older of two questions, sent after
+    the newer went out, is listed with its line once to a session, whose run then says that a
+    newer question replaced it; the next `lem ask show` of that session lists it no more."""
+    here, fake = again_task(tmp_path)
+    thread, older = again_question(here, fake, None)
+    again_question(here, fake, None)
+    reply = fake.owner_answers(thread, {older: PICKED}, PICK)
+    run = f"lem task again {EXPORT} --reply {reply}"
+    assert listed_runs(here, fake, LIVE) == [(reply, run)]
+    assert listed_runs(here, fake, LIVE) == []
+
+
 def again_pick_waits_for_a_young_session(tmp_path: Path) -> None:
     """Criterion 4: a session opened 10 s before the look lists his pick itself, so that look
     wakes it not; once it is `SETTLING` old, a look wakes it once and the next one not."""
@@ -590,6 +642,11 @@ ROWS: tuple[tuple[str, Row], ...] = (
     ("again-pick-young-session", again_pick_waits_for_a_young_session),
     ("again-words-wake-and-are-listed", again_words_wake_and_are_listed),
     ("again-words-listed-once", again_words_are_listed_once),
+    ("again-pick-a-refusal-spent", again_pick_a_refusal_spent_is_listed_no_more),
+    (
+        "again-pick-on-a-replaced-question",
+        again_pick_on_a_replaced_question_is_listed_once,
+    ),
     ("C175-status", ordinary_wake_opens_a_session),
     ("C175-inbox", inbox_wake_opens_none),
 )
