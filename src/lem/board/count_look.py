@@ -43,6 +43,6 @@ def from_kept(found: Snapshot) -> looking.Looked:
     here = found.here
     state = here.where.state
     demo = (state / DEMO).is_file()
-    said = (found.listed, found.unknown)
+    said = (found.listed, found.unknown, found.at)
     seen = looking.looked_from(here, found.read, said, found.bases, demo=demo)
     return seen.lined(found.lines)

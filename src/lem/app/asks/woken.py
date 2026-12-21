@@ -9,7 +9,8 @@ no `lem ask took` handled; the ask keeps their ids (`Ask.woken`). For an ask non
 questions waits, only his late answer to it wakes the session, by the rule of `lem ask show`
 (`late_listed.owed`), never a plain note. An ask the live
 session sent costs no call: Plannotator brings his reply into that session. The wake only tells
-the session to run `lem ask show`, which lists his replies; the server records no answer.
+the session to run `lem ask show`, which lists his replies; the server records no answer of a
+task whose session lives (`carried.py`).
 """
 
 from functools import partial

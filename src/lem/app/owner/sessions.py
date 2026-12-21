@@ -10,7 +10,7 @@ gives it says (`Session.wake_unread_in`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import guard_look, guard_rule, listing, log
+from lem.app.sessions import agents, guard_look, guard_rule, listing, log
 from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Refusal
 from lem.model.owner import need
@@ -44,7 +44,7 @@ def demo_session(record: Record, acts: tuple[Act, ...]) -> Session:
     """The demo's newest opened session lives until Lem closed it."""
     opened = demo_open(acts)
     if opened is None:
-        return Session(live=False, since=record.task.opened)
+        return Session(live=False, since=record.task.opened, gone=True)
     return Session(live=True, since=opened.at)
 
 
@@ -63,9 +63,9 @@ def sessions_of(
 
 
 def for_record(
-    here: Here, record: Record, shown: Listed | None, *, demo: bool
+    here: Here, record: Record, shown: Listed | None, now: datetime, *, demo: bool
 ) -> Session | None:
-    """The session from the terminal, or from the recorded acts for demo data."""
+    """The session from the terminal at `now`, or from the recorded acts for demo data."""
     slug = record.task.slug
     if demo:
         return demo_session(record, log.read(here.folder(slug)))
@@ -74,21 +74,28 @@ def for_record(
         record.task.opened,
         here.caller,
         known=shown is not None,
+        now=now,
     )
 
 
 def session_of(
-    entry: listing.Listed | None, opened: datetime, caller: str | None, *, known: bool
+    entry: listing.Listed | None,
+    opened: datetime,
+    caller: str | None,
+    *,
+    known: bool,
+    now: datetime,
 ) -> Session | None:
     """No facts when the terminal could not say, and no turn for the session that asks."""
     if not known:
         return None
     if entry is None:
-        return Session(live=False, since=opened)
+        return Session(live=False, since=opened, gone=True)
     live = agent_is_live(listed=entry.live, agent=entry.agent)
     return Session(
         live=live,
         since=entry.since,
+        gone=gone_of(entry, now),
         unanswered=live and entry.unanswered,
         working=entry.turn == "runs" and not log.same(entry.session, caller),
         signs=entry.signs,
@@ -104,6 +111,16 @@ def session_of(
 def agent_is_live(*, listed: bool, agent: bool | None) -> bool:
     """A live task session has a listed pane and a running agent."""
     return listed and agent is True
+
+
+def gone_of(entry: listing.Listed, now: datetime) -> bool:
+    """Whether Lem no longer counts the listed session `entry` as its task's carrier at `now`,
+    the inverse of `agents.live`: its pane is gone, or no agent runs in it once it opened
+    `agents.STARTING` seconds ago. A pane the terminal does not draw is not gone."""
+    if not entry.live:
+        return True
+    started = (now - entry.since).total_seconds() >= agents.STARTING
+    return entry.agent is False and started
 
 
 def stop_of(here: Here, record: Record, session: Session | None) -> Stop | None:

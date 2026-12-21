@@ -9,7 +9,8 @@ the Inbox's list whose name is its slug (`inbox_words.ids_of`, one list call), s
 a message of the server's that no ask names is found too. Each thread is read once
 (`read_thread`, `format: "full"`). The reply the session names must be a message of the owner
 in one of them; a read that names none reads them all. Skip replies already taken as his word
-(`Task.heard`).
+(`Task.heard`). The board's server gives the same read the threads it read itself
+(`of_threads`, `ended_take.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -109,6 +110,12 @@ def read(
     threads = inbox_words.threads_of(record, plannotator)
     if reply_id is not None:
         named(threads, reply_id, record.task.slug)
+    return of_threads(record, threads)
+
+
+def of_threads(record: Record, threads: Threads) -> ThreadsRead:
+    """The sent asks of `record` with their messages, and every reply of the owner after them,
+    from the task's threads `threads`, already read."""
     sent = tuple(ask for ask in record.task.asks if ask.receipt)
     unhandled = unhandled_of(threads, sent, record.task.heard, again)
     notes = tuple(note for reply in unhandled for note in reply_notes(reply))
