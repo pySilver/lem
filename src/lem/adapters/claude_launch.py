@@ -2,6 +2,8 @@
 the build on `main` and set `LEM_TASK` for the hook. Give `--plugin-dir` on `main` or when the
 project loads no install. Quote for sh, zsh and fish. Claude Code chooses when to compact.
 
+`LEM_LAUNCH=1` marks the start that the launch makes, and the session-start hook hides it from
+the session's commands (`hooks/session.py:exports`), so that only the task's own session counts.
 `--append-system-prompt-file` adds the standing texts (`claude_texts`).
 `--exclude-dynamic-system-prompt-sections` keeps a change of git status out of the cached
 prefix. The first prompt stays whole for `claude_transcript.LAUNCH` (Claude Code 2.1.346 probe,
@@ -33,6 +35,9 @@ AGENT = "claude"
 # the old plugin. Set empty, not unset: `env -u` would hide the agent from `sessions/agents.py`,
 # which reads the first word after the `NAME=value` words of the line.
 UNSET = ("LEM_PLUGIN_ROOT=", "CLAUDE_PLUGIN_ROOT=")
+# The launch mark: the session-start hook takes a start that sees it as the task's own session
+# (`hooks/session.py:exports`), and the hook of a process its commands start sees it empty.
+MARK = "LEM_LAUNCH=1"
 # A backslash or a line break: no quote carries it to every login shell (fish reads a
 # backslash inside quotes as an escape).
 UNQUOTABLE = re.compile(r"[\\\n]")
@@ -88,7 +93,7 @@ def launch_words(
     runs `main`."""
     slug = brief.parent.name
     started = () if commit is None else (f"{switch.STARTED}={commit}",)
-    words = [*UNSET, *started, f"LEM_TASK={slug}", AGENT]
+    words = [*UNSET, *started, f"LEM_TASK={slug}", MARK, AGENT]
     if seat.model:
         words.extend(("--model", seat.model))
     if seat.effort:

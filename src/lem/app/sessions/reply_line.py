@@ -1,14 +1,15 @@
 """The line of a task's `sessions.jsonl` that the owner's Inbox reply reaches: the task's own
-session. Its first line is the first line of the task at or after the open that carries the task,
-in that open's agterm session, that names an agent's session and is no `fork`. A later line is
-its own when it carries the same agent session id (a compaction), or when it is a `clear`, a
-`resume` or a `startup` of no child in that agterm session (a restart of the agent in its pane,
-as agterm's re-run of the launch line); the newest of them is the line. A reviewer or a seat's
-worker that starts under the task in its pane is a child (`SessionLine.child`), and a `startup`
-with no mark, of the release before, counts only by its id, so neither is the line when newer.
-A fork starts a thread that the reply does not wake, and a line before the open is a session
-that the open did not take. The hook writes a line's moment in whole seconds, so the open's
-moment is cut to them.
+session, by the rule its open says (`acts.Open.launch`), among the lines of the task at or after
+that open that name an agent's session and are no `fork`.
+
+An open of the launch (true): the newest line with the launch mark (`SessionLine.launch`) in the
+open's agterm session; the hook hides the mark from the agent's commands, so a probe, an expert,
+a reviewer or a worker they start is never the line. A here open (false): its first line in the
+owner's pane, then a line of the same id (a compaction), a `clear` there, or a `resume` there of
+an id that was the line earlier in the open. An open of the release before (None): a line that
+release wrote (no `child` key) by its rule, the newest; a later line when it is of the open's pane
+and no child. A fork starts a thread the reply does not wake. The hook writes a line's moment in
+whole seconds, so the open's moment is cut to them.
 
 The Inbox (`addons/inbox/live.py:session_of`) sends a reply to this line's session, and `lem
 session list` names its agent and its id (`listing.entry`), so that the two name one session.
@@ -25,30 +26,64 @@ if TYPE_CHECKING:
 
     from lem.records.sessions import SessionLine
 
-# The sources of a line that restart the agent in its own pane with a session of another id.
-RESTARTS = ("clear", "resume")
-
 
 def reached(
-    folder: Path, slug: str, since: datetime, pane: str | None
+    folder: Path,
+    slug: str,
+    since: datetime,
+    pane: str | None,
+    *,
+    launch: bool | None,
 ) -> SessionLine | None:
     """The line of the task `slug` in the task folder `folder` that a reply reaches, by the open
-    of the moment `since` in the agterm session `pane` (any pane when None); None when no line of
-    the task is that one."""
+    of the moment `since` in the agterm session `pane` (any pane when None) whose rule is
+    `launch`; None when no line of the task is that one."""
     lines = since_open(folder, slug, since)
+    if launch:
+        return marked(lines, pane)
+    if launch is False:
+        return here_line(lines, pane)
+    return before(lines, pane)
+
+
+def marked(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
+    """The newest of `lines` whose start saw the launch mark, in the agterm session `pane`."""
+    return next(
+        (line for line in reversed(lines) if line.launch and opens(line, pane)), None
+    )
+
+
+def here_line(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
+    """The line of a here open: its first line of `lines` in the owner's pane `pane`, then the
+    newest of its own after it (`followed`)."""
     for at, line in enumerate(lines):
         if opens(line, pane):
             return own_of(line, lines[at + 1 :])
     return None
 
 
+def before(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
+    """The line of an open of the release before: the newest of `lines` that the release before
+    wrote (no `child` key), or that a later hook wrote in the agterm session `pane` for no
+    child."""
+    own = None
+    for line in lines:
+        if line.source == "fork":
+            continue
+        if line.child is None or (not line.child and opens(line, pane)):
+            own = line
+    return own
+
+
 def own_of(first: SessionLine, later: list[SessionLine]) -> SessionLine:
-    """The newest line of the task's session whose first line is `first`, among the lines
+    """The newest line of the here open's session whose first line is `first`, among the lines
     `later` written after it."""
     own = first
+    owned = {first.session_id}
     for line in later:
-        if followed(own, line, first.pane):
+        if followed(own, line, first.pane, owned):
             own = line
+            owned.add(line.session_id)
     return own
 
 
@@ -64,22 +99,24 @@ def since_open(folder: Path, slug: str, since: datetime) -> list[SessionLine]:
 
 
 def opens(line: SessionLine, pane: str | None) -> bool:
-    """Whether `line` can be the first line of the open in the agterm session `pane`."""
+    """Whether `line` is no fork and of the agterm session `pane` (any when None)."""
     if line.source == "fork":
         return False
     return pane is None or log.same(line.pane, pane)
 
 
-def followed(own: SessionLine, line: SessionLine, pane: str | None) -> bool:
-    """Whether `line` is the task's session after its line `own`: the same agent session, or a
-    `clear`, a `resume` or a `startup` of no child (`SessionLine.child`) in its agterm session
-    `pane`; never a line of a child or a fork."""
-    if line.source == "fork" or line.child:
+def followed(
+    own: SessionLine, line: SessionLine, pane: str | None, owned: set[str]
+) -> bool:
+    """Whether `line` is the here open's session after its line `own`: the same agent session,
+    or in the owner's pane `pane` a `clear`, or a `resume` of an id in `owned`, the ids that were
+    the line earlier in the open; never a fork, nor a `startup` of another id."""
+    if line.source == "fork":
         return False
     if line.session_id == own.session_id:
         return True
     if not log.same(line.pane, pane):
         return False
-    if line.source in RESTARTS:
-        return True
-    return line.source == "startup" and line.child is False
+    return line.source == "clear" or (
+        line.source == "resume" and line.session_id in owned
+    )

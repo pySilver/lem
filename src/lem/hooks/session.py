@@ -1,17 +1,18 @@
 """The `session-start` hook records a task's session, also after `/clear` or compaction.
-`where.task_folder` finds it by `LEM_TASK` or the agterm pane of a here shape.
-Append a framed `SessionLine` in one write so writers never mix bytes. Restore the
-handoff after compaction only for the task's session, never for a review round.
+`where.task_folder` finds it by `LEM_TASK` or the agterm pane of a here shape. Append a
+framed `SessionLine` in one write so writers never mix bytes. Restore the handoff after
+compaction only for the task's session, never for a review round.
 
-`start_mark` identifies the task in the transcript after its folder goes. A new
-conversation clears the pane's questions (`open_lines`). Export `LEM_PLUGIN_ROOT`
-in `CLAUDE_ENV_FILE` for the session's commands. After a reload `reloads.plugin_now`
-finds the new folder. Claude Code appends at each start (`~/.claude/session-env/`,
-2026-12-11), so keep the first `LEM_PLUGIN_COMMIT` across compaction and resume.
+`start_mark` identifies the task in the transcript after its folder goes. A new conversation
+clears the pane's questions (`open_lines`). Export `LEM_PLUGIN_ROOT` in `CLAUDE_ENV_FILE` for
+the session's commands; after a reload `reloads.plugin_now` finds the new folder. Claude Code
+appends at each start (`~/.claude/session-env/`, 2026-12-11), so keep the first
+`LEM_PLUGIN_COMMIT` across compaction and resume. Hide the launch mark there too (`exports`):
+the line's `launch` says the start is the task's own, never a process its commands start.
 
-Plain stdout gives context. `systemMessage` warns the owner of an older app, a
-failed reload or another `lem` on the agent's PATH (Claude Code hooks reference,
-read 2026-11-25).
+Plain stdout gives context. `systemMessage` warns the owner of an older app, a failed reload,
+a launch mark it could not hide or another `lem` on the agent's PATH (Claude Code hooks
+reference, read 2026-11-25).
 """
 
 import os
@@ -39,6 +40,16 @@ SESSIONS = "sessions.jsonl"
 SOURCE = "source"
 # The mark of a seat's worker in its environment (`adapters/seat_process.py:environment`).
 WORKER = "LEM_SEAT_WORKER"
+# The launch mark that the task's launch line puts on its agent (`adapters/claude_launch.py`,
+# `adapters/codex_launch.py`), and its one value.
+LAUNCH = "LEM_LAUNCH"
+MARKED = "1"
+# The owner's line when a start saw the launch mark and could not hide it.
+UNHIDDEN = (
+    "Lem could not hide the launch mark of this session from its commands: CLAUDE_ENV_FILE did "
+    "not take `export LEM_LAUNCH=''`. Lem does not take this start as the task's own session, "
+    "so the owner's Inbox reply may miss it; the owner starts the session again."
+)
 # What `started` gives: the event it read (an empty one when it read none) and the task's context.
 type Started = tuple[raw.Event, str]
 
@@ -46,13 +57,32 @@ type Started = tuple[raw.Event, str]
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
     """The hook's whole work, and what it prints: the task's context, with the lines for the
     owner beside it when there are any."""
-    plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
-    if plugin:
-        keep_root(environ.get("CLAUDE_ENV_FILE", ""), plugin, environ)
-    found, said = started(environ, read=reloads.folder_of(environ) is not None)
+    hid = exports(environ)
+    found, said = started(
+        environ, read=reloads.folder_of(environ) is not None, launch=hid is True
+    )
     untaken = reloads.line_of(found, environ, at_start=True)
     lines = [line for line in (behind, another_lem(environ), untaken) if line]
+    if hid is False:
+        lines.append(UNHIDDEN)
     return shown(lines, said) if lines else said
+
+
+def exports(environ: Mapping[str, str]) -> bool | None:
+    """Put the plugin's folder in `CLAUDE_ENV_FILE` for a plugin's session (`keep_root`), and hide
+    a launch mark the start saw from the agent's commands: on Codex the launch line's policy hides
+    it, on Claude Code `export LEM_LAUNCH=''` in that file, which each Bash command and each
+    subagent's read. Whether the mark was hidden: False when that write failed, None for no mark."""
+    plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
+    target = environ.get("CLAUDE_ENV_FILE", "")
+    if plugin:
+        keep_root(target, plugin, environ)
+    if environ.get(LAUNCH) != MARKED:
+        return None
+    if environ.get("LEM_AGENT") == "codex":
+        return True
+    hide = exported(LAUNCH, "").encode()
+    return bool(target) and raw.append(target, hide)
 
 
 def another_lem(environ: Mapping[str, str]) -> str | None:
@@ -62,18 +92,20 @@ def another_lem(environ: Mapping[str, str]) -> str | None:
     return None if seen is None else other.other_lem(seen, other.own_command())
 
 
-def started(environ: Mapping[str, str], *, read: bool = False) -> Started:
+def started(
+    environ: Mapping[str, str], *, read: bool = False, launch: bool = False
+) -> Started:
     """Take off the lines of an open of the pane when a new conversation starts there
-    (`open_lines`), and put a task's session on record; the event and the context it gives,
-    the session's mark first (`marked`). The event is read only for a pane that holds a line,
-    a session that may be a task's, or when `read` asks for it (the folder of the reload
-    records in Lem's home)."""
+    (`open_lines`), and put a task's session on record, its line marked by `launch`; the event
+    and the context it gives, the session's mark first (`marked`). The event is read only for a
+    pane that holds a line, a session that may be a task's, or when `read` asks for it (the
+    folder of the reload records in Lem's home)."""
     pane_file = open_lines.file_of(environ)
     carries = where.may_carry(environ)
     found = raw.event() if pane_file or carries or read else {}
     if pane_file:
         open_lines.taken_off(pane_file, found, environ)
-    context = recorded(found, environ) if carries else ""
+    context = recorded(found, environ, launch=launch) if carries else ""
     return found, marked(found, environ, context)
 
 
@@ -113,17 +145,18 @@ def shown(lines: list[str], said: str) -> str:
     return f"{encoded}\n"
 
 
-def recorded(found: raw.Event, environ: Mapping[str, str]) -> str:
-    """Put the session of the event `found` on record in its task's folder, and give the task's
-    context after a compaction unless this is a review round; nothing for an input that is no
-    SessionStart event, or when the folder does not take the line. Only a session that may be a
-    task's (`where.may_carry`) comes here: a session that is no task's and whose pane holds no
-    line of an open reads no event, and does not pay for `json`."""
+def recorded(
+    found: raw.Event, environ: Mapping[str, str], *, launch: bool = False
+) -> str:
+    """Put the session of the event `found` on record in its task's folder (`framed`), and give
+    the task's context after a compaction unless this is a review round; nothing for an input
+    that is no SessionStart event, or when the folder does not take the line. Only a session
+    that may be a task's (`where.may_carry`) comes here, so no other pays for `json`."""
     try:
         folder = task_of(found, environ)
     except OSError, ValueError:
         return ""
-    frame = framed(found, folder, environ) if folder else None
+    frame = framed(found, folder, environ, launch=launch) if folder else None
     if folder is None or frame is None:
         return ""
     kept = raw.append(f"{folder}/{SESSIONS}", frame)
@@ -140,10 +173,12 @@ def task_of(found: raw.Event, environ: Mapping[str, str]) -> str | None:
     return where.task_folder(found, environ)
 
 
-def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes | None:
-    """The framed line of the session the event names, for the task of `folder`, in the
-    agterm session of `environ`; None when the event names no Claude Code session, no
-    transcript, or a source of no known name."""
+def framed(
+    found: raw.Event, folder: str, environ: Mapping[str, str], *, launch: bool = False
+) -> bytes | None:
+    """The framed line of the session the event names, for the task of `folder`, in the agterm
+    session of `environ`, with `launch` when its start saw the launch mark and hid it; None when
+    the event names no agent's session, no transcript, or a source of no known name."""
     line = {
         "v": VERSION,
         "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -158,7 +193,7 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
     import json
 
     pane = environ.get("AGTERM_SESSION_ID", "").strip() or None
-    kept = {**line, "pane": pane, "child": child_of(environ)}
+    kept = {**line, "pane": pane, "child": child_of(environ), "launch": launch}
     seat = environ.get("LEM_SEAT", "").strip()
     if seat:
         kept["seat"] = seat

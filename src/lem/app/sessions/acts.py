@@ -59,6 +59,10 @@ class Open(Tagged, tag="open", frozen=True, kw_only=True):
     after_end: bool = False
     pane: Side = "left"
     pane_id: str | None = None
+    # Which rule its session's lines take (`reply_line.reached`): true for an open whose launch
+    # line carries the launch mark, false for a here open, None (not written) for an open of the
+    # release before.
+    launch: bool | None = None
 
 
 class Close(Tagged, tag="close", frozen=True, kw_only=True):

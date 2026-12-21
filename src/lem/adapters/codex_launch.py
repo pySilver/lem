@@ -23,6 +23,12 @@ if TYPE_CHECKING:
 AGENT = "codex"
 # The switch that keeps the session off the shared daemon, which the mailbox recipe refuses.
 NO_DAEMON = "--no-daemon"
+# The launch mark, which the session-start hook reads in the process's own environment, and the
+# policy that sets it empty for the session's shell commands, so that a helper they start is
+# never taken as the lead (codex-cli 0.179.0, the task's probe, 2026-12-21: the hook saw `1`, a
+# shell command saw it empty and kept the project's own `set` keys).
+MARK = "LEM_LAUNCH=1"
+HIDE = ("-c", 'shell_environment_policy.set.LEM_LAUNCH=""')
 
 
 def words(seat: Seat, brief: Path, cwd: Path | None = None) -> list[str]:
@@ -41,17 +47,21 @@ def words(seat: Seat, brief: Path, cwd: Path | None = None) -> list[str]:
 
 def lead_words(seat: Seat, brief: Path, cwd: Path) -> list[str]:
     """The words of a task's Codex lead before their quotes: its agent, its task (the brief's
-    folder) and its seat for the plugin's hooks, which write them on the session's line, then
-    the interactive line in the main checkout `cwd`. The seat goes as the settings write it
-    (`seats.joined`): the session line keeps it, so that a read on the session's own family
-    takes its model."""
+    folder), its seat and the launch mark for the plugin's hooks, which write them on the
+    session's line, then the interactive line in the main checkout `cwd`, whose shell commands
+    see the mark empty (`HIDE`). The seat goes as the settings write it (`seats.joined`), so that
+    a read on the session's own family takes its model."""
     slug = brief.parent.name
     seat_text = joined(seat.agent, seat.model, seat.effort)
+    *before, prompt = words(seat, brief, cwd)
     return [
         f"LEM_AGENT={AGENT}",
         f"LEM_TASK={slug}",
         f"LEM_SEAT={seat_text}",
-        *words(seat, brief, cwd),
+        MARK,
+        *before,
+        *HIDE,
+        prompt,
     ]
 
 
