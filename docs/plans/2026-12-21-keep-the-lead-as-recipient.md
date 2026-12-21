@@ -39,7 +39,9 @@ the agent's commands.
 ```mermaid
 flowchart TD
   A["A line of the task after its open"] --> K{"What does the open say?"}
-  K -->|"launch true: a launch with the mark"| M{"A line with the mark, in the open's pane, and no fork?"}
+  K -->|"launch true: a launch with the mark"| Y{"Does a line of the open's pane carry the key launch?"}
+  Y -->|"no: a hook of the release before wrote every line"| O
+  Y -->|"yes"| M{"A line with the mark, in the open's pane, and no fork?"}
   M -->|"yes"| R["It is the task's session"]
   M -->|"no: no mark, or no key of the mark"| N["A helper: the recipient stays"]
   K -->|"launch false: a here open"| H{"The same agent session id, a clear in the owner's pane, or a resume there of an id that was the recipient earlier in this open?"}
