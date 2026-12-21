@@ -151,7 +151,6 @@ What changed in the plan, by question and by task: Task 1 took the stable token 
 
 ## The bar
 
-- tests/unit/sessions/test_wait_step_hold.py: 1 test removed, its three rows moved as rows of the one table of tests/unit/sessions/test_reviewer_prompt.py, which imports the new command in its own rows only, so each wait row still fails on the base on its assertion
 - tests/hooks/test_host_versions.py: 1 test removed, test_the_handoff_after_an_update_has_a_part_for_constraints: its refusal checks (not None, code plugin-gone) repeat assert_refused of test_each_command_answers_whatever_the_two_versions_until_the_plugin_folder_goes on the same command (waiting), and its one assertion of its own checks the words "## Constraints" in a text for agents (rules 2 and 5 of a test)
 
 ## What it will not verify
