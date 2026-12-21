@@ -21,7 +21,7 @@ Size: full, because the change decides what the owner reads before a merge and w
 3. A check for the owner that the merge agent wrote stays word for word, and no check is added where no issue waits for the owner's decision or for a proof: with only `Defect: 1. notes.py:12 The note is cut.` and `Fix: Keep the whole note.`, the question offers the suggested fix, and a plain Repair sends it.
    - no test: loud and toward the owner, no topic: a check where no issue waits shows on his merge question, and his bare Repair asks him what to repair; no fix starts and nothing lands without him
 4. The answers that work today give the same result: every criterion verified is a read that says merge, one defect with no other line under the criteria goes to one builder as today, a moved main branch keeps the merge agent's judgment of the move, and a question with no suggested fix and no check shows no suggestion.
-   - no test: the change keeps behavior; the suite holds it
+   - no test: the change keeps behavior: the merge, lone-gap and moved-base branches of `decision` are as on the base, and a break of the no-offer case adds a check toward the owner, whose bare Repair then asks him what to repair; no fix or merge goes through
 
 ## How it works
 
