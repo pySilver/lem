@@ -7,6 +7,8 @@ Its result carries the end, `ready`, `gone` or `cleared`, as `end`. Between two 
 with `time.sleep`, which the stand-in takes: each pause takes the next step of the row (the
 owner's answer, a swap of the panes, a drop of the task), and reads the record as the owner's
 row of "Waits for you" reads it. Nothing it does reaches a real terminal, setting or trust.
+A row whose entry has a command stopped after its put starts with that command's hold, which the
+next one adopts on entry and lifts when the prompt has cleared meanwhile.
 """
 
 from dataclasses import dataclass, field
@@ -22,6 +24,7 @@ from lem.app.sessions import here
 from lem.cli.seat import prompt
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
+from lem.model.landing import waits_for
 from lem.model.landing.waits_for import prompt_of, step_of
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look
@@ -143,6 +146,16 @@ def dropped(world: World) -> None:
     )
 
 
+def stopped(world: World) -> None:
+    """A command before was stopped after its put, an hour ago: the prompt's hold stands."""
+    hold = waits_for.of_prompt(
+        words=WORDS, side="right", session=PAIR.name, now=MOMENT - timedelta(hours=1)
+    )
+    world.written = tasks.applied(
+        world.place.where.state, SLUG, lambda record: waits_for.put(record, hold)
+    )
+
+
 def newer(world: World) -> None:
     """A move clears the command's hold, and a defender that starts again puts the same prompt's
     hold anew, an hour later."""
@@ -165,14 +178,15 @@ def newer(world: World) -> None:
 
 class Case(NamedTuple):
     """A row: the reviewer's program and screen at the first look, the step of each pause, the
-    command's end, and the record it leaves: `lifted`, `untouched` or `left` (a write of the
-    row's own after the command's last)."""
+    command's end, the record it leaves: `lifted`, `untouched` or `left` (a write of the row's
+    own after the command's last), and the steps taken before the command starts."""
 
     ground: Foreground
     screen: str
     steps: tuple[Callable[[World], None], ...]
     end: str
     after: str
+    entry: tuple[Callable[[World], None], ...] = ()
 
 
 CASES = [
@@ -222,6 +236,22 @@ CASES = [
         Case(CODEX, ASKING, (newer,), "cleared", "left"),
         id="newer-hold-cleared-and-kept",
     ),
+    pytest.param(
+        Case(CODEX, ASKING, (), "ready", "lifted", entry=(stopped, answered)),
+        id="stopped-then-answered-ready-adopts",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (), "gone", "lifted", entry=(stopped, closed_agent)),
+        id="stopped-then-agent-ended-gone-adopts",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (), "gone", "lifted", entry=(stopped, closed_pane)),
+        id="stopped-then-pane-closed-gone-adopts",
+    ),
+    pytest.param(
+        Case(CODEX, ASKING, (waits, newer), "cleared", "left", entry=(stopped,)),
+        id="stopped-adopted-then-newer-hold-cleared-and-kept",
+    ),
 ]
 
 
@@ -235,7 +265,10 @@ def world_of(tmp_path: Path, case: Case) -> World:
     terminal.screens = {REVIEWER: case.screen, DEFENDER: "› the defender's turn\n"}
     place = here_of(tmp_path / "checkout", terminal)
     made(place, SLUG, status="building", lead="session")
-    return World(place=place, terminal=terminal, steps=list(case.steps))
+    world = World(place=place, terminal=terminal, steps=list(case.steps))
+    for step in case.entry:
+        step(world)
+    return world
 
 
 def settings_of(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[Path, bytes]:
@@ -302,18 +335,22 @@ def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_lem_types_nothi
     after = tasks.read(state, SLUG)
     assert ended == case.end
     held = world.seen[: len(case.steps)]
+    # The hold of each pause: a stopped command's, which the command adopts with its `since`,
+    # or the one it put.
+    kept = before.task.hold or (held[0].task.hold if held else None)
     for seen in held:
         assert step_of(seen.task) is not None
-        assert prompt_of(seen.task) is not None
+        assert prompt_of(seen.task, WORDS) is not None
         assert held_rows(seen) == ["blocked"]
-        assert seen.task.hold == held[0].task.hold
-    if held:
-        the_prompts_hold(held[0].task.hold)
+        assert seen.task.hold == kept
+    if kept is not None:
+        the_prompts_hold(kept)
     if case.after == "untouched":
         assert after.revision == before.revision
     elif case.after == "lifted":
         assert (after.task.status, after.task.hold) == ("building", None)
-        assert len(after.journal) > len(held[0].journal)
+        last = held[-1] if held else before
+        assert len(after.journal) == len(last.journal) + 1
     else:
         assert world.written is not None
         assert after.revision == world.written.revision
