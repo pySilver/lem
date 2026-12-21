@@ -8,8 +8,8 @@ reads this Mac's installs, and plans the steps (`model/update/plan.py`). It prin
 each newer release and the steps, asks the owner's yes (`--yes` takes it; with no one at the
 terminal and no `--yes` it refuses), reads the installs again after his yes and asks again when
 the plan changed, then runs the steps one at a time, says each as it ends, and stops at the
-first that failed. `--to` and `--plan` name the release and the plan's digest that the board's
-overlay showed: another newest release, or another plan, is the refusal `update-changed`, with
+first that failed. `--to` names the release the board showed. `--plan` gives the digest of the
+plan it showed. Another newest release or another plan gives the refusal `update-changed`, with
 no step. With every install at the newest release it says so and runs nothing; with an app that
 is no Homebrew keg it runs nothing and gives the steps by hand. Each end, a refusal and a fault
 too, writes its attempt with its end into `update.json` (`app/update/record.py`).
