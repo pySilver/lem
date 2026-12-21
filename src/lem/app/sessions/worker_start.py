@@ -3,15 +3,18 @@
 A Codex lead starts every worker with `lem seat run`, which takes a default Claude worker's model
 and effort from the project's own agent file and the rest from Lem's default seat (`started`). A
 Claude Code lead starts a default worker with its Agent tool, which reads the agent file itself
-and chooses an effort the file leaves out. `lem seat show` reads the lead's agent from the newest
-session line a lead wrote (`lead_agent`), so that it shows the seat the lead's own start gives: a
-Codex reviewer of a round writes a line of its own in the lead's pane, which `lead_line` skips.
+and chooses an effort the file leaves out. `lem seat show` reads the lead's agent from the lead's
+newest session line (`lead_agent`), so that it shows the seat the lead's own start gives. For an
+open of this release, that line is the one the owner's reply reaches (`reply_line.reached`), so a
+probe, an expert, a reviewer or a worker in the lead's pane never gives its agent. For an open of
+the release before, or none, a Codex reviewer of a round, whose line has no seat, is skipped.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.adapters import builder_definition, codex_launch
 from lem.app.landing.stand_ins import AGENTS
+from lem.app.sessions import log, reply_line
 from lem.ports.harness import Seat
 from lem.records.base import Frozen
 from lem.store import sessions
@@ -46,8 +49,20 @@ def lead_agent(folder: Path) -> str:
 
 
 def lead_line(folder: Path) -> SessionLine | None:
-    """The newest session line of the task folder that a lead wrote, never one of a review
-    child (`review_child`); None for a task with no line."""
+    """The newest session line of the task folder that its lead wrote: by the rule of the open
+    that carries the task (`log.carrier`) when this release wrote it, the line the owner's reply
+    reaches; else the newest that no review child wrote (`led`). None for no such line."""
+    opened = log.carrier(log.read(folder))
+    if opened is None or opened.launch is None:
+        return led(folder)
+    return reply_line.reached(
+        folder, folder.name, opened.at, opened.session, launch=opened.launch
+    )
+
+
+def led(folder: Path) -> SessionLine | None:
+    """The newest session line of the task folder that no review child wrote (`review_child`),
+    for an open of the release before or a task with no open; None for a task with no line."""
     lines = sessions.read(folder)
     newest = reversed(range(len(lines)))
     led = (index for index in newest if not review_child(lines, index))

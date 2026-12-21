@@ -202,8 +202,9 @@ def framed(
 
 def child_of(environ: Mapping[str, str]) -> bool:
     """Whether the agent that starts is one that a task's session started under it: a review
-    round's (`LEM_REVIEW`) or a seat's worker (`WORKER`). The task's own session is none, also
-    when agterm runs its launch line again in its pane."""
+    round's (`LEM_REVIEW`) or a seat's worker (`WORKER`), never the task's own session. It is the
+    line's `child`, which only the reply's rule of an open of the release before reads: there no
+    launch mark tells the task's own session from a helper (`reply_line.before`)."""
     return precompact.in_review(environ) or environ.get(WORKER) == "1"
 
 

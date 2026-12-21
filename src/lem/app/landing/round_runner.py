@@ -72,7 +72,9 @@ def waited(
 ) -> End:
     """Start revmux with `words`, copy its standard error into each of `copies` as it comes,
     and give its exit once it ended."""
-    # Keep LEM_TASK for the guards, but give no reviewer the task's private handoff.
+    # Keep LEM_TASK for the guards, but give no reviewer the task's private handoff. LEM_REVIEW
+    # also marks the reviewer's session line as a child's, which only the reply's rule of an
+    # open of the release before reads (`hooks/session.py:child_of`).
     review = {**environ, "LEM_REVIEW": "1"}
     try:
         process = subprocess.Popen(
