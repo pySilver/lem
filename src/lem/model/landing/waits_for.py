@@ -5,6 +5,9 @@ words of `why`, so that Lem 0.4.29 reads both. Neither changes the status: the l
 A release hold allows only a drop until `store/release_wait.py` sees a newer Lem, and the server
 then wakes the session (`board/duties/lifted.py`). A hold for the owner's step clears on his
 go-on, a move to the same status (`model/task/holds.py`).
+
+Any other `Blocked` hold with no `after` stops the task for the owner's word (`stop_of`): the
+board then names the stop where he answers an open task, and offers no merge.
 """
 
 from typing import TYPE_CHECKING
@@ -96,6 +99,16 @@ def held(task: Task) -> Blocked | None:
     if release_of(task) is not None and isinstance(hold, Blocked):
         return hold
     return step_of(task)
+
+
+def stop_of(task: Task) -> Blocked | None:
+    """The task's block that stops it for the owner's word: a `Blocked` hold with no `after`
+    that is neither form of `held`. While it stands, the board names the stop where he answers
+    and offers no merge; None for another hold or none."""
+    hold = task.hold
+    if not isinstance(hold, Blocked) or hold.after is not None:
+        return None
+    return hold if held(task) is None else None
 
 
 def due(record: Record) -> Due | None:

@@ -9,11 +9,14 @@ has no words of his, and none while its builder works. Once its builder ended wi
 his merge row comes back with the moment of that end as its `since`, so that the Inbox sends his
 merge question again in place of the one before, also when the builder's reason is the one it
 gave last time.
+
+While a block stops the task for his word (`waits_for.stop_of`), his merge row goes, since Lem's
+merge refuses it; a merge call with no reply keeps its row, and the merge review keeps its own.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_approval, merge_why, owner_repair, taker
+from lem.model.landing import merge_approval, merge_why, owner_repair, taker, waits_for
 from lem.model.owner import due, merge_calls, merging
 from lem.model.owner.looks import Row
 from lem.records.landing.record import Landing
@@ -36,20 +39,32 @@ def repair_key(slug: str) -> str:
 
 
 def merge_rows(look: Look) -> Rows:
-    """The merge review that calls the owner, and the merge that waits for him; in their
-    place, the question of what to repair while his repair of the proposed tip waits for it."""
+    """The merge review that calls the owner, and the merge that waits for him, but no merge
+    while a block stops the task (`waits_for.stop_of`) and no merge call waits for its reply;
+    in their place, the question of what to repair while his repair of the proposed tip waits
+    for it."""
     record = look.record
     repair = merging.repairing(look)
     if repair is not None:
         return (repair_row(look, repair),) if repair.what is None else ()
     if due.actor_of(look) != taker.OWNER:
         return ()
-    merge = merge_row(look)
+    merge = offered(look)
     read = merge_calls.calling(look)
     if read is None:
-        return (merge,)
+        return merge
     reads = (record.landing or Landing()).reads
-    return (review_row(record.task.slug, read, reads), merge)
+    return (review_row(record.task.slug, read, reads), *merge)
+
+
+def offered(look: Look) -> Rows:
+    """His merge row (`merge_row`), but none while a block stops the task for his word
+    (`waits_for.stop_of`) and no merge call waits for its reply: Lem's merge refuses it then."""
+    record = look.record
+    intent = (record.landing or Landing()).intent
+    if intent is None and waits_for.stop_of(record.task) is not None:
+        return ()
+    return (merge_row(look),)
 
 
 def owner_called(look: Look) -> MergeRead | None:
