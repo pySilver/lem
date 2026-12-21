@@ -15,6 +15,7 @@ Both update only older installs from `pySilver/lem`, app first.
 4. Watch each command go from `waits` to `runs` to `done`.
    The board lists any merges that must finish before it restarts.
    After the update, the page reloads without the notice.
+   If the panel gives advice for Codex, the page reloads after you close the panel.
 
 If GitHub does not answer, the board keeps its last notice.
 For a [joined computer](board.md#two-computers), run `lem update` there.
@@ -56,7 +57,8 @@ Open **Marketplaces**, select `lem` and turn on auto-update. Update the app your
 Leave the session open. Commands and hooks use the new app at once.
 Your tasks continue. The older Homebrew release stays on disk until your next `brew cleanup`.
 An idle Claude Code session with an empty prompt shows `/reload-plugins lem` and its result.
-Agents and background commands continue. Codex keeps the plugin it started with.
+Agents and background commands continue.
+An update of Lem in Codex removes the plugin folder of an open Codex conversation. [Resume it](#sessions-and-removal).
 
 The session keeps its original instructions, even if agterm starts it again.
 The next phase gets a new session with the new instructions.
@@ -131,6 +133,13 @@ Update Lem and try again. If the latest release cannot save your task, run `lem 
 - **New plugin command or team key**. Run `brew upgrade pySilver/tap/lem` if the app lacks it.
 - **Reload failed**. Type `/reload-plugins` or `/reload-plugins --force` as the message says.
   Until then, the old plugin stays in use.
+- **"Hook failed" in Codex**. Each turn shows "Hook failed" and "No such file or directory (os error 2)".
+  The conversation was open on this Mac when the update installed Lem in Codex again.
+  Codex removed the old plugin folder, which the conversation still uses. `lem update` and the board give these steps.
+  If that install failed, first apply the remedy of the failed step.
+  Quit the conversation. In its folder, run `codex resume`. Select the conversation in the list.
+  For the newest conversation, run `codex resume --last`.
+  `codex resume` opens the recorded conversation again, so you lose no conversation.
 - **`plugin-gone`**. The task moves to a new session in the same phase.
   Your work stays. A [plan limit](board.md#the-plan-limit) delays the move.
 - **Build of main failed**. The merge stands. Fix the Git or uv error on the board.
