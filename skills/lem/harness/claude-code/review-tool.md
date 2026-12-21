@@ -60,7 +60,9 @@ terminal, so under `--no-tui` it sends its progress bar to the task's row in agt
 (umputun/revmux#72, revmux v0.5.0; `lem doctor`'s row of revmux fails for an older release).
 The runner passes the review agent's shell environment to revmux and sets `LEM_REVIEW=1` on
 both paths. Its agents keep `LEM_TASK` for the guards. The compaction hooks give them no
-handoff or decision command. The runner sends revmux's stdout into OUTPUT and its stderr
+handoff or decision command. The session-start hook writes `child: true` on a line of theirs,
+which keeps them from the owner's Inbox reply only in a task that the release before opened; in a
+task opened now, the hidden launch mark does that (`task-session.md`). The runner sends revmux's stdout into OUTPUT and its stderr
 into LOG and onto the overlay's screen: the owner who opens the overlay
 (`agtermctl session overlay show`, or agterm's own key) reads revmux's log lines as they come.
 When revmux has ended, the round's end goes into `OUTPUT.exit` and the overlay closes, and the
