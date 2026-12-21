@@ -38,7 +38,14 @@ def reached(
     """The line of the task `slug` in the task folder `folder` that a reply reaches, by the open
     of the moment `since` in the agterm session `pane` (any pane when None) whose rule is
     `launch`; None when no line of the task is that one."""
-    lines = since_open(folder, slug, since)
+    return chosen(since_open(sessions.read(folder), slug, since), pane, launch=launch)
+
+
+def chosen(
+    lines: list[SessionLine], pane: str | None, *, launch: bool | None
+) -> SessionLine | None:
+    """The line of `lines`, an open's own (`since_open`), that a reply reaches by the open's
+    rule `launch` in the agterm session `pane`."""
     if launch and keyed(lines, pane):
         return marked(lines, pane)
     if launch is False:
@@ -94,13 +101,15 @@ def own_of(first: SessionLine, later: list[SessionLine]) -> SessionLine:
     return own
 
 
-def since_open(folder: Path, slug: str, since: datetime) -> list[SessionLine]:
-    """The lines of the task `slug` that name an agent's session, from the second of `since` on,
-    in the order they were written."""
+def since_open(
+    lines: tuple[SessionLine, ...], slug: str, since: datetime
+) -> list[SessionLine]:
+    """The lines of `lines` of the task `slug` that name an agent's session, from the second of
+    `since` on, in the order they were written."""
     start = since.replace(microsecond=0)
     return [
         line
-        for line in sessions.read(folder)
+        for line in lines
         if line.task == slug and line.session_id and line.at >= start
     ]
 
