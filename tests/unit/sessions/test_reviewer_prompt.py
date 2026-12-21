@@ -1,13 +1,13 @@
 """`lem seat prompt SLUG reviewer --pane-id TOKEN --said WORDS`, and `lem session wait` on the
 hold it puts, on stand-ins (`docs/plans/2026-12-21-resume-the-plan-talk.md`, task 1, cases (a)
-and (b); criteria 1 to 4 and 6).
+and (b); criteria 1 to 4).
 
 The command runs in the pair's session of a stand-in terminal, whose verb `text(session, pane)`
 gives the visible screen of the pane that holds the stable token `pane`; its end is `ready`,
 `gone` or `cleared`. Each pause (`time.sleep`) reads the record as "Waits for you" reads it, then
 takes the row's next step. A row with an `entry` starts with the hold of a command stopped after
-its put, which the next one adopts. A `Waits` row runs the lead's or the night's wait on a step
-hold, with a clock that each pause moves 10 minutes on. The new command is imported in its own
+its put, which the next one adopts. A `Waits` row runs the lead's wait on a step hold, with a
+clock that each pause moves 10 minutes on. The new command is imported in its own
 rows only, so that a wait row fails on the base on its own assertions.
 """
 
@@ -61,10 +61,9 @@ READY = "› Ask Codex to do anything\n\n  gpt-6.3-astra high · 100% left\n"
 PROMPT_OF_SHELL = "~/Projects/shop main % \n"
 # Looks with no step left before the stand-in stops a command that never ends.
 SPARE = 8
-# The wait rows: the lead's and the night's `--until`, the clock's start and its pause, and the
-# pauses after the last step before the stand-in stops a wait that never ends.
+# The wait rows: the lead's `--until`, the clock's start and its pause, and the pauses after the
+# last step before the stand-in stops a wait that never ends.
 LEAD = "planned,held,blocked"
-NIGHT = "open,held,blocked,step,landed,dropped,answered"
 START = datetime(2026, 12, 21, 1, 0, tzinfo=UTC)
 PAUSE = timedelta(minutes=10)
 WAIT_SPARE = 12
@@ -366,8 +365,9 @@ class Clocked:
 
 class Waits(NamedTuple):
     """A wait row: `--until`, whether the talk's quiet file is named, the pause that lifts the
-    hold and the one that ends the talk, the status and the hold word the wait ends with, and
-    whether it ends on the quiet file."""
+    hold and the one that ends the talk, the status and the hold word the wait ends with,
+    whether it ends on the quiet file, and whether `--companion` names the pair's session, whose
+    defender's agent ended, so that the wait ends `gone`."""
 
     until: str
     quiet: bool
@@ -375,6 +375,7 @@ class Waits(NamedTuple):
     status: str
     hold: str | None
     by_quiet: bool
+    gone: bool = False
 
 
 WAITS = [
@@ -402,9 +403,15 @@ WAITS = [
     ),
     pytest.param(
         Waits(
-            NIGHT, quiet=False, steps={}, status="building", hold="step", by_quiet=False
+            LEAD,
+            quiet=True,
+            steps={},
+            status="building",
+            hold=None,
+            by_quiet=False,
+            gone=True,
         ),
-        id="night-ends-on-step",
+        id="lead-ends-gone-on-a-dead-defender-while-the-hold-stands",
     ),
 ]
 
@@ -455,8 +462,11 @@ def prompted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case) -> Non
 
 def waited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Waits) -> None:
     """A wait row: `lem session wait` on a task that holds for the owner's step, with the
-    talk's quiet file two hours old, ends as the row says."""
-    place = here_of(tmp_path / "checkout")
+    talk's quiet file two hours old, in a pair's session whose defender's agent ended, ends as
+    the row says."""
+    terminal = PromptTerminal(panes={PAIR.id: PAIR}, caller=PAIR.id)
+    terminal.grounds[PAIR.id] = SHELL
+    place = here_of(tmp_path / "checkout", terminal)
     task = made(place, SLUG, status="building", lead="session").task
     hold = waits_for.of_step(
         task,
@@ -475,14 +485,18 @@ def waited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Waits) -> None
     monkeypatch.setattr(clock, "now", world.tick)
     monkeypatch.setattr("time.sleep", world.pause)
     call = wait.Call(
-        slug=SLUG, until=case.until, quiet=str(quiet) if case.quiet else None
+        slug=SLUG,
+        until=case.until,
+        quiet=str(quiet) if case.quiet else None,
+        companion=PAIR.id if case.gone else None,
     )
     ended = wait.run(call)
     assert isinstance(ended, Waited)
-    assert (ended.status, ended.hold, ended.quiet is not None) == (
+    assert (ended.status, ended.hold, ended.quiet is not None, ended.gone) == (
         case.status,
         case.hold,
         case.by_quiet,
+        case.gone,
     )
     if case.by_quiet:
         # The quiet counts from the last look that saw the hold, one pause before the lift.
@@ -491,7 +505,7 @@ def waited(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Waits) -> None
 
 
 @pytest.mark.parametrize("case", [*CASES, *WAITS])
-def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_only_a_wait_for_step_ends(
+def test_the_reviewers_prompt_holds_the_task_until_it_clears_and_a_wait_for_blocked_goes_on(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: Case | Waits
 ) -> None:
     if isinstance(case, Waits):

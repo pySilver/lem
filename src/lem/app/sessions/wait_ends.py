@@ -1,20 +1,27 @@
 """The ends of `lem session wait` other than a status or an entry: a companion that is gone, the
 task's session that is gone, and a file that stays quiet (`session.cmd_wait` on `main`)."""
 
+from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
 
 from lem.app.sessions import waiting
+from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from lem.app.sessions.here import Here
     from lem.app.sessions.waits import Asked
 
-type Moments = tuple[datetime, datetime]
+
+class Moments(Frozen, frozen=True, kw_only=True):
+    """The wait's start, which the companion's end counts from; the moment the quiet counts
+    from, which a hold of the owner's step moves; and the look's own moment."""
+
+    began: datetime
+    quiet: datetime
+    now: datetime
 
 
 def otherwise(
@@ -22,15 +29,16 @@ def otherwise(
 ) -> waiting.Waited | None:
     """The end by a companion, the task's session or a quiet file, or None."""
     pair = companion_end(here, asked, base, moments)
-    own = pair or session_end(here, asked, base, moments[1])
+    own = pair or session_end(here, asked, base, moments.now)
     return own or quiet_end(asked, base, moments)
 
 
 def companion_end(
     here: Here, asked: Asked, base: waiting.Waited, moments: Moments
 ) -> waiting.Waited | None:
-    """The end by a companion of the waiting session that is gone."""
-    began, now = moments
+    """The end by a companion of the waiting session that is gone, counted from the wait's
+    own start, whatever hold stands."""
+    began, now = moments.began, moments.now
     companion = asked.companion
     if not companion or not waiting.gone_companion(here, companion, now - began):
         return None
@@ -62,10 +70,10 @@ def quiet_end(
     """The end by a file that has not changed for QUIET_SECONDS since the later of its last
     change and the wait's start, which a look that sees a hold of the owner's step moves to
     itself (`waits.looked`): no end while that hold stands."""
-    began, now = moments
     if asked.quiet is None:
         return None
-    since = max(changed(asked.quiet) or 0, began.timestamp())
+    since = max(changed(asked.quiet) or 0, moments.quiet.timestamp())
+    now = moments.now
     if now.timestamp() - since < waiting.QUIET_SECONDS:
         return None
     say = (

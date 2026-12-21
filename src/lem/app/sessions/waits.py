@@ -41,19 +41,22 @@ def wait_for(
     """Look until the wait ends; each look reads the files and the terminal again."""
     before = waiting.counted(here, asked.slug, asked.event)
     began = clock()
+    quiet = began
     ended = None
     while ended is None:
-        ended, began = looked(here, asked, before, began, clock())
+        moments = wait_ends.Moments(began=began, quiet=quiet, now=clock())
+        ended, quiet = looked(here, asked, before, moments)
         if ended is None:
             pause(asked.every)
     return ended
 
 
 def looked(
-    here: Here, asked: Asked, before: int, began: datetime, now: datetime
+    here: Here, asked: Asked, before: int, moments: wait_ends.Moments
 ) -> tuple[waiting.Waited | None, datetime]:
     """One look: how the wait ends now, or None while it goes on; and the moment the quiet
-    counts from, which a look that sees a hold of the owner's step moves to itself."""
+    counts from, which a look that sees a hold of the owner's step moves to itself. The
+    companion's end counts from the wait's start all the same."""
     task = tasks.read(here.where.state, asked.slug).task
     base = waiting.Waited(task=task.slug, status=task.status, since=task.since)
     entry = (
@@ -61,10 +64,10 @@ def looked(
     )
     held = hold_word(task)
     if held == STEP:
-        began = now
+        moments = msgspec.structs.replace(moments, quiet=moments.now)
     if entry is not None or {task.status, held} & set(asked.until):
-        return msgspec.structs.replace(base, entry=entry, hold=held), began
-    return wait_ends.otherwise(here, asked, base, (began, now)), began
+        return msgspec.structs.replace(base, entry=entry, hold=held), moments.quiet
+    return wait_ends.otherwise(here, asked, base, moments), moments.quiet
 
 
 # The word of a hold of the owner's step, which `blocked` does not name.
