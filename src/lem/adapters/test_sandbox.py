@@ -3,6 +3,7 @@ gets a private home and the task's worktree, without the session's login, networ
 writes. On macOS use the system sandbox directly so the test needs no agent installation.
 """
 
+import itertools
 import os
 import re
 import shutil
@@ -18,15 +19,19 @@ if TYPE_CHECKING:
 ROOT = "LEM_WORKER_TREE"
 COMMON = "LEM_WORKER_GIT"
 MAC = "/usr/bin/sandbox-exec"
-# The installation behind a bin directory on PATH. The tool manager's
-# configuration, caches and other installed versions stay outside the grant.
+# The folder of one installed version of a tool, which a folder on PATH is or is inside: with
+# its `bin`, or with its commands at its top, as some mise tools have them. The tool manager's
+# configuration, caches and other installed versions stay outside the grant. fnm's folder is
+# under `~/Library/Application Support` on macOS and `~/.local/share` elsewhere.
 INSTALLS = (
-    ".nvm/versions/node/*/bin",
-    ".pyenv/versions/*/bin",
-    ".rbenv/versions/*/bin",
-    ".rustup/toolchains/*/bin",
-    "mise/installs/*/*/bin",
-    "uv/python/*/bin",
+    ".nvm/versions/node/*",
+    ".pyenv/versions/*",
+    ".rbenv/versions/*",
+    ".rustup/toolchains/*",
+    "mise/installs/*/*",
+    "uv/python/*",
+    "fnm/node-versions/*/installation",
+    ".volta/tools/image/*/*",
 )
 # The interpreter can live outside the worktree, e.g. in uv's managed Python folder.
 PROFILE = r"""
@@ -76,7 +81,8 @@ def runtime(root: Path) -> tuple[Path, Path]:
 
 
 def installations(search: str) -> set[Path]:
-    """Grant a tool's installation, or just the bin folder for Cargo's commands."""
+    """Grant the version folder that each folder of PATH is or is in, after its links (fnm's
+    multishell link names its version), or just the bin folder for Cargo's commands."""
     found: set[Path] = set()
     for folder in map(Path, search.split(os.pathsep)):
         if not folder.is_absolute():
@@ -84,9 +90,15 @@ def installations(search: str) -> set[Path]:
         path = folder.resolve()
         if path.match(".cargo/bin"):
             found.add(path)
-        elif any(map(path.match, INSTALLS)):
-            found.add(path.parent)
+            continue
+        versions = (each for each in (path, *path.parents) if version(each))
+        found.update(itertools.islice(versions, 1))
     return found
+
+
+def version(folder: Path) -> bool:
+    """Whether `folder` is the folder of one installed version of a tool."""
+    return any(map(folder.match, INSTALLS))
 
 
 def definitions(paths: Mapping[str, str | Path]) -> list[str]:

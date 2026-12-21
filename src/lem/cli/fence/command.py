@@ -31,7 +31,7 @@ def run(call: Call) -> NoReturn:
     """Wait in the line, run the command, and exit as it did."""
     fence = importlib.import_module("lem.app.landing.fence_run")
     folder = place.folder()
-    with worker_test.environment(folder, call.for_worker) as environ:
+    with worker_test.environment(folder, call.for_worker, call.command) as environ:
         code = fence.ran(folder, call.command, environ)
     raise click.exceptions.Exit(code)
 

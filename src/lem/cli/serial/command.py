@@ -29,7 +29,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 def run(call: Call) -> NoReturn:
     """Run the command under the lock, and exit as it did."""
     folder = place.folder()
-    with worker_test.environment(folder, call.for_worker) as environ:
+    with worker_test.environment(folder, call.for_worker, call.command) as environ:
         code = checks_serial.ran(folder, call.command, environ)
     raise click.exceptions.Exit(code)
 

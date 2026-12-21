@@ -12,14 +12,14 @@ from typing import TYPE_CHECKING
 
 import click
 
-from lem.adapters import seat_profile, test_sandbox
+from lem.adapters import seat_profile, test_sandbox, tool_versions
 from lem.app.tasks import probes_gone
 from lem.hooks import probe
 from lem.kernel.errors import Refusal
 from lem.store import places
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Mapping
+    from collections.abc import Generator, Mapping, Sequence
 
 OPTION = click.Option(
     ["--for-worker"],
@@ -46,9 +46,12 @@ def test_root(workspace: places.Workspace, slug: str) -> Path:
 
 
 @contextmanager
-def environment(folder: Path, slug: str | None) -> Generator[Mapping[str, str]]:
-    """Give the test a private temporary directory and the worker's sandbox. A worker
-    inside an existing sandbox cannot hand a command to itself."""
+def environment(
+    folder: Path, slug: str | None, command: Sequence[str]
+) -> Generator[Mapping[str, str]]:
+    """Give the test a private temporary directory, the worker's sandbox and a PATH that
+    names the version each manager gives its words (`tool_versions`), asked before the wait.
+    A worker inside an existing sandbox cannot hand a command to itself."""
     if (
         slug is None
         and os.environ.get(seat_profile.ENV)
@@ -73,9 +76,11 @@ def environment(folder: Path, slug: str | None) -> Generator[Mapping[str, str]]:
     test_sandbox.require(nested=bool(os.environ.get(seat_profile.SANDBOX)))
     workspace = places.workspace(folder)
     root = test_root(workspace, slug)
+    search = tool_versions.search_path(command, os.environ, Path.cwd(), root)
     with TemporaryDirectory(prefix="lem-test-") as scratch:
         yield {
             **os.environ,
+            "PATH": search,
             "TMPDIR": scratch,
             "LEM_TASK": slug,
             "GIT_ALLOW_PROTOCOL": "",
