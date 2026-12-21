@@ -131,8 +131,8 @@ class Tool(NamedTuple):
     """A developer's tool for a worker's test: how the PATH reaches it (fnm's link, or the
     shims of mise or pyenv), the word the test runs, the version folders (the one named,
     then a sibling; none when the manager names none), a file of the manager's own, the
-    version that each of the folders `a` and `b` names, and one line that runs in both, with
-    `{word}` for the word."""
+    version that each of the folders `a` and `b` names, and one line that runs the word in
+    those folders or the tree's, with `{word}` for the word."""
 
     kind: str
     word: str
@@ -223,6 +223,58 @@ class Tool(NamedTuple):
                 "(cd a && {word} test) && cd b && {word} test",
             ),
             id="subshell",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 0),
+                "cd a && {word} test & {word} test; wait",
+            ),
+            id="cd-before-background",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 0),
+                "{{ cd a; {word} test; }} | cat; {word} test",
+            ),
+            id="cd-in-piped-group",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 0),
+                "if false; then\ncd a\nfi\n{word} test",
+            ),
+            id="cd-in-branch-line",
+        ),
+        pytest.param(
+            "fence",
+            True,
+            Tool(
+                "mise",
+                "npm",
+                (f"{NODE}/22.12.0", f"{NODE}/20.0.0"),
+                ".config/mise/config.toml",
+                (1, 0),
+                "test -f a/x && cd a; {word} test",
+            ),
+            id="cd-after-and",
         ),
     ],
 )
@@ -380,10 +432,11 @@ def runs_each_folder_on_its_version(
     tool: Tool,
     run: tuple[tuple[str, ...], dict[str, str]],
 ) -> None:
-    """One line that runs the word in the folder `a`, then in `b`, where the folder of the
-    tree names the first version: when the two name the same version it runs that version
-    twice; when they name two, the PATH can give the line only one of them, so it is refused
-    with `worker-tool` and runs nothing. A `cd` inside a subshell moves no part after it."""
+    """One line that runs the word in `a` and in `b` or the tree, whose folder names the first
+    version: when `a` and `b` name one version it runs that version twice; when they name two,
+    it is refused with `worker-tool` and runs nothing, since one PATH gives one version, or a
+    `cd` there that only the shell can place (before a `&`, in a piped group or a branch, after
+    `&&` that a `;` ends) leaves the word's folder unknown."""
     call, environ = run
     kind, word, versions, _, folders, text = tool
     assert versions and folders
