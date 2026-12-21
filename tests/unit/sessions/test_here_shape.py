@@ -627,9 +627,9 @@ def test_lem_session_list_names_the_agent_and_the_id_the_owners_inbox_reply_reac
 ) -> None:
     """`lem session list SLUG` (`harness`, `agent_session`) and `live.session_of` name one session,
     the task's own: in an open of its launch, the newest line with the mark in its pane; in a here
-    open, its own id, the owner's clear or his resume of an earlier one; in an open of 0.4.37, or
-    on an older hook's lines, its first non-child line, its id, a clear, a resume or such a startup.
-    Never a probe, an expert, a reviewer or a worker, a fork, or the old pane after a hand-over."""
+    open, its own id, the owner's clear or his resume of an earlier one; never a helper, a fork or
+    the old pane after a hand-over. In an open of 0.4.37, or on an older hook's lines, main's rule:
+    its first non-child line (a helper's too), its id, a clear, a resume, a child-false startup."""
     here = workspace(tmp_path, Panes(shape="left", other=SHELL))
     made(here, SLUG, status="shaping")
     folder = here.folder(SLUG)
