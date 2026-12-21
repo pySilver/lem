@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 SLUG = "fix-the-login"
 TEST = "pytest -q"
 OFFERED = f"`lem fence -- {TEST}`"
-ENTRIES = (("pytest",),)
+ENTRIES = (("pytest",), ("make", "test"))
 
 
 class Exited(Exception):
@@ -136,6 +136,33 @@ def test_a_machine_file_the_app_refuses_holds_no_call(
         ),
         pytest.param("lem fence -- pytest", None, id="fenced-already"),
         pytest.param("echo pytest", None, id="no-run"),
+        pytest.param(
+            "bash -c 'pytest tests/unit -q'",
+            "lem fence -- bash -c 'pytest tests/unit -q'",
+            id="bash-c",
+        ),
+        pytest.param(
+            "sh -c 'pytest -q' 2>&1",
+            "lem fence -- sh -c 'pytest -q' 2>&1",
+            id="sh-c",
+        ),
+        pytest.param(
+            "zsh -lc 'cd web && pytest'",
+            "lem fence -- zsh -lc 'cd web && pytest'",
+            id="zsh-lc",
+        ),
+        pytest.param(
+            "bash -c 'pytest'>run.log",
+            "lem fence -- bash -c 'pytest'>run.log",
+            id="glued-redirection",
+        ),
+        pytest.param("make test", "lem fence -- make test", id="make-test"),
+        pytest.param(
+            "bash -c 'make test'", "lem fence -- bash -c 'make test'", id="bash-c-make"
+        ),
+        pytest.param('bash -c "$TESTS"', None, id="opaque-text"),
+        pytest.param("./run-tests.sh", None, id="script"),
+        pytest.param("bash -c 'pytest'2>&1", None, id="glued-word"),
     ],
 )
 def test_the_fence_offers_the_line_with_its_prefix_before_each_test_run(
