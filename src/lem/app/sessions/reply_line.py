@@ -3,13 +3,13 @@ session, by the rule its open says (`acts.Open.launch`), among the lines of the 
 that open that name an agent's session and are no `fork`.
 
 An open of the launch (true): the newest line with the launch mark (`SessionLine.launch`) in the
-open's agterm session; the hook hides the mark from the agent's commands, so a probe, an expert,
-a reviewer or a worker they start is never the line. A here open (false): its first line in the
-owner's pane, then a line of the same id (a compaction), a `clear` there, or a `resume` there of
-an id that was the line earlier in the open. An open of the release before (None): a line that
-release wrote (no `child` key) by its rule, the newest; a later line when it is of the open's pane
-and no child. A fork starts a thread the reply does not wake. The hook writes a line's moment in
-whole seconds, so the open's moment is cut to them.
+open's agterm session, as the hook hides the mark from a probe, an expert, a reviewer or a worker;
+while no line there has the key, an older hook wrote them, and the release before's rule holds.
+A here open (false): its first line in the owner's pane, then a line of the same id, a `clear`
+there, or a `resume` there of an id that was the line earlier in the open. An open of the release
+before (None): a line that release wrote (no `child` key) by its rule, the newest; a later line
+when it is of the open's pane and no child. A fork starts a thread the reply does not wake. The
+hook writes a line's moment in whole seconds, so the open's moment is cut to them.
 
 The Inbox (`addons/inbox/live.py:session_of`) sends a reply to this line's session, and `lem
 session list` names its agent and its id (`listing.entry`), so that the two name one session.
@@ -39,7 +39,7 @@ def reached(
     of the moment `since` in the agterm session `pane` (any pane when None) whose rule is
     `launch`; None when no line of the task is that one."""
     lines = since_open(folder, slug, since)
-    if launch:
+    if launch and keyed(lines, pane):
         return marked(lines, pane)
     if launch is False:
         return here_line(lines, pane)
@@ -51,6 +51,13 @@ def marked(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
     return next(
         (line for line in reversed(lines) if line.launch and opens(line, pane)), None
     )
+
+
+def keyed(lines: list[SessionLine], pane: str | None) -> bool:
+    """Whether a hook of this release wrote one of `lines` in the agterm session `pane`: it has
+    the key `launch`, false too. A plugin of the release before writes none, also under a launch
+    with the mark, and then the open's lines take the rule of the release before (`before`)."""
+    return any(line.launch is not None for line in lines if opens(line, pane))
 
 
 def here_line(lines: list[SessionLine], pane: str | None) -> SessionLine | None:
