@@ -12,8 +12,8 @@ Size: full, because the change touches the reader of the hook that guards a buil
 2. When a dollar sign inside double quotes has a backslash in front of it, the hook treats it as plain text, so `lem task move SLUG building --line "the cost line reads \$(5) now"` runs on the first try and the line reads `the cost line reads $(5) now`.
    - no test: loud: on the base, a builder's `lem task move SLUG building --line "\$(git push) is the next step"` in the main checkout is refused as a git change, and after the change it runs
 
-3. Shell code inside double quotes still counts as shell code, even when the same argument also has an escaped backtick, so the hook finds the `git push` in ``echo "names \`x\` and $(git push)"`` and in ``echo "names \`x\` and `git push`"``, and refuses a builder that runs either one in the main checkout, as it refuses `echo "$(git push)"` today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+3. Real shell code inside double quotes keeps the reading it has on main: a line with a live backtick or a live `$(` anywhere is read exactly as main reads it, refusal included, so the hook finds the `git push` in ``echo "names \`x\` and $(git push)"`` and refuses a builder that runs it in the main checkout, as it refuses `echo "$(git push)"` today, and ``echo "names \`x\` and `git push`"`` gets the reading of main too, which finds no command in it: a known limitation of main that this change keeps.
+   - no test: the change keeps behavior; the suite holds it: a line with a live mark goes to the reader of the base, and both examples give the same commands and the same refusal on the base and at the tip (`reach_bash.commands`, `reach_bash.refusal`), so no row can fail before the change (rule 5 of the tester's rules); the rows of `test_criterion_13` in `tests/unit/hooks/test_reach.py` with a live mark (`echo "$(git commit -m x)"` and review 7's must-fix 1) hold the base's reading
 
 4. A run of backslashes before a backtick or a dollar sign works as it does in Bash (an even number leaves the mark live, an odd number makes it plain text), so the hook finds `git push` in ``echo "\\`git push`"`` and finds no command in ``echo "\\\`git push\`"``.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
@@ -23,6 +23,17 @@ Size: full, because the change touches the reader of the hook that guards a buil
 
 6. The backlog no longer holds `docs/backlog/lem-s-command-hook-refuses-an-escaped-backtick-inside-double-quotes.md`, which this change fixes.
    - no test: loud: `git ls-files docs/backlog` does not list the file
+
+## Known limitation
+
+The two examples of criterion 3 differ in one mark, and the hook reads them differently, on main and at the tip alike (`shell_parts.read` and `reach_bash.commands` on inert text, `probe_criterion_3.py` in the task directory):
+
+- ``echo "names \`x\` and $(git push)"``: the code of the quoted word is `git push`. The hook finds `git push` and refuses a builder that runs the line in the main checkout.
+- ``echo "names \`x\` and `git push`"``: main's reader takes each text between two backticks, the escaped ones too, so its code is `x\`, a new line and `git push`, which reads as the one command `xgit push`. The hook finds no git command and refuses nothing.
+
+The difference: in a word with a live `$(`, main's reader takes the code from the `$(` to the last `)` and skips the escaped backticks; in a word with live backticks only, it takes the escaped pair as code too, and the backslash at the end of its span `x\` joins the next span, `git push`, to it. Bash runs `git push` in both.
+
+The change keeps main's reading for every line with a live mark. Rounds 1 to 7 of the review each found a line where a new, exact reader of the marks read less than main. So the change reads escaped marks as plain text only in a line with no live mark. An exact read of a line that mixes live and escaped marks is a task of its own.
 
 ## How it works
 
@@ -64,7 +75,7 @@ No other reader of double-quoted shell code is in `src/lem/hooks/` (the other ba
 1. `shell_parts.read` first asks `live` whether a token of the line starts shell code: a `$(` or a backtick outside quotes, or one in a double-quoted word with no odd run of backslashes right before it. A line with no live mark holds no code: its escaped marks are plain text, for criteria 1, 2 and 4. A line with one live mark anywhere, a token that an inner double quote cut too, is read as before this change, refusal included: each double-quoted word with a `$(` or a backtick gives the code from its first `$(` to its last `)`, or each text between two backticks, escaped marks too (the owner's note at the repair of review 7). `value_of` gives a double-quoted `\$` and `` \` `` as `$` and `` ` ``, as Bash gives them to the command, so that `bash -c` and `eval` (`reach_bash.inner`) read the live mark the next shell reads.
 
    Tests with no new test function (the suite is at `BUDGET`, 1,181 of 1,181 at 48c732737, by `tests/budget.py`): rows of `test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` in `tests/unit/hooks/test_reach.py` (rule 4 of the tester's rules, an existing case first), each a builder's line in the main checkout:
-   - ``bash -c "echo \`git commit -m x\`"`` and ``eval "echo \`git commit -m x\`"`` in `hidden` (criterion 3, the code a second shell reads): refused as a git change with the task's worktree in the reason. The base refuses them as a line it cannot read, with no worktree in the reason; a change of the outer read alone lets them run.
+   - ``bash -c "echo \`git commit -m x\`"`` and ``eval "echo \`git commit -m x\`"`` in `hidden` (the second rule of "Rules and their places", the code a second shell reads): refused as a git change with the task's worktree in the reason. The base refuses them as a line it cannot read, with no worktree in the reason; a change of the outer read alone lets them run.
    - ``echo "\\\`git commit -m x\`"`` in `passed` (criterion 4, an odd run): the hook lets it run. The base refuses it as a line it cannot read.
    - ``echo "$(echo "a"; \`x; git commit -m x)"`` in `hidden` and ``echo "$(echo "a"; echo '\$(x)'; git commit -m x)"`` in `refused` (review 7, must-fix 1): a live mark beside an escaped one, read and refused as the base reads and refuses them.
 
