@@ -3,7 +3,9 @@ merged list of 2026-12-08, part 2, key `criteria-approve`), and an Inbox fault a
 
 Each case sets up a task, makes the approval it names through the command's own function, and
 gives what the record holds after it: the refusal's code, or `taken`, and the approvals on record,
-by their numbers or by who gave them.
+by their numbers or by who gave them. The cases `grilled-*` give, at each moment, whether the
+readers of the grilling call its obstacles those of the criteria before the change: the criteria
+that wait for his yes are what it is compared with, else his newest approval.
 """
 
 from datetime import date
@@ -14,16 +16,25 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import criteria_put
-from lem.app.criteria import answer_yes, approve, approve_alone, change, typed
+from lem.app.asks import criteria_parts, criteria_put
+from lem.app.criteria import (
+    answer_yes,
+    approve,
+    approve_alone,
+    change,
+    grilled,
+    typed,
+    where,
+)
 from lem.app.decisions.writing import updated
 from lem.kernel import clock
+from lem.model.asks import code_grilled
 from lem.model.asks import waits as ask_waits
-from lem.model.criteria import answered, digest, waits
+from lem.model.criteria import answered, digest, grill_lines, waits
 from lem.model.criteria.read import sheet_of
 from lem.records.approvals import PersonaRead
 from lem.records.criteria import Criteria
-from lem.records.grilling import Grill, Grilling
+from lem.records.grilling import Grill, Grilling, Obstacle
 from lem.records.task import Shape
 from lem.store import places
 from unit.asks.world import SESSION
@@ -42,6 +53,8 @@ if TYPE_CHECKING:
 NIGHT = date(2026, 12, 2)
 # A request somebody else wrote, on the fast track.
 THEIRS = Shape(type="docs", why="a word", track="small", someone_else=True)
+# The owner's own request on the fast track, which moves to the standard track.
+FAST = Shape(type="feat", why="a column", track="small")
 PLANNED = world.FULL.replace("row.\n", "row.\n" + world.TESTED)
 OTHER_WORDS = world.FULL.replace("1042", "1043")
 
@@ -218,6 +231,83 @@ def second_approval(checkout: Path) -> tuple[object, ...]:
     return made.number, made.replaces, task.hold, wait.ended_by if wait else None
 
 
+def grilling_of(text: str) -> Grilling:
+    """The grilling of the criteria `text` by the marks its start takes (`marks_of`): one agent
+    that ended with one obstacle."""
+    sheet = sheet_of(text, "criteria.md")
+    mark, load = grilled.marks_of(sheet)
+    obstacle = Obstacle(
+        criteria=(1,), place="export/rows.py:40", means="no note column"
+    )
+    seat = Grill(
+        number=1,
+        name="reader",
+        seat="codex/gpt",
+        agent="codex",
+        started=world.EARLY,
+        ended=world.EARLY,
+        obstacles=(obstacle,),
+    )
+    count = len(sheet.criteria)
+    return Grilling(
+        started=world.EARLY, digest=mark, load=load, criteria=count, grills=(seat,)
+    )
+
+
+def grilled_with(record: Record, text: str) -> Record:
+    """The record with the grilling of the criteria `text`."""
+    criteria = replace(record.task.criteria, grilling=grilling_of(text))
+    return replace(record, task=replace(record.task, criteria=criteria))
+
+
+def moved(record: Record) -> Record:
+    """The record of the fast track moved to the standard track, its criteria waiting under
+    the interview."""
+    shape = replace(FAST, track="full")
+    task = replace(record.task, shape=shape, hold=world.INTERVIEW)
+    return replace(record, task=task)
+
+
+def told_now(checkout: Path) -> tuple[bool, str | None]:
+    """Whether `lem criteria grilled` calls the obstacles those of the criteria before the
+    change, and why the page's code check is no check of the text, None when it is one."""
+    here = where.here_of(checkout, world.SLUG)
+    told = grilled.grilled(checkout, world.SLUG)
+    page = criteria_parts.grilled_of(here, here.read().task)
+    return grill_lines.BEFORE in told.checks, page.none
+
+
+def grilled_after_a_move(checkout: Path) -> tuple[object, ...]:
+    """Lem's approval of the fast track's criterion, a move to the standard track, the grilling
+    of its full criteria and load while they wait, then his approval of that text."""
+    world.task(checkout, shape=FAST)
+    world.sheet(checkout, world.SMALL)
+    approving(checkout, "lem")()
+    state = checkout / places.STATE
+    updated(state, world.SLUG, moved)
+    text = world.FULL + world.LOAD
+    path = world.sheet(checkout, text)
+    updated(state, world.SLUG, partial(grilled_with, text=text))
+    waiting = told_now(checkout)
+    approving(checkout, "owner", path)()
+    return *waiting, *told_now(checkout)
+
+
+def grilled_then_a_new_wait(checkout: Path, now: str) -> tuple[object, ...]:
+    """His approval of the grilled criteria, a new wait for his yes, then `now` in
+    `criteria.md`: the same text with another load, or one more word of his."""
+    world.task(checkout, hold=world.WAITS)
+    text = world.FULL + world.LOAD
+    path = world.sheet(checkout, text)
+    state = checkout / places.STATE
+    updated(state, world.SLUG, partial(grilled_with, text=text))
+    approving(checkout, "owner", path)()
+    updated(state, world.SLUG, asked_again)
+    unchanged = told_now(checkout)
+    world.sheet(checkout, now)
+    return *unchanged, *told_now(checkout)
+
+
 CASES = [
     pytest.param(
         page_yes_to_changed_bytes,
@@ -291,6 +381,27 @@ CASES = [
         id="C098-clear-read-of-the-current-text",
     ),
     pytest.param(second_approval, (2, 1, None, 2), id="C100-second-approval"),
+    pytest.param(
+        grilled_after_a_move,
+        (False, None, False, None),
+        id="grilled-after-a-move-to-the-standard-track",
+    ),
+    pytest.param(
+        partial(
+            grilled_then_a_new_wait,
+            now=world.FULL + world.LOAD.replace("2,000", "3,000"),
+        ),
+        (False, None, True, code_grilled.CHANGED),
+        id="grilled-then-another-load-in-a-new-wait",
+    ),
+    pytest.param(
+        partial(
+            grilled_then_a_new_wait,
+            now=world.FULL.replace("in its row", "in its own row") + world.LOAD,
+        ),
+        (False, None, True, code_grilled.CHANGED),
+        id="grilled-then-one-more-word-in-a-new-wait",
+    ),
 ]
 
 

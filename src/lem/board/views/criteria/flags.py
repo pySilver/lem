@@ -1,5 +1,5 @@
 """The exceptions in view on the overview of the tab Criteria and decisions (`glance.py`): the
-breaker that waits for the owner, each change of an approved criterion he did not take over, and
+breaker that waits for the owner, each change of a criterion that green counts, and
 each important decision (`says.py`, `importance`) with its reason in a few words, as `Decision
 N: makes the pull request not green`. A breaker and a decision carry a link that opens their row
 (`breaker-N`, `dec-N`) through `tools/board-kit/controllers/panel.js`, which opens only the
@@ -15,7 +15,7 @@ from lem.board.views.criteria import says
 from lem.board.views.criteria.approved import HOW
 from lem.board.views.criteria.breakers import standing
 from lem.board.views.criteria.terms import BY_WHOM, stop_words
-from lem.model.decisions.changes import changes_of
+from lem.model.landing import green
 from lem.records.decisions import Breaker, Taken
 from lem.records.holds import BreakerHold
 
@@ -83,16 +83,13 @@ def breaker_flags(world: World, seen: Seen) -> tuple[Flag, ...]:
 
 
 def change_flags(seen: Seen) -> tuple[Flag, ...]:
-    """Each change of an approved criterion that the owner did not take over: the pull request
-    is not green for it."""
-    history = changes_of(seen.record.task).history
-    return tuple(
-        change_flag(past.change) for past in history if past.taken_over_by is None
-    )
+    """Each change of a criterion that the pull request is not green for, by green's own rule
+    (`green.counted`)."""
+    return tuple(change_flag(change) for change in green.counted(seen.record))
 
 
 def change_flag(change: CriterionChanged) -> Flag:
-    """A change he did not take over: `Criterion 7 changed during the build, by the agent`."""
+    """A change green counts: `Criterion 7 changed during the build, by the agent`."""
     how, who = HOW[change.how], whom(change)
     said = f"Criterion {change.criterion} {how} during the build, {who}"
     return Flag(said=f"{said}: the pull request is not green for it", look=YOU)

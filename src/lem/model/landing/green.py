@@ -109,17 +109,17 @@ def changed_words(record: Record, change: CriterionChanged) -> str:
     return text
 
 
-def changed(record: Record) -> tuple[green_reason.Reason, ...]:
-    """The reasons of the criteria: each change of the build that no later approval of the
-    owner's took over, that his help on a breaker did not make or did make with no Yes or No
-    of his on record (`change_answer.unconfirmed`), and that his No did not record back (a
-    change and its change back are no change), what it did and why."""
-    changes = tuple(
+def counted(record: Record) -> tuple[CriterionChanged, ...]:
+    """Each change of the build that keeps the request from green: no later approval of the
+    owner's took it over, his help on a breaker did not make it or did with no Yes or No of his
+    on record (`change_answer.unconfirmed`), and his No did not record it back (a change and its
+    change back are no change). The board's overview of the criteria reads the same set."""
+    changes = (
         one for one in record.task.decisions if isinstance(one, CriterionChanged)
     )
     backs = change_answer.backs_of(record.task)
     undone = set(backs) | {back.id for back in backs.values()}
-    left = (
+    return tuple(
         change
         for change in changes
         if change.id not in undone
@@ -129,6 +129,11 @@ def changed(record: Record) -> tuple[green_reason.Reason, ...]:
             or not green_words.owners_change(record, change)
         )
     )
+
+
+def changed(record: Record) -> tuple[green_reason.Reason, ...]:
+    """The reasons of the criteria: each change `counted` gives, what it did and why."""
+    left = counted(record)
     return tuple(
         green_reason.made(
             "criterion-changed",
