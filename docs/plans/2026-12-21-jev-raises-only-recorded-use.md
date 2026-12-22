@@ -127,3 +127,5 @@ After task 2, the lead starts one fresh merge agent for each of the two rows of 
 ## The bar
 
 - tests/unit/landing/test_repair_lists.py: 1 test removed, its two messages are the rows prose-with-no-block and bare-subject of test_a_message_gives_each_block_of_rule_c_in_its_order now, so no check is lost; it frees the slot of the new test
+
+Status: built in 05fe18e72 (tests first), b6db08eb0 (task 1), f4035b8dc (task 2), 800b5f2fc (the table of the repair blocks), faf359545 and cf559917b (task 3). The two merge reads flagged the missing entry and the owner's `worth: no`. Decisions 11 to 13 came after the criteria: the carried merge review, where the merge agent looks for an earlier decision, and the strict form of the line.
