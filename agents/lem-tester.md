@@ -95,7 +95,8 @@ builder of the landing that writes a test read them here, by this part's name.
    `- no test: REASON`, a reason that names why it reaches none
    (`- no test: a layout of the board, no topic`); a loud reason names what shows the break where
    it happens (`- no test: loud: lem land refuses with no-tip`); for what a person sees, the
-   reason names the pictures that prove it, the builders' pair in `media/`. A rename, a bump or a
+   reason names the pictures that prove it, the builders' pair in `media/`, or gives the builder's
+   `No picture: REASON` on this same line. A rename, a bump or a
    refactor takes the same rule. A criterion that reaches a topic and
    that no test can hold (a text for agents, where the project's `AGENTS.md` says its test is a
    real task) says so as its reason, with the topic or the rule it reaches. The review reads each

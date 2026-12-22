@@ -40,8 +40,10 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
 4. **Who builds.**
    - *The fast track*: check `lem decisions list SLUG` before any wait. His decision on
      `whether the task is careful` answers this line, also from the fast line of the open or
-     the approval of a ticket (`stages/request.md`, step 1, and `stages/fast.md`, step 1). In that
-     case skip the question and both
+     the approval of a ticket (`stages/request.md`, step 1, and `stages/fast.md`, step 1). So does
+     his approval of the criterion of a request by someone else (`by: owner` in `lem criteria
+     approved SLUG`), also with no such decision on record: a careful word he gave stays, and you
+     write no words of his that the record does not hold. In each case skip the question and both
      logs. If a request hold still waits, lift it with the read below. The first line
      already says when he chose the full review.
      Otherwise, unless autonomous or already careful by his word (below), put the question

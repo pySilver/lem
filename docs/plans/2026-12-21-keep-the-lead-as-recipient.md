@@ -24,7 +24,7 @@ Size: full, because the rule of the reply's recipient changes in the hook, in th
 6. A small task gets no new step, approval, wait or agent: the fast track of a one-line fix runs as it runs today.
    - no test: the change adds no step, approval, wait or agent to any task, and no topic of the settings is in reach of a step that does not exist
 7. One real agterm re-run of the launch line on a throwaway task, with a helper run in its pane first, sends the owner's reply to the re-run session, as live-check.md in the task directory, outside the tracked repository, shows, and the pull request names that check.
-   - no test: its proof is live-check.md in the task directory, a check on a real agterm pane; agterm refused the re-run of the launch line, so the criterion is reported as not met (decision 20), and the owner's repair at the merge keeps it so: no live retry, no Live sessions mode, no change of any setting
+   - no test: criterion 7 remains unverified (decision 20). As `live-check.md` records, agterm refused to run the launch line again without Live sessions. Both readers named the same session after `/clear` and `/compact`. The check sent no real Inbox reply.
 8. The backlog item docs/backlog/an-agent-started-in-the-task-s-pane-with-no-child-mark-becomes-the-session-the-owner-s-reply-reaches.md is deleted, and evidence.md in the task directory, outside the tracked repository, names what the helper lines of lem-subagents-keep-cache-an-hour were and what the two Codex lines of reach-the-task-session at 07:47 and 09:19 on 2026-12-21 were.
    - no test: a deleted backlog item and a file of evidence in the task directory, no code
 
@@ -160,3 +160,5 @@ The design choices of the talk climbed the ladder after it (`stages/plan.md`, st
 - Question 4, the here open: decision 14, by the gate (checkable by criteria 2 and 3): the same id, a `clear`, or a `resume` of an id that was the recipient earlier in the open; never a `startup` of another id. At 7e72b5c4c it also read "never a child"; the maintainer note removed that check, which no case needs.
 - Question 6, the hide: decision 15, unsettled: the gate held, the personas split, the dialectic found a break in the other option as written (the hook's parent is a shell of `hooks/run`), and the experts split; the kept decision stands.
 - Question 7, the lead's line: decision 12, by the gate (checkable by the plan's rule): `lead_line` takes the line `reached` names for the carrier open.
+
+Status: PR #506 landed in `108d5b63a`. Commit `e37e8be1a` clarified criterion 4. The maintainers closed the report on criterion 7 without a retry or a change to agterm settings.

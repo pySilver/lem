@@ -55,7 +55,7 @@ flowchart TD
 
 **Jev raises a defect under the bar only when the last line of its run is `Real use: RECORD#ENTRY`, with a record and an entry.** Lem checks the form alone; a reader checks the record.
 
-**A defect that another finding of the same run calls over the bar needs neither.** The two findings share one planned path, and the review's own over call keeps its `worth: later` item, whatever Jev says (decision 15). The merge brief does not say that Jev raised such an item.
+**A defect that another finding of the same run calls over the bar needs neither.** The two findings share one planned path, and the review's own over call keeps its `worth: later` item, whatever Jev says (decision 15). The merge brief does not say that Jev raised such an item, unless the item also has a whole citation and a score of 0.7 or more: then Jev qualifies it independently, and the brief keeps the citation.
 
 The search: "over the bar", "Jev reads", "worth: later" and `OVER_AT` in `src`, `skills`, `agents`, `docs` and `REVIEW.md`; one layer up, the callers of `filing_jev.raised` and `filing_jev.over`; one layer down, the readers of `Filed.jev`.
 

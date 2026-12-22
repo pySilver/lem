@@ -81,8 +81,11 @@ Take his words in this order, in any session:
    the talk is about as the guess (`stages/correct.md`, "Which task"). Nothing runs before his
    answer, and his answer settles it.
 
-A helper's name at the start of a line does not make the line its call: `/lem root-cause analysis
+A helper's name at the start of a line does not make the line its call. When the name is a part of
+the thing the line speaks of, the line is an ask and opens a task: `/lem root-cause analysis
 of the logs is slow`, `/lem panel layout breaks on a phone` and `/lem ask the payment provider for
-a sandbox key` are asks, and each opens a task. When you cannot tell a helper from an ask, or one
+a sandbox key`. Else the guide's three forms are calls: `/lem panel` with nothing but a file's path
+after it, `/lem root-cause` with a defect after it (`/lem root-cause the export loses its last
+row`), and `/lem ask-expert`, alone or with a question. When you cannot tell a helper from an ask, or one
 helper from another, the one question is "Do you want an interview about this first, before I open
 a task? (y/n)". Each such question stays in the terminal. Never a page for this.

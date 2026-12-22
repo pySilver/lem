@@ -192,8 +192,8 @@ case in your normal test run. Keep the case blocked until you get its result.
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
   line, and it is where he corrects your read. The owner's hold with the line `the criteria wait for
-  the owner: a small change that someone else asked for`: the fast track's wait for his yes to its
-  one criterion ("The fast track" of `SKILL_DIR/stages/fast.md`, step 1), never the interview. With
+  the owner` and no more, on a task whose shape's `then` is `fast`: the fast track's wait for his
+  yes to its one criterion ("The fast track" of `SKILL_DIR/stages/fast.md`, step 1), never the interview. With
   his approval on record (`by: owner` in `lem criteria approved SLUG`, from a session before you),
   take `SKILL_DIR/stages/start.md`, which starts its one builder;
   otherwise show him the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
