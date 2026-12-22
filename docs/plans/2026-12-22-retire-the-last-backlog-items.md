@@ -39,7 +39,7 @@ The evidence of the commits on `docs/close-last-backlog-item`, which the squash 
 - **A line that opens with a helper's name is a call only in the guide's three forms, and in doubt one question names both readings.** Search: "root-cause", "lem panel" and "ask-expert" in `skills`, `docs` and `README.md`; "interview about this first" in `skills`, `docs` and `src`. Place, of task 1: `skills/lem/commands.md`, the last paragraph of "When his words could mean two things"; `docs/index.md` already shows the three forms.
 - **The reason for a missing picture stands on the criterion's `- no test:` line.** Search: "No picture", "no picture", "pictures that prove it" and "- no test:" in `skills`, `agents` and `REVIEW.md`. Places, of task 1: `agents/lem-tester.md` rule 2, `skills/lem/stages/build.md` "The report".
   - Writers that take the line from rule 2 of the tester's file, so they need no edit: `skills/lem/prompts/small.md` steps 3 and 8 (the fast track's builder), `skills/lem/prompts/landing-check.md`, `skills/lem/stages/build-repair.md`. `small.md` step 9 and `skills/lem/stages/fast.md` step 3 keep the same reason in the reply and the report.
-  - Writers that put a line in the place of a test out of reach, with no edit: `skills/lem/prompts/landing-findings.md` step 2 and the brief of it in `skills/lem/stages/land.md` step 5. The line they write is the `- no test: REASON` of the same rule 2, which holds its form in one place, and a review before it already asks for a missing pair of pictures as a should (`skills/lem/prompts/review.md` step 1).
+  - Writers that put a line in the place of a test out of reach, with no edit: `skills/lem/prompts/landing-findings.md` step 2 and the brief of it in `skills/lem/stages/land.md` step 5. The line they write is the `- no test: REASON` of the same rule 2, which holds its form in one place (`agents/lem-builder.md` rule 3).
   - The reader, with no edit: `skills/lem/prompts/review.md` step 7, which makes missing pictures with no `No picture: REASON` in the criterion's line a must-fix; `skills/lem/prompts/feature-review.md` takes a part's own review.
 
 ## Tasks
@@ -50,6 +50,24 @@ The evidence of the commits on `docs/close-last-backlog-item`, which the squash 
    3. `skills/lem/commands.md`, for criterion 3: when Lem cannot tell a helper's call from an ask, or one helper from another, its one question names the two readings, Lem's guess first, with one word to answer for each: for `/lem panel export` beside a file named `export`, "Read the file export with the personas, or open a task about it? (panel/task)". The question on an interview stays for a line that could want an interview.
 
    Run the tests that read these texts, through the fence: `lem fence -- .venv/bin/python -I -B tests --level unit tests/unit/texts/test_word_counts.py tests/unit/guides/test_plugin_shape.py`; the landing runs the whole level. Check two things and report them: Lem reads a repository with no `docs/backlog/` folder as an empty backlog, and no tracked file still points at a removed item. Serves criteria 1 to 4. Files: the four of `docs/backlog/`, `docs/plans/2026-12-21-jev-raises-only-recorded-use.md`, `docs/plans/2026-12-21-keep-the-lead-as-recipient.md`, `skills/lem/commands.md`, `skills/lem/prompts/session.md`, `skills/lem/stages/build.md`, `skills/lem/stages/fast.md`, `skills/lem/stages/start.md`, `agents/lem-tester.md`.
+
+## Plan talk
+
+Argued on 2026-12-22 in six turns. Reviewer: Codex, GPT 6.3 Astra, high. Defender: Claude Code, Opus 5.6, high. Two families.
+
+Both paragraphs of the reviewer's say-back agreed with the criteria and the code, so there was no question 1.
+
+2. **Does a Yes in the Inbox answer the fast line?** Open, to the ladder. The moved question shows only "Approve the criteria of SLUG?", Yes and No (`src/lem/model/asks/criteria_page.py:question_block`), and 4 of the 11 recorded owner approvals of somebody else's fast criterion came from there (task records, 2026-12-22); `peer-journeys-pass-again` is one. Position A: the Yes alone answers it, as criterion 2 and `src/lem/model/task/first_steps.py:waits_for_him` say; his careful word counts until the merge. Position B: the question also says that Lem reads the change as the fast track, not careful, and that he types "careful" in the task's session for the full review, one line in `src/lem/app/asks/criteria_draft.py:page_of`. A note "careful" in the Inbox proves no careful choice (`src/lem/app/owner/asked_reply.py:Choice.picked`).
+3. **What takes a session that starts after the approval to the start stage?** A design choice, to the ladder. The first repair, task 1.2, covers that session, but its words also match a task on its way to the standard track whose session died before the new read (`skills/lem/prompts/small.md` step 5, `skills/lem/stages/correct.md`, "His word for the standard track"): a builder would start again. Position A: the words as they stand. Position B: the same words with that limit, which criterion 2 has too: "while the task stays on the fast track".
+4. **Who performs the merge?** Settled: nobody. The change comes in as one commit of its difference (`agents/lem-builder.md` rule 5, `skills/lem/prompts/lead.md` step 4); settled by the two, not checked by the review.
+5. **What puts each item's reason into the pull request?** Settled: decisions 5 to 8 of the record (`src/lem/app/landing/pr_decisions.py:taken_for`); settled by the two, not checked by the review.
+6. **Does the one question tell a helper from a task?** Settled: it names both readings (`skills/lem/commands.md`, "When his words could mean two things", step 3); settled by the two, not checked by the review.
+7. **Which writers and readers hold the picture's reason?** Settled: the places are listed, and none needs an edit, since each line comes from rule 2 of `agents/lem-tester.md`. The words that a review "already asks" for the pictures were wrong (`skills/lem/prompts/review.md` step 1 says "may ask") and are out of the plan; settled by the two, not checked by the review.
+8. **Which permitted run gives the text results?** Settled: two test files through the fence (`agents/lem-builder.md` rule 4, `AGENTS.md`, "Checks"); settled by the two, not checked by the review.
+
+Mechanisms added: none. Raised, not argued: none. Refused as unpriced: none.
+
+What changed: decision 1 and task 1 (question 4), decision 2 (5), task 1.2 and the first rule's places (3), task 1.3 and the second rule (6), the third rule's places (7), the test run of task 1 (8).
 
 ## Decisions
 
