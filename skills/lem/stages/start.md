@@ -95,6 +95,10 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
      it.`, and as it starts, `lem task span SLUG small start`. Its reply wakes this session
      ("The fast track" of
      `stages/fast.md`, step 3).
+
+   On the standard track, when `brief.md` still names `prompts/small.md`, a session ended between
+   the read for the standard track and the lead's brief: write the lead's brief
+   (`stages/lead-brief.md`) over it first.
    - *After his yes to an interview's criteria, in the shape's session*: hand the task to a fresh
      lead, as `prompts/session.md` says under "A change of phase". Only an interview's session
      hands over here.
