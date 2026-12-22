@@ -19,6 +19,7 @@ are a contract case (`tests/contract/test_commit_bodies.py`).
 
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import frame, pr_folds, pr_text, propose_seen
@@ -34,8 +35,6 @@ from unit.landing.worlds import MOMENT
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from unit.landing.test_early_work_of_its_run import Shop
 
@@ -112,32 +111,47 @@ def places(block: repair_list.Repair) -> list[tuple[str, str]]:
 # ---- criterion 2: the blocks of one message ----
 
 
-def test_a_message_gives_each_block_of_rule_c_in_its_order() -> None:
-    [one] = repair_list.blocks(ONE_RULE)
-    assert (one.of, one.rule, one.search, one.in_form) == (
-        "review 1",
-        RULE,
-        SEARCH,
-        True,
-    )
-    assert places(one) == [(CODEX, "fixed"), (CLAUDE, "fixed")]
-    # two must-fixes of two rules: two blocks, in the message's order
-    first, second = repair_list.blocks(TWO_RULES)
-    assert (first.of, first.rule, places(first)) == (
-        "review 2",
-        RULE,
-        [(CODEX, "fixed")],
-    )
-    assert (second.of, second.rule, second.search) == (
-        "the owner's repair at the merge",
-        OTHER_RULE,
-        OTHER_SEARCH,
-    )
-    assert places(second) == [(QUEUED, "keeps it")]
-    # a message with no block gives none
-    prose = "fix: the login\n\nThe rule: one session, one first start.\n"
-    assert repair_list.blocks(prose) == ()
-    assert repair_list.blocks("fix: the login") == ()
+@pytest.mark.parametrize(
+    ("message", "wanted"),
+    [
+        pytest.param(
+            ONE_RULE,
+            [("review 1", RULE, SEARCH, True, [(CODEX, "fixed"), (CLAUDE, "fixed")])],
+            id="one-rule",
+        ),
+        pytest.param(
+            TWO_RULES,
+            [
+                ("review 2", RULE, SEARCH, True, [(CODEX, "fixed")]),
+                (
+                    "the owner's repair at the merge",
+                    OTHER_RULE,
+                    OTHER_SEARCH,
+                    True,
+                    [(QUEUED, "keeps it")],
+                ),
+            ],
+            id="two-rules",
+        ),
+        pytest.param(
+            "fix: the login\n\nThe rule: one session, one first start.\n",
+            [],
+            id="prose-with-no-block",
+        ),
+        pytest.param(
+            "fix: the login",
+            [],
+            id="bare-subject",
+        ),
+    ],
+)
+def test_a_message_gives_each_block_of_rule_c_in_its_order(
+    message: str, wanted: list[tuple[str, str, str, bool, list[tuple[str, str]]]]
+) -> None:
+    found = repair_list.blocks(message)
+    assert [
+        (one.of, one.rule, one.search, one.in_form, places(one)) for one in found
+    ] == wanted
 
 
 def test_a_block_out_of_the_form_keeps_its_text_and_is_never_left_out() -> None:
