@@ -71,10 +71,11 @@ def fast(line: Line, named: str | None) -> Words:
 
 
 def waits_for_him(line: Line) -> str | None:
-    """Give the fast track's first line until the owner answers. His approval of another person's
-    criterion answers it too (`stages/fast.md`). A task queued by his order says what it waits
-    for instead.
-    """
+    """Give what waits for the owner on the fast track. His approval of another person's
+    criterion clears its hold, and this says that nothing waits, also when the fast line is
+    still to ask: `stages/start.md`, step 4, writes the hold of that line only later, and
+    under it the task has no first line (`first_line.line_of`). A task queued by his order
+    says what it waits for instead."""
     task = line.task
     approvals = task.criteria.approvals
     his = bool(approvals) and approvals[-1].by == "owner"

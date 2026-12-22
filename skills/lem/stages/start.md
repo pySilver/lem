@@ -38,12 +38,16 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
    task that came from a ticket, the tracker then marks the ticket as started (its "start"),
    unless the ticket is there already.
 4. **Who builds.**
-   - *The fast track*: check `lem decisions list SLUG` before any wait. His decision on
+   - *The fast track*: check `lem decisions list SLUG` before any wait. With `standard track` as
+     his newest decision on `the track`, ask nothing, start no builder, and take "His word for the
+     standard track" of `stages/correct.md` from its read and the lead's brief on. His decision on
      `whether the task is careful` answers this line, also from the fast line of the open or
-     the approval of a ticket (`stages/request.md`, step 1, and `stages/fast.md`, step 1). In that
-     case skip the question and both
-     logs. If a request hold still waits, lift it with the read below. The first line
-     already says when he chose the full review.
+     the approval of a ticket (`stages/request.md`, step 1, and `stages/fast.md`, step 1, which logs
+     it before the approval). His approval alone (`by: owner` in `lem criteria approved SLUG`, with
+     no such decision on record) does not: he said Yes where the question showed neither the track
+     nor careful, as in his Inbox. Ask him this line then, never the approval again. With his
+     decision on record skip the question and both logs. If a request hold still waits, lift it with
+     the read below. The first line already says when he chose the full review.
      Otherwise, unless autonomous or already careful by his word (below), put the question
      on record with the type and reason from `lem task show SLUG`:
 
@@ -91,6 +95,10 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
      it.`, and as it starts, `lem task span SLUG small start`. Its reply wakes this session
      ("The fast track" of
      `stages/fast.md`, step 3).
+
+   On the standard track, when `brief.md` still names `prompts/small.md`, a session ended between
+   the read for the standard track and the lead's brief: write the lead's brief
+   (`stages/lead-brief.md`) over it first.
    - *After his yes to an interview's criteria, in the shape's session*: hand the task to a fresh
      lead, as `prompts/session.md` says under "A change of phase". Only an interview's session
      hands over here.

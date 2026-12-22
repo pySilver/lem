@@ -250,7 +250,9 @@ relative to the repository's root, never a path inside the worktree.
   ...`, or `- no test: REASON` for a criterion that rule 2 of "The rules of a test" gives no
   test). A criterion that no tester's report names (a plan whose only task is the
   documentation task starts no tester) gets its line from you by the same rule, and that line is
-  always `- no test: REASON`. For a fix's test, log `lem decisions log SLUG --by lead --what "the
+  always `- no test: REASON`. The `- no test:` line of a criterion about what a person sees that has no
+  pictures carries the `No picture: REASON` of the report too, where the review looks for it. For a fix's
+  test, log `lem decisions log SLUG --by lead --what "the
   fix's test" --chose "a silent break of TOPIC" --why "WHAT SHOWED NO ERROR"` (or of the
   compatibility rule), from the tester's report, which the pull request lists. Commit that, and
   run `lem criteria record SLUG`, then `lem criteria red SLUG`. It may first wait for a place
