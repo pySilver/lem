@@ -1,20 +1,25 @@
 """Green: the cases the green table (`green/test_green.py`) does not hold: the words of a reason
 in today's pull request (`main:tests/unit/test_land_text.py`), the experts by `branch.one_lab`
-through the proposal, and the careful call that makes a fast task a person's to read."""
+through the proposal, the owner's approval of a proposal of Lem 0.4.8, and the careful call that
+makes a fast task a person's to read."""
 
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
+from lem.board.views import reasons
 from lem.model.landing import (
-    careful,
     green,
+    merge_approval,
+    merge_approval_keys,
     propose,
     propose_careful,
 )
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.decisions import Answered
+from lem.records.landing.propose import Proposed, Standing
 from lem.records.task import Shape
 from lem.records.work import Plan
 from unit.landing.proposals import (
@@ -27,7 +32,7 @@ from unit.landing.proposals import (
     taken,
     with_landing,
 )
-from unit.landing.worlds import REVIEWED, RULES, world
+from unit.landing.worlds import MOMENT, REVIEWED, RULES, world
 
 if TYPE_CHECKING:
     from lem.model.decisions.experts import OneLab
@@ -122,7 +127,6 @@ def test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not(
         assert found[0].endswith("which no two model families settled")
 
 
-ALONE = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",))
 OWNER = world(rules=replace(RULES, one_lab="owner"))
 
 
@@ -147,6 +151,42 @@ OLD_CASES = {
         "1937b4547a93a78a442a5d7955162abc892388d51306faec34212f63778f2905",
     ),
 }
+
+
+@pytest.mark.parametrize("case", OLD_CASES)
+def test_his_approval_of_a_0_4_8_proposal_stands_while_the_board_counts_the_answers(
+    case: str,
+) -> None:
+    advisers, line, digest = OLD_CASES[case]
+    alone = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=advisers)
+    # a proposal as Lem 0.4.8 writes it: no one_lab and no reason_keys
+    written = msgspec.json.encode(
+        {
+            "tip": "1" * 40,
+            "base": "b" * 40,
+            "contract": "b441b9b17e84",
+            "green": False,
+            "reasons": [line],
+            "who_acts": "owner",
+            "at": "2026-11-25T10:00:00Z",
+        }
+    )
+    old = msgspec.json.decode(written, type=Proposed)
+    approved = Standing(tip=old.tip, reasons_digest=digest, by_act="board", at=MOMENT)
+    kept = with_landing(full(decisions=(alone,)), proposed=old, standing=approved)
+    asked = replace(alone, what="Which")
+    other = replace(kept, task=replace(kept.task, decisions=(asked,)))
+    for now in (None, world(), OWNER):
+        assert merge_approval.stands(kept, now).standing == approved
+        assert merge_approval.stands(other, now).why == merge_approval_keys.WORDS
+    # the approval goes to a new proposal of the same change
+    assert kept.landing is not None
+    made = propose.made(kept, OWNER, ())
+    assert merge_approval.moved(kept.landing, made, carried=True) == approved
+    shown = reasons.reasons(kept, "reasons", None, "/mac/lem")
+    assert shown is not None
+    [row] = shown.rows
+    assert "by one expert" in row.detail[0]
 
 
 def test_one_removed_after_a_pick_and_one_added_by_the_lead() -> None:
@@ -235,23 +275,3 @@ def test_the_careful_call_names_the_shape_the_plan_the_settings_and_the_review()
     )
     broken = Facts(changed=(".lem/settings.toml",), settings=Settings(after="[x\n"))
     assert "does not read as TOML" in propose_careful.why(full(), broken)[0]
-
-
-def test_a_shape_is_optional_when_the_settings_make_the_change_careful() -> None:
-    record = full()
-    no_shape = replace(record, task=replace(record.task, shape=None))
-    malformed = careful.Seen(touched=True, base="", tip="[branch")
-    local = careful.Seen(touched=True, base=None, tip="")
-    assert careful.reasons(
-        no_shape, careful.Edits(settings=malformed, local=local)
-    ) == (
-        (
-            "the change leaves .lem/settings.toml in a form that does not read as TOML, so "
-            "what it says is careful cannot be told"
-        ),
-        (
-            "the change adds .lem/settings.local.toml, one machine's own settings, which git "
-            "does not track: tracked, that machine's seats, naps and days the state keeps "
-            "become every machine's"
-        ),
-    )

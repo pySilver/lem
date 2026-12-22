@@ -107,3 +107,7 @@ The reviewer: Codex, GPT 6.3 Astra at high effort. The defender: Claude Code, Op
 
 - The merge agent's reading of the new words in a real review: the installed Lem writes the merge brief of this pull request, with the old words. Task 2's proof shows the facts that the worktree's code makes; the first merge after an update shows a real one.
 - Records of this Mac with no saved answers: criterion 1's decision 6 stands for them.
+
+## The bar
+
+- tests/unit/landing/test_green.py: 1 test removed, `test_a_shape_is_optional_when_the_settings_make_the_change_careful` compared two whole sentences. Its rule, that an edit of the settings is careful with no shape too, is now the row `c008-settings-no-shape` of `tests/unit/landing/green/test_green.py`. The two reasons are held by `test_every_edit_of_lem_s_own_settings_is_careful_by_this_code` and `test_a_commit_of_one_machine_s_own_settings_is_careful_and_says_how` of `tests/unit/landing/test_review.py`.

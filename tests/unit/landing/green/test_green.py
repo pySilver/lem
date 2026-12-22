@@ -284,6 +284,10 @@ CASES = [
     pytest.param(
         Case(small(), (("fast", None),), edits=SETTINGS), id="c008-settings-fast"
     ),
+    pytest.param(
+        Case(small(shape=None), (("fast", None),), edits=SETTINGS),
+        id="c008-settings-no-shape",
+    ),
     pytest.param(Case(full(), (), edits=SETTINGS), id="c008-settings-standard"),
     # C024: a changed criterion, and what clears it.
     pytest.param(
