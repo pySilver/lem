@@ -87,5 +87,6 @@ of the logs is slow`, `/lem panel layout breaks on a phone` and `/lem ask the pa
 a sandbox key`. Else the guide's three forms are calls: `/lem panel` with nothing but a file's path
 after it, `/lem root-cause` with a defect after it (`/lem root-cause the export loses its last
 row`), and `/lem ask-expert`, alone or with a question. When you cannot tell a helper from an ask, or one
-helper from another, the one question is "Do you want an interview about this first, before I open
-a task? (y/n)". Each such question stays in the terminal. Never a page for this.
+helper from another, the one question names the two readings, your guess first: "Look for that cause
+now, or open a task for it? (cause/task)". Each such question stays in the terminal.
+Never a page for this.
