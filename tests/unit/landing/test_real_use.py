@@ -5,15 +5,18 @@ Each row ends the run of one defect with no citation, or with a part of one. Two
 defect word for word, and name an open item that is gone, the second one as another task's item
 too, so each of its places has to be seen. Beside it are one defect with a whole citation, whose
 two sightings share its one item, one that Jev reads under the bar, and one with no citation that
-the second round calls over the bar, which keeps its item. The scores are fixed, and nothing is
-sent."""
+the second round calls over the bar, which keeps its item. Another defect of the first one's title
+is over the bar and held by another open task's item at the first one's path, which gives the
+first one no item. The scores are fixed, and nothing is sent."""
 
 import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import pr_outside
 from lem.model.landing import alike, filing, filing_jev, filing_place, propose_jev
+from lem.model.landing.elsewhere import Elsewhere
 from lem.model.landing.filing_flags import Flags
+from lem.model.landing.items import BacklogItem
 from lem.records.landing.review import Finding, JevRead
 from unit.landing.worlds import MOMENT, PREPARED, REVIEWED, task, world
 
@@ -46,6 +49,16 @@ LOW = replace(UNCITED, id="r1.3", title="a worker has another name", open=None)
 # One defect with no citation that round 1 calls under the bar and round 2 over it.
 UNDER = replace(UNCITED, id="r1.4", title="a report leaves out a decision", open=None)
 OVER = replace(UNDER, id="r2.2", against="over", why="a decision is lost")
+# Another defect of the first one's title, over the bar, which another open task's item holds at the
+# path that the first one's item is planned at.
+OTHER = Elsewhere(
+    task="other-task",
+    entry=BacklogItem(path=GONE, title=UNCITED.title, worth="later"),
+    text="",
+)
+HELD = replace(
+    UNCITED, id="r2.5", what="A vote is counted twice.", against="over", open=OTHER.key
+)
 
 
 def key(finding: Finding) -> str:
@@ -81,11 +94,11 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
     second = replace(
         REVIEWED,
         attempt=2,
-        findings=(again, OVER, CITED_AGAIN, keyed),
-        to_file=("r2.1", "r2.2", "r2.3", "r2.4"),
+        findings=(again, OVER, CITED_AGAIN, keyed, HELD),
+        to_file=("r2.1", "r2.2", "r2.3", "r2.4", "r2.5"),
     )
     record = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
-    shelf = filing_place.Shelf(folder="docs/backlog")
+    shelf = filing_place.Shelf(folder="docs/backlog", elsewhere=(OTHER,))
     planned = filing.decide(record, world(), shelf, Flags())
     assert isinstance(planned, filing.Placed), planned
 
@@ -111,6 +124,8 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
             place = places[number]
             assert (place.disposition, place.worth) == ("item", "later")
         assert places[one.id].path == places[other.id].path
+    held = places[HELD.id]
+    assert (held.disposition, held.task, held.path) == ("same", OTHER.task, GONE)
     for found in (uncited, again, keyed):
         place = places[found.id]
         assert (place.disposition, place.path) == ("seen", None)

@@ -38,8 +38,8 @@ class Placed(Frozen, frozen=True, kw_only=True):
     """Each waiting defect's place, the items to write, the defects Jev is asked about first
     (a file of their own, no word of the owner's agent on them), each one's line under "Seen,
     not filed" by its finding, which a planned `worth: no` item becomes when nothing raises it
-    (`filing_jev.raised`), and the path of each item that holds a defect called over the
-    bar."""
+    (`filing_jev.raised`), and the path of each item of this branch that a defect called over
+    the bar is filed as; an open item that holds one may be another task's."""
 
     filed: tuple[Filed, ...] = ()
     writes: tuple[filing_place.Write, ...] = ()
@@ -62,7 +62,9 @@ class Placed(Frozen, frozen=True, kw_only=True):
             called_over=frozenset(
                 filed.path
                 for (_, finding), (filed, _) in pairs
-                if finding.against == "over" and filed.path
+                if finding.against == "over"
+                and filed.disposition == "item"
+                and filed.path
             ),
         )
 
