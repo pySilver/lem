@@ -296,9 +296,9 @@ last run that passed.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
      recorded ones. `lem land file SLUG` writes one item in the
      backlog folder, `worth: later`, for each one over the bar whose `open` item neither the tip
-     holds nor another open task's branch adds, and for each such one under it that the Jev model
-     reads over the bar (below), and commits them on the task's branch; it writes nothing for the
-     others, and no item with `worth: no`. The pull request's
+     holds nor another open task's branch adds, and for each such one under it that cites a real
+     use and that the Jev model reads over the bar (below), and commits them on the task's branch;
+     it writes nothing for the others, and no item with `worth: no`. The pull request's
      details name each other defect of the base on a line under "Seen, not filed" by itself, and a
      should of the change goes under "Left open" with the path of its item, and under "Seen, not
      filed" only when its item left the branch with its finding recorded as fixed or set aside
@@ -312,17 +312,21 @@ last run that passed.
      `--new rN.M` for a defect of its own, one for each defect named. With no key or no answer,
      nothing is named. Then, before its one commit, the step asks the Jev model once about each
      defect called under the bar that no open item holds, as the review wrote it: each round that
-     saw it word for word shares the one read. A defect Jev reads as over the bar gets its item,
-     `worth: later`, in that same commit. Every other one, Jev's read under the bar, no key, no
-     answer or Jev off in the settings, gets no item: it is one line under "Seen, not filed" in
-     the pull request's details, with its reason, ending with Jev's score or with why Jev was not
+     saw it word for word shares the one read. A defect gets its item, `worth: later`, in that same
+     commit only when Jev reads it as over the bar and its run ends with `Real use:
+     RECORD#ENTRY`, the record where the review saw its input: a real use can do negligible harm,
+     so the line alone files nothing. Every other one (Jev's read under the bar, no such line, no
+     key, no answer or Jev off in the settings) gets no item: it is one line under "Seen, not
+     filed" in the pull request's details, with its reason, then "not filed: no record of real
+     use cited" when only that line was missing, ending with Jev's score or with why Jev was not
      asked.
      `propose` does not ask Jev about these defects again. Those commits ask for no `checks`
      again, and the review still covers the change; an item written by hand asks for the checks,
      as any other commit does.
      `propose` refuses while a defect over the bar has no item, and while an item is gone from the
      tip with no record of why (`item-gone`). Its fix names the three ways on, and none of them is
-     a `worth: no` file. `lem land file SLUG --again` puts the item back. When a commit of the
+     a `worth: no` file. `lem land file SLUG --again` puts the item back, but a defect under the
+     bar that cites no real use becomes a line under "Seen, not filed". When a commit of the
      branch fixed its defect and a builder removed the item, `lem land file SLUG --fixed
      rN.M=COMMIT` names that commit, with no question to the owner: a commit after the tip of the
      review that found rN.M that changes a path outside the backlog folder. When the owner says

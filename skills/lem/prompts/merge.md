@@ -16,6 +16,14 @@ about whether Tuesday can take over. Call out a risk to data or an owner decisio
 A careful topic alone asks for a full review. Check that it took place.
 For each claim of a fix in this change, read the named commit. Check the disposition
 of each finding against the project's rule and the owner's decision, if he gave one.
+For an item of `jev_raised` whose `rule` cites a record, `RECORD#ENTRY`, open that entry
+(`task/SLUG` is that task's folder beside this task's, its entries in `task.json`) and check
+that it shows the item's input and a harm over the bar of `bar_file`: a real occurrence can do
+negligible harm. Search the project's rulings and the backlog folder's history, removed items
+too, for an earlier decision of the owner on the same defect. Report a missing or unrelated
+entry, no real harm, or a decision that the item goes against; one that agrees with it is no
+issue. A `rule` that cites no record is of an item raised before Lem asked for one: that alone
+is no missing entry.
 
 ## Reply
 

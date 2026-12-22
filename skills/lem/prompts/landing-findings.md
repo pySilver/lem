@@ -69,9 +69,9 @@ owner decides the whole round.
    branch. Name each in your reply by its number, with the file, the commit and what was wrong, so
    that the pull request's details list it under "Fixed on the way"; the message of each commit names it
    as rule 6 says. The rest you neither fix nor file: `lem land file` filed a `worth: later` item
-   after the review for each one the review called over the bar, and for each one it called under
-   the bar that Jev read as over it, and the pull request's details name under "Seen, not filed"
-   each one that an open item holds and each other one under the bar, with its reason. An item of
+   after the review for each one the review called over the bar, and for each one under it whose
+   run cites a real use and that Jev read as over it, and the pull request's details name under
+   "Seen, not filed" each one an open item holds and each other one, with its reason. An item of
    the backlog folder you leave as it is, but for an item your brief names: when you fix its
    finding, you remove that item, and your reply names the commit of the fix by the finding's
    number, which `lem land file SLUG --fixed rN.M=COMMIT` records. The item of a must-fix
