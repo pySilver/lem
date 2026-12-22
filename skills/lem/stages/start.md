@@ -38,7 +38,9 @@ task he resumed. The investigator of a bug or a question takes steps 1 and 2.
    task that came from a ticket, the tracker then marks the ticket as started (its "start"),
    unless the ticket is there already.
 4. **Who builds.**
-   - *The fast track*: check `lem decisions list SLUG` before any wait. His decision on
+   - *The fast track*: check `lem decisions list SLUG` before any wait. With `standard track` as
+     his newest decision on `the track`, ask nothing, start no builder, and take "His word for the
+     standard track" of `stages/correct.md` from its read and the lead's brief on. His decision on
      `whether the task is careful` answers this line, also from the fast line of the open or
      the approval of a ticket (`stages/request.md`, step 1, and `stages/fast.md`, step 1, which logs
      it before the approval). His approval alone (`by: owner` in `lem criteria approved SLUG`, with
