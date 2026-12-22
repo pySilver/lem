@@ -83,7 +83,7 @@ def reason_of(record: Record, listed: Listed) -> str | None:
     decision = decided(record, key.subject) if key.kind == "decision" else None
     if decision is None:
         return one_line(listed.text)
-    taken = green_words.taken_by(decision)
+    taken = green_words.counted_by(decision)
     return f"decision {decision.id}, taken by {taken}: {one_line(decision.chose)}"
 
 

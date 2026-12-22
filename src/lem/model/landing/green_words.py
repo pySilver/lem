@@ -1,15 +1,17 @@
 """The words green and the pull request's text share for the record's decisions: who took one,
-whether the experts settled it, whether it was the owner's and taken without him, and why a
-criterion changed (`main:land.taken_by`, `without_him`, `owners_change`, `change_why`)."""
+in the words of the approval digest (`taken_by`) and with the experts who answered counted
+(`counted_by`), whether the experts settled it, whether it was the owner's and taken without
+him, and why a criterion changed (`main:land.taken_by`, `without_him`, `owners_change`,
+`change_why`)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.decisions import experts
+from lem.model.decisions import answered, experts
 from lem.records.decisions import CriterionChanged, Taken
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from lem.records.decisions import Level
     from lem.records.record import Record
@@ -34,10 +36,19 @@ def reason(text: str) -> str:
 
 
 def taken_by(decision: Taken) -> str:
-    """Who took a decision, for a line of the pull request: one expert alone is named as
-    one."""
+    """Who took a decision, in the words of the reasons that the digest of the owner's
+    approval holds: it counts the experts named, so that an approval of an earlier release
+    stands. A line that a person reads says `counted_by`."""
     if decision.by == "experts" and len(decision.advisers) == 1:
         return "one expert"
+    return TAKEN_BY[decision.by]
+
+
+def counted_by(decision: Taken) -> str:
+    """Who took a decision, for a line that a person reads: the experts by the count of
+    those who answered (`answered.named`)."""
+    if decision.by == experts.LEVEL:
+        return answered.named(decision)
     return TAKEN_BY[decision.by]
 
 
@@ -71,15 +82,19 @@ def owners_change(record: Record, change: CriterionChanged) -> bool:
     return found is not None and found.by == "owner" and found.breaker is not None
 
 
-def change_why(record: Record, change: CriterionChanged) -> str:
-    """Why a criterion changed: the reason on record, and the decision that led to it."""
+def change_why(
+    record: Record, change: CriterionChanged, who: Callable[[Taken], str] = taken_by
+) -> str:
+    """Why a criterion changed: the reason on record, and the decision that led to it, its
+    taker as `who` names it: in the digest's words by default, `counted_by` for a line that
+    a person reads."""
     found = led(record, change)
     if found is None:
         return change.why
     if owners_change(record, change):
         how = f"the owner's help on breaker {found.breaker}, which took"
     else:
-        how = f"where {taken_by(found)} took"
+        how = f"where {who(found)} took"
     after = f"after decision {found.id} ({found.what})"
     return f'{reason(change.why)}, {after}, {how} "{found.chose}"'
 

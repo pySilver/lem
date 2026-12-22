@@ -12,7 +12,7 @@ that says the criterion did not change.
 from typing import TYPE_CHECKING
 
 from lem.model.asks import change_answer
-from lem.model.landing.green_words import change_why, reason, taken_over
+from lem.model.landing.green_words import change_why, counted_by, reason, taken_over
 from lem.records.decisions import CriterionChanged
 
 if TYPE_CHECKING:
@@ -58,7 +58,7 @@ def change_line(record: Record, change: CriterionChanged) -> str:
     """One change of a criterion: what it was and is, why, who, and the approval of his
     that took it over."""
     said, who = said_of(change), who_of(record, change)
-    why = reason(change_why(record, change))
+    why = reason(change_why(record, change, counted_by))
     return f"- criterion {change.criterion}: {said}. {why}.{who}"
 
 

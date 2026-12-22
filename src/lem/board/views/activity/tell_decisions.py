@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.board.views.activity.told import ALERT, CHECK, DONE, USER, YOU, Told
 from lem.board.views.chips import BREAKS
+from lem.board.views.criteria.terms import taker
 from lem.model.owner.picked import minutes
 from lem.records.decisions import Breaker, CriterionChanged, Taken
 
@@ -14,17 +15,6 @@ if TYPE_CHECKING:
     from lem.records.journal.task import DecisionNoted
     from lem.records.task import Task
 
-BY_WHOM = MappingProxyType(
-    {
-        "lead": "the agent",
-        "personas": "the personas",
-        "owner": "you",
-        "lem": "Lem",
-        "experts": "the experts",
-        "gate": "the question gate",
-        "dialectic": "the dialectic",
-    }
-)
 IRREVERSIBLE = MappingProxyType(
     {
         "data": "it destroys or rewrites data outside the worktree",
@@ -63,9 +53,8 @@ def taken(found: Taken) -> Told:
         note = f"“{found.words}”" if found.words else ""
         head = f"You helped on breaker {found.breaker}"
         return Told(YOU, USER, head, found.chose, note)
-    who = BY_WHOM[found.by]
     chose = f"{found.what} → {found.chose}"
-    return Told(DONE, CHECK, f"Decision {found.id}, by {who}", chose)
+    return Told(DONE, CHECK, f"Decision {found.id}, by {taker(found)}", chose)
 
 
 def breaker(found: Breaker, slug: str) -> Told:

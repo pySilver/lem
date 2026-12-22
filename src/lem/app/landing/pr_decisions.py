@@ -52,8 +52,8 @@ def breaker_line(task: Task, breaker: Breaker) -> str:
 
 def who(decision: Taken) -> str:
     """Count the experts who answered, since the seats available at the log can differ.
-    Older decisions without answers and the reasons in a standing merge's digest keep
-    the words of `green_words.taken_by`."""
+    Two answers or more are counted after these words (`pr_votes.said`). An older decision
+    without answers keeps the words of `green_words.taken_by`."""
     count = answered.count(decision)
     if count is None:
         return taken_by(decision)

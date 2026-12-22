@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.tasks import parts
 from lem.model.landing import forge_reason
-from lem.model.landing.green_words import taken_by
+from lem.model.landing.green_words import counted_by
 from lem.model.task.feature_parts import part_said
 from lem.model.task.split_word import split_decision
 from lem.records.record import Record
@@ -54,7 +54,7 @@ def not_split(task: Task, *, has_parts: bool) -> str:
             f"{lead}, and no decision on the split is on record, so nothing says why it "
             "stays one pull request."
         )
-    who = taken_by(decision)
+    who = counted_by(decision)
     return (
         f'{lead}; {who} chose "{decision.chose}" (decision {decision.id}): '
         f"{forge_reason.of(decision)}"

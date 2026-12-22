@@ -3,8 +3,13 @@
 the levels of the ladder, the tracks, how a case was had, and why a breaker stopped the build."""
 
 from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 from lem.board.views.chips import BREAKS
+from lem.model.decisions import answered, experts
+
+if TYPE_CHECKING:
+    from lem.records.decisions import Taken
 
 BY_WHOM = MappingProxyType(
     {
@@ -44,6 +49,23 @@ IRREVERSIBLE = MappingProxyType(
         "money": "it spends money",
     }
 )
+
+
+def taker(taken: Taken) -> str:
+    """Who took a decision, in a line of that decision alone: the experts by the count of
+    those who answered (`answered.named`)."""
+    if taken.by == experts.LEVEL:
+        return answered.named(taken)
+    return BY_WHOM[taken.by]
+
+
+def takers(taken: tuple[Taken, ...]) -> str:
+    """Who took the decisions of a list, each level once. The experts are counted when they
+    took one of them alone, since a count holds for one decision."""
+    by_experts = [one for one in taken if one.by == experts.LEVEL]
+    alone = len(by_experts) == 1
+    names = (taker(one) if alone else BY_WHOM[one.by] for one in taken)
+    return ", ".join(dict.fromkeys(names))
 
 
 def track_words(size: str | None) -> str:

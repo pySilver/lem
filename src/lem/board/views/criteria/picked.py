@@ -3,22 +3,36 @@
 (`model/decisions/answered.py`, as the pull request counts them), else, for a decision of the
 release before with none on record, by the experts it names."""
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.views.criteria.terms import EXPERTS
+from lem.model.asks.number_words import word_of
 from lem.model.decisions import answered
 
 if TYPE_CHECKING:
     from lem.records.decisions import Taken
 
+# Each of the experts who answered, by their count: both for two, else the count in words.
+EACH = MappingProxyType({2: "both"})
+EACH_OF = "all {0}"
+
 
 def said(taken: Taken) -> str:
-    """The words after who took it: both, the one expert, or the one that answered of two."""
-    named = len(taken.advisers or EXPERTS)
-    count = answered.count(taken) or named
-    if count < named:
-        return ", as the one expert that answered picked it (the other gave no answer)"
-    return ", as the one expert picked it" if count == 1 else ", as both picked it"
+    """The words after who took it: that each expert who answered picked it, and how many of
+    those named gave no answer; none for one expert alone, whom who took it names already, or
+    when the record gives no count."""
+    count = answered.settled(taken)
+    if count is None:
+        return ""
+    silent = len(taken.advisers) - count
+    if silent > 0:
+        others = "other" if silent == 1 else f"other {word_of(silent)}"
+        who = f"the {answered.of(count)} that answered"
+        return f", as {who} picked it (the {others} gave no answer)"
+    if count == 1:
+        return ""
+    return f", as {EACH.get(count, EACH_OF.format(word_of(count)))} picked it"
 
 
 def names(taken: Taken) -> tuple[str, ...]:
