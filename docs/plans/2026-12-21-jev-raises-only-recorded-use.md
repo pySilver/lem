@@ -55,11 +55,15 @@ flowchart TD
 
 **Jev raises a defect under the bar only when the last line of its run is `Real use: RECORD#ENTRY`, with a record and an entry.** Lem checks the form alone; a reader checks the record.
 
+**A defect that another finding of the same run calls over the bar needs neither.** The two findings share one planned path, and the review's own over call keeps its `worth: later` item, whatever Jev says (decision 15). The merge brief does not say that Jev raised such an item.
+
 The search: "over the bar", "Jev reads", "worth: later" and `OVER_AT` in `src`, `skills`, `agents`, `docs` and `REVIEW.md`; one layer up, the callers of `filing_jev.raised` and `filing_jev.over`; one layer down, the readers of `Filed.jev`.
 
-- `src/lem/model/landing/filing_jev.py`, `raised`, `written`, `placed_as`: the decision, once for each planned path (task 1).
+- `src/lem/model/landing/filing_jev.py`, `raises`, `raised`, `written`, `placed_as`: the decision, once for each planned path (task 1); `raises` also takes a path that an over finding shares.
+- `src/lem/model/landing/filing.py`, `Placed.made`: the paths that an over finding is filed at, `called_over`. An over finding that another task's item holds gives none.
+- `src/lem/model/landing/filing_plan.py`, `places_of`: each finding's open item is looked up before the run plans an item, so an item that left holds nothing.
 - `src/lem/app/landing/pr_outside.py`, `worded`: the pull request's line, with no "an open item holds it" beside the new reason (task 1).
-- `src/lem/app/landing/merge_artifacts.py`, `RULE`, `sighting`, `raised_of`: the merge brief's reason (task 1).
+- `src/lem/app/landing/merge_artifacts.py`, `RULE`, `called_over`, `sighting`, `before`, `raised_of`: the merge brief's reason (task 1), also for an item raised before the landing started over.
 - The docstrings and comments that state the old rule: `src/lem/model/landing/filing.py`, `src/lem/model/landing/filing_place.py`, `src/lem/app/landing/filing.py`, `src/lem/records/landing/review.py` at `BarPlace` (task 1).
 - The sentences that say `--again` puts an item back, false for an item with no citation that Jev raised before this change (the search: `--again` in `src`, `skills`, `agents`, `docs` and `hooks`): the help of `--again` in `src/lem/cli/land/file.py`, `COMMAND`, `src/lem/model/landing/filing_flags.py`, `src/lem/model/landing/filing.py` and `src/lem/model/landing/propose_filed.py` (task 1), `skills/lem/stages/land.md` (task 2).
 - `skills/lem/prompts/review.md`, the sentence of its inputs that leaves each decision unread, step 5 and the record of step 8; `skills/lem/prompts/merge.md`, the disposition check; `skills/lem/prompts/landing-findings.md`, step 3; `skills/lem/stages/land.md`, the filing of step 5; `agents/lem-builder.md`, rule 6 (task 2).
@@ -128,4 +132,4 @@ After task 2, the lead starts one fresh merge agent for each of the two rows of 
 
 - tests/unit/landing/test_repair_lists.py: 1 test removed, its two messages are the rows prose-with-no-block and bare-subject of test_a_message_gives_each_block_of_rule_c_in_its_order now, so no check is lost; it frees the slot of the new test
 
-Status: built in 05fe18e72 (tests first), b6db08eb0 (task 1), f4035b8dc (task 2), 800b5f2fc (the table of the repair blocks), faf359545 and cf559917b (task 3). The two merge reads flagged the missing entry and the owner's `worth: no`. Decisions 11 to 13 came after the criteria: the carried merge review, where the merge agent looks for an earlier decision, and the strict form of the line.
+Status: built in 05fe18e72 (tests first), b6db08eb0 (task 1), f4035b8dc (task 2), 800b5f2fc (the table of the repair blocks), faf359545 and cf559917b (task 3). The two merge reads flagged the missing entry and the owner's `worth: no`. Repaired after review 1 in c1f7c2b7f, 8741462b2, fcaed3e24 and 4583e69e2, and after review 2 in 18395fc9f. Decisions 11 to 15 came after the criteria: the carried merge review, where the merge agent looks for an earlier decision, the strict form of the line, and a defect that one round calls under the bar and another over it (14, whose part on a score under 0.7 decision 15 replaced).
