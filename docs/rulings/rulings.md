@@ -262,10 +262,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   and is one of the "real issues that confuse my users, break contracts, damage data or cost
   money", or when he said it is worth an item; one under that bar gets no file, only a line with
   its reason under "Seen, not filed" in the task's details, and is judged again when it comes
-  back.** Jev still raises one over the bar to a `worth: later` item. Cheap is only text that does
-  not run and a check's finding its rerun shows fixed, which an agent at work on the branch fixes in
-  a commit that names it; a refactor or a removal of unused code outside the task is an item.
-  (2026-11-22, 2026-11-23, 2026-12-13)
+  back.** Jev raises a defect under the bar to a `worth: later` item only when a record shows a real
+  use of it. Cheap is only text that does not run and a check's finding its rerun shows fixed, which
+  an agent at work on the branch fixes in a commit that names it; a refactor or a removal of unused
+  code outside the task is an item. (2026-11-22, 2026-11-23, 2026-12-13, 2026-12-21)
 - **The third review round in a row that leaves a must-fix, across the landing's start-overs (the
   form is the session's), stops the task until the owner answers: repair once more, merge with the
   findings filed, or drop.** Nothing answers for him, also in an autonomous task (the form is the
