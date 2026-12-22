@@ -71,6 +71,24 @@ Not a place of the rule: a line `under:` of `report.md` or of the notes. Jev rai
    - The builder also prepares the two disposable merge briefs of "The merge agent's proof" below, in `proof/` of the task directory, with the code of task 1. It starts no merge agent.
 3. **The documents** (criterion 6). `docs/rulings/rulings.md`: in the bullet "Lem's agents file a defect outside the task as a `worth: later` item only when it happens today ...", the sentence "Jev still raises one over the bar to a `worth: later` item." becomes the new rule, with its day, 2026-12-21. `docs/pull-request.md`: the row "Seen, not filed" and the sentences on Jev under the table say what the owner reads now.
 
+## Plan talk
+
+Argued on 2026-12-22 by the defender (claude, Opus 5.6, high) and one reviewer (codex, GPT 6.3 Astra, high), two families, in 4 turns. The say-back agreed with the criteria and the code, so there is no question 1.
+
+2. **A carried merge review opens no citation, though criterion 4 says "For each item Jev raised".** A design choice.
+   - The defender: criterion 4 speaks of the merge agent's brief, and a carried read has none (`resolution.tip_carries`, `proposal_carry.stop_read`, `phases.opened`). It is today's rule for each item `file` writes there. Of 95 carried reads in 378 records, one had a review between the read and its carry, with no outside defect.
+   - The reviewer: the approved text asks for each item, and the two cases it ran go to the merge with a citation nobody opened, which can go against `b09812d8d`. The count measures past frequency. It proposes no change to the carry.
+3. **The review's prompt forbids the reviewer to open a decision.** Settled: task 2 limits `skills/lem/prompts/review.md:37-38` to this task's own. Settled by the two, not checked by the review.
+4. **The new line can still say that an open item holds the defect.** Settled: `pr_outside.worded` leaves the stale `open` out of that line (`filing_asks.again_of`, `filing_plan.place`). Settled by the two, not checked by the review.
+5. **Nobody runs the replay rows the base already passes.** Settled: "The replay" (`agents/lem-tester.md`, rule 1). Settled by the two, not checked by the review.
+6. **The merge prompt flags any earlier decision, and an old item as a missing entry.** Settled: only a decision the item goes against, and only an item whose `rule` names a record (`merge_facts.facts_of`, `merge_artifacts.raised_of`). Settled by the two, not checked by the review.
+7. **The help of `--again` promises an item that is not written.** Settled: `src/lem/cli/land/file.py`, `COMMAND`, is in task 1. Settled by the two, not checked by the review.
+
+- Mechanisms a repair added: none. The reviewer called each repair "at the cause".
+- Raised, not argued: none.
+- Refused as unpriced: a condition that ends a carried merge read when an item Jev raised came after it (question 2).
+- Changed in the plan (c7833f48e): the rules' places (3, 4, 7); task 1 (4, 5, 7); task 2 (3, 6); the section "The replay" (5); two decisions (2, 4).
+
 ## The replay
 
 A test of the suite proves only what fails on the base, so the rows of the ask that pass there too, and each repeat, get a replay. Task 1's builder writes one script in `proof/` of the task directory, outside git, with its expected table taken from the ask, and runs it on the base commit and on its last commit. It reads copies of the saved records, asks Jev nothing and holds each saved score fixed. Its rows:
