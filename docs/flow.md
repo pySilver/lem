@@ -34,6 +34,9 @@ For someone else’s ticket, the same question asks you to approve its criterion
 There, **n** means no, and Lem asks what the criterion must say. Type “standard” to take the standard track.
 If the builder finds that the change needs more work, Lem switches to the standard track.
 
+In the Inbox, **Yes** approves only the criterion. If you have not selected the
+[full review](#careful), Lem then asks “Go?” before the builder starts.
+
 ## The standard track
 
 In the interview, Lem asks what to build, who needs it and what load it must take. A complete ticket can skip
