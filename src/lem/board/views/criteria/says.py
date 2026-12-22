@@ -42,11 +42,10 @@ def past_of(taken: Taken) -> str | None:
 
 
 def settled_of(taken: Taken) -> str | None:
-    """`past_of` in a few words, for the overview of the tab: `two expert models settled
-    it`."""
+    """`past_of` in a few words, for the overview of the tab: `the dialectic settled
+    it`, and `two experts chose it`, since experts who chose can leave it the owner's."""
     if taken.by == experts.LEVEL:
-        who = answered.named(taken, "expert model")
-        return f"{who} settled it"
+        return f"{answered.named(taken)} chose it"
     if taken.by in PAST_PERSONAS:
         who = SHORT_WHOM[taken.by]
         return f"{who} settled it"

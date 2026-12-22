@@ -28,16 +28,14 @@ def settled(decision: Taken) -> int | None:
     return count(decision) or len(decision.advisers) or None
 
 
-def named(decision: Taken, noun: str = "expert") -> str:
-    """The experts who settled a decision of theirs, each a `noun`: "one expert", "two
-    experts", and "the experts" when the record gives no count."""
+def named(decision: Taken) -> str:
+    """The experts who settled a decision of theirs: "one expert", "two experts", and "the
+    experts" when the record gives no count."""
     found = settled(decision)
-    if found is None:
-        return f"the {noun}s"
-    return of(found, noun)
+    return "the experts" if found is None else of(found)
 
 
-def of(found: int, noun: str = "expert") -> str:
+def of(found: int) -> str:
     """A count of experts in words: "one expert", "two experts"."""
-    said = f"{word_of(found)} {noun}"
+    said = f"{word_of(found)} expert"
     return said if found == 1 else f"{said}s"
