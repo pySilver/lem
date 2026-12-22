@@ -30,7 +30,8 @@ if TYPE_CHECKING:
 # The board's picture types (`tools/board-kit/entry.js`, PICTURE), as the pair rule names them.
 PICTURES = media.BOARD
 # The rule of Lem's filing that raised an item whose findings cite no real use, with the bar of
-# `propose_jev.OVER_AT`: a release that asked for no citation filed it.
+# `propose_jev.OVER_AT`: a release that asked for no citation filed it, or another finding calls
+# the same defect over the bar.
 RULE = (
     "Lem's filing writes a finding that the review called too small to file as a "
     f"`worth: later` item when Jev scores it at {propose_jev.OVER_AT} or more"

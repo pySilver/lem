@@ -3,8 +3,9 @@ line of its run cites a real use, `Real use: RECORD#ENTRY` (`filing_jev.raised`)
 
 Each row ends the run of one defect with no citation, or with a part of one. Two rounds see that
 defect word for word, so both of its places have to be seen, beside one defect with a whole
-citation, which is still raised, and one that Jev reads under the bar. The scores are fixed, and
-nothing is sent."""
+citation, which is still raised, one that Jev reads under the bar, and one with no citation that
+the second round calls over the bar, which keeps its item. The scores are fixed, and nothing is
+sent."""
 
 import pytest
 from msgspec.structs import replace
@@ -39,6 +40,9 @@ CITED = replace(
     open=None,
 )
 LOW = replace(UNCITED, id="r1.3", title="a worker has another name", open=None)
+# One defect with no citation that round 1 calls under the bar and round 2 over it.
+UNDER = replace(UNCITED, id="r1.4", title="a report leaves out a decision", open=None)
+OVER = replace(UNDER, id="r2.2", against="over", why="a decision is lost")
 
 
 def key(finding: Finding) -> str:
@@ -66,26 +70,38 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
     uncited = replace(UNCITED, what=f"{RUN}\n\n{last}")
     again = replace(uncited, id="r2.1")
     first = replace(
-        REVIEWED, findings=(uncited, CITED, LOW), to_file=("r1.1", "r1.2", "r1.3")
+        REVIEWED,
+        findings=(uncited, CITED, LOW, UNDER),
+        to_file=("r1.1", "r1.2", "r1.3", "r1.4"),
     )
-    second = replace(REVIEWED, attempt=2, findings=(again,), to_file=("r2.1",))
+    second = replace(
+        REVIEWED, attempt=2, findings=(again, OVER), to_file=("r2.1", "r2.2")
+    )
     record = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
     shelf = filing_place.Shelf(folder="docs/backlog")
     planned = filing.decide(record, world(), shelf, Flags())
     assert isinstance(planned, filing.Placed), planned
 
-    scores = {key(uncited): score, key(CITED): 0.92, key(LOW): 0.32}
+    scores = {
+        key(uncited): score,
+        key(CITED): 0.92,
+        key(LOW): 0.32,
+        key(UNDER): score,
+    }
     reads = {
         one: JevRead(key=one, score=said, at=MOMENT) for one, said in scores.items()
     }
     placed = filing_jev.raised(planned, filing_jev.under(planned), reads)
 
     assert [(one.defect.title, one.written.worth) for one in placed.writes] == [
-        (CITED.title, "later")
+        (CITED.title, "later"),
+        (OVER.title, "later"),
     ]
     assert CITATION in placed.writes[0].text.splitlines()
     places = {one.finding: one for one in placed.filed}
-    assert (places["r1.2"].disposition, places["r1.2"].worth) == ("item", "later")
+    for number in ("r1.2", UNDER.id, OVER.id):
+        assert (places[number].disposition, places[number].worth) == ("item", "later")
+    assert places[UNDER.id].path == places[OVER.id].path
     for found in (uncited, again):
         place = places[found.id]
         assert (place.disposition, place.path) == ("seen", None)

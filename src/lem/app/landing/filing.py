@@ -5,13 +5,12 @@ with no file and no question to Jev (`app/landing/filing_fixed.py`); the places 
 (`model.landing.filing`), Jev is asked whether a defect about to get a file of its own is one
 an item holds already, of the tip or of another open task's branch
 (`app/landing/backlog_elsewhere.py`), and nothing is written when it names one. Jev is then
-asked once about the defect of each item planned with `worth: no`: one it reads over the bar whose
-run cites a real use is written `worth: later` (`model/landing/filing_jev.py`), so that no commit
-after the review changes its worth, and every other one is not written and is a line under "Seen,
-not filed" with Jev's word. Then each item is written and committed
-(`app/landing/filing_commits.py`), and the record names each place and the items in `items_after`.
-The checks and review cover the new tip only while Git proves that its later commits add those
-items alone.
+asked once about the defect of each item planned with `worth: no`: one that passes
+`filing_jev.raises` is written `worth: later`, so that no commit after the review changes its
+worth, and every other one is not written and is a line under "Seen, not filed" with Jev's word.
+Then each item is written and committed (`app/landing/filing_commits.py`), and the record names
+each place and the items in `items_after`. The checks and review cover the new tip only while Git
+proves that its later commits add those items alone.
 """
 
 import dataclasses

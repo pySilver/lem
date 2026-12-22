@@ -4,8 +4,8 @@ builder's standing rules).
 
 Over the bar it is an item with `worth: later`, cheap a line of the pull request. Under it, an
 item is planned with `worth: no`, so that Jev's read of whether an open item holds it runs as for
-any other write; it is written, with `worth: later`, only when Jev then reads it over the bar and
-its run cites a real use, and is otherwise a line with the review's reason (`filing_jev.raised`).
+any other write; it is written, with `worth: later`, only when it then passes `filing_jev.raises`,
+and is otherwise a line with the review's reason.
 One that an open item holds, of the tip or of another open task's branch, gets no second file, but
 an over defect whose open item says `worth: no` gets a new `worth: later` item that names the old
 one by its path, which stays as it is. An item takes the first name that is free or holds this
