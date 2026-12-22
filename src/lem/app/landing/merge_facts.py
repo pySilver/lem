@@ -231,7 +231,8 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         time=merge_compared.compared(context.record, context.workspace.state),
         pictures=merge_artifacts.pictures_of(context.folder),
         filed=filed,
-        jev_raised=merge_artifacts.raised_of(landing, filed) or msgspec.UNSET,
+        jev_raised=merge_artifacts.raised_of(context, landing, proposed.tip, filed)
+        or msgspec.UNSET,
         stand_ins=stand_ins.finals(task.every_stand_in),
         try_it={"worktree": worktree, "checkout": f"gh pr checkout {read[0].number}"},
         base=context.world.base,
