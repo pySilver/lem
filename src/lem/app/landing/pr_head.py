@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_events, pr_feature, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
-from lem.model.landing import autonomous, green, runs_said, stop_merged
+from lem.model.landing import autonomous, green, green_shown, runs_said, stop_merged
 from lem.model.landing.green_words import reason
 from lem.model.owner import way
 from lem.model.task import went_alone
@@ -53,9 +53,10 @@ def chose(why: str) -> bool:
     return why.startswith(stop_merged.CHOSE)
 
 
-def verdict(proposal: Proposal) -> Block:
-    """Green, or not green with each reason, in the order of `ordered`."""
-    reasons = proposal.proposed.reasons
+def verdict(record: Record, proposal: Proposal) -> Block:
+    """Green, or not green with each reason as a person reads it (`green_shown.shown`), in the
+    order of `ordered`."""
+    reasons = green_shown.shown(record, proposal.proposed.reasons)
     if not reasons:
         return Block(lines=(GREEN,))
     shown = (f"- {why}" for why in ordered(reasons))
@@ -136,7 +137,7 @@ def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
         opening = block(None, (autonomous.LINK,))
     head = (
         *opening,
-        verdict(proposal),
+        verdict(record, proposal),
         *placed(record, facts),
         *pr_events.blocks(facts),
     )

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from lem.board.views import rounds
 from lem.board.views.activity.told import ALERT, BAD, CLOCK, DONE, EYE, QUIET, YOU, Told
 from lem.board.views.telling import BEHIND
+from lem.model.landing import green_shown
 
 if TYPE_CHECKING:
     from lem.records.journal.landing import (
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
         ReviewRound,
     )
     from lem.records.landing.record import Landing
+    from lem.records.record import Record
 
 
 def review(entry: ReviewRound, landing: Landing) -> Told:
@@ -32,9 +34,10 @@ def careful(entry: CarefulMissed) -> Told:
     return Told(BAD, ALERT, "Careful by the review, not by the plan", said)
 
 
-def not_green(entry: NotGreen) -> Told:
-    """A proposal that is not green, with its reasons."""
-    reasons = " · ".join(entry.reasons)
+def not_green(entry: NotGreen, record: Record) -> Told:
+    """A proposal of the task of `record` that is not green, with its reasons as a person
+    reads them (`green_shown.shown`)."""
+    reasons = " · ".join(green_shown.shown(record, entry.reasons))
     return Told(YOU, ALERT, "Proposed: not green", reasons)
 
 

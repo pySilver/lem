@@ -3,7 +3,8 @@ the merge step list them (`board_model.reason_parts` and `board_pages.reason_lis
 
 Each reason of `propose` is one line: its head up to its first `: ` or `. `, what it is about in
 a parenthesis that closes the head, and the rest cut at its own `; ` and `. ` into one sentence
-each. A reason about a decision or a breaker links to it on Criteria and decisions.
+each, with the experts who answered counted (`green_shown.shown`). A reason about a decision or
+a breaker links to it on Criteria and decisions.
 """
 
 import re
@@ -15,6 +16,7 @@ from lem.board.inputs.waits import Reason, Reasons
 from lem.board.views.panel import pulls
 from lem.board.views.panel.cuts import cuts, split_top
 from lem.board.views.words import capital
+from lem.model.landing import green_shown
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import Href, View
@@ -34,7 +36,10 @@ def reasons(record: Record, key: str, under: View | None, base: Href) -> Reasons
         return None
     forge = pulls.forge_of(landing.pull.url if landing and landing.pull else None)
     href = task_href(base, record.task.slug, "criteria", under or "tasks")
-    rows = tuple(reason(line, href, forge) for line in proposed.reasons)
+    rows = tuple(
+        reason(line, href, forge)
+        for line in green_shown.shown(record, proposed.reasons)
+    )
     return Reasons(id=key, rows=rows)
 
 

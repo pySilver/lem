@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes, pr_sync
-from lem.model.landing import merge_approval
+from lem.model.landing import green_shown, merge_approval
 from lem.records.base import Frozen
 from lem.records.journal.landing import NotGreen
 from lem.records.journal.proposal import ProposalNoted
@@ -90,13 +90,14 @@ def carried(
 
 
 def given(record: Record, made: Proposed, where: tuple[Pull, str]) -> Made:
-    """The outcome of the proposal: the pull request and the branch it is on."""
+    """The outcome of the proposal: the pull request and the branch it is on, with each
+    reason as a person reads it (`green_shown.shown`)."""
     pull, branch = where
     return Made(
         task=record.task.slug,
         pull=pull,
         green=made.green,
-        reasons=made.reasons,
+        reasons=green_shown.shown(record, made.reasons),
         careful=made.careful,
         who_acts=made.who_acts,
         tip=made.tip,

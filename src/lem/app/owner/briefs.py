@@ -11,9 +11,9 @@ from msgspec.structs import replace
 
 from lem.app.owner.entries import Entry
 from lem.model.landing import (
+    green_shown,
     merge,
     merge_asked,
-    merge_texts,
 )
 from lem.model.owner import merging, verbs
 from lem.records.holds import Blocked, OwnerHold, ReleaseHold
@@ -111,12 +111,13 @@ def blocked_entry(record: Record, found: Entry) -> Entry:
 
 
 def pull_entry(row: Row, look: Look, found: Entry) -> Entry:
-    """A pull request's entry: its address, green or why not, the forge's conflict, the merge
-    agent's newest read of the tip, and a refusal of its merge."""
+    """A pull request's entry: its address, green or why not in the words a person reads
+    (`green_shown.now`), the forge's conflict, the merge agent's newest read of the tip, and
+    a refusal of its merge."""
     record = look.record
     landing = record.landing or Landing()
     proposed = landing.proposed
-    reasons = merge_texts.reasons_now(record) if proposed else None
+    reasons = green_shown.now(record) if proposed else None
     if proposed is not None and not reasons and merge_asked.contract_moved(record):
         reasons = (merge.MOVED,)
     refused = landing.refused

@@ -11,7 +11,13 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import green, green_words, propose_careful, review_run
+from lem.model.landing import (
+    green,
+    green_shown,
+    green_words,
+    propose_careful,
+    review_run,
+)
 from lem.records.decisions import Taken
 from lem.records.landing.record import Landing, Listed, StopList
 
@@ -68,8 +74,9 @@ def keys(landing: Landing, number: int) -> tuple[ReasonKey, ...] | None:
 
 def said(record: Record, listed: StopList | None) -> tuple[str, ...]:
     """Each reason but the must-fix on the list `listed`, in its order, on one line: a decision
-    of Lem's as "decision N, taken by WHO: PICK", any other in its own words; none with no
-    list. The must-fix has its own words in each place, with its places in the code."""
+    of Lem's as "decision N, taken by WHO: PICK", any other in the words a person reads
+    (`green_shown.shown`); none with no list. The must-fix has its own words in each place,
+    with its places in the code."""
     reasons = () if listed is None else listed.reasons
     return tuple(filter(None, (reason_of(record, one) for one in reasons)))
 
@@ -82,7 +89,7 @@ def reason_of(record: Record, listed: Listed) -> str | None:
         return None
     decision = decided(record, key.subject) if key.kind == "decision" else None
     if decision is None:
-        return one_line(listed.text)
+        return one_line(*green_shown.shown(record, (listed.text,)))
     taken = green_words.counted_by(decision)
     return f"decision {decision.id}, taken by {taken}: {one_line(decision.chose)}"
 

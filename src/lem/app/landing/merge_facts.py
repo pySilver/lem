@@ -2,7 +2,8 @@
 reach (`skills/lem/prompts/merge.md`): the owner's request, his load and the findings he
 accepted, the diff and what moved on the base, the reviews and the decisions with their
 stories. The topics come from the main checkout, and the reasons are read again
-(`merge_texts.reasons_now`), so that a reason that no longer counts does not decide the merge.
+(`green_shown.now`), so that a reason that no longer counts does not decide the merge, and say
+how many experts answered.
 
 `reviews` holds the code reviews; only `gap_round` tells the agent of a gap in the merge reads.
 With a round on record, a further gap is the owner's call. `scope_end` names the newest review
@@ -26,11 +27,11 @@ from lem.app.landing import (
 from lem.kernel import paths
 from lem.model.decisions import book
 from lem.model.landing import (
+    green_shown,
     jev_bar,
     merge,
     merge_approval_given,
     merge_approval_keys,
-    merge_texts,
     scope_end,
     stop_list,
     stop_merged,
@@ -220,8 +221,8 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         explainers=explainers_of(context.folder, proposed.tip),
         topics=tuple(team_of(context.workspace.checkout).flow.topics),
         bar_file=str(bar_of(context.workspace.checkout)),
-        green=not merge_texts.reasons_now(context.record, context.world),
-        not_green=merge_texts.reasons_now(context.record, context.world),
+        green=not green_shown.now(context.record, context.world),
+        not_green=green_shown.now(context.record, context.world),
         careful=proposed.careful,
         land=context.world.rules.land,
         owner_merges=merge.authority(context.record, context.world, verdict=False),
@@ -256,17 +257,18 @@ def stop_answer_of(record: Record) -> StopMerge | None:
         return None
     return StopMerge(
         round=answer.round,
-        listed=listed_of(landing, answer.round),
+        listed=listed_of(record, answer.round),
         must_fix=accepted_of(landing, review),
     )
 
 
-def listed_of(landing: Landing, number: int) -> tuple[str, ...]:
-    """The words of each reason on the stop's list of round `number`, as the owner read them;
-    none for a round with no list, whose answer approved the must-fix only."""
-    found = stop_list.of_round(landing, number)
+def listed_of(record: Record, number: int) -> tuple[str, ...]:
+    """The words of each reason on the stop's list of round `number`, as a person reads
+    them (`green_shown.shown`); none for a round with no list, whose answer approved the
+    must-fix only."""
+    found = stop_list.of_round(record.landing or Landing(), number)
     reasons = found.reasons if found else ()
-    return tuple(one.text for one in reasons if one.text)
+    return green_shown.shown(record, tuple(one.text for one in reasons if one.text))
 
 
 def accepted_of(landing: Landing, review: Reviewed) -> tuple[Accepted, ...]:

@@ -44,7 +44,8 @@ type Rows = tuple[Told, ...]
 
 def told_of(entry: Entry, record: Record) -> Rows:
     """The rows of one entry of the journal of the task of `record`, whose landing names a
-    review round by its place across the task (`tell_landing.review`)."""
+    review round by its place across the task (`tell_landing.review`), and whose decisions
+    count the experts of a reason (`tell_landing.not_green`)."""
     task = record.task
     found: tuple[Told, ...]
     match entry:
@@ -63,7 +64,7 @@ def told_of(entry: Entry, record: Record) -> Rows:
         case Summary():
             found = (tell_task.summary(entry),)
         case _:
-            found = landing_told(entry, record.landing or Landing())
+            found = landing_told(entry, record)
     return found
 
 
@@ -81,18 +82,18 @@ def marked(row: Told, said: str) -> Told:
     return row._replace(sub=sub)
 
 
-def landing_told(entry: Entry, landing: Landing) -> tuple[Told, ...]:
-    """The rows of an entry of the landing `landing`."""
+def landing_told(entry: Entry, record: Record) -> tuple[Told, ...]:
+    """The rows of an entry of the landing of the task of `record`."""
     found: Told
     match entry:
         case CheckEnd():
             return tell_checks.ended(entry)
         case ReviewRound():
-            found = tell_landing.review(entry, landing)
+            found = tell_landing.review(entry, record.landing or Landing())
         case CarefulMissed():
             found = tell_landing.careful(entry)
         case NotGreen():
-            found = tell_landing.not_green(entry)
+            found = tell_landing.not_green(entry, record)
         case CheckWait():
             found = tell_landing.check_wait(entry)
         case MergeWait():

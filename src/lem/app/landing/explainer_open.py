@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import frame, propose_seen
 from lem.app.landing import world as worlds
-from lem.model.landing import propose, propose_careful
+from lem.model.landing import green_shown, propose, propose_careful
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
@@ -25,11 +25,12 @@ if TYPE_CHECKING:
 
 def reasons_of(context: frame.Context) -> tuple[str, ...]:
     """The reasons the proposal of the tip of `context`'s world would not be green, in the
-    order `propose` puts them first; none when it would be green."""
+    order `propose` puts them first and in the words of the pull request
+    (`green_shown.shown`); none when it would be green."""
     record, world = context.record, context.world
     facts = propose_seen.branch(context, propose_seen.span(context))
     careful = propose_careful.why(record, facts, world.feature)
-    return propose.made(record, world, careful).reasons
+    return green_shown.shown(record, propose.made(record, world, careful).reasons)
 
 
 def reasons(workspace: Workspace, record: Record, now: Moment) -> tuple[str, ...]:

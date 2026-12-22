@@ -17,7 +17,7 @@ from lem.board.inputs import clock
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
 from lem.board.views.glance import short, word_of
-from lem.model.landing import checks_result, green, review_owed
+from lem.model.landing import checks_result, green, green_shown, review_owed
 from lem.model.owner.limit_record import EVERY_MINUTES
 from lem.model.owner.stalled import QUIET_SECONDS
 
@@ -239,5 +239,5 @@ def verdict(record: Record) -> Chip | None:
         return Chip(label="not green", icon=ALERT, look="you", title=review_owed.REASON)
     if proposed.green:
         return Chip(label="green", icon="check", look="ok", title=GREEN)
-    title = "\n".join(proposed.reasons)
+    title = "\n".join(green_shown.shown(record, proposed.reasons))
     return Chip(label="not green", icon=ALERT, look="you", title=title)
