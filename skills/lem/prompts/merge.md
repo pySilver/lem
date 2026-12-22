@@ -22,8 +22,8 @@ that it shows the item's input and a harm over the bar of `bar_file`: a real occ
 negligible harm. Search the project's rulings and the backlog folder's history, removed items
 too, for an earlier decision of the owner on the same defect. Report a missing or unrelated
 entry, no real harm, or a decision that the item goes against; one that agrees with it is no
-issue. A `rule` that cites no record is of an item raised before Lem asked for one, or of a
-defect that another finding calls over the bar: that alone is no missing entry.
+issue. A `rule` that cites no record is of an item raised before Lem asked for one: that alone
+is no missing entry.
 
 ## Reply
 

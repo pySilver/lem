@@ -53,8 +53,9 @@ COMMAND = click.Command(
             ["--again"],
             is_flag=True,
             help="place once more each finding whose filed item is gone from the tip: its item "
-            "is written again, but one under the bar only when Jev reads it over the bar and "
-            "its run cites a record of real use",
+            "is written again, but one under the bar only when another finding calls the same "
+            "defect over the bar, or when Jev reads it over the bar and its run cites a record of "
+            "real use",
         ),
         click.Option(
             ["--same"],

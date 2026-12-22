@@ -4,10 +4,10 @@ line of its run cites a real use, `Real use: RECORD#ENTRY` (`filing_jev.raised`)
 Each row ends the run of one defect with no citation, or with a part of one. Two rounds see that
 defect word for word, and name an open item that is gone, the second one as another task's item
 too, so each of its places has to be seen. Beside it are one defect with a whole citation, whose
-two sightings share its one item, one that Jev reads under the bar, and one with no citation that
-the second round calls over the bar, which keeps its item. Another defect of the first one's title
-is over the bar and held by another open task's item at the first one's path, which gives the
-first one no item. The scores are fixed, and nothing is sent."""
+two sightings share its one item, one that Jev reads under the bar, and two with no citation that
+the second round calls over the bar, which keep their item whatever Jev says. Another defect of the
+first one's title is over the bar and held by another open task's item at the first one's path,
+which gives the first one no item. The scores are fixed, and nothing is sent."""
 
 import pytest
 from msgspec.structs import replace
@@ -49,6 +49,16 @@ LOW = replace(UNCITED, id="r1.3", title="a worker has another name", open=None)
 # One defect with no citation that round 1 calls under the bar and round 2 over it.
 UNDER = replace(UNCITED, id="r1.4", title="a report leaves out a decision", open=None)
 OVER = replace(UNDER, id="r2.2", against="over", why="a decision is lost")
+# Another such defect, which Jev reads under the bar, and whose over call names an item that left at
+# the path its own title gives.
+UNDER_LOW = replace(UNDER, id="r1.5", title="a report names a decision twice")
+OVER_LOW = replace(
+    UNDER_LOW,
+    id="r2.6",
+    against="over",
+    why="a decision is counted twice",
+    open="docs/backlog/a-report-names-a-decision-twice.md",
+)
 # Another defect of the first one's title, over the bar, which another open task's item holds at the
 # path that the first one's item is planned at.
 OTHER = Elsewhere(
@@ -88,14 +98,14 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
     keyed = replace(uncited, id="r2.4", open=f"a-landed-task:{GONE}")
     first = replace(
         REVIEWED,
-        findings=(uncited, CITED, LOW, UNDER),
-        to_file=("r1.1", "r1.2", "r1.3", "r1.4"),
+        findings=(uncited, CITED, LOW, UNDER, UNDER_LOW),
+        to_file=("r1.1", "r1.2", "r1.3", "r1.4", "r1.5"),
     )
     second = replace(
         REVIEWED,
         attempt=2,
-        findings=(again, OVER, CITED_AGAIN, keyed, HELD),
-        to_file=("r2.1", "r2.2", "r2.3", "r2.4", "r2.5"),
+        findings=(again, OVER, CITED_AGAIN, keyed, HELD, OVER_LOW),
+        to_file=("r2.1", "r2.2", "r2.3", "r2.4", "r2.5", "r2.6"),
     )
     record = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
     shelf = filing_place.Shelf(folder="docs/backlog", elsewhere=(OTHER,))
@@ -107,6 +117,7 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
         key(CITED): 0.92,
         key(LOW): 0.32,
         key(UNDER): score,
+        key(UNDER_LOW): 0.32,
     }
     reads = {
         one: JevRead(key=one, score=said, at=MOMENT) for one, said in scores.items()
@@ -116,10 +127,11 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
     assert [(one.defect.title, one.written.worth) for one in placed.writes] == [
         (CITED.title, "later"),
         (OVER.title, "later"),
+        (OVER_LOW.title, "later"),
     ]
     assert CITATION in placed.writes[0].text.splitlines()
     places = {one.finding: one for one in placed.filed}
-    for one, other in ((CITED, CITED_AGAIN), (UNDER, OVER)):
+    for one, other in ((CITED, CITED_AGAIN), (UNDER, OVER), (UNDER_LOW, OVER_LOW)):
         for number in (one.id, other.id):
             place = places[number]
             assert (place.disposition, place.worth) == ("item", "later")

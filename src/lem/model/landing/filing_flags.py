@@ -18,8 +18,8 @@ NUMBER = re.compile(r"r\d+\.\d+")
 JOINED = ", "
 # What `--again` does not write back, in the words of each fix that names it.
 NOT_BACK = (
-    "(a finding under the bar whose run cites no record of real use becomes a line of the pull "
-    "request instead)"
+    "(a finding under the bar whose run cites no record of real use, and which no other finding "
+    "calls over the bar, becomes a line of the pull request instead)"
 )
 
 

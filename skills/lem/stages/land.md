@@ -313,23 +313,24 @@ last run that passed.
      nothing is named. Then, before its one commit, the step asks the Jev model once about each
      defect called under the bar that no open item holds, as the review wrote it: each round that
      saw it word for word shares the one read. A defect gets its item, `worth: later`, in that same
-     commit only when Jev reads it as over the bar and its run ends with `Real use:
-     RECORD#ENTRY`, the record where the review saw its input: a real use can do negligible harm,
-     so the line alone files nothing. Every other one (Jev's read under the bar, no such line, no
-     key, no answer or Jev off in the settings) gets no item: it is one line under "Seen, not
-     filed" in the pull request's details, with its reason, then "not filed: no record of real
-     use cited" when only that line was missing, ending with Jev's score or with why Jev was not
-     asked.
+     commit only when another finding of the run calls the same defect over the bar, whatever Jev
+     says, or when Jev reads it as over the bar and its run ends with `Real use: RECORD#ENTRY`, the
+     record where the review saw its input: a real use can do negligible harm, so the line alone
+     files nothing. Every other one (Jev's read under the bar, no such line, no key, no answer or
+     Jev off in the settings) gets no item: it is one line under "Seen, not filed" in the pull
+     request's details, with its reason, then "not filed: no record of real use cited" when only
+     that line was missing, ending with Jev's score or with why Jev was not asked.
      `propose` does not ask Jev about these defects again. Those commits ask for no `checks`
      again, and the review still covers the change; an item written by hand asks for the checks,
      as any other commit does.
      `propose` refuses while a defect over the bar has no item, and while an item is gone from the
      tip with no record of why (`item-gone`). Its fix names the three ways on, and none of them is
      a `worth: no` file. `lem land file SLUG --again` puts the item back, but a defect under the
-     bar that cites no real use becomes a line under "Seen, not filed". When a commit of the
-     branch fixed its defect and a builder removed the item, `lem land file SLUG --fixed
-     rN.M=COMMIT` names that commit, with no question to the owner: a commit after the tip of the
-     review that found rN.M that changes a path outside the backlog folder. When the owner says
+     bar that cites no real use, and that no other finding calls over it, becomes a line under
+     "Seen, not filed". When a commit of the branch fixed its defect and a builder removed the
+     item, `lem land file SLUG --fixed rN.M=COMMIT` names that commit, with no question to the
+     owner: a commit after the tip of the review that found rN.M that changes a path outside the
+     backlog folder. When the owner says
      that the defect is under the bar, a builder removes the item; log his word as his decision,
      `lem decisions log SLUG --by owner` with its proof (`--typed "SENTENCE"` or `--reply ID`),
      whose `--what` names rN.M, and then run `lem land file SLUG --seen rN.M --why "REASON"` with

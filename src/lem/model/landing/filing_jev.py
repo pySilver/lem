@@ -4,12 +4,12 @@ written.
 Jev reads the defect as the review wrote it (`filing_place.defect_of`: its place, its title and
 its run), labeled by the planned path, and not the planned item's text, whose line of where it
 was seen names the round: so each sighting of one defect, in any round, shares one read under
-one key, and a run cut off before the commit finds it again. A defect Jev reads at the bar of
-`propose_jev.OVER_AT` or more, whose run cites a real use or which another finding calls over
-the bar, is written `worth: later` in that same commit, and its place says so: no commit comes after
-the review for it, and the review still covers the tip. Any other planned write is dropped: the
-defect is seen and not filed, and its place keeps its line and Jev's word for "Seen, not filed" of
-the pull request. Only the citation's form is read here; the merge agent opens the record.
+one key, and a run cut off before the commit finds it again. A defect that another finding calls
+over the bar, whatever Jev says, or whose run cites a real use and which Jev reads at the bar of
+`propose_jev.OVER_AT` or more, is written `worth: later` in that same commit, and its place says so:
+no commit comes after the review for it, and the review still covers the tip. Any other planned
+write is dropped: the defect is seen and not filed, and its place keeps its line and Jev's word for
+"Seen, not filed" of the pull request. Only the citation's form is read here.
 """
 
 import re
@@ -63,12 +63,12 @@ def over(read: Jev | JevRead) -> bool:
 def raises(
     finding: propose_jev.Asked, reads: Reads, called_over: frozenset[str]
 ) -> bool:
-    """Whether a defect under the bar becomes an item: Jev reads it over the bar, and its run
-    cites a real use or its planned path is one of `called_over`, which a finding that the
-    review called over the bar shares."""
+    """Whether a defect under the bar becomes an item: its planned path is one of
+    `called_over`, which a finding that the review called over the bar shares, or its run
+    cites a real use and Jev reads it over the bar."""
     shared = finding.label in called_over
     cited = citation(finding.defect.what) is not None
-    return (shared or cited) and over(reads[finding.key])
+    return shared or (cited and over(reads[finding.key]))
 
 
 def raised(
