@@ -66,6 +66,29 @@ Found with `rg` for `taken_by`, `advisers`, `answered.count`, `change_why`, `ONE
 
 No documentation task: `rg` for "one expert", "two experts" and "by the experts" over `docs/`, `README.md`, `landing/`, `skills/` and `agents/` finds no sentence that the change makes false.
 
+## Plan talk
+
+The reviewer: Codex, GPT 6.3 Astra at high effort. The defender: Claude Code, Opus 5.6 at high effort. Both are as the status lines of their panes showed them, and they are two model families. The talk had 4 turns. The reviewer read the plan at a814b00b3, and the repairs are in 13d98e526. The say-back agreed with the criteria and the code, so there is no question 1.
+
+1. No question: no paragraph was wrong.
+2. Rule 2 missed `propose.made`, and the proof of criterion 5 missed the carry of an old approval to a new proposal. Closed: `merge_approval.moved` ends the approval when only the new proposal has other words. Both agents ran it in memory. Settled by the two, not checked by the review. For the tester: the carry case needs the `owner` world. With the default world `propose.made` takes "agent" and drops the reason, so `merge_texts.seen` fails correctly.
+3. A pull request that is open at the update keeps its old count on GitHub. Closed: `merge_notes.body_of` leaves the verdict in place, and the plan says so as a decision. Settled by the two, not checked by the review.
+4. A merge page from before the update is made again after a clean rebase. Closed: `page_stands.told`, `explainer_end.stands_now` and `front_round.takes`; the plan takes that cost as a decision. Settled by the two, not checked by the review.
+5. The review's stop shows a changed criterion's saved words (`stop_list.reason_of`). The place is in the plan now. How a line is matched closed as a design choice:
+   - the plan's design: replace the decision's own words inside the line. Its reason was that the words after them can change;
+   - against it: no expert decision gets those words, since only the owner's help on a breaker has an ask (`model/asks/change_ask.py`, `helped`). A lead's reason that quotes the same words would be changed by mistake (`green.changed_words`).
+6. The board's lines of one decision named "the experts" with no count. They are in rule 1 now. One line closed as a design choice:
+   - the plan's design: leave `board/views/criteria/glance.py`, `decisions_step`, out, since it lists the levels of several decisions;
+   - against it: with one decision on record it says "1 decision taken for you" and "by the experts", which is a line of one decision (criterion 1, "Each line").
+7. `picked.said` said "both" for three answers. Closed: `addons/experts/seats.py`, `chosen`, takes three seats. Settled by the two, not checked by the review.
+8. A journal entry from before the update showed the old count. Closed, at the cause: `journal_told.told_of` has the record. Settled by the two, not checked by the review.
+9. No proof showed decisions 5 and 7 in each place. Closed: one table in task 2's proof. Settled by the two, not checked by the review.
+
+- **Mechanisms added by a repair:** none. Two repairs changed a decision of the plan: question 5 (the reviewer's word: at the cause) and question 8 (at the cause).
+- **Raised, not argued:** with no experts named and no answers on record, `board/views/criteria/picked.py`, `names`, supplies Fable and Astra, and `story.options_of` shows both on the option taken.
+- **Additions refused as unpriced:** none.
+- **What changed:** task 1 got the board's lines (questions 6 and 7). Task 2 got the stop's changed criterion (5), the activity's reader in place of the journal's writer (8), and its two proofs (2 and 9). The decisions got the text on GitHub (3), the merge page (4), the journal (8) and the two breaks of the test (2).
+
 ## Decisions
 
 - **The shown words are made at each reader from the record, and no key is added to the proposal.** A second list of words in `Proposed` would be a new key of a record, which takes two releases, and would leave the open proposals of today with the false count. It rests on `green_owner.decided` being a function of the decision alone.
