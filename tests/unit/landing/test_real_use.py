@@ -2,8 +2,9 @@
 line of its run cites a real use, `Real use: RECORD#ENTRY` (`filing_jev.raised`).
 
 Each row ends the run of one defect with no citation, or with a part of one. Two rounds see that
-defect word for word, so both of its places have to be seen, beside one defect with a whole
-citation, which is still raised, one that Jev reads under the bar, and one with no citation that
+defect word for word, and name an open item that is gone, the second one as another task's item
+too, so each of its places has to be seen. Beside it are one defect with a whole citation, whose
+two sightings share its one item, one that Jev reads under the bar, and one with no citation that
 the second round calls over the bar, which keeps its item. The scores are fixed, and nothing is
 sent."""
 
@@ -20,8 +21,9 @@ RECORD = "task/a-late-inbox-answer-delivers-its-note-once"
 CITATION = f"Real use: {RECORD}#decision-4"
 REASON = "no record of real use cited"
 RUN = "A decision with two expert answers and one adviser says it was taken by one expert."
-# The open item the review named, which left the backlog before `file` ran.
-GONE = "docs/backlog/a-decision-counts-one-expert.md"
+# The open item the review named, which left the backlog before `file` ran, at the very path that
+# an item planned for the defect takes.
+GONE = "docs/backlog/a-decision-counts-one-expert-of-two.md"
 UNCITED = Finding(
     id="r1.1",
     level="nit",
@@ -37,8 +39,9 @@ CITED = replace(
     id="r1.2",
     title="a commit message counts one expert of two",
     what=f"{RUN}\n\n{CITATION}",
-    open=None,
+    open="docs/backlog/a-commit-message-counts-one-expert-of-two.md",
 )
+CITED_AGAIN = replace(CITED, id="r2.3")
 LOW = replace(UNCITED, id="r1.3", title="a worker has another name", open=None)
 # One defect with no citation that round 1 calls under the bar and round 2 over it.
 UNDER = replace(UNCITED, id="r1.4", title="a report leaves out a decision", open=None)
@@ -69,13 +72,17 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
 ) -> None:
     uncited = replace(UNCITED, what=f"{RUN}\n\n{last}")
     again = replace(uncited, id="r2.1")
+    keyed = replace(uncited, id="r2.4", open=f"a-landed-task:{GONE}")
     first = replace(
         REVIEWED,
         findings=(uncited, CITED, LOW, UNDER),
         to_file=("r1.1", "r1.2", "r1.3", "r1.4"),
     )
     second = replace(
-        REVIEWED, attempt=2, findings=(again, OVER), to_file=("r2.1", "r2.2")
+        REVIEWED,
+        attempt=2,
+        findings=(again, OVER, CITED_AGAIN, keyed),
+        to_file=("r2.1", "r2.2", "r2.3", "r2.4"),
     )
     record = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
     shelf = filing_place.Shelf(folder="docs/backlog")
@@ -99,10 +106,12 @@ def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_ite
     ]
     assert CITATION in placed.writes[0].text.splitlines()
     places = {one.finding: one for one in placed.filed}
-    for number in ("r1.2", UNDER.id, OVER.id):
-        assert (places[number].disposition, places[number].worth) == ("item", "later")
-    assert places[UNDER.id].path == places[OVER.id].path
-    for found in (uncited, again):
+    for one, other in ((CITED, CITED_AGAIN), (UNDER, OVER)):
+        for number in (one.id, other.id):
+            place = places[number]
+            assert (place.disposition, place.worth) == ("item", "later")
+        assert places[one.id].path == places[other.id].path
+    for found in (uncited, again, keyed):
         place = places[found.id]
         assert (place.disposition, place.path) == ("seen", None)
         assert place.jev is not None and place.jev.score == score

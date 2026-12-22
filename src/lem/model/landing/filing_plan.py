@@ -37,22 +37,30 @@ def seen_of(review: Reviewed, record: Record, world: World) -> filing_place.Seen
     )
 
 
+def holder(
+    finding: Finding, shelf: filing_place.Shelf, same: dict[str, str]
+) -> str | None:
+    """The key of the open item that holds a defect: the one `--same` names, else the
+    review's `open`, of the tip or of another open task's branch, or by its file of the tip
+    once that task landed it; None when no such item is on `shelf`."""
+    key = shelf.now(same.get(finding.id) or finding.open)
+    return key if key in shelf.held() else None
+
+
 def place(
     finding: Finding,
     shelf: filing_place.Shelf,
-    same: dict[str, str],
+    held_by: dict[str, str | None],
     seen: filing_place.Seen,
 ) -> Place:
-    """One defect's place: a line for a cheap one; the open item that holds it (`--same`
-    names it, else the review's `open`), of the tip or of another open task's branch, with
-    that task, or by its file of the tip once that task landed it; or an item, beside the open
-    one when that says `worth: no` and the defect is over the bar, which names it by its
-    path."""
+    """One defect's place: a line for a cheap one; the open item that holds it (`holder`),
+    with the task whose branch adds it; or an item, beside the open one when that says
+    `worth: no` and the defect is over the bar, which names it by its path."""
     if finding.against == "cheap":
         line = filing_place.seen_line(finding)
         return Filed(finding=finding.id, disposition="seen", line=line), None
-    held = shelf.now(same.get(finding.id) or finding.open)
-    if held is None or held not in shelf.held():
+    held = held_by.get(finding.id)
+    if held is None:
         return filing_place.itemized(finding, shelf, seen, None)
     task, path = parted(held)
     if finding.against == "over" and shelf.said_no(held):
@@ -70,12 +78,14 @@ def places_of(
     shelf: filing_place.Shelf,
     same: dict[str, str],
 ) -> list[Place]:
-    """The place of each waiting defect; `same` names the item that holds a defect."""
+    """The place of each waiting defect; `same` names the item that holds a defect. Each
+    holder is read before this run plans an item: a planned item may not be written, so it
+    holds no defect that names its path."""
     found: list[Place] = []
-    for review, finding in left:
-        made = carried_or_placed(record, world, (review, finding), shelf, same)
-        found.append(made)
-        shelf = shelved(shelf, made[1])
+    held_by = {finding.id: holder(finding, shelf, same) for _, finding in left}
+    for seen in left:
+        found.append(carried_or_placed(record, world, seen, shelf, held_by))
+        shelf = shelved(shelf, found[-1][1])
     return found
 
 
@@ -84,7 +94,7 @@ def carried_or_placed(
     world: World,
     seen: tuple[Reviewed, Finding],
     shelf: filing_place.Shelf,
-    same: dict[str, str],
+    held_by: dict[str, str | None],
 ) -> Place:
     """The place of one waiting defect of the review that saw it: the owner's line when he set
     the same defect aside with `--seen` under the number of an earlier round
@@ -92,7 +102,7 @@ def carried_or_placed(
     review, finding = seen
     kept = filing_marks.carried(record.landing or Landing(), finding)
     if kept is None:
-        return place(finding, shelf, same, seen_of(review, record, world))
+        return place(finding, shelf, held_by, seen_of(review, record, world))
     return kept, None
 
 
