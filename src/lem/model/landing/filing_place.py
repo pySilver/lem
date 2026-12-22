@@ -4,12 +4,13 @@ builder's standing rules).
 
 Over the bar it is an item with `worth: later`, cheap a line of the pull request. Under it, an
 item is planned with `worth: no`, so that Jev's read of whether an open item holds it runs as for
-any other write; it is written only when Jev then reads it over the bar, with `worth: later`, and
-is otherwise a line with the review's reason (`filing_jev.raised`). One that an open item holds,
-of the tip or of another open task's branch, gets no second file, but an over defect whose open
-item says `worth: no` gets a new `worth: later` item that names the old one by its path, which
-stays as it is. An item takes the first name that is free or holds this very defect already (a
-second round saw it word for word, or a run cut off after its commit), and never the old one's.
+any other write; it is written, with `worth: later`, only when Jev then reads it over the bar and
+its run cites a real use, and is otherwise a line with the review's reason (`filing_jev.raised`).
+One that an open item holds, of the tip or of another open task's branch, gets no second file, but
+an over defect whose open item says `worth: no` gets a new `worth: later` item that names the old
+one by its path, which stays as it is. An item takes the first name that is free or holds this
+very defect already (a second round saw it word for word, or a run cut off after its commit), and
+never the old one's.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -197,7 +198,8 @@ def itemized(
     finding: Finding, shelf: Shelf, seen: Seen, old: str | None
 ) -> tuple[Filed, Write | None]:
     """The item of a defect over or under the bar, and its file to write unless one holds it;
-    an item planned under the bar is written only when Jev raises it (`filing_jev.raised`)."""
+    an item planned under the bar is written only when it passes
+    `filing_jev.raises`."""
     defect = defect_of(finding)
     path, held, cites = named(shelf, defect, old, must=seen.must)
     if held:

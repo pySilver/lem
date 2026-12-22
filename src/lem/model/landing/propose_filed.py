@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.landing.elsewhere import filed_key, key_of
+from lem.model.landing.filing_flags import NOT_BACK
 from lem.model.landing.holders import Holders
 from lem.records.landing.record import Landing
 
@@ -56,8 +57,8 @@ def gone(record: Record, facts: Facts) -> Refusal | None:
         "item-gone",
         f"the item {first.path} of the finding {first.finding} was removed after it was "
         f"filed{more}",
-        f"a builder puts it back with lem land file {slug} --again; when the change fixed "
-        f"its defect, lem land file {slug} --fixed {first.finding}=COMMIT names the commit "
+        f"a builder puts it back with lem land file {slug} --again {NOT_BACK}; when the change "
+        f"fixed its defect, lem land file {slug} --fixed {first.finding}=COMMIT names the commit "
         f"that fixed it; when the owner says it is under the bar, lem land file {slug} "
         f"--seen {first.finding} --why REASON records his reason; then this step runs again",
     )

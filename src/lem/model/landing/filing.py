@@ -4,10 +4,10 @@ called over the bar, gets its place (`land.cmd_file` on `main`).
 It holds while each such finding of the reviews that answered has its place; a should of the
 change is filed by the same steps, `worth: later`. `decide` gives each
 waiting defect its place (`model/landing/filing_place.py`) and the items to write, one commit
-for each review round; a planned `worth: no` item is written only when Jev raises it to
-`worth: later`, and is otherwise a line under "Seen, not filed" (`filing_jev.raised`); `--same`
-and `--new` judge an item Jev named, and `--again` writes once more an item `file` filed that
-the tip no longer holds.
+for each review round; a planned `worth: no` item is written `worth: later` only when Jev reads
+it over the bar and its run cites a real use, and is otherwise a line under "Seen, not filed"
+(`filing_jev.raised`); `--same` and `--new` judge an item Jev named, and `--again` gives a finding
+whose item the tip no longer holds its place once more, by the same rule.
 """
 
 from typing import TYPE_CHECKING
@@ -38,7 +38,7 @@ class Placed(Frozen, frozen=True, kw_only=True):
     """Each waiting defect's place, the items to write, the defects Jev is asked about
     before anything is written (those that get a file of their own with no word of the
     owner's agent on them), and each waiting defect's line under "Seen, not filed" by its
-    finding, which a planned `worth: no` item becomes when Jev does not raise it
+    finding, which a planned `worth: no` item becomes when nothing raises it
     (`filing_jev.raised`)."""
 
     filed: tuple[Filed, ...] = ()

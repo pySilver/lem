@@ -6,7 +6,8 @@ finding called it under the bar, and Jev's newest read of that finding against t
 `path`), under its key (`alike.key_of` of `filing_place.defect_of`), is at the bar or more
 (`filing_jev.over`). Two rounds can name one item, and the record keeps no mark of which place
 wrote the file, so an entry gives each finding that passes, in the order of the places, each
-with its own score. Only saved facts are read: no judge, no agent and no write.
+with its own score. The entry's rule names the real use a finding cites, for the merge agent to
+open. Only saved facts are read: no judge, no agent and no write.
 """
 
 from typing import TYPE_CHECKING
@@ -28,12 +29,14 @@ if TYPE_CHECKING:
 
 # The board's picture types (`tools/board-kit/entry.js`, PICTURE), as the pair rule names them.
 PICTURES = media.BOARD
-# The rule of Lem's filing that raises an item, as it holds in every repository
-# (`filing_jev.over`), with the bar of `propose_jev.OVER_AT`.
+# The rule of Lem's filing that raised an item whose findings cite no real use, with the bar of
+# `propose_jev.OVER_AT`: a release that asked for no citation filed it.
 RULE = (
     "Lem's filing writes a finding that the review called too small to file as a "
     f"`worth: later` item when Jev scores it at {propose_jev.OVER_AT} or more"
 )
+# The rule that raises an item now (`filing_jev.raises`), with what its finding cites.
+CITED_RULE = f"{RULE} and its run cites a record of a real use: {{0}}"
 
 
 class Sighting(Frozen, frozen=True, kw_only=True):
@@ -91,23 +94,30 @@ def sighting(landing: Landing, place: Filed) -> Sighting | None:
     )
 
 
+def rule_of(landing: Landing, findings: tuple[Sighting, ...]) -> str:
+    """The rule that raised an item, with each real use its findings cite, once each; the rule
+    with no citation when they cite none."""
+    found = (filing_marks.found_by(landing, one.finding) for one in findings)
+    runs = (finding.what for _, finding in filter(None, found))
+    cited = filter(None, map(filing_jev.citation, runs))
+    uses = ", ".join(dict.fromkeys(cited))
+    return CITED_RULE.format(uses) if uses else RULE
+
+
+def raised_at(landing: Landing, path: str) -> Raised | None:
+    """The entry of the item at `path`, with each finding of `landing.filed` there that passes
+    the rule, in the order of the places; None when Jev raised no item there."""
+    places = (place for place in landing.filed if place.path == path)
+    sights = (sighting(landing, place) for place in places)
+    findings = tuple(filter(None, sights))
+    if not findings:
+        return None
+    return Raised(path=path, findings=findings, rule=rule_of(landing, findings))
+
+
 def raised_of(landing: Landing, paths: tuple[str, ...]) -> tuple[Raised, ...]:
-    """One entry for each item path of `paths` that Jev raised, in their order, with each
-    finding of `landing.filed` at that path that passes the rule, in the order of the places."""
-    seen = [
-        (place.path, sight)
-        for place in landing.filed
-        if (sight := sighting(landing, place)) is not None
-    ]
-    made = (
-        Raised(
-            path=path,
-            findings=tuple(sight for at, sight in seen if at == path),
-            rule=RULE,
-        )
-        for path in paths
-    )
-    return tuple(one for one in made if one.findings)
+    """One entry for each item path of `paths` that Jev raised, in their order."""
+    return tuple(filter(None, (raised_at(landing, path) for path in paths)))
 
 
 def pictures_of(folder: Path) -> tuple[str, ...]:

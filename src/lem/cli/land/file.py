@@ -52,7 +52,9 @@ COMMAND = click.Command(
         click.Option(
             ["--again"],
             is_flag=True,
-            help="write once more each filed item that is gone from the tip",
+            help="place once more each finding whose filed item is gone from the tip: its item "
+            "is written again, but one under the bar only when Jev reads it over the bar and "
+            "its run cites a record of real use",
         ),
         click.Option(
             ["--same"],
