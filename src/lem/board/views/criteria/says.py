@@ -13,8 +13,9 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.board.views.criteria import picked
-from lem.board.views.criteria.terms import BY_WHOM, LADDER, PAST_PERSONAS
+from lem.board.views.criteria.terms import BY_WHOM, LADDER, PAST_PERSONAS, taker
 from lem.board.views.words import capital
+from lem.model.decisions import answered, experts
 
 if TYPE_CHECKING:
     from lem.records.decisions import Taken
@@ -31,26 +32,29 @@ OPTION_LABEL = re.compile(r"^([A-Za-z0-9]{1,3}):\s")
 def past_of(taken: Taken) -> str | None:
     """How the decision went past the personas: taken, or answered, by a level above them."""
     if taken.by in PAST_PERSONAS:
-        who = BY_WHOM[taken.by]
-        return f"it went past the personas: {who} took it"
+        return f"it went past the personas: {taker(taken)} took it"
     said = dict(taken.levels)
-    answered = [one for one in PAST_PERSONAS if said.get(one, "").strip()]
-    if not answered:
+    levels_past = [one for one in PAST_PERSONAS if said.get(one, "").strip()]
+    if not levels_past:
         return None
-    who = BY_WHOM[answered[0]]
+    who = BY_WHOM[levels_past[0]]
     return f"it went past the personas: {who} answered it"
 
 
 def settled_of(taken: Taken) -> str | None:
-    """`past_of` in a few words, for the overview of the tab: `the expert models settled
-    it`."""
+    """`past_of` in a few words, for the overview of the tab: `the dialectic settled
+    it`, and `two experts chose it`, since experts who chose can leave it the owner's."""
+    if taken.by == experts.LEVEL:
+        return f"{answered.named(taken)} chose it"
+    if taken.by in PAST_PERSONAS:
+        who = SHORT_WHOM[taken.by]
+        return f"{who} settled it"
     said = dict(taken.levels)
-    answered = [one for one in PAST_PERSONAS if said.get(one, "").strip()]
-    took = taken.by in PAST_PERSONAS
-    if not (took or answered):
+    levels_past = [one for one in PAST_PERSONAS if said.get(one, "").strip()]
+    if not levels_past:
         return None
-    who = SHORT_WHOM[taken.by if took else answered[0]]
-    return f"{who} settled it" if took else f"{who} answered it"
+    who = SHORT_WHOM[levels_past[0]]
+    return f"{who} answered it"
 
 
 def named_in(record: Record, taken: Taken) -> bool:
@@ -110,8 +114,8 @@ def how_who(taken: Taken) -> tuple[str, str]:
     if taken.unsettled:
         how = f"the agent’s pick, which no level of the ladder settled, because {taken.why}"
         return how, "the agent’s pick, which no level settled"
-    who = BY_WHOM.get(taken.by, taken.by)
-    chosen = picked.said(taken) if taken.by == "experts" else ""
+    who = taker(taken)
+    chosen = picked.said(taken) if taken.by == experts.LEVEL else ""
     return f"taken by {who}{chosen}, because {taken.why}", f"by {who}"
 
 

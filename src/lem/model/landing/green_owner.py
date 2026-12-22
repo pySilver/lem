@@ -16,6 +16,8 @@ from lem.model.owner import picked
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.world import World
     from lem.records.landing.propose import Proposed
@@ -49,20 +51,20 @@ def approval(task: Task) -> tuple[green_reason.Reason, ...]:
     )
 
 
-def decided(decision: Taken) -> str:
-    """A decision of his taken without him, as a reason; a pick by time names how long its
-    card waited and its event's document."""
-    taken = green_words.taken_by(decision)
-    who = UNSETTLED if decision.unsettled else f"by {taken}"
+def decided(decision: Taken, who: Callable[[Taken], str] = green_words.taken_by) -> str:
+    """A decision of his taken without him, as a reason, its taker as `who` names it: in the
+    digest's words by default. A pick by time names how long its card waited and its event's
+    document."""
+    how = UNSETTLED if decision.unsettled else f"by {who(decision)}"
     if decision.by == "experts":
-        who += ONE_FAMILY
+        how += ONE_FAMILY
     if decision.waited is not None:
-        who = (
+        how = (
             f"by Lem after its card waited {picked.minutes(decision.waited)} with no answer; the "
             f"owner reads {picked.document(decision)} and rules"
         )
     what = f'({decision.what}): "{decision.chose}"'
-    return f"decision {decision.id} was taken without the owner {what}, {who}"
+    return f"decision {decision.id} was taken without the owner {what}, {how}"
 
 
 def decisions(task: Task, one_lab: OneLab) -> tuple[green_reason.Reason, ...]:

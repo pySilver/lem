@@ -13,7 +13,7 @@ is Lem's rule. A read of Lem 0.4.25 on a moved base holds no reason of its verdi
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import destination, merge_texts, merge_why
+from lem.model.landing import destination, green_shown, merge_texts, merge_why
 from lem.model.owner import merging
 from lem.records.landing.record import Landing
 
@@ -51,11 +51,12 @@ def after(look: Look) -> tuple[str, ...]:
 def not_green(record: Record) -> str | None:
     """The line "Not green:" and each reason, one to a line: the saved proposal's reasons, which
     hold the review's coverage, then each reason read again now that is not among them, such as
-    a must-fix of a later review of the same tip. None when there is none."""
+    a must-fix of a later review of the same tip, all as a person reads them
+    (`green_shown.shown`). None when there is none."""
     proposed = (record.landing or Landing()).proposed
     saved = proposed.reasons if proposed else ()
     now = tuple(one for one in merge_texts.reasons_now(record) if one not in saved)
-    found = (*saved, *now)
+    found = green_shown.shown(record, (*saved, *now))
     if not found:
         return None
     lines = (f"- {flat(one)}" for one in found)

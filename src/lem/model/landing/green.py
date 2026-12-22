@@ -33,8 +33,11 @@ from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.world import World
+    from lem.records.decisions import Taken
     from lem.records.record import Record
 
 # What green means, in one sentence that the pull request's first line and the board's copies
@@ -96,12 +99,16 @@ def unread_words(sources: tuple[tuple[str, str], ...]) -> str:
     return f"the criteria were not read: {started}{silent}"
 
 
-def changed_words(record: Record, change: CriterionChanged) -> str:
-    """The words of a change's reason: what it did and why, and that his Yes or No on it
-    waits when it does, or that its ask was withdrawn when it was."""
-    text = CHANGED.format(
-        change.criterion, CHANGE_HOW[change.how], green_words.change_why(record, change)
-    )
+def changed_words(
+    record: Record,
+    change: CriterionChanged,
+    who: Callable[[Taken], str] = green_words.taken_by,
+) -> str:
+    """The words of a change's reason: what it did and why, with the taker of its decision as
+    `who` names it (the digest's words by default), and that his Yes or No on it waits when it
+    does, or that its ask was withdrawn when it was."""
+    why = green_words.change_why(record, change, who)
+    text = CHANGED.format(change.criterion, CHANGE_HOW[change.how], why)
     if change_answer.waits(record.task, change):
         return f"{text}{WAITS}"
     if change_answer.unconfirmed(record.task, change):

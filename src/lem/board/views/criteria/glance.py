@@ -21,7 +21,7 @@ from lem.board.inputs.task.glance import Fold, Glance, Step
 from lem.board.views.criteria import says
 from lem.board.views.criteria.breakers import standing
 from lem.board.views.criteria.flags import change_flags, flags_of, waiting, whom
-from lem.board.views.criteria.terms import BY_WHOM, criteria_count
+from lem.board.views.criteria.terms import criteria_count, takers
 from lem.model.asks import change_answer
 from lem.model.decisions.changes import changes_of
 from lem.model.landing import green
@@ -256,8 +256,7 @@ def decisions_step(seen: Seen) -> Step:
     if not taken:
         return NO_DECISION
     weighty = sum(1 for one in taken if says.importance(seen.record, one))
-    names = (BY_WHOM.get(one.by, one.by) for one in taken)
-    whos = ", ".join(dict.fromkeys(names))
+    whos = takers(taken)
     count = plural(len(taken), "decision")
     return Step(
         label=f"{count} taken for you",

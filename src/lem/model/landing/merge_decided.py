@@ -15,8 +15,9 @@ The pull request's text takes the same line after the merge (`app/landing/merge_
 import json
 from typing import TYPE_CHECKING
 
+from lem.model.decisions import experts
 from lem.model.landing import forge_reason, same_answer
-from lem.model.landing.green_words import reason, taken_by
+from lem.model.landing.green_words import counted_by, reason
 from lem.records.decisions import Breaker, CriterionChanged, Taken
 from lem.records.owner_word import shown
 
@@ -61,6 +62,17 @@ def changed(change: CriterionChanged) -> str:
     return f"- {named}: {texts_of(change)}. {reason(change.why)}."
 
 
+def who_of(decision: Taken) -> str:
+    """Who took a decision, the experts counted by their answers, and marked when two answers
+    or more all name one known model family."""
+    who = counted_by(decision)
+    families = {answer.family for answer in decision.answered}
+    several = decision.by == experts.LEVEL and len(decision.answered) > 1
+    if several and len(families) == 1 and experts.UNKNOWN not in families:
+        return f"{who} of one model family"
+    return who
+
+
 def line(decision: Decision, shown: str | None = None) -> str:
     """One decision of the record as a line of the commit's body, its proof as `shown` gives
     it (the short line of its proof by default, `same_answer.proofs` in a list)."""
@@ -69,7 +81,7 @@ def line(decision: Decision, shown: str | None = None) -> str:
         who = (
             "the lead's unsettled pick"
             if decision.unsettled
-            else f"by {taken_by(decision)}"
+            else f"by {who_of(decision)}"
         )
         said = f'- {decision.what}: "{decision.chose}", {who}. {why}.'
         return said + same_answer.labeled(decision, shown)

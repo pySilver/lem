@@ -1,6 +1,6 @@
-"""The reasons a proposal is not green, read again now, as the words the owner reads
-(`green.reasons`), and the digest of those words and the criteria he saw, which his approval of
-a merge keeps (`Standing.reasons_digest`).
+"""The reasons a proposal is not green, read again now in the words on record (`green.reasons`),
+and the digest of those words and the criteria he saw, which his approval of a merge keeps
+(`Standing.reasons_digest`). A person reads them with the experts counted (`green_shown.now`).
 
 Who merges reads the words of now (`merge.authority`). An approval that holds no keys of the
 reasons he saw (one granted by Lem 0.4.9 or before, or on a proposal of those), or keys of the

@@ -1,9 +1,9 @@
 """A reason the pull request is not green, made in one place as its key and its text, so that the
-two cannot drift apart (`green.found`). The text is what the owner reads, word for word as
-before, and what the digest of his standing approval holds; the key (`ReasonKey`) says what the
-reason is: its kind, and its subject where the kind can give more than one. A key with no text
-names a cause that the words of another reason already say (`green_review.py`), so the keys are
-not one for each text.
+two cannot drift apart (`green.found`). The text is what the digest of the owner's standing
+approval holds, and he reads it with the experts counted (`green_shown.py`); the key
+(`ReasonKey`) says what the reason is: its kind, and its subject where the kind can give more
+than one. A key with no text names a cause that the words of another reason already say
+(`green_review.py`), so the keys are not one for each text.
 
 For a lowered bar keep one key per entry but one text per file. A test's criterion names the
 subject and its command goes among the facts. A must-fix names the review that left it, while
