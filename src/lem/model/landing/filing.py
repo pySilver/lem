@@ -4,10 +4,10 @@ called over the bar, gets its place (`land.cmd_file` on `main`).
 It holds while each such finding of the reviews that answered has its place; a should of the
 change is filed by the same steps, `worth: later`. `decide` gives each
 waiting defect its place (`model/landing/filing_place.py`) and the items to write, one commit
-for each review round; a planned `worth: no` item is written only when Jev raises it to
-`worth: later`, and is otherwise a line under "Seen, not filed" (`filing_jev.raised`); `--same`
-and `--new` judge an item Jev named, and `--again` writes once more an item `file` filed that
-the tip no longer holds.
+for each review round; a planned `worth: no` item is written `worth: later` only when it passes
+`filing_jev.raises`, and is otherwise a line under "Seen, not filed"; `--same` and `--new` judge an
+item Jev named, and `--again` gives a finding whose item the tip no longer holds its place once
+more, by the same rule.
 """
 
 from typing import TYPE_CHECKING
@@ -35,16 +35,17 @@ STEP = "file"
 
 
 class Placed(Frozen, frozen=True, kw_only=True):
-    """Each waiting defect's place, the items to write, the defects Jev is asked about
-    before anything is written (those that get a file of their own with no word of the
-    owner's agent on them), and each waiting defect's line under "Seen, not filed" by its
-    finding, which a planned `worth: no` item becomes when Jev does not raise it
-    (`filing_jev.raised`)."""
+    """Each waiting defect's place, the items to write, the defects Jev is asked about first
+    (a file of their own, no word of the owner's agent on them), each one's line under "Seen,
+    not filed" by its finding, which a planned `worth: no` item becomes when nothing raises it
+    (`filing_jev.raised`), and the path of each item of this branch that a defect called over
+    the bar is filed as; an open item that holds one may be another task's."""
 
     filed: tuple[Filed, ...] = ()
     writes: tuple[filing_place.Write, ...] = ()
     asks: tuple[Finding, ...] = ()
     lines: dict[str, str] = msgspec.field(default_factory=dict)
+    called_over: frozenset[str] = frozenset()
 
     @classmethod
     def made(
@@ -52,17 +53,25 @@ class Placed(Frozen, frozen=True, kw_only=True):
     ) -> Placed:
         """The places of the waiting defects `left`; `named` are those `--same` and `--new`
         judged."""
+        pairs = zip(left, places, strict=True)
         return cls(
             filed=tuple(filed for filed, _ in places),
             writes=tuple(write for _, write in places if write is not None),
             asks=filing_asks.asks_of(left, places, named),
             lines={finding.id: filing_place.seen_line(finding) for _, finding in left},
+            called_over=frozenset(
+                filed.path
+                for (_, finding), (filed, _) in pairs
+                if finding.against == "over"
+                and filed.disposition == "item"
+                and filed.path
+            ),
         )
 
 
 def waiting(landing: Landing, again: tuple[str, ...] = ()) -> filing_plan.Waiting:
-    """Findings without a place and items to file again. Only the newest answered change
-    review can send a new should from the change to the backlog."""
+    """Findings without a place, and those whose item `again` names, to place once more. Only
+    the newest answered change review can send a new should from the change to the backlog."""
     newest = carry.newest(landing)
     superseded = {
         finding.id

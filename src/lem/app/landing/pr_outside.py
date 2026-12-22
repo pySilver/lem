@@ -2,15 +2,18 @@
 `item_lines`, `seen_line`): each item the branch adds to the backlog, or a review's finding was
 filed as, under the heading its `worth` at the tip gives, an item another open task's branch
 adds with that task, and a line for each defect a review saw that has no item and that no
-builder fixed on the way, ending with Jev's word when `file` asked Jev about it, and a line for
-each finding whose item left that `lem land file --fixed` or `--seen` recorded, a should of the
-change too, in the line it recorded; each line once: two rounds that saw one defect word for word
-give it one line."""
+builder fixed on the way, ending with Jev's word when `file` asked Jev about it (and why a high
+score filed nothing), and a line for each finding whose item left that `lem land file --fixed`
+or `--seen` recorded, a should of the change too, in the line it recorded; each line once: two
+rounds that saw one defect word for word give it one line."""
 
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.landing import propose_marks
 from lem.app.landing.pr_words import Places, mended, outside
+from lem.model.landing import filing_jev
 from lem.model.landing.elsewhere import filed_key, shown
 from lem.model.landing.propose_facts import Filing
 from lem.model.landing.propose_lines import FILED, NOT_WORTH
@@ -25,6 +28,9 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 type Headed = dict[str, list[str]]
+
+# Why a defect that Jev reads over the bar has no item (`filing_jev.raises`).
+UNCITED = "not filed: no record of real use cited"
 
 
 def reviewed(
@@ -100,13 +106,16 @@ def recorded(found: Finding, place: Filed | None) -> bool:
 def worded(found: Finding, place: Filed | None) -> str:
     """A defect's seen line: the line `--fixed` or `--seen` recorded, "fixed in this change
     by COMMIT" or the owner's reason after `under:`; else its seen line, ending with Jev's
-    word when `file` asked Jev about it."""
+    word when `file` asked Jev about it. A seen place at the bar or more had no citation, and
+    no open item held it when `file` asked: its line says the first and leaves out `open`."""
     if place is not None and recorded(found, place):
         return f"- {place.line}"
-    line = seen_line(found)
     if place is None or place.jev is None:
-        return line
-    return f"{line}; {propose_marks.ending(place.jev)}"
+        return seen_line(found)
+    word = propose_marks.ending(place.jev)
+    if filing_jev.over(place.jev):
+        return f"{seen_line(replace(found, open=None))}; {UNCITED}; {word}"
+    return f"{seen_line(found)}; {word}"
 
 
 def seen(landing: Landing, fixed: str) -> Lines:

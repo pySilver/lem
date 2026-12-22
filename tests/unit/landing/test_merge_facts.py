@@ -23,6 +23,8 @@ from lem.app.tasks import where
 from lem.kernel import paths
 from lem.model.landing import alike, filing_place, propose_jev
 from lem.model.landing.explainer import FOLDER, PAGE
+from lem.model.landing.item_names import Written, body
+from lem.model.task import ending
 from lem.records.landing.review import Filed, Finding, JevRead
 from lem.store import places, tasks
 from unit.landing.export_notes import SLUG
@@ -58,11 +60,13 @@ RAISED = Finding(
 OTHER = replace(
     RAISED, id="r1.2", where="export.py", title="A long name", what="It is long."
 )
+# The same defect with the record of a real use that its run cites as its last line.
+CITATION = "task/scout-names-nearest-code-and-history#q1-20261207T215634Z"
+CITED = replace(RAISED, what=f"{RAISED.what}\n\nReal use: {CITATION}")
 ITEM = "docs/backlog/the-export-keeps-an-empty-note.md"
 SIMILAR = "docs/backlog/a-kept-finding-comes-back.md"
-ITEM_TEXT = (
-    "---\nworth: later\n---\n\n# The export keeps an empty note\n\nIt is seen.\n"
-)
+# The finding a new landing numbers r1.1 again: another defect, which no item holds.
+RENUMBERED = replace(OTHER, id="r1.1")
 
 
 def key(finding: Finding) -> str:
@@ -70,19 +74,24 @@ def key(finding: Finding) -> str:
     return alike.key_of(filing_place.defect_of(finding))
 
 
-def raised_on(shop: Shop, reads: tuple[JevRead, ...]) -> None:
-    """Export-notes whose tip adds the item of r1.1, which a place of the record files as
-    `worth: later`, with round 1's two findings under the bar and Jev's reads `reads`."""
+def raised_on(
+    shop: Shop, raised: Finding, reads: tuple[JevRead, ...], *, over_again: bool
+) -> None:
+    """Export-notes whose tip adds the item of `raised`, r1.1, which a place of the record files
+    as `worth: later`, with round 1's two findings under the bar and Jev's reads `reads`; with
+    `over_again` the landing then started over, and its new round 1 saw RENUMBERED alone."""
     worktree = where.worktree(shop.space, SLUG)
     (worktree / ITEM).parent.mkdir(parents=True)
-    (worktree / ITEM).write_text(ITEM_TEXT, encoding="utf-8")
+    written = Written(worth="later", added="2026-12-21", seen="Seen by round 1.")
+    text = body(filing_place.defect_of(raised), written)
+    (worktree / ITEM).write_text(text, encoding="utf-8")
     tip = shop.git.commit(worktree, "docs(backlog): an empty note", (ITEM,))
     assert isinstance(tip, str)
     record = shop.record
     landing = record.landing
     assert landing is not None and landing.proposed is not None
-    reviewed = replace(REVIEWED, tip=tip, findings=(RAISED, OTHER), to_file=())
-    filed = Filed(finding=RAISED.id, disposition="item", path=ITEM, worth="later")
+    reviewed = replace(REVIEWED, tip=tip, findings=(raised, OTHER), to_file=())
+    filed = Filed(finding=raised.id, disposition="item", path=ITEM, worth="later")
     made = replace(
         landing,
         reviews=(reviewed,),
@@ -91,12 +100,14 @@ def raised_on(shop: Shop, reads: tuple[JevRead, ...]) -> None:
         pushed=tip,
         proposed=replace(landing.proposed, tip=tip),
     )
-    tasks.update(
-        shop.space.state,
-        SLUG,
-        lambda _: replace(record, landing=made),
-        record.revision,
-    )
+    found = replace(record, landing=made)
+    if over_again:
+        found = ending.started_over(found, "the base moved")
+        assert found.landing is not None and found.landing.filed == ()
+        fresh = replace(reviewed, findings=(RENUMBERED,))
+        landed = replace(found.landing, phase=landing.phase, reviews=(fresh,))
+        found = replace(found, landing=landed)
+    tasks.update(shop.space.state, SLUG, lambda _: found, record.revision)
 
 
 def laid_out(shop: Shop) -> Record:
@@ -182,13 +193,17 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
 
 
 @pytest.mark.parametrize(
-    "reads",
+    ("raised", "reads", "reason", "landings"),
     [
         pytest.param(
+            RAISED,
             (JevRead(key=key(RAISED), score=0.89, at=MOMENT),),
+            str(propose_jev.OVER_AT),
+            1,
             id="raised-over-the-bar",
         ),
         pytest.param(
+            RAISED,
             (
                 JevRead(key=key(OTHER), score=0.95, at=MOMENT),
                 JevRead(key=key(RAISED), path=SIMILAR, score=0.93, at=MOMENT),
@@ -196,27 +211,54 @@ def test_the_merge_brief_gives_the_review_files_decisions_pages_topics_and_bar(
                 JevRead(key=key(RAISED), path=SIMILAR, score=0.93, at=MOMENT),
                 JevRead(key=key(OTHER), score=0.95, at=MOMENT),
             ),
+            str(propose_jev.OVER_AT),
+            1,
             id="its-own-read-against-the-bar",
+        ),
+        pytest.param(
+            CITED,
+            (JevRead(key=key(CITED), score=0.89, at=MOMENT),),
+            CITATION,
+            1,
+            id="its-record-of-a-real-use",
+        ),
+        pytest.param(
+            CITED,
+            (
+                JevRead(key=key(CITED), score=0.89, at=MOMENT),
+                JevRead(key=key(RENUMBERED), score=0.95, at=MOMENT),
+            ),
+            CITATION,
+            2,
+            id="its-record-after-the-landing-started-over",
         ),
     ],
 )
 def test_the_merge_brief_explains_an_item_jev_raised_with_its_finding_and_score(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reads: tuple[JevRead, ...]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    raised: Finding,
+    reads: tuple[JevRead, ...],
+    reason: str,
+    landings: int,
 ) -> None:
     shop = shop_of(tmp_path, monkeypatch, SETTINGS, None)
-    raised_on(shop, reads)
+    raised_on(shop, raised, reads, over_again=landings > 1)
     facts = brief_facts(shop)
 
     assert ITEM in facts["filed"]
     entries = facts.get("jev_raised") or []
     said = {
-        "finding": RAISED.id,
         "where": RAISED.where,
         "title": RAISED.title,
         "score": 0.89,
     }
-    # The rule's words carry its one value, the bar of `propose_jev.OVER_AT`.
+    ids = [one.pop("finding") for entry in entries for one in entry["findings"]]
+    # Its number; after a start over it is another finding's too, so more words follow it.
+    assert [found.startswith(RAISED.id) for found in ids] == [True]
+    assert [found == RAISED.id for found in ids] == [landings == 1]
+    # The rule's words carry the record the finding cites, or for an item raised with none the
+    # bar of `propose_jev.OVER_AT`.
     assert [
-        (one["path"], one["findings"], str(propose_jev.OVER_AT) in one["rule"])
-        for one in entries
+        (one["path"], one["findings"], reason in one["rule"]) for one in entries
     ] == [(ITEM, [said], True)]

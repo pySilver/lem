@@ -152,9 +152,10 @@ For every builder, unless its job above says otherwise:
      person who reads the page's HTML finds a `title` attribute that repeats the column's name,
      and the page itself shows the name once; under: it confuses no user of the page ``. The Jev
      model reads a defect of the review at `lem land file`, and one it reads over the bar gets an
-     item with `worth: later`. It reads a line of `report.md` at the review's read, and one it
-     reads over the bar stops that read once: the defect then gets an item, or the line stays
-     with its reason. No agent of Lem files an item with `worth: no`.
+     item with `worth: later` only when its run cites a record of a real use; a real use with
+     negligible harm stays under the bar. It reads a line of `report.md` at the review's read, and
+     one it reads over the bar stops that read once: the defect then gets an item, or the line
+     stays with its reason. No agent of Lem files an item with `worth: no`.
 
    **The item format**, for a builder that files: one file for each defect,
    `docs/backlog/<slug>.md`, the slug the title's words joined by `-`; between two `---` lines
