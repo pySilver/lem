@@ -1,4 +1,4 @@
-"""Which defects `file` writes again, may judge, and asks Jev about (`land.cmd_file` on
+"""Which defects `file` places again, may judge, and asks Jev about (`land.cmd_file` on
 `main`): the items it filed that the tip no longer holds, the defects `--same` and `--new` may
 name, and those that get a file of their own with no word on them."""
 

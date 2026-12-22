@@ -61,8 +61,8 @@ class Placed(Frozen, frozen=True, kw_only=True):
 
 
 def waiting(landing: Landing, again: tuple[str, ...] = ()) -> filing_plan.Waiting:
-    """Findings without a place and items to file again. Only the newest answered change
-    review can send a new should from the change to the backlog."""
+    """Findings without a place, and those whose item `again` names, to place once more. Only
+    the newest answered change review can send a new should from the change to the backlog."""
     newest = carry.newest(landing)
     superseded = {
         finding.id
