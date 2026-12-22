@@ -130,39 +130,40 @@ def test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not(
 OWNER = world(rules=replace(RULES, one_lab="owner"))
 
 
-# Each case: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
+# Each row: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
 # proposal, and the digest of that reason and the criteria's mark that his standing merge
 # holds (`merge_texts.digest_of` of 0.4.8: the sha256 of the JSON of both).
-OLD_CASES = {
-    "one answer, two seats named": (
-        ("fable", "astra"),
-        (
-            'decision 1 was taken without the owner (Where): "b", by the experts, which no '
-            "two model families settled"
+@pytest.mark.parametrize(
+    ("advisers", "line", "digest"),
+    [
+        pytest.param(
+            ("fable", "astra"),
+            (
+                'decision 1 was taken without the owner (Where): "b", by the experts, which '
+                "no two model families settled"
+            ),
+            "0b3081ad6bcee66a9e03da10a65c6be387904e505b5a66c05f97f817a1076001",
+            id="one answer, two seats named",
         ),
-        "0b3081ad6bcee66a9e03da10a65c6be387904e505b5a66c05f97f817a1076001",
-    ),
-    "one answer, one seat named": (
-        ("fable",),
-        (
-            'decision 1 was taken without the owner (Where): "b", by one expert, which no two '
-            "model families settled"
+        pytest.param(
+            ("fable",),
+            (
+                'decision 1 was taken without the owner (Where): "b", by one expert, which no '
+                "two model families settled"
+            ),
+            "1937b4547a93a78a442a5d7955162abc892388d51306faec34212f63778f2905",
+            id="one answer, one seat named",
         ),
-        "1937b4547a93a78a442a5d7955162abc892388d51306faec34212f63778f2905",
-    ),
-}
-
-
-@pytest.mark.parametrize("case", OLD_CASES)
+    ],
+)
 def test_his_approval_of_a_0_4_8_proposal_stands_while_the_board_counts_the_answers(
-    case: str,
+    advisers: tuple[str, ...], line: str, digest: str
 ) -> None:
-    advisers, line, digest = OLD_CASES[case]
     alone = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=advisers)
     # a proposal as Lem 0.4.8 writes it: no one_lab and no reason_keys
     written = msgspec.json.encode(
         {
-            "tip": "1" * 40,
+            "tip": "a" * 40,
             "base": "b" * 40,
             "contract": "b441b9b17e84",
             "green": False,
@@ -179,10 +180,11 @@ def test_his_approval_of_a_0_4_8_proposal_stands_while_the_board_counts_the_answ
     for now in (None, world(), OWNER):
         assert merge_approval.stands(kept, now).standing == approved
         assert merge_approval.stands(other, now).why == merge_approval_keys.WORDS
-    # the approval goes to a new proposal of the same change
+    # the approval goes to a new proposal of the same change, and takes its tip
     assert kept.landing is not None
     made = propose.made(kept, OWNER, ())
-    assert merge_approval.moved(kept.landing, made, carried=True) == approved
+    carried = merge_approval.moved(kept.landing, made, carried=True)
+    assert carried == replace(approved, tip="1" * 40)
     shown = reasons.reasons(kept, "reasons", None, "/mac/lem")
     assert shown is not None
     [row] = shown.rows
