@@ -134,6 +134,10 @@ def test_a_message_gives_each_block_of_rule_c_in_its_order() -> None:
         OTHER_SEARCH,
     )
     assert places(second) == [(QUEUED, "keeps it")]
+    # a message with no block gives none
+    prose = "fix: the login\n\nThe rule: one session, one first start.\n"
+    assert repair_list.blocks(prose) == ()
+    assert repair_list.blocks("fix: the login") == ()
 
 
 def test_a_block_out_of_the_form_keeps_its_text_and_is_never_left_out() -> None:
@@ -145,12 +149,6 @@ def test_a_block_out_of_the_form_keeps_its_text_and_is_never_left_out() -> None:
         True,
         [(QUEUED, "fixed")],
     )
-
-
-def test_a_message_with_no_block_gives_none() -> None:
-    prose = "fix: the login\n\nThe rule: one session, one first start.\n"
-    assert repair_list.blocks(prose) == ()
-    assert repair_list.blocks("fix: the login") == ()
 
 
 # ---- criterion 2: the pull request's line of each block ----

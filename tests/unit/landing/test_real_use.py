@@ -1,0 +1,100 @@
+"""A defect under the bar that Jev reads at the bar or more becomes an item only when the last
+line of its run cites a real use, `Real use: RECORD#ENTRY` (`filing_jev.raised`).
+
+Each row ends the run of one defect with no citation, or with a part of one. Two rounds see that
+defect word for word, so both of its places have to be seen, beside one defect with a whole
+citation, which is still raised, and one that Jev reads under the bar. The scores are fixed, and
+nothing is sent."""
+
+import pytest
+from msgspec.structs import replace
+
+from lem.app.landing import pr_outside
+from lem.model.landing import alike, filing, filing_jev, filing_place, propose_jev
+from lem.model.landing.filing_flags import Flags
+from lem.records.landing.review import Finding, JevRead
+from unit.landing.worlds import MOMENT, PREPARED, REVIEWED, task, world
+
+RECORD = "task/a-late-inbox-answer-delivers-its-note-once"
+CITATION = f"Real use: {RECORD}#decision-4"
+REASON = "no record of real use cited"
+RUN = "A decision with two expert answers and one adviser says it was taken by one expert."
+# The open item the review named, which left the backlog before `file` ran.
+GONE = "docs/backlog/a-decision-counts-one-expert.md"
+UNCITED = Finding(
+    id="r1.1",
+    level="nit",
+    where="src/app/decisions.py:said",
+    title="a decision counts one expert of two",
+    what=RUN,
+    against="under",
+    why="the decision itself is right",
+    open=GONE,
+)
+CITED = replace(
+    UNCITED,
+    id="r1.2",
+    title="a commit message counts one expert of two",
+    what=f"{RUN}\n\n{CITATION}",
+    open=None,
+)
+LOW = replace(UNCITED, id="r1.3", title="a worker has another name", open=None)
+
+
+def key(finding: Finding) -> str:
+    """The key Jev's read of `finding` is kept by."""
+    return alike.key_of(filing_place.defect_of(finding))
+
+
+@pytest.mark.parametrize(
+    ("last", "score"),
+    [
+        pytest.param("The board shows it too.", 0.93, id="no-line"),
+        pytest.param("The board shows it too.", propose_jev.OVER_AT, id="at-the-bar"),
+        pytest.param("Real use: #decision-4", 0.93, id="no-record"),
+        pytest.param(f"Real use: {RECORD}", 0.93, id="no-mark"),
+        pytest.param(f"Real use: {RECORD}#", 0.93, id="no-entry"),
+        pytest.param(f"{CITATION} of it", 0.93, id="a-space-in-the-entry"),
+        pytest.param("Real use: the task#decision-4", 0.93, id="a-space-in-the-record"),
+        pytest.param(f"{CITATION}#2", 0.93, id="a-second-mark"),
+        pytest.param(f"{CITATION}\n\nThe board shows it.", 0.93, id="not-last"),
+    ],
+)
+def test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_item(
+    last: str, score: float
+) -> None:
+    uncited = replace(UNCITED, what=f"{RUN}\n\n{last}")
+    again = replace(uncited, id="r2.1")
+    first = replace(
+        REVIEWED, findings=(uncited, CITED, LOW), to_file=("r1.1", "r1.2", "r1.3")
+    )
+    second = replace(REVIEWED, attempt=2, findings=(again,), to_file=("r2.1",))
+    record = task(**{**PREPARED, "reviews": (first, second), "filed": ()})
+    shelf = filing_place.Shelf(folder="docs/backlog")
+    planned = filing.decide(record, world(), shelf, Flags())
+    assert isinstance(planned, filing.Placed), planned
+
+    scores = {key(uncited): score, key(CITED): 0.92, key(LOW): 0.32}
+    reads = {
+        one: JevRead(key=one, score=said, at=MOMENT) for one, said in scores.items()
+    }
+    placed = filing_jev.raised(planned, filing_jev.under(planned), reads)
+
+    assert [(one.defect.title, one.written.worth) for one in placed.writes] == [
+        (CITED.title, "later")
+    ]
+    assert CITATION in placed.writes[0].text.splitlines()
+    places = {one.finding: one for one in placed.filed}
+    assert (places["r1.2"].disposition, places["r1.2"].worth) == ("item", "later")
+    for found in (uncited, again):
+        place = places[found.id]
+        assert (place.disposition, place.path) == ("seen", None)
+        assert place.jev is not None and place.jev.score == score
+        line = pr_outside.worded(found, place)
+        for said in (found.where, found.title, UNCITED.why or ""):
+            assert said in line
+        assert line.endswith(f"{REASON}; Jev: {score:.2f}")
+        assert GONE not in line
+    low = pr_outside.worded(LOW, places["r1.3"])
+    assert low.endswith("; Jev: 0.32")
+    assert REASON not in low
