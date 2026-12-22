@@ -193,10 +193,8 @@ case in your normal test run. Keep the case blocked until you get its result.
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
   line, and it is where he corrects your read. The owner's hold with the line `the criteria wait for
   the owner` and no more, on a task whose shape's `then` is `fast`: the fast track's wait for his
-  yes to its one criterion ("The fast track" of `SKILL_DIR/stages/fast.md`, step 1), never the interview. With
-  his approval on record (`by: owner` in `lem criteria approved SLUG`, from a session before you),
-  take `SKILL_DIR/stages/start.md`, which starts its one builder;
-  otherwise show him the criterion and ask for his yes as that step says. The owner's hold on the interview, or another
+  yes to its one criterion, never the interview: show him the criterion and ask for his yes as "The
+  fast track" of `SKILL_DIR/stages/fast.md`, step 1, says. The owner's hold on the interview, or another
   hold on the criteria: `SKILL_DIR/stages/interview.md`, from where its files stand. The owner's
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
@@ -235,7 +233,14 @@ case in your normal test run. Keep the case blocked until you get its result.
   shape` in `handoff.md`: the owner's own session ran the shape and asked the one line) goes in
   where a queued fast task goes in ("A queued task", step 3): `SKILL_DIR/stages/start.md`, whose
   step 4 finds his answer on record, asks nothing, and starts the one builder; never the fast
-  track's step 1 or step 7 of "The request" (`SKILL_DIR/stages/request.md`) again.
+  track's step 1 or step 7 of "The request" (`SKILL_DIR/stages/request.md`) again. So does each
+  session, whatever `opened because` says, that finds the task `shaping` with his approval on record
+  (`by: owner` in `lem criteria approved SLUG`): no builder has it yet, nobody asks him for that
+  approval again, and step 4 asks its line only when the record holds no answer to it. A task on its
+  way to the standard track goes on there instead: with the newest state line `the criteria wait for
+  the owner: the small change is a full change`, step 3 of `SKILL_DIR/stages/fast.md`; with
+  `standard track` as his newest decision on `the track` (`lem decisions list SLUG`), "His word for
+  the standard track" of `SKILL_DIR/stages/correct.md`.
 - **The build**: `building` or `planned`, a block of the task (but for the block of the
   breaker's page, above, and for one of the merger's seat, the review's stop, and a hold for the
   owner in `ready`, `landing` or `open`, all the landing's, below), or a breaker's hold: read `brief.md` in the task directory and follow it; it names
