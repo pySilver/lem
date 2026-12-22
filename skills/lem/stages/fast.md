@@ -41,7 +41,10 @@ builder (`prompts/session.md`, "A queued task").
      Say its `say`. Then show him the criterion as `criteria.md` has it, its case with it, and put
      it to him through `ask-owner`, as the criteria's ask: for the fast track's one criterion it is
      a line, "Approve the criteria of SLUG?", with a bare Yes and No. Say the fast track's one line
-     with it: "Approve the criteria of SLUG? Fast track, not careful. (y / n / careful)". His "y" is
+     with it: "Approve the criteria of SLUG? Fast track, not careful. (y / n / careful)". When
+     `lem task show SLUG` already holds `owner_careful`, say "Approve the criteria of SLUG? Fast
+     track, careful by your word. (y / n)" in its place: his "y" there is his yes alone, with no
+     answer to log. To the first line, his "y" is
      his yes and his answer to the line; his "careful" is his yes and his careful word: log either
      answer as `stages/start.md`, step 4, says, before you record the approval, so that a session
      that starts between the two still finds it. That step then asks nothing more. A Yes to the
@@ -115,9 +118,10 @@ builder (`prompts/session.md`, "A queued task").
    (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
    `No picture:` line because no browser could start where the builder runs is yours to take
    (`prompts/session.md`, "When a worker cannot read its brief or run a check"): your pictures and
-   the line `Pictures taken by the session` take its place, and it stays, with your reason beside
-   the builder's, only when you could not take them either. Another `No picture:` line stays as
-   the builder wrote it. The bullets, each
+   the line `Pictures taken by the session` take its place, and in `criteria.md` the names of your
+   pictures take the place of `No picture: REASON` on the criterion's `- no test:` line. The
+   builder's line stays, with your reason beside its own, only when you could not take them
+   either. Another `No picture:` line stays as the builder wrote it. The bullets, each
    `` - `PLACE`: TITLE; under: REASON ``, go word for word under `## Seen, not filed` at the end
    of `report.md`, where the review's read asks the Jev model about each. When the reply names a
    fix's test, which on this track is one for a compatibility rule (a fix that reaches a topic
