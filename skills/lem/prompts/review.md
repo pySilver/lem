@@ -207,12 +207,12 @@ verdict and replay too; only step 7's proof is yours:
    read that file. When an item of the base's backlog folder already holds the defect
    (`backlog`, each item with its path, `where` and title; read the item: the same `where` alone
    is no proof), name its path as `open`; when an item of `elsewhere` holds it, give its
-   `open`, `SLUG:PATH`: no second item is filed for it. Lem files a `worth: later` item for each
+   `open`, `SLUG:PATH`: it gets no second item. Lem files a `worth: later` item for each
    `over` defect that no open item holds, and for an `under` one only when its run cites a real
-   use and the Jev model reads it over; the pull request's details name each other one under
-   "Seen, not filed", and a cheap one is fixed only by a builder that fixes a must-fix of this
-   review, whose brief names it by its number. The record's `outside` names the same defects in
-   the same words and order.
+   use and the Jev model reads it over; the pull request lists a held one under "Filed in the
+   backlog" and each other one under "Seen, not filed", and a cheap one is fixed only by a
+   builder of this review's must-fixes, whose brief names it by its number. The record's
+   `outside` names the same defects in the same words and order.
    **A real use.** When a record of a real run shows an `under` defect's input, open the entry,
    say in the run what it shows, and end the run with the line `Real use: RECORD#ENTRY`, exactly
    so: `task/SLUG#decision-4`, `task/SLUG#ASK-ID` (`task.json` in that task's folder, beside this

@@ -299,7 +299,8 @@ last run that passed.
      holds nor another open task's branch adds, and for each such one under it that cites a real
      use and that the Jev model reads over the bar (below), and commits them on the task's branch;
      it writes nothing for the others, and no item with `worth: no`. The pull request's
-     details name each other defect of the base on a line under "Seen, not filed" by itself, and a
+     details name a defect of the base that an open item holds under "Filed in the backlog", with
+     that item's path, each other one on a line under "Seen, not filed" by itself, and a
      should of the change goes under "Left open" with the path of its item, and under "Seen, not
      filed" only when its item left the branch with its finding recorded as fixed or set aside
      (below). Before it writes anything, the step asks the
