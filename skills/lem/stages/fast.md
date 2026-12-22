@@ -42,10 +42,12 @@ builder (`prompts/session.md`, "A queued task").
      it to him through `ask-owner`, as the criteria's ask: for the fast track's one criterion it is
      a line, "Approve the criteria of SLUG?", with a bare Yes and No. Say the fast track's one line
      with it: "Approve the criteria of SLUG? Fast track, not careful. (y / n / careful)". His "y" is
-     his yes and his answer to the line; his "careful" is his yes and his careful word: log that word
-     as `stages/start.md`, step 4, says, before you record the approval, so that a session that
-     starts between the two still finds it. That step then asks nothing more. His "n" is his No,
-     below. A yes to one criterion he can read above it stays in the conversation, as a yes to a
+     his yes and his answer to the line; his "careful" is his yes and his careful word: log either
+     answer as `stages/start.md`, step 4, says, before you record the approval, so that a session
+     that starts between the two still finds it. That step then asks nothing more. A Yes to the
+     question without that line, as in his Inbox, which shows neither the track nor careful, is his
+     yes to the criterion alone: log no answer to the line, and that step asks it once. His "n" is
+     his No, below. A yes to one criterion he can read above it stays in the conversation, as a yes to a
      guess does in the interview (`stages/interview.md`, step 2). His yes, typed here, is his
      approval, recorded as `ask-owner` says, and the pull request is green for it. After his
      approval, `stages/start.md`: it starts the one builder. His words on what the criterion should
