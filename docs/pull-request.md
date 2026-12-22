@@ -87,7 +87,7 @@ A defect also qualifies if you request an item.
 | Fixed on the way | A separate commit for a text fix or a fix the next check confirmed. |
 | Filed in the backlog | A defect that qualifies for an item in `docs/backlog/` with `worth: later`. |
 | Filed as not worth it | An item a person wrote with `worth: no`. |
-| Seen, not filed | An existing item’s path, a reason after `under:` (under the bar) or `fixed in this change by COMMIT`. With a high score and no cited record, a line ends, for example, `not filed: no record of real use cited; Jev: 0.93`. |
+| Seen, not filed | An existing item’s path, a reason after `under:` (under the bar) or `fixed in this change by COMMIT`. With a high score and no cited record, a line ends, for example, “not filed: no record of real use cited; Jev: 0.93.” |
 | Left open | Each **should** the builder left open, with its item or why it can wait. |
 
 Lem files each item you write or request. Agents mark requested items `worth: later`.
