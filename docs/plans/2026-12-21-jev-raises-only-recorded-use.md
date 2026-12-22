@@ -11,25 +11,31 @@ Size: full, because the rule of Jev's promotion changes in the filing step, the 
    2. The reviewer opens decision 4 of the task `a-late-inbox-answer-delivers-its-note-once`, which shows the input.
    3. The finding's run ends with `Real use: task/a-late-inbox-answer-delivers-its-note-once#decision-4`.
    4. The review of `read-escaped-code-marks` finds no record for its finding r1.2 and writes it with no `Real use:` line.
+   - no test: a text for agents, whose test is a real task (AGENTS.md, "Checks"); it reaches the topic "A change bends a ruling of the owner", since a citation of no real use files an item that the ruling keeps out
 2. A defect under the bar whose run cites a real use, and whose saved Jev score is 0.7 or more, becomes one `worth: later` backlog item whose text keeps the citation.
    1. Finding r3.2 cites `task/a-late-inbox-answer-delivers-its-note-once#decision-4`.
    2. Jev scores it 0.92, and the score is saved in the task's record.
    3. The branch gets one `worth: later` item whose run ends with that `Real use:` line.
    4. The same defect seen again in round 4, and a second run of the filing step, use the saved 0.92 and write no second item; an open item that already holds the defect stays its one item.
+   - no test: each part of it holds on the base already (a cited defect at 0.7 or more is written there too, with its run word for word, and a repeat uses the saved score), so a test of it passes on the base; the replay of the plan proves it
 3. A defect under the bar that Jev scores 0.7 or more, and whose run cites no real use or only a part of one (no record or no entry), gets no backlog item and no commit: the pull request's "Seen, not filed" shows one line with its place, its title, the reviewer's reason, "not filed: no record of real use cited" and the score, and the task's record keeps it as seen with that score.
    1. The review of `read-escaped-code-marks` sees finding r1.2 and calls it under the bar, with no `Real use:` line.
    2. Jev scores it 0.93.
    3. The branch gets no item and no commit for it.
    4. The pull request's "Seen, not filed" shows its line, which ends "not filed: no record of real use cited; Jev: 0.93".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_real_use.py::test_a_defect_with_no_whole_citation_is_seen_with_the_reason_and_gets_no_item` in `tests/unit/landing/test_real_use.py`
 4. For each item Jev raised, the merge agent's brief gives the citation as the reason, and the merge agent opens the cited place and flags the item when the entry is missing, doesn't show the input or a real harm, or goes against a decision the owner already made about the same defect.
    1. Finding r1.1 of `each-tab-opens-with-an-overview` cites `task/scout-names-nearest-code-and-history#q1-20261207T215634Z`, and Jev scores it 0.84.
    2. Lem writes the `worth: later` item with the citation.
    3. The owner kept that defect under the bar before (commit `b09812d8d`).
    4. The merge agent's review flags the item as against the owner's decision.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_merge_facts.py::test_the_merge_brief_explains_an_item_jev_raised_with_its_finding_and_score[its-record-of-a-real-use]` in `tests/unit/landing/test_merge_facts.py`
 5. Every other path of an outside defect gives the same result as today: a score under 0.7, Jev off in the settings, Jev with no answer, a defect the review calls over the bar itself, one an open item holds, and an `under:` line of the notes; an item Jev raised before this change keeps its explanation in the merge agent's brief.
    1. The review of `runner-prints-cases-in-order` calls the defect of the base's worker names (`gw0` against `gw3`) under the bar, with no citation, and Jev scores it 0.32.
    2. The pull request's "Seen, not filed" shows its line ending "Jev: 0.32", as today, with no "no record of real use cited".
+   - no test: each path gives the same result on the base, so a test of it passes there; the replay of the plan proves it
 6. The ruling in `docs/rulings/rulings.md` under "The review, the pull request and the merge" says that Jev raises a defect under the bar to a `worth: later` item only when a record shows a real use of it.
+   - no test: the words of a ruling, which AGENTS.md keeps in one bullet and the review reads against the owner's choice
 
 ## How it works
 
@@ -117,3 +123,7 @@ After task 2, the lead starts one fresh merge agent for each of the two rows of 
 
 - A fresh Jev score of a run with a citation: the replays hold the saved scores fixed, as the ask says.
 - How often a reviewer finds a record: only real tasks can show it.
+
+## The bar
+
+- tests/unit/landing/test_repair_lists.py: 1 test removed, its two messages are the rows prose-with-no-block and bare-subject of test_a_message_gives_each_block_of_rule_c_in_its_order now, so no check is lost; it frees the slot of the new test
